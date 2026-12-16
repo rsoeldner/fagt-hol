@@ -1,0 +1,13 @@
+.holbuild/
+.direnv/
+.superpowers/
+__pycache__/
+.pytest_cache/
+*Theory.sig
+*Theory.txt
+.hol/
+result
+result-*
+.DS_Store
+*.aux
+*.log
