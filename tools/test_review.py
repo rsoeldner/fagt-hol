@@ -79,10 +79,11 @@ def test_verdict_tolerates_markdown():
 
 
 def test_no_verdict_retries_then_keeps_pr_open(tmp_path):
-    calls, answers = [], iter(["", "thinking only", "still none"])
+    calls, asked = [], []
     rc, out = review.review("5", run=_fake_run(calls), log_path=str(tmp_path / "l"),
-                            pi=lambda p: (next(answers), {"turns": 1}))
+                            pi=lambda p: (asked.append(p) or "thinking only", {"turns": 1}))
     assert rc == 1 and "no verdict" in out
+    assert len(asked) == review.NO_VERDICT_TRIES
     assert not any(c[:3] == ["gh", "pr", "close"] for c in calls)
     assert not any("--remove-label" in c and "in-progress" in c for c in calls)
 
