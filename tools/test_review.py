@@ -112,3 +112,18 @@ def test_reviewer_gets_skill_body_not_just_its_name():
     assert "--skill" not in argv
     body = argv[argv.index("--append-system-prompt") + 1]
     assert "PASS" in body and "name: fagt-review" not in body
+
+
+def test_pass_on_green_pr_merges_now(tmp_path):
+    # GitHub refuses --auto when CI is already green ("clean status"): merge directly
+    calls, inner = [], _fake_run([])
+
+    def run(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[:3] == ["gh", "pr", "merge"] and "--auto" in cmd:
+            raise RuntimeError("gh pr merge 5: GraphQL: Pull request Pull request is in clean status")
+        return inner(cmd, cwd)
+    rc, _ = review.review("5", run=run, log_path=str(tmp_path / "l"),
+                          pi=lambda p: ("ok\nPASS", {"turns": 1}))
+    assert rc == 0
+    assert any(c[:3] == ["gh", "pr", "merge"] and "--auto" not in c for c in calls)

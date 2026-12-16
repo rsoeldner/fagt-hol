@@ -99,7 +99,13 @@ def review(pr, run, log_path, state=None, pi=run_pi):
         if v == "PASS" or not why.startswith("no verdict"):
             break
     if v == "PASS":
-        run(["gh", "pr", "merge", pr, "--auto", "--squash", "--delete-branch"])
+        try:
+            run(["gh", "pr", "merge", pr, "--auto", "--squash", "--delete-branch"])
+        except RuntimeError as e:
+            # CI already green: GitHub refuses auto-merge, merge now
+            if "clean status" not in str(e):
+                raise
+            run(["gh", "pr", "merge", pr, "--squash", "--delete-branch"])
         # in-progress stays until the merge closes the issue (fagt next waits for it)
         return 0, f"review PASS: PR #{pr} merges when CI is green. Take the next item."
     if why.startswith("no verdict"):
