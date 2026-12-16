@@ -6,7 +6,7 @@ Datatype:
   cat = <| obj : 'o set ;
            hom : 'o -> 'o -> 'm set ;
            id : 'o -> 'm ;
-           comp : 'o -> 'o -> 'o -> 'm -> 'm -> 'm |>
+           comp : 'o -> 'o -> 'o -> 'm -> 'm -> 'm |>   (* comp A B C g f = g \u2218 f *)
 End
 
 (* Def 2.10 p25 l36 | deps: - | proof: book *)
