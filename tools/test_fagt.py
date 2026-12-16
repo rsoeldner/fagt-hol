@@ -93,3 +93,48 @@ def test_logsummary_counts_outcomes():
     per = logsummary.summarise(rows)
     assert per["2.1"]["outcome"] == "merged" and per["2.1"]["turns"] == 4
     assert per["2.4"]["outcome"] == "gave-up"
+
+
+def test_next_waits_for_pending_merge_then_picks(tmp_path, monkeypatch):
+    # 2.1 is in-progress (PR waiting for CI); 2.4 becomes ready after the merge
+    states = [
+        [issue(1, "2.1", ["ready", "in-progress"]), issue(2, "2.4", ["blocked-deps"])],
+        [issue(2, "2.4", ["ready"])],
+    ]
+    gh = Gh(states[0])
+    sleeps = []
+
+    def fake_sleep(s):
+        sleeps.append(s)
+        gh.issues = states[1]
+
+    monkeypatch.setattr(fagt, "refresh", lambda: [])
+    monkeypatch.setattr(fagt, "check_pending", lambda run: [])
+    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), dry=True, sleep=fake_sleep)
+    assert rc == 0 and "2.4" in out.splitlines()[0] and sleeps
+
+
+def test_next_gives_up_waiting(tmp_path, monkeypatch):
+    gh = Gh([issue(1, "2.1", ["ready", "in-progress"])])
+    monkeypatch.setattr(fagt, "refresh", lambda: [])
+    monkeypatch.setattr(fagt, "check_pending", lambda run: [])
+    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), dry=True,
+                            sleep=lambda s: None, max_wait_s=120)
+    assert rc == 2 and "waiting" in out
+
+
+def test_review_pass_keeps_in_progress(tmp_path):
+    import json as j, review
+    calls = []
+
+    def run(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[:3] == ["gh", "pr", "view"]:
+            return j.dumps({"number": 5, "body": "Closes #3\n", "headRefName": "item/2.4"})
+        if cmd[:3] == ["gh", "issue", "view"]:
+            return j.dumps({"body": "fagt-id: 2.4\n"})
+        return ""
+
+    rc, _ = review.review("5", run=run, log_path=str(tmp_path / "l"), pi=lambda p: ("PASS", {}))
+    assert rc == 0
+    assert not any("--remove-label" in c and "in-progress" in c for c in calls)

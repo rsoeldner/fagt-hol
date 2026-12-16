@@ -110,11 +110,44 @@ def default_order():
     return topo_order(g)
 
 
-def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE):
+def refresh():
+    import publish
+    return publish.refresh_ready(load_items())
+
+
+def check_pending(run):
+    """Open PRs whose CI failed: close them, put their issue back to ready."""
+    out = run(["gh", "pr", "list", "--state", "open", "--json", "number,body,statusCheckRollup"])
+    failed = []
+    for pr in json.loads(out or "[]"):
+        checks = pr.get("statusCheckRollup") or []
+        if any((c.get("conclusion") or "") in ("FAILURE", "CANCELLED", "TIMED_OUT") for c in checks):
+            m = re.search(r"Closes #(\d+)", pr.get("body") or "")
+            run(["gh", "pr", "close", str(pr["number"]), "--comment", "CI failed; item back to ready."])
+            if m:
+                run(["gh", "issue", "edit", m.group(1), "--remove-label", "in-progress"])
+            failed.append(pr["number"])
+    return failed
+
+
+def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
+             sleep=time.sleep, max_wait_s=3600):
     order = order or default_order()
-    items = gh_items(run)
-    pick = next((k for k in order if k in items and "ready" in items[k]["labels"]
-                 and not items[k]["labels"] & {"in-progress", "needs-human"}), None)
+    waited = 0
+    while True:
+        items = gh_items(run)
+        pick = next((k for k in order if k in items and "ready" in items[k]["labels"]
+                     and not items[k]["labels"] & {"in-progress", "needs-human"}), None)
+        pending = [k for k, it in items.items() if "in-progress" in it["labels"]]
+        if pick is not None or not pending:
+            break
+        # merges of earlier items are still waiting for CI: wait, then look again
+        if waited >= max_wait_s:
+            return 2, f"nothing ready after waiting {waited} s for pending merges: {' '.join(pending)}"
+        sleep(60)
+        waited += 60
+        check_pending(run)
+        refresh()
     if pick is None:
         return 2, "nothing ready: no open issue is labelled ready"
     it = items[pick]

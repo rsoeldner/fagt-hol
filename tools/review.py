@@ -88,7 +88,7 @@ def review(pr, run, log_path, state=None, pi=run_pi):
                         "reason": why, "model": MODEL, **u})
     if v == "PASS":
         run(["gh", "pr", "merge", pr, "--auto", "--squash", "--delete-branch"])
-        run(["gh", "issue", "edit", str(n), "--remove-label", "in-progress"])
+        # in-progress stays until the merge closes the issue (fagt next waits for it)
         return 0, f"review PASS: PR #{pr} merges when CI is green. Take the next item."
     run(["gh", "pr", "close", pr, "--comment", f"statement review: FAIL: {why}"])
     run(["gh", "issue", "edit", str(n), "--remove-label", "in-progress", "--add-label", "review-failed"])
