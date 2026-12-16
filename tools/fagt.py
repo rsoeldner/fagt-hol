@@ -27,7 +27,8 @@ MARK = re.compile(r"^fagt-id: (\S+)$", re.M)
 
 
 def run(cmd, cwd=None):
-    p = subprocess.run(cmd, cwd=cwd or REPO, capture_output=True, text=True)
+    # stdin closed: a child that reads it (pi -p does) must not wait on ours
+    p = subprocess.run(cmd, cwd=cwd or REPO, stdin=subprocess.DEVNULL, capture_output=True, text=True)
     if p.returncode != 0:
         raise RuntimeError(f"{' '.join(cmd[:4])}: {(p.stderr or p.stdout).strip()[-2000:]}")
     return p.stdout
@@ -133,6 +134,10 @@ def check_pending(run):
 def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
              sleep=time.sleep, max_wait_s=3600):
     order = order or default_order()
+    resumed = _resumable(run, state_path)
+    if resumed:
+        return 0, _item_text(resumed, run, dry, resumed=True)
+    _release_orphans(run, state_path)
     waited = 0
     while True:
         items = gh_items(run)
@@ -165,16 +170,65 @@ def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
     st = {"id": pick, "issue": it["number"], "worktree": wt, "attempt": attempt,
           "session_file": sess, "start_entries": session_entries(sess), "t0": time.time()}
     save_state(state_path, st)
+    st = {**st, "_body": it["body"]}
     __import__("fagt").log(log, {"event": "start", "id": pick, "issue": it["number"], "attempt": attempt,
                                 "session_file": sess})
+    return 0, _item_text(st, run, dry)
+
+
+def _resumable(run, state_path):
+    """The item this prover started and has not submitted: still in-progress, no open PR."""
+    try:
+        st = load_state(state_path)
+    except (OSError, ValueError):
+        return None
+    if not st.get("id") or not os.path.isdir(st.get("worktree", "")):
+        return None
+    it = gh_items(run).get(st["id"])
+    if not it or "in-progress" not in it["labels"] or "needs-human" in it["labels"]:
+        return None
+    if _open_pr(run, st["id"]):
+        return None
+    return st
+
+
+def _release_orphans(run, state_path):
+    """In-progress items with no open PR that cannot be resumed (called after
+    _resumable): an earlier session left them. One prover runs at a time, so back to ready."""
+    for k, it in gh_items(run).items():
+        if "in-progress" in it["labels"] and not _open_pr(run, k):
+            run(["gh", "issue", "edit", str(it["number"]), "--remove-label", "in-progress"])
+
+
+def _open_pr(run, pick):
+    out = run(["gh", "pr", "list", "--state", "open", "--head", f"item/{pick}", "--json", "number,url"])
+    prs = json.loads(out or "[]")
+    return prs[0] if prs else None
+
+
+def _theory_files(wt):
+    out = []
+    for root, dirs, files in os.walk(wt):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        out += [os.path.relpath(os.path.join(root, f), wt) for f in files if f.endswith("Script.sml")]
+    return sorted(out)
+
+
+def _item_text(st, run, dry, resumed=False):
+    pick, wt = st["id"], st["worktree"]
+    it = gh_items(run).get(pick, {}) if resumed else None
+    body = (it or {}).get("body") if resumed else st.get("_body")
     priv = load_items().get(pick, {}) if not dry else {}
-    out = [f"item {pick} (issue #{it['number']}, attempt {attempt})",
+    out = [f"item {pick} (issue #{st['issue']}, attempt {st.get('attempt', 1)})"
+           + (" resumed: your earlier work is in the worktree" if resumed else ""),
            f"worktree: {wt}",
-           f"theorem/definition name: {theorem_name(pick)}", "",
-           "=== issue ===", it["body"]]
+           f"theorem/definition name: {theorem_name(pick)}",
+           "theory scripts in the worktree (there are no others): "
+           + (" ".join(_theory_files(wt)) or "none"), "",
+           "=== issue ===", body or ""]
     if priv.get("proof_latex"):
         out += ["=== the book's proof (private; never copy into files) ===", priv["proof_latex"]]
-    return 0, "\n".join(out)
+    return "\n".join(out)
 
 
 def _hol_targets(wt):
@@ -201,10 +255,14 @@ def cmd_submit(run=run, log_path=LOG, state_path=STATE):
         return 1, f"not submitted, fix and retry:\n{e}"
     title = gh_items(run).get(pick, {}).get("title", pick)
     run(["git", "add", "-A"], cwd=wt)
-    run(["git", "commit", "-q", "-m", f"feat({pick}): {title}", "-m", f"Closes #{n}"], cwd=wt)
+    if run(["git", "status", "--porcelain"], cwd=wt).strip():
+        run(["git", "commit", "-q", "-m", f"feat({pick}): {title}", "-m", f"Closes #{n}"], cwd=wt)
     run(["git", "push", "-q", "-f", "origin", f"item/{pick}"], cwd=wt)
-    url = run(["gh", "pr", "create", "--head", f"item/{pick}", "--title", f"{title}",
-               "--body", f"Closes #{n}\n\nAttempt {st.get('attempt', 1)} by the prover session."]).strip()
+    # a resubmit (after a hang or a restart) reviews the PR that is already open
+    open_pr = _open_pr(run, pick)
+    url = open_pr["url"] if open_pr else run(
+        ["gh", "pr", "create", "--head", f"item/{pick}", "--title", f"{title}",
+         "--body", f"Closes #{n}\n\nAttempt {st.get('attempt', 1)} by the prover session."]).strip()
     pr = url.rsplit("/", 1)[-1]
     u = usage_since(st.get("session_file"), st.get("start_entries", 0))
     wall = round(time.time() - st.get("t0", time.time()))

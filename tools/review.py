@@ -49,7 +49,7 @@ def run_pi(prompt):
         ["pi", "-p", "--mode", "json", "--no-session", "--model", MODEL, "--no-tools",
          "--no-extensions", "--no-context-files",
          "--skill", os.path.join(REPO, "docs", "skills", "fagt-review"), prompt],
-        capture_output=True, text=True, timeout=1800)
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
     text, u = "", {"turns": 0, "tokens_in": 0, "tokens_out": 0, "tokens_cache": 0, "retries_429": 0}
     for l in p.stdout.splitlines():
         try:

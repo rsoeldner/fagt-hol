@@ -138,3 +138,87 @@ def test_review_pass_keeps_in_progress(tmp_path):
     rc, _ = review.review("5", run=run, log_path=str(tmp_path / "l"), pi=lambda p: ("PASS", {}))
     assert rc == 0
     assert not any("--remove-label" in c and "in-progress" in c for c in calls)
+
+
+def test_run_never_inherits_stdin(monkeypatch):
+    # pi -p reads stdin before it starts: an inherited open stdin hangs it forever
+    seen = {}
+
+    class P:
+        returncode, stdout, stderr = 0, "", ""
+
+    def fake_run(cmd, **kw):
+        seen.update(kw)
+        return P()
+
+    import subprocess
+    import review
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    fagt.run(["true"])
+    assert seen.get("stdin") is subprocess.DEVNULL
+    seen.clear()
+    review.run_pi("prompt")
+    assert seen.get("stdin") is subprocess.DEVNULL
+
+
+def test_next_resumes_own_unsubmitted_item(tmp_path):
+    # the session restarted while 2.1 was in progress and had no PR: take it up again
+    st = tmp_path / "st.json"
+    wt = tmp_path / "wt"
+    wt.mkdir()
+    fagt.save_state(str(st), {"id": "2.1", "issue": 1, "worktree": str(wt), "attempt": 1})
+    gh = Gh([issue(1, "2.1", ["ready", "in-progress"]), issue(2, "2.4", ["ready"])])
+    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), state_path=str(st))
+    assert rc == 0 and out.splitlines()[0].startswith("item 2.1") and "resumed" in out
+    assert not any(c[:3] == ["git", "worktree", "remove"] for c in gh.calls)
+
+
+def test_next_lists_worktree_theories(tmp_path):
+    wt = tmp_path / "wt"
+    (wt / "cat").mkdir(parents=True)
+    (wt / "cat" / "fagtCoreScript.sml").write_text("Theory fagtCore\n")
+    st = tmp_path / "st.json"
+    fagt.save_state(str(st), {"id": "2.1", "issue": 1, "worktree": str(wt), "attempt": 1})
+    gh = Gh([issue(1, "2.1", ["ready", "in-progress"])])
+    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), state_path=str(st))
+    assert "cat/fagtCoreScript.sml" in out
+
+
+def test_submit_reuses_open_pr(tmp_path, monkeypatch):
+    st = tmp_path / "st.json"
+    fagt.save_state(str(st), {"id": "2.10", "issue": 10, "worktree": str(tmp_path), "attempt": 1})
+    calls = []
+
+    def run(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return json.dumps([{"number": 501, "url": "https://x/pull/501"}])
+        if cmd[:3] == ["gh", "issue", "list"]:
+            return "[]"
+        return ""
+
+    monkeypatch.setattr(fagt, "cmd_review", lambda pr, **kw: (0, f"review of {pr}"))
+    rc, out = fagt.cmd_submit(run=run, log_path=str(tmp_path / "l"), state_path=str(st))
+    assert rc == 0 and "review of 501" in out
+    assert not any(c[:3] == ["gh", "pr", "create"] for c in calls)
+
+
+def test_next_releases_orphaned_in_progress(tmp_path):
+    # 2.1 is in-progress with no PR and is not this prover's current item: back to ready, taken now
+    st = tmp_path / "st.json"
+    fagt.save_state(str(st), {"id": "2.10", "issue": 10, "worktree": str(tmp_path / "gone"), "attempt": 1})
+
+    class G(Gh):
+        def __call__(self, cmd, cwd=None):
+            out = super().__call__(cmd, cwd)
+            if cmd[:4] == ["gh", "issue", "edit", "1"] and "--remove-label" in cmd:
+                self.issues = [issue(1, "2.1", ["ready"])]
+            if cmd[:3] == ["gh", "pr", "list"]:
+                return "[]"
+            return out
+
+    gh = G([issue(1, "2.1", ["ready", "in-progress"])])
+    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), dry=True, state_path=str(st),
+                            sleep=lambda s: None, max_wait_s=0)
+    assert ["gh", "issue", "edit", "1", "--remove-label", "in-progress"] in gh.calls
+    assert rc == 0 and out.splitlines()[0].startswith("item 2.1")
