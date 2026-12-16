@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "holbuild": {
+      "command": "nix",
+      "args": ["develop", "-c", "holbuild", "mcp", "serve"],
+      "directTools": true,
+      "lifecycle": "eager"
+    }
+  }
+}

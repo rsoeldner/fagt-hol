@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Start the prover session (mega): DeepSeek Flash only; tools = read/edit/write in the
+# repo, fagt_*, holbuild_hol_*. Inside it: /sisyphus-direct with docs/PROVER-GOAL.md.
+cd "$(dirname "$(readlink -f "$0")")/.."
+export FAGT_PROVER=1
+exec pi --model baudwell/deepseek-v4.1-flash-1214 \
+  --tools 'read,edit,write,fagt_*,holbuild_*' \
+  --skill docs/skills/fagt-prove \
+  --mcp-project-servers allow \
+  --name fagt-prover "$@"

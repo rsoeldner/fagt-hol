@@ -34,6 +34,17 @@ Issues quote the book's statements with page and line references. Proof
 outlines in the issues are our own summaries; the book's text is not
 reproduced here.
 
+## Prover
+
+On mega: `tools/prover` starts a pi session (DeepSeek V4.1 Flash via Baudwell, the
+only model) whose only tools are `read`/`edit`/`write` inside the repository,
+`fagt_next`/`fagt_submit`/`fagt_giveup`/`fagt_status` and the `holbuild mcp`
+tools (`.mcp.json`). In it, start `/sisyphus-direct` with the text of
+`docs/PROVER-GOAL.md`. Each submit opens a PR, runs an independent statement
+review in a fresh Flash session and, on PASS, auto-merges when CI is green.
+Attempts are logged to `~/fagt-logs/attempts.jsonl`
+(`python3 tools/logsummary.py`).
+
 ## License
 
 MIT (the formalisation). The book is © Springer-Verlag Berlin Heidelberg 2006.
