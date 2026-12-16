@@ -1,0 +1,100 @@
+# Encoding choices
+
+How book notions become HOL4. Fixed per chapter before its items are proved;
+changed only by Robert. The prover never changes these; it uses them.
+Allowed differences from the book are listed at the end; anything else is
+an extra hypothesis.
+
+## Chapter 2 and the Appendix A items it uses
+
+### Categories (Def 2.10 = A.1, 2.11-u1)
+
+The book: a class of objects, a *set* `Mor(A,B)` per pair of objects, and
+composition indexed by the triple `(A,B,C)`. Hom-sets need not be disjoint,
+so a morphism alone does not know its domain.
+
+We follow that literally, which is also what concrete categories need (a
+graph morphism is a pair of functions and carries no endpoints):
+
+```sml
+Datatype:
+  cat = <| obj  : 'o set ;
+           hom  : 'o -> 'o -> 'm set ;
+           id   : 'o -> 'm ;
+           comp : 'o -> 'o -> 'o -> 'm -> 'm -> 'm |>   (* comp A B C g f = g ∘ f *)
+End
+```
+
+`is_category C` states the book's conditions: `id A ∈ hom A A`; `comp`
+maps `hom B C × hom A B` into `hom A C`; associativity and the identity laws
+for morphisms in the right hom-sets. Nothing is said about `hom A B` for
+`A ∉ obj`.
+
+Notation in statements: `f ∈ C.hom A B` for `f : A → B`. Every statement
+about morphisms names their objects (`∀A B. ∀f. f ∈ C.hom A B ⇒ …`), as the
+book's diagrams do.
+
+### Mono, epi, iso (Def 2.13 = A.12, A.13-u)
+
+Predicates `mono C B C' m`, `epi C A B e`, `iso C A B f` with the objects
+as arguments, quantifying over all objects and parallel pairs of the
+category, exactly as the book.
+
+### Pushouts and pullbacks (Def 2.16 = A.17, Def 2.22 = A.22)
+
+`is_pushout C (A,B,Cc,D) (f,g) (f',g')` — the square with `f : A → B`,
+`g : A → Cc`, `f' : Cc → D`, `g' : B → D` — is the book's commuting condition
+plus the universal property with `∃!x`. A pushout is the triple; existence is
+never built in. Pullbacks dually. Name order follows the book: `f'` is
+opposite `f`, `g'` opposite `g`.
+
+### Graphs (Def 2.1, 2.4) and the category Graphs (Ex 2.12)
+
+```sml
+Datatype: graph = <| V : 'v set ; E : 'e set ; s : 'e -> 'v ; t : 'e -> 'v |>
+End
+Datatype: gmor = <| fV : 'v1 -> 'v2 ; fE : 'e1 -> 'e2 |>
+End
+```
+
+`wf_graph G`: `s` and `t` map `E` into `V`. A graph morphism `f : G1 → G2`
+(`is_gmor G1 G2 f`) maps carriers into carriers and preserves `s`, `t` on
+`E1`. HOL functions are total, so morphisms are kept **extensional**:
+`fV`, `fE` are `ARB` outside `V1`, `E1` (helper `restrict`). Then equality
+of morphisms is HOL equality, which the hom-set and uniqueness statements
+need.
+
+`Graphs : (('v,'e) graph, ('v,'e) gmor) cat` for fixed node/edge types
+`'v`, `'e`. All graphs of one statement share those types; this is the
+"universe as type variable" allowance below.
+
+### Typed graphs (Def 2.6) and labelled graphs (Def 2.8)
+
+A typed graph is a pair `(G, type)` with `is_gmor G TG type`; a typed graph
+morphism is a graph morphism with `type2 ∘ f = type1` on carriers. `TG` is a
+parameter of the category `GraphsTG TG`. Labelled graphs: a graph plus
+total label functions on `V` and `E` into fixed alphabets.
+
+### Sets (Ex 2.12-c1)
+
+`Sets : ('a set, 'a -> 'a) cat` over one element type `'a`; morphisms
+extensional on their domain as above.
+
+## Allowed differences from the book
+
+1. Size: "for all categories" becomes "for all categories whose objects and
+   morphisms have HOL types `'o`, `'m`"; "the category of all sets" becomes
+   "the sets of one HOL type".
+2. Sets are `'a set` with explicit carriers; functions are total HOL
+   functions kept extensional on their carriers.
+3. Finiteness only where the book states it.
+4. Choice through HOL's `@` / `CHOICE` where the book chooses.
+
+Nothing else. A statement that needs more (another hypothesis, a weaker
+conclusion, a different object) goes to `needs-human`.
+
+## Later chapters
+
+Added before each chapter starts: ch 4 (morphism classes `M`, adhesive and
+adhesive HLR categories, van Kampen squares), ch 8/11 and Appendix B
+(signatures, algebras, attributed graphs, AGSIG).
