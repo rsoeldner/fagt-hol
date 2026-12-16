@@ -14,7 +14,7 @@ git = "https://github.com/HOL-Theorem-Prover/HOL.git"
 rev = "07f506c1fe2ddbc1f76473a7262cfdca5d9f21e3"
 
 [build]
-members = ["cat", "graph"]
+members = ["cat", "graph", "hlr"]
 
 [mcp]
 max_workers = 2
