@@ -1,0 +1,71 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Restore holbuild cache (HOL toolchain + theories)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/holbuild
+          key: holbuild-${{ runner.os }}-${{ hashFiles('flake.lock', 'holproject.toml') }}-${{ github.sha }}
+          restore-keys: |
+            holbuild-${{ runner.os }}-${{ hashFiles('flake.lock', 'holproject.toml') }}-
+
+      - name: Dev shell
+        run: nix develop -c true
+
+      - name: Tool tests
+        run: nix develop -c pytest -q
+
+      - name: Build
+        run: |
+          set -o pipefail
+          nix develop -c holbuild --json build -j"$(nproc)" | python3 tools/stamp.py | tee build.jsonl
+
+      - name: No cheats, oracles or axioms
+        run: |
+          theories=$(find . -name '*Script.sml' -not -path './.holbuild/*' \
+            | sed 's#.*/\(.*\)Script\.sml#\1Theory#' | sort)
+          nix develop -c holbuild check $theories
+
+      - name: Style, size and time budgets
+        run: python3 tools/check_theories.py build.jsonl
+
+      - name: Theory build times
+        if: always()
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          st, rows = {}, []
+          for l in open("build.jsonl"):
+              if not l.startswith("{"): continue
+              e = json.loads(l)
+              if e.get("event") == "node_started": st[e["target"]] = e["_t"]
+              if e.get("event") == "node_finished":
+                  rows.append((e["target"], e.get("outcome"), e["_t"] - st.get(e["target"], e["_t"])))
+          print("| theory | outcome | seconds |\n|---|---|---|")
+          for t, o, s in sorted(rows, key=lambda r: -r[2]): print(f"| {t} | {o} | {s:.1f} |")
+          EOF
