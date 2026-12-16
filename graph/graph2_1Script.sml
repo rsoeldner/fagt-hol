@@ -47,3 +47,46 @@ Theorem fagt_2_2_c1:
 Proof
 rw[] >> rw[fagt_2_1_def] >> rw[] >> fs[pairTheory.PAIR_FST_SND_EQ] >> fs[] >> TRY (qexists_tac `\e. (G.s e, G.t e)`) >> fs[] >> fs[fagt_2_1_def, pairTheory.PAIR_FST_SND_EQ] >> rw[] >> fs[] >> TRY (qexists_tac `e`) >> rw[] >> metis_tac[]
 QED
+
+Datatype:
+  gmor = <| fV : 'v1 -> 'v2 ; fE : 'e1 -> 'e2 |>
+End
+
+(* aux for 2.4 *)
+Definition restrict_def:
+  restrict S f = (\x. if x IN S then f x else ARB)
+End
+
+(* Def 2.4 p22 l19 | deps: Def 2.1 | proof: book *)
+Definition fagt_2_4_def:
+  is_gmor (G1 : ('v1, 'e1) graph) (G2 : ('v2, 'e2) graph)
+          (f : ('v1, 'v2, 'e1, 'e2) gmor) <=>
+    (!v. v IN G1.V ==> f.fV v IN G2.V) /\
+    (!e. e IN G1.E ==> f.fE e IN G2.E) /\
+    (!v. v NOTIN G1.V ==> f.fV v = ARB) /\
+    (!e. e NOTIN G1.E ==> f.fE e = ARB) /\
+    (!e. e IN G1.E ==> f.fV (G1.s e) = G2.s (f.fE e)) /\
+    (!e. e IN G1.E ==> f.fV (G1.t e) = G2.t (f.fE e))
+End
+
+Definition fagt_2_4_inj_def:
+  gmor_inj (G1 : ('v1, 'e1) graph) (G2 : ('v2, 'e2) graph)
+           (f : ('v1, 'v2, 'e1, 'e2) gmor) <=>
+    is_gmor G1 G2 f /\
+    (!v1 v2. v1 IN G1.V /\ v2 IN G1.V /\ f.fV v1 = f.fV v2 ==> v1 = v2) /\
+    (!e1 e2. e1 IN G1.E /\ e2 IN G1.E /\ f.fE e1 = f.fE e2 ==> e1 = e2)
+End
+
+Definition fagt_2_4_surj_def:
+  gmor_surj (G1 : ('v1, 'e1) graph) (G2 : ('v2, 'e2) graph)
+            (f : ('v1, 'v2, 'e1, 'e2) gmor) <=>
+    is_gmor G1 G2 f /\
+    (!v2. v2 IN G2.V ==> ?v1. v1 IN G1.V /\ f.fV v1 = v2) /\
+    (!e2. e2 IN G2.E ==> ?e1. e1 IN G1.E /\ f.fE e1 = e2)
+End
+
+Definition fagt_2_4_iso_def:
+  gmor_iso (G1 : ('v1, 'e1) graph) (G2 : ('v2, 'e2) graph)
+           (f : ('v1, 'v2, 'e1, 'e2) gmor) <=>
+    gmor_inj G1 G2 f /\ gmor_surj G1 G2 f
+End
