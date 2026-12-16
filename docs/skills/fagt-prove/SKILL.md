@@ -27,12 +27,16 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
      well-formedness lemmas the issue's "Done when" needs. Name per STYLE.
    - Theorem / lemma / fact / claim: the statement as a `Theorem` with the
      proof body `cheat` first, then replace it.
-4. Prove it: `hol_open_session` on the script, `hol_goal` for the theorem,
+4. Prove it: build first (step 5: a session starts from the theory's
+   build checkpoint), then `hol_open_session` on the script's absolute path
+   in the worktree, `hol_goal` for the theorem,
    then `hol_apply_tactic` step by step along the outline (mark steps
    `(* n *)`). `hol_applicable` and `hol_search` find lemmas. When the
    state is closed, `hol_write_proof` writes the verified proof.
-5. `hol_build` the theory, `hol_wait` for the verdict. It must be
-   `proved`, with no `cheat` left anywhere.
+5. `hol_build` with `directory` = the worktree (without it the build runs in
+   the main checkout and cannot see your files), then `hol_wait`. The reply's
+   `tail` holds the build's own error. It must be `proved`, and
+   `mode: "check"` must say `clean`: no `cheat` left anywhere.
 6. `fagt_submit`. It checks, commits, opens the PR and logs the attempt.
    Then go to 1.
 

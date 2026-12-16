@@ -1,0 +1,152 @@
+diff --git a/Makefile b/Makefile
+index e569a3f3..f6a4b391 100644
+--- a/Makefile
++++ b/Makefile
+@@ -76,6 +76,9 @@ endif
+ 		install -d "$(DESTDIR)$(DATADIR)/$$(dirname "$$file")"; \
+ 		install -m 644 "$$file" "$(DESTDIR)$(DATADIR)/$$file" || exit; \
+ 	done
++	install -m 644 sml/mcp_json.sml "$(DESTDIR)$(DATADIR)/sml/mcp_json.sml"
++	install -d "$(DESTDIR)$(DATADIR)/sml/mcp_worker"
++	install -m 644 sml/mcp_worker/*.sml "$(DESTDIR)$(DATADIR)/sml/mcp_worker/"
+ 	install -d "$(DESTDIR)$(BASHCOMPDIR)" "$(DESTDIR)$(ZSHCOMPDIR)" "$(DESTDIR)$(FISHCOMPDIR)"
+ 	install -m 644 completions/holbuild.bash "$(DESTDIR)$(BASHCOMPDIR)/holbuild"
+ 	install -m 644 completions/_holbuild "$(DESTDIR)$(ZSHCOMPDIR)/_holbuild"
+diff --git a/sml/mcp_jobs.sml b/sml/mcp_jobs.sml
+index 59866c95..12b9416d 100644
+--- a/sml/mcp_jobs.sml
++++ b/sml/mcp_jobs.sml
+@@ -63,9 +63,21 @@ fun state_name NONE = "running"
+   | state_name (SOME (Process.OverBudget {budget, ...})) =
+       if budget = "memory" then "out_of_memory" else "timeout"
+ 
++(* The last lines of a job's log: the build's own diagnostic, for a client
++   that cannot read the registry. *)
++fun log_tail log =
++  let
++    val input = TextIO.openIn log
++    val text = TextIO.inputAll input before TextIO.closeIn input
++    val lines = String.fields (fn c => c = #"\n") text
++    val n = length lines
++  in String.concatWith "\n" (List.drop (lines, Int.max (0, n - 40))) end
++  handle _ => ""
++
+ fun describe (state as {id, log, outcome, started, ...} : state) =
+   [("job", JSON.STRING id), ("state", JSON.STRING (state_name (!outcome))),
+    ("log", JSON.STRING log),
++   ("tail", JSON.STRING (case !outcome of NONE => "" | SOME _ => log_tail log)),
+    ("wall_ms", JSON.INT (IntInf.fromInt (case !outcome of
+                                             SOME (Process.Ok {wall_ms, ...}) => wall_ms
+                                           | SOME (Process.Lost {wall_ms, ...}) => wall_ms
+diff --git a/sml/mcp_supervisor.sml b/sml/mcp_supervisor.sml
+index aede6839..9a42cfb1 100644
+--- a/sml/mcp_supervisor.sml
++++ b/sml/mcp_supervisor.sml
+@@ -82,6 +82,33 @@ fun script_opens text =
+     names (words (strip (String.explode text)) []) []
+   end
+ 
++(* What a `Theory X` header brings into scope without open lines: HOL's
++   standard libraries, each `Ancestors` theory and each `Libs` library. *)
++fun header_opens text =
++  let
++    val lines = String.fields (fn c => c = #"\n") text
++    fun tokens line = String.tokens (fn c => Char.isSpace c orelse c = #"[" orelse c = #"]") line
++    val words = List.concat (List.map tokens lines)
++    val has_header = List.exists (fn line => case String.tokens Char.isSpace line of
++                                                ["Theory", _] => true | _ => false) lines
++    val stops = ["Theory", "Ancestors", "Libs", "Definition", "Theorem", "Triviality", "Datatype",
++                 "Inductive", "CoInductive", "Type", "Overload", "val", "fun", "open", "(*"]
++    fun is_name w = w <> "" andalso Char.isAlpha (String.sub (w, 0)) andalso
++                    List.all (fn c => Char.isAlphaNum c orelse c = #"_" orelse c = #"'") (String.explode w)
++    fun after key [] = []
++      | after key (w :: rest) =
++          if w = key then
++            let fun take [] = []
++                  | take (x :: more) = if List.exists (fn k => k = x) stops orelse String.isSuffix ":" x
++                                       then [] else if is_name x then x :: take more else take more
++            in take rest end
++          else after key rest
++  in
++    if not has_header then []
++    else ["HolKernel", "Parse", "boolLib", "bossLib"] @
++         List.map (fn a => a ^ "Theory") (after "Ancestors" words) @ after "Libs" words
++  end
++
+ (* The theory a script defines: its own new_theory line, which is what
+    holbuild builds it under; the file name is only a fallback. *)
+ fun script_theory text path =
+@@ -100,13 +127,22 @@ fun script_theory text path =
+           if String.isPrefix "new_theory" (implode (List.take (chars, Int.min (10, length chars))))
+           then quoted rest
+           else after_word rest
+-    val base = OS.Path.base path
+-    val from_name = if String.isSuffix ".sml" base
+-                    then String.substring (base, 0, size base - 4) else base
++    val base = OS.Path.base (OS.Path.file path)
++    val from_name = if String.isSuffix "Script" base
++                    then String.substring (base, 0, size base - 6) else base
++    (* the header form: a line `Theory NAME` before the first declaration *)
++    fun header [] = NONE
++      | header (line :: rest) =
++          (case String.tokens Char.isSpace line of
++               ["Theory", name] => SOME name
++             | _ => header rest)
+   in
+-    case after_word (String.explode text) of
++    case header (String.fields (fn c => c = #"\n") text) of
+         SOME name => name ^ "Theory"
+-      | NONE => from_name ^ "Theory"
++      | NONE =>
++          case after_word (String.explode text) of
++              SOME name => name ^ "Theory"
++            | NONE => from_name ^ "Theory"
+   end
+ 
+ (* --- the sessions ------------------------------------------------------- *)
+@@ -263,16 +299,18 @@ fun open_session args =
+           else
+             let
+               val text = read_text path
+-              val theory = case string_arg args "theory" of SOME t => t | NONE => script_theory text path
+-              val opens = script_opens text
++              val theory = case string_arg args "theory" of
++                               SOME t => if String.isSuffix "Theory" t then t else t ^ "Theory"
++                             | NONE => script_theory text path
++              val opens = header_opens text @ script_opens text
+               val project = project_of path
+               (* holbuild names a theory with its Theory suffix, and the
+                  worker starts from that theory's checkpoint *)
+               val from = if String.isSuffix "Theory" theory then theory else theory ^ "Theory"
+-              val env = [("HOLMCP_SML_DIR", HolbuildRuntimePaths.compile_source_root ^ "/sml"),
++              val env = [("HOLMCP_SML_DIR", HolbuildRuntimePaths.runtime_root () ^ "/sml"),
+                          ("HOLMCP_RUNTIME", "holbuild " ^ HolbuildVersion.version)]
+               val command = [binary (), "run", "--from", from,
+-                             HolbuildRuntimePaths.compile_source_root ^ "/sml/mcp_worker/bootstrap.sml"]
++                             HolbuildRuntimePaths.runtime_root () ^ "/sml/mcp_worker/bootstrap.sml"]
+               (* the worker's own output goes to stderr: standard output is
+                  the protocol's *)
+               val child = Process.launch {command = command, session = "", requests = true,
+@@ -498,7 +536,11 @@ fun write_proof_tool args =
+    build verdict may be reported as a proof. *)
+ fun build_tool args =
+   let
+-    val directory = OS.FileSys.getDir ()
++    val directory = case string_arg args "directory" of
++                        SOME d => project_of (OS.Path.concat (if OS.Path.isAbsolute d then d
++                                                              else OS.Path.concat (OS.FileSys.getDir (), d),
++                                                              "holproject.toml"))
++                      | NONE => OS.FileSys.getDir ()
+     val targets = strings_arg args "targets"
+     val mode = case string_arg args "mode" of SOME m => m | NONE => "build"
+     val wait = case Json.find "wait" [args] of SOME (JSON.BOOL b) => b | _ => false
+@@ -630,7 +672,8 @@ val tools =
+    tool "hol_build" "Start a holbuild build (or check) as an owned job." 
+      (JSON.OBJECT [("targets", JSON.OBJECT [("type", JSON.STRING "array")]),
+                    ("mode", property "string" "build or check"),
+-                   ("wait", property "boolean" "wait for the verdict")]) [],
++                   ("wait", property "boolean" "wait for the verdict"),
++                   ("directory", property "string" "project directory to build in (a worktree); the server's own when absent")]) [],
+    tool "hol_wait" "Wait for a build job's verdict: proved, failed, timeout, out_of_memory." 
+      (JSON.OBJECT [("job_id", property "string" "job")]) ["job_id"],
+    tool "hol_sync" "Whether the script changed since the session last read or wrote it, and accept it as it is now: a later hol_write_proof writes into this version. The loaded definitions stay those of the session's start; open a new session after changing a definition."

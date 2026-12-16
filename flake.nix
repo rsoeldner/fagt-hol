@@ -26,6 +26,11 @@
         # The Makefile's install target installs bin, share/holbuild runtime
         # sources and completions under PREFIX.
         installTargets = [ "install" ];
+        # Fixes to the pinned fork's MCP server, ours until they are upstream:
+        # worker files installed and found after the build; theory names from
+        # `Theory X` headers and *Script.sml files; hol_build in a worktree
+        # (`directory`); the build log's tail in the job reply.
+        patches = [ ./tools/holbuild-mcp.patch ];
         doCheck = false;
       };
 
