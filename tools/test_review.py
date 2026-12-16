@@ -102,3 +102,12 @@ def test_fail_keeps_pr_open_for_a_force_push(tmp_path):
     assert not any(c[:3] == ["gh", "pr", "close"] for c in calls)
     assert any(c[:3] == ["gh", "pr", "comment"] for c in calls)
     assert not any(c[:3] == ["gh", "pr", "merge"] for c in calls)
+
+
+def test_reviewer_gets_skill_body_not_just_its_name():
+    # --no-tools: the reviewer cannot read a --skill file, so the body goes in the system prompt
+    import review
+    argv = review.pi_argv("p")
+    assert "--skill" not in argv
+    body = argv[argv.index("--append-system-prompt") + 1]
+    assert "PASS" in body and "name: fagt-review" not in body

@@ -10,7 +10,7 @@ import os
 import re
 import subprocess
 
-NO_VERDICT_TRIES = 3
+NO_VERDICT_TRIES = 5
 MODEL = os.environ.get("FAGT_MODEL", "baudwell/deepseek-v4.1-flash-1214")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -46,13 +46,18 @@ def statements_from_diff(diff):
     return "\n".join(out)
 
 
+def pi_argv(prompt):
+    # --no-tools: a --skill would be a name the reviewer cannot open, so pass its body
+    body = open(os.path.join(REPO, "docs", "skills", "fagt-review", "SKILL.md")).read()
+    body = body.split("---", 2)[2].strip() if body.startswith("---") else body
+    return ["pi", "-p", "--mode", "json", "--no-session", "--model", MODEL, "--no-tools",
+            "--no-extensions", "--no-context-files", "--append-system-prompt", body, prompt]
+
+
 def run_pi(prompt):
     """One-shot review session; returns (text, usage)."""
     p = subprocess.run(
-        ["pi", "-p", "--mode", "json", "--no-session", "--model", MODEL, "--no-tools",
-         "--no-extensions", "--no-context-files",
-         "--skill", os.path.join(REPO, "docs", "skills", "fagt-review"), prompt],
-        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
+        pi_argv(prompt), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
     text, u = "", {"turns": 0, "tokens_in": 0, "tokens_out": 0, "tokens_cache": 0, "retries_429": 0}
     for l in p.stdout.splitlines():
         try:
