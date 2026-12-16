@@ -67,6 +67,27 @@ export default function (pi: ExtensionAPI) {
 	tool("fagt_status", "Counts of items per state.", () => ["status"]);
 
 	if (!PROVER) return;
+
+	// Only DeepSeek: switch back on any model change, and refuse any request to
+	// another model (auditors, routers, side questions included).
+	const ONLY_PROVIDER = "baudwell";
+	const ONLY_MODEL = "deepseek-v4.1-flash-1214";
+	const isOnly = (m: { provider?: string; id?: string } | undefined) =>
+		m?.provider === ONLY_PROVIDER && m?.id === ONLY_MODEL;
+	const pin = async (ctx: any) => {
+		if (isOnly(ctx.model)) return;
+		const m = ctx.modelRegistry.find(ONLY_PROVIDER, ONLY_MODEL);
+		if (m) await pi.setModel(m);
+	};
+	pi.on("session_start", async (_e, ctx) => pin(ctx));
+	pi.on("model_select", async (_e, ctx) => pin(ctx));
+	pi.on("before_provider_request", (event: any, ctx: any) => {
+		const model = event.payload?.model;
+		if ((model && model !== ONLY_MODEL) || !isOnly(ctx.model)) {
+			throw new Error(`fagt prover: only ${ONLY_PROVIDER}/${ONLY_MODEL} may be called (got ${ctx.model?.provider}/${model ?? ctx.model?.id})`);
+		}
+	});
+
 	pi.on("tool_call", async (event) => {
 		const name = event.toolName;
 		if (name.startsWith("fagt_") || name.startsWith("holbuild_hol_")) return;

@@ -1,0 +1,6 @@
+{
+  "disabled": true,
+  "provider": "baudwell",
+  "model": "deepseek-v4.1-flash-1214",
+  "oracle": { "enabled": false, "provider": "baudwell", "model": "deepseek-v4.1-flash-1214" }
+}
