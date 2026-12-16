@@ -281,6 +281,9 @@ def cmd_review(pr, run=run, log_path=LOG, state=None):
 
 def cmd_giveup(reason, run=run, log=LOG, state_path=STATE):
     st = load_state(state_path)
+    pr = _open_pr(run, st["id"])
+    if pr:
+        run(["gh", "pr", "close", str(pr["number"]), "--comment", f"given up: {reason}"])
     run(["gh", "issue", "edit", str(st["issue"]), "--add-label", "needs-human",
          "--remove-label", "in-progress"])
     __import__("fagt").log(log, {"event": "giveup", "id": st["id"], "issue": st["issue"], "reason": reason,

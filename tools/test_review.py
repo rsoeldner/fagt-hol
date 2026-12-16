@@ -36,7 +36,7 @@ def test_new_statements_from_diff():
     assert "simp[]" not in s
 
 
-def test_review_fail_closes_pr_and_logs(tmp_path):
+def test_review_fail_logs(tmp_path):
     import json as j
     calls = []
 
@@ -53,7 +53,52 @@ def test_review_fail_closes_pr_and_logs(tmp_path):
     rc, out = review.review("5", run=run, log_path=str(tmp_path / "l"),
                             pi=lambda p: ("FAIL: extra hypothesis", {"turns": 1, "retries_429": 2}))
     assert rc == 1 and "extra hypothesis" in out
-    assert ["gh", "pr", "close", "5", "--comment", "statement review: FAIL: extra hypothesis"] in calls
     assert not any(c[:3] == ["gh", "pr", "merge"] for c in calls)
     rec = j.loads(open(tmp_path / "l").read())
     assert rec["event"] == "review" and rec["verdict"] == "FAIL" and rec["retries_429"] == 2
+
+
+def _fake_run(calls):
+    import json as j
+
+    def run(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[:3] == ["gh", "pr", "view"]:
+            return j.dumps({"number": 5, "body": "Closes #3\n", "headRefName": "item/2.4"})
+        if cmd[:3] == ["gh", "issue", "view"]:
+            return j.dumps({"body": "stmt\nfagt-id: 2.4\n"})
+        if cmd[:3] == ["gh", "pr", "diff"]:
+            return "+Theorem fagt_2_4:\n+  T\n+Proof\n"
+        return ""
+    return run
+
+
+def test_verdict_tolerates_markdown():
+    assert review.verdict("ok\n**PASS**")[0] == "PASS"
+    assert review.verdict("ok\n`FAIL: wrong class`") == ("FAIL", "wrong class")
+
+
+def test_no_verdict_retries_then_keeps_pr_open(tmp_path):
+    calls, answers = [], iter(["", "thinking only", "still none"])
+    rc, out = review.review("5", run=_fake_run(calls), log_path=str(tmp_path / "l"),
+                            pi=lambda p: (next(answers), {"turns": 1}))
+    assert rc == 1 and "no verdict" in out
+    assert not any(c[:3] == ["gh", "pr", "close"] for c in calls)
+    assert not any("--remove-label" in c and "in-progress" in c for c in calls)
+
+
+def test_no_verdict_then_pass_merges(tmp_path):
+    calls, answers = [], iter(["", "fine\nPASS"])
+    rc, _ = review.review("5", run=_fake_run(calls), log_path=str(tmp_path / "l"),
+                          pi=lambda p: (next(answers), {"turns": 1}))
+    assert rc == 0 and any(c[:3] == ["gh", "pr", "merge"] for c in calls)
+
+
+def test_fail_keeps_pr_open_for_a_force_push(tmp_path):
+    calls = []
+    rc, out = review.review("5", run=_fake_run(calls), log_path=str(tmp_path / "l"),
+                            pi=lambda p: ("FAIL: extra hypothesis", {"turns": 1}))
+    assert rc == 1 and "extra hypothesis" in out
+    assert not any(c[:3] == ["gh", "pr", "close"] for c in calls)
+    assert any(c[:3] == ["gh", "pr", "comment"] for c in calls)
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in calls)

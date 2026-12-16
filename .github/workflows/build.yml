@@ -58,8 +58,11 @@ jobs:
         if: always()
         run: |
           python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          import json
+          import json, os
           st, rows = {}, []
+          # no build.jsonl when an earlier step failed: say so, do not fail again
+          if not os.path.exists("build.jsonl"):
+              print("no build log: an earlier step failed"); raise SystemExit(0)
           for l in open("build.jsonl"):
               if not l.startswith("{"): continue
               e = json.loads(l)

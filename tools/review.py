@@ -1,21 +1,24 @@
 """Independent statement review of one PR by a fresh Flash session.
 
 Runs while the prover waits inside `fagt submit` (one Baudwell stream: never
-two requests at once). PASS -> auto-merge once CI is green. FAIL -> PR closed,
-issue back to ready with label review-failed.
+two requests at once). PASS -> auto-merge once CI is green. FAIL -> a comment
+on the PR, which stays open: the fix is force-pushed to the same branch. No
+verdict (an empty answer) is asked again, and never counts against the item.
 """
 import json
 import os
 import re
 import subprocess
 
+NO_VERDICT_TRIES = 3
 MODEL = os.environ.get("FAGT_MODEL", "baudwell/deepseek-v4.1-flash-1214")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def verdict(text):
     lines = [l.strip() for l in str(text).strip().splitlines() if l.strip()]
-    last = lines[-1] if lines else ""
+    # the model may wrap the line in markdown: **PASS**, `FAIL: x`
+    last = (lines[-1] if lines else "").strip("*`_ ")
     if last == "PASS":
         return "PASS", ""
     m = re.match(r"^FAIL:\s*(.*)$", last)
@@ -81,16 +84,24 @@ def review(pr, run, log_path, state=None, pi=run_pi):
     prompt = ("Review this pull request's statements against its book item.\n\n"
               f"=== issue #{n} ===\n{issue}\n\n=== HOL statements added ===\n"
               f"{statements_from_diff(diff)}\n\n=== docs/ENCODING.md ===\n{enc}\n")
-    text, u = pi(prompt)
-    v, why = verdict(text)
     item = re.search(r"^fagt-id: (\S+)$", issue, re.M).group(1)
-    fagt.log(log_path, {"event": "review", "id": item, "issue": n, "pr": int(pr), "verdict": v,
-                        "reason": why, "model": MODEL, **u})
+    # Flash sometimes ends with thinking only and no text: that is no verdict, ask again
+    for attempt in range(1, NO_VERDICT_TRIES + 1):
+        text, u = pi(prompt)
+        v, why = verdict(text)
+        fagt.log(log_path, {"event": "review", "id": item, "issue": n, "pr": int(pr), "verdict": v,
+                            "reason": why, "model": MODEL, "try": attempt, **u})
+        if v == "PASS" or not why.startswith("no verdict"):
+            break
     if v == "PASS":
         run(["gh", "pr", "merge", pr, "--auto", "--squash", "--delete-branch"])
         # in-progress stays until the merge closes the issue (fagt next waits for it)
         return 0, f"review PASS: PR #{pr} merges when CI is green. Take the next item."
-    run(["gh", "pr", "close", pr, "--comment", f"statement review: FAIL: {why}"])
-    run(["gh", "issue", "edit", str(n), "--remove-label", "in-progress", "--add-label", "review-failed"])
+    if why.startswith("no verdict"):
+        # the reviewer failed, not the statement: PR and item stay as they are
+        return 1, (f"review gave no verdict after {NO_VERDICT_TRIES} tries (a reviewer problem, not "
+                   f"your statement). PR #{pr} stays open; call fagt_submit again, or fagt_giveup.")
+    # The PR stays open: the fix is a force push to the same branch (fagt_submit again)
+    run(["gh", "pr", "comment", pr, "--body", f"statement review: FAIL: {why}"])
     return 1, (f"review FAIL: {why}\nThe statement must match the book (docs/ENCODING.md allowed "
-               f"differences only). Fix it in the worktree and fagt_submit again, or fagt_giveup.")
+               f"differences only). Fix it in the worktree and fagt_submit again (same PR), or fagt_giveup.")

@@ -168,7 +168,7 @@ def test_next_resumes_own_unsubmitted_item(tmp_path):
     wt.mkdir()
     fagt.save_state(str(st), {"id": "2.1", "issue": 1, "worktree": str(wt), "attempt": 1})
     gh = Gh([issue(1, "2.1", ["ready", "in-progress"]), issue(2, "2.4", ["ready"])])
-    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), state_path=str(st))
+    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), state_path=str(st), dry=True)
     assert rc == 0 and out.splitlines()[0].startswith("item 2.1") and "resumed" in out
     assert not any(c[:3] == ["git", "worktree", "remove"] for c in gh.calls)
 
@@ -180,7 +180,7 @@ def test_next_lists_worktree_theories(tmp_path):
     st = tmp_path / "st.json"
     fagt.save_state(str(st), {"id": "2.1", "issue": 1, "worktree": str(wt), "attempt": 1})
     gh = Gh([issue(1, "2.1", ["ready", "in-progress"])])
-    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), state_path=str(st))
+    rc, out = fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), state_path=str(st), dry=True)
     assert "cat/fagtCoreScript.sml" in out
 
 
@@ -222,3 +222,18 @@ def test_next_releases_orphaned_in_progress(tmp_path):
                             sleep=lambda s: None, max_wait_s=0)
     assert ["gh", "issue", "edit", "1", "--remove-label", "in-progress"] in gh.calls
     assert rc == 0 and out.splitlines()[0].startswith("item 2.1")
+
+
+def test_giveup_closes_the_items_open_pr(tmp_path, monkeypatch):
+    monkeypatch.setattr(fagt, "mail", lambda subj, body: None)
+    calls = []
+
+    def run(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return json.dumps([{"number": 502, "url": "https://x/pull/502"}])
+        return ""
+
+    fagt.save_state(str(tmp_path / "st.json"), {"id": "2.10", "issue": 10, "worktree": str(tmp_path)})
+    fagt.cmd_giveup("reviewer broken", run=run, log=str(tmp_path / "l"), state_path=str(tmp_path / "st.json"))
+    assert any(c[:4] == ["gh", "pr", "close", "502"] for c in calls)
