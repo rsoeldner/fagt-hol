@@ -1,0 +1,96 @@
+"""Independent statement review of one PR by a fresh Flash session.
+
+Runs while the prover waits inside `fagt submit` (one Baudwell stream: never
+two requests at once). PASS -> auto-merge once CI is green. FAIL -> PR closed,
+issue back to ready with label review-failed.
+"""
+import json
+import os
+import re
+import subprocess
+
+MODEL = os.environ.get("FAGT_MODEL", "baudwell/deepseek-v4.1-flash-1214")
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def verdict(text):
+    lines = [l.strip() for l in str(text).strip().splitlines() if l.strip()]
+    last = lines[-1] if lines else ""
+    if last == "PASS":
+        return "PASS", ""
+    m = re.match(r"^FAIL:\s*(.*)$", last)
+    if m:
+        return "FAIL", m.group(1)
+    return "FAIL", "no verdict line from reviewer"
+
+
+def statements_from_diff(diff):
+    """Added Theorem/Definition/Datatype headers and statements, without proofs."""
+    out, keep = [], False
+    for l in diff.splitlines():
+        if not l.startswith("+") or l.startswith("+++"):
+            continue
+        s = l[1:]
+        if re.match(r"^(Theorem|Definition|Datatype|Inductive|\(\* (Def|Thm|Lem|Fact|Constr|Assum|Claim) )", s):
+            keep = True
+        if re.match(r"^(Proof|Termination)\b", s):
+            keep = False
+            continue
+        if keep:
+            out.append(s)
+        if re.match(r"^(End|QED)\b", s):
+            keep = False
+    return "\n".join(out)
+
+
+def run_pi(prompt):
+    """One-shot review session; returns (text, usage)."""
+    p = subprocess.run(
+        ["pi", "-p", "--mode", "json", "--no-session", "--model", MODEL, "--no-tools",
+         "--no-extensions", "--no-context-files",
+         "--skill", os.path.join(REPO, "docs", "skills", "fagt-review"), prompt],
+        capture_output=True, text=True, timeout=1800)
+    text, u = "", {"turns": 0, "tokens_in": 0, "tokens_out": 0, "tokens_cache": 0, "retries_429": 0}
+    for l in p.stdout.splitlines():
+        try:
+            d = json.loads(l)
+        except ValueError:
+            continue
+        if d.get("type") != "turn_end":
+            continue
+        m = d.get("message") or {}
+        if m.get("stopReason") == "error" and "429" in str(m.get("errorMessage")):
+            u["retries_429"] += 1
+            continue
+        us = m.get("usage") or {}
+        u["turns"] += 1
+        u["tokens_in"] += us.get("input", 0)
+        u["tokens_out"] += us.get("output", 0)
+        u["tokens_cache"] += us.get("cacheRead", 0)
+        text = "".join(c.get("text", "") for c in m.get("content") or [] if c.get("type") == "text") or text
+    return text, u
+
+
+def review(pr, run, log_path, state=None, pi=run_pi):
+    import fagt
+    info = json.loads(run(["gh", "pr", "view", pr, "--json", "number,body,headRefName"]))
+    n = int(re.search(r"Closes #(\d+)", info["body"]).group(1))
+    issue = json.loads(run(["gh", "issue", "view", str(n), "--json", "body"]))["body"]
+    diff = run(["gh", "pr", "diff", pr])
+    enc = open(os.path.join(REPO, "docs", "ENCODING.md")).read()
+    prompt = ("Review this pull request's statements against its book item.\n\n"
+              f"=== issue #{n} ===\n{issue}\n\n=== HOL statements added ===\n"
+              f"{statements_from_diff(diff)}\n\n=== docs/ENCODING.md ===\n{enc}\n")
+    text, u = pi(prompt)
+    v, why = verdict(text)
+    item = re.search(r"^fagt-id: (\S+)$", issue, re.M).group(1)
+    fagt.log(log_path, {"event": "review", "id": item, "issue": n, "pr": int(pr), "verdict": v,
+                        "reason": why, "model": MODEL, **u})
+    if v == "PASS":
+        run(["gh", "pr", "merge", pr, "--auto", "--squash", "--delete-branch"])
+        run(["gh", "issue", "edit", str(n), "--remove-label", "in-progress"])
+        return 0, f"review PASS: PR #{pr} merges when CI is green. Take the next item."
+    run(["gh", "pr", "close", pr, "--comment", f"statement review: FAIL: {why}"])
+    run(["gh", "issue", "edit", str(n), "--remove-label", "in-progress", "--add-label", "review-failed"])
+    return 1, (f"review FAIL: {why}\nThe statement must match the book (docs/ENCODING.md allowed "
+               f"differences only). Fix it in the worktree and fagt_submit again, or fagt_giveup.")

@@ -1,0 +1,242 @@
+"""fagt: the prover's only way to touch git and GitHub.
+
+    fagt next | submit | giveup <reason> | status | refresh | review <pr>
+
+Exit codes: 0 ok, 2 nothing to do, 1 error. Every attempt is logged to
+$FAGT_LOG (default ~/fagt-logs/attempts.jsonl): start, submit, review, giveup,
+with turns and tokens read from the pi session file ($PI_SESSION_FILE).
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from items import PRIVATE, dep_graph, load_items, topo_order  # noqa: E402
+from issues import theorem_name  # noqa: E402
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORKTREES = os.environ.get("FAGT_WORKTREES", REPO + ".worktrees")
+LOG = os.environ.get("FAGT_LOG", os.path.expanduser("~/fagt-logs/attempts.jsonl"))
+STATE = os.environ.get("FAGT_STATE", os.path.expanduser("~/fagt-logs/current.json"))
+MAIL_TO = os.environ.get("FAGT_MAIL_TO", "rsoeldner")
+MAIL_FROM = os.environ.get("FAGT_MAIL_FROM", "fagt-prover")
+MARK = re.compile(r"^fagt-id: (\S+)$", re.M)
+
+
+def run(cmd, cwd=None):
+    p = subprocess.run(cmd, cwd=cwd or REPO, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise RuntimeError(f"{' '.join(cmd[:4])}: {(p.stderr or p.stdout).strip()[-2000:]}")
+    return p.stdout
+
+
+def log(path, rec):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **rec}
+    with open(path, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+
+
+def save_state(path, st):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(st, f)
+
+
+def load_state(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def mail(subject, body):
+    subprocess.run(["agent-mail", "send", "--from", MAIL_FROM, "--to", MAIL_TO, "--subject", subject, "-"],
+                   input=body, text=True, capture_output=True)
+
+
+# --- pi session usage ------------------------------------------------------
+
+def _assistant_msgs(path):
+    out = []
+    if not path or not os.path.exists(path):
+        return out
+    for l in open(path):
+        try:
+            d = json.loads(l)
+        except ValueError:
+            continue
+        m = d.get("message") or {}
+        if d.get("type") == "message" and m.get("role") == "assistant":
+            out.append(m)
+    return out
+
+
+def session_entries(path):
+    """Number of assistant messages so far (the start marker of an attempt)."""
+    return len(_assistant_msgs(path))
+
+
+def usage_since(path, start):
+    msgs = _assistant_msgs(path)[start:]
+    u = {"turns": len(msgs), "tokens_in": 0, "tokens_out": 0, "tokens_cache": 0, "model": None}
+    for m in msgs:
+        us = m.get("usage") or {}
+        u["tokens_in"] += us.get("input", 0)
+        u["tokens_out"] += us.get("output", 0)
+        u["tokens_cache"] += us.get("cacheRead", 0)
+        if m.get("model"):
+            u["model"] = f"{m.get('provider')}/{m['model']}"
+    return u
+
+
+# --- GitHub state ------------------------------------------------------------
+
+def gh_items(run, state="open"):
+    out = run(["gh", "issue", "list", "--state", state, "--limit", "3000",
+               "--json", "number,body,labels,title,state"])
+    res = {}
+    for i in json.loads(out or "[]"):
+        m = MARK.search(i.get("body") or "")
+        if m:
+            res[m.group(1)] = {"number": i["number"], "title": i["title"], "state": i.get("state"),
+                               "labels": {l["name"] for l in i["labels"]}, "body": i["body"]}
+    return res
+
+
+def default_order():
+    g, _ = dep_graph(load_items())
+    return topo_order(g)
+
+
+def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE):
+    order = order or default_order()
+    items = gh_items(run)
+    pick = next((k for k in order if k in items and "ready" in items[k]["labels"]
+                 and not items[k]["labels"] & {"in-progress", "needs-human"}), None)
+    if pick is None:
+        return 2, "nothing ready: no open issue is labelled ready"
+    it = items[pick]
+    wt = os.path.join(WORKTREES, pick)
+    attempt = 1
+    if os.path.exists(log):
+        attempt += sum(1 for l in open(log) if f'"id": "{pick}"' in l and '"event": "start"' in l)
+    if not dry:
+        run(["gh", "issue", "edit", str(it["number"]), "--add-label", "in-progress"])
+        run(["git", "fetch", "-q", "origin", "main"])
+        if os.path.exists(wt):
+            run(["git", "worktree", "remove", "--force", wt])
+        run(["git", "worktree", "add", "-B", f"item/{pick}", wt, "origin/main"])
+    sess = os.environ.get("PI_SESSION_FILE")
+    st = {"id": pick, "issue": it["number"], "worktree": wt, "attempt": attempt,
+          "session_file": sess, "start_entries": session_entries(sess), "t0": time.time()}
+    save_state(state_path, st)
+    __import__("fagt").log(log, {"event": "start", "id": pick, "issue": it["number"], "attempt": attempt,
+                                "session_file": sess})
+    priv = load_items().get(pick, {}) if not dry else {}
+    out = [f"item {pick} (issue #{it['number']}, attempt {attempt})",
+           f"worktree: {wt}",
+           f"theorem/definition name: {theorem_name(pick)}", "",
+           "=== issue ===", it["body"]]
+    if priv.get("proof_latex"):
+        out += ["=== the book's proof (private; never copy into files) ===", priv["proof_latex"]]
+    return 0, "\n".join(out)
+
+
+def _hol_targets(wt):
+    out = []
+    for root, _, files in os.walk(wt):
+        if ".holbuild" in root or ".git" in root:
+            continue
+        out += [f[:-len("Script.sml")] + "Theory" for f in files if f.endswith("Script.sml")]
+    return sorted(out)
+
+
+def cmd_submit(run=run, log_path=LOG, state_path=STATE):
+    st = load_state(state_path)
+    wt, pick, n = st["worktree"], st["id"], st["issue"]
+    nix = ["nix", "develop", REPO, "-c"]
+    try:
+        run(nix + ["holbuild", "build"], cwd=wt)
+        run(nix + ["holbuild", "check"] + _hol_targets(wt), cwd=wt)
+        run(["python3", os.path.join(REPO, "tools", "check_theories.py")], cwd=wt)
+    except RuntimeError as e:
+        log(log_path, {"event": "submit-failed", "id": pick, "issue": n,
+                       **usage_since(st.get("session_file"), st.get("start_entries", 0)),
+                       "error": str(e)[-500:]})
+        return 1, f"not submitted, fix and retry:\n{e}"
+    title = gh_items(run).get(pick, {}).get("title", pick)
+    run(["git", "add", "-A"], cwd=wt)
+    run(["git", "commit", "-q", "-m", f"feat({pick}): {title}", "-m", f"Closes #{n}"], cwd=wt)
+    run(["git", "push", "-q", "-f", "origin", f"item/{pick}"], cwd=wt)
+    url = run(["gh", "pr", "create", "--head", f"item/{pick}", "--title", f"{title}",
+               "--body", f"Closes #{n}\n\nAttempt {st.get('attempt', 1)} by the prover session."]).strip()
+    pr = url.rsplit("/", 1)[-1]
+    u = usage_since(st.get("session_file"), st.get("start_entries", 0))
+    wall = round(time.time() - st.get("t0", time.time()))
+    run(["gh", "issue", "comment", str(n), "--body",
+         f"attempt {st.get('attempt', 1)}: PR #{pr}, {u['turns']} turns, "
+         f"{u['tokens_in']}/{u['tokens_out']} tokens in/out, {wall} s, {u['model']}"])
+    log(log_path, {"event": "submit", "id": pick, "issue": n, "pr": int(pr), "wall_s": wall, **u})
+    rc, out = cmd_review(pr, run=run, log_path=log_path, state=st)
+    return rc, f"PR {url}\n{out}"
+
+
+def cmd_review(pr, run=run, log_path=LOG, state=None):
+    import review
+    return review.review(str(pr), run=run, log_path=log_path, state=state)
+
+
+def cmd_giveup(reason, run=run, log=LOG, state_path=STATE):
+    st = load_state(state_path)
+    run(["gh", "issue", "edit", str(st["issue"]), "--add-label", "needs-human",
+         "--remove-label", "in-progress"])
+    __import__("fagt").log(log, {"event": "giveup", "id": st["id"], "issue": st["issue"], "reason": reason,
+                                **usage_since(st.get("session_file"), st.get("start_entries", 0))})
+    mail(f"fagt {st['id']} needs human",
+         f"Item {st['id']} (https://github.com/rsoeldner/fagt-hol/issues/{st['issue']})\n"
+         f"Reason: {reason}\nWorktree: {st['worktree']}\n")
+    return 0, f"{st['id']} marked needs-human; Robert is mailed. Take the next item."
+
+
+def cmd_status(run=run):
+    items = gh_items(run, state="all")
+    counts = {}
+    for k, it in items.items():
+        s = "done" if it["state"] == "CLOSED" else next(
+            (l for l in ("in-progress", "needs-human", "ready", "blocked-deps") if l in it["labels"]), "open")
+        counts[s] = counts.get(s, 0) + 1
+    return 0, " ".join(f"{k}={v}" for k, v in sorted(counts.items()))
+
+
+def cmd_refresh():
+    import publish
+    return 0, "ready: " + " ".join(publish.refresh_ready(load_items()))
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else ""
+    try:
+        if cmd == "next":
+            rc, out = cmd_next(log=LOG)
+        elif cmd == "submit":
+            rc, out = cmd_submit()
+        elif cmd == "giveup":
+            rc, out = cmd_giveup(" ".join(argv[2:]) or "no reason given")
+        elif cmd == "status":
+            rc, out = cmd_status()
+        elif cmd == "refresh":
+            rc, out = cmd_refresh()
+        elif cmd == "review":
+            rc, out = cmd_review(argv[2])
+        else:
+            rc, out = 1, __doc__
+    except RuntimeError as e:
+        rc, out = 1, str(e)
+    print(out)
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
