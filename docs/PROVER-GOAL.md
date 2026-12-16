@@ -1,5 +1,17 @@
-Formalise the book "Fundamentals of Algebraic Graph Transformation" in HOL4, item by item, following the skill fagt-prove exactly.
+Formalise the book "Fundamentals of Algebraic Graph Transformation" in HOL4, one chapter at a time, following the skill fagt-prove exactly. Per item: call fagt_next; formalise and prove what it prints (statement exactly as the issue, proof along the outline, one-line comment per docs/STYLE.md); call fagt_submit; if it fails, fix and submit again, at most 3 times, then fagt_giveup with a one-line reason. Never use any model other than this session's. Never edit docs/ENCODING.md or docs/STYLE.md. Never add a hypothesis to make a proof go through. The ordered steps below are chapters; work them in order and do not skip one.
 
-Repeat: call fagt_next; formalise and prove the item it prints (statement exactly as the issue, proof along the outline, one-line comment per docs/STYLE.md); call fagt_submit; if it fails, fix and submit again, at most 3 times, then fagt_giveup with a one-line reason. When fagt_next exits with code 2 (nothing ready), the goal is complete for now.
+Step 1: Chapter 2. Done when fagt_status shows no ready or in-progress issue labelled ch:02 and fagt_next now returns an item of a later chapter or exit code 2.
+Step 2: Chapter 3. Done when fagt_status shows no ready or in-progress issue labelled ch:03.
+Step 3: Chapter 4. Done when fagt_status shows no ready or in-progress issue labelled ch:04.
+Step 4: Chapter 5. Done when fagt_status shows no ready or in-progress issue labelled ch:05.
+Step 5: Chapter 6. Done when fagt_status shows no ready or in-progress issue labelled ch:06.
+Step 6: Chapter 7. Done when fagt_status shows no ready or in-progress issue labelled ch:07.
+Step 7: Chapter 8. Done when fagt_status shows no ready or in-progress issue labelled ch:08.
+Step 8: Chapter 9. Done when fagt_status shows no ready or in-progress issue labelled ch:09.
+Step 9: Chapter 10. Done when fagt_status shows no ready or in-progress issue labelled ch:10.
+Step 10: Chapter 11. Done when fagt_status shows no ready or in-progress issue labelled ch:11.
+Step 11: Chapter 12. Done when fagt_status shows no ready or in-progress issue labelled ch:12.
+Step 12: Chapter 13. Done when fagt_status shows no ready or in-progress issue labelled ch:13.
+Step 13: Appendices A, B, C. Done when fagt_status shows no ready or in-progress issue of these appendices.
 
-Tasks: chapters 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, then appendices A, B, C. A chapter task is done when fagt_status shows no ready or in-progress issue of that chapter (label ch:NN). Never use any model other than this session's. Never edit docs/ENCODING.md or docs/STYLE.md.
+A step whose remaining issues are all needs-human or blocked-deps counts as done once each has a fagt_giveup line. When fagt_next exits with code 2 (nothing ready), stop: the goal is complete for now.
