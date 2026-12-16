@@ -1,0 +1,22 @@
+# holbuild manifest for FAGT in HOL4.
+# holbuild builds HOL from [dependencies.hol] under its own cache; HOLDIR is not used.
+# The HOL rev is the one vendored by the holbuild fork in flake.nix.
+
+[holbuild]
+schema = 2
+minimum_version = "0.15.64"
+
+[project]
+name = "fagt"
+
+[dependencies.hol]
+git = "https://github.com/HOL-Theorem-Prover/HOL.git"
+rev = "07f506c1fe2ddbc1f76473a7262cfdca5d9f21e3"
+
+[build]
+members = ["cat"]
+
+[mcp]
+max_workers = 2
+max_heap_mb = 4096
+max_wall_ms = 300000

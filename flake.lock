@@ -1,0 +1,45 @@
+{
+  "nodes": {
+    "holbuild-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797418408,
+        "narHash": "sha256-BG8FA6Stq1w+Rlk6NnjX3eEAX3+q6PU6k4ZbiGR34j8=",
+        "owner": "rsoeldner",
+        "repo": "holbuild",
+        "rev": "eadcd1b0f324bcc9def6a2e7fae9cb11e8dd10cb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rsoeldner",
+        "repo": "holbuild",
+        "rev": "eadcd1b0f324bcc9def6a2e7fae9cb11e8dd10cb",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797333387,
+        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "holbuild-src": "holbuild-src",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

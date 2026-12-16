@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Repo `rsoeldner/Fundamentals-of-Algebraic-Graph-Transformation`, public, all actions under Robert's own GitHub account (no bot).
+- Repo `rsoeldner/fagt-hol`, public, all actions under Robert's own GitHub account (no bot).
 - Never publish: verbatim proof text, page images, `items.jsonl`, transcription. Public text per item = `statement_public` + diagrams + `proof_outline` + `deps` + `formalisation_notes` only.
 - Private data lives in `~/repo/fagt-book-private` (laptop) and the same path on mega; tools take it via `FAGT_PRIVATE` (default `~/repo/fagt-book-private`).
 - Prover model: `baudwell/deepseek-v4.1-flash-1214` only, for proving, definitions and statement review. No other model in the loop.
@@ -49,7 +49,7 @@
 - [ ] **Step 4:** `cat/fagtCoreScript.sml`: `new_theory "fagtCore"`, one trivial `Theorem fagt_smoke: T` proved by `simp[]`.
 - [ ] **Step 5:** Run `nix develop -c holbuild build fagtCoreTheory` → exit 0; `nix develop -c holbuild check fagtCoreTheory` → exit 0.
 - [ ] **Step 6:** `README.md`: one paragraph (what, book ref, status link to issues), "Build" (`nix develop -c holbuild build`), "How work is organised" (labels, link to `docs/STYLE.md`), note that proof outlines are our own words and the book is not reproduced.
-- [ ] **Step 7:** Commit `chore: skeleton with holbuild fork and smoke theory`; `gh repo create rsoeldner/Fundamentals-of-Algebraic-Graph-Transformation --public --source . --push`.
+- [ ] **Step 7:** Commit `chore: skeleton with holbuild fork and smoke theory`; `gh repo create rsoeldner/fagt-hol --public --source . --push`.
 
 ### Task 2: Item index and dependency order (`tools/items.py`)
 

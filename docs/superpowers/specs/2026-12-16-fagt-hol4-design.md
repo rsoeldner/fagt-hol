@@ -62,7 +62,7 @@ page images, transcription. The prover reads the private proof text locally.
 
 ## 5. Repository
 
-`github.com/rsoeldner/fagt-hol` (public; name is builder's call), local
+`github.com/rsoeldner/fagt-hol` (public; Robert: short name), local
 `~/repo/Fundamentals-of-Algebraic-Graph-Transformation`.
 
 - `flake.nix`: like gp2-hol (Poly/ML, holbuild pinned release, gmp, pkg-config) plus a TeX
