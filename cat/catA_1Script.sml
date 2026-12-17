@@ -152,6 +152,58 @@ Definition fagt_A_12_epi_def:
               C.comp A B Cc f e = C.comp A B Cc g e ==> f = g)
 End
 
+(* aux for A.15 *)
+Definition is_em_fact_def:
+  is_em_fact C E M A B D e m f <=>
+    A IN C.obj /\ B IN C.obj /\ D IN C.obj /\
+    f IN C.hom A B /\ e IN C.hom A D /\ m IN C.hom D B /\
+    e IN E /\ m IN M /\
+    C.comp A D B m e = f
+End
+
+(* aux for A.15 *)
+Definition has_weak_em_factorization_def:
+  has_weak_em_factorization C E M <=>
+    (!A B f. A IN C.obj /\ B IN C.obj /\ f IN C.hom A B ==>
+       ?D e m. is_em_fact C E M A B D e m f)
+End
+
+(* aux for A.15 *)
+Definition is_epi_mono_fact_def:
+  is_epi_mono_fact C A B D e m f <=>
+    A IN C.obj /\ B IN C.obj /\ D IN C.obj /\
+    f IN C.hom A B /\ e IN C.hom A D /\ m IN C.hom D B /\
+    C.comp A D B m e = f /\ epi C A D e /\ mono C D B m
+End
+
+(* aux for A.15 *)
+Definition has_epi_mono_factorization_def:
+  has_epi_mono_factorization C <=>
+    (!A B f. A IN C.obj /\ B IN C.obj /\ f IN C.hom A B ==>
+       ?D e m. is_epi_mono_fact C A B D e m f) /\
+    (!A B f D D' e m e' m'.
+       A IN C.obj /\ B IN C.obj /\ f IN C.hom A B /\
+       is_epi_mono_fact C A B D e m f /\
+       is_epi_mono_fact C A B D' e' m' f ==>
+       ?i. iso C D D' i /\
+           C.comp A D D' i e = e' /\
+           C.comp D D' B m' i = m)
+End
+
+(* Def A.15 p333 l41 | deps: Def A.1, Def A.9, Def A.12 | proof: book *)
+Definition fagt_A_15_def:
+  has_em_factorization C E M <=>
+    (!A B f. A IN C.obj /\ B IN C.obj /\ f IN C.hom A B ==>
+       ?D e m. is_em_fact C E M A B D e m f) /\
+    (!A B f D D' e m e' m'.
+       A IN C.obj /\ B IN C.obj /\ f IN C.hom A B /\
+       is_em_fact C E M A B D e m f /\
+       is_em_fact C E M A B D' e' m' f ==>
+       ?i. iso C D D' i /\
+           C.comp A D D' i e = e' /\
+           C.comp D D' B m' i = m)
+End
+
 (* Def A.16 p334 l16 | deps: Def A.1 | proof: book *)
 Definition fagt_A_16_def:
   jointly_epi C A1 A2 B e1 e2 <=>
