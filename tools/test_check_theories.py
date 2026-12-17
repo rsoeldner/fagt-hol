@@ -33,8 +33,8 @@ def test_axiom_and_mk_thm_rejected():
 
 
 def test_long_file_rejected():
-    errs = check_script("x.sml", GOOD + "\n" * 1500)
-    assert any("1500" in e for e in errs)
+    errs = check_script("x.sml", GOOD + "\n" * 3000)
+    assert any("3000" in e for e in errs)
 
 
 def test_missing_comment_rejected():

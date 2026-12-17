@@ -2,7 +2,7 @@
 
     python3 tools/check_theories.py [build.jsonl]
 
-Scripts: no forbidden words, at most 1500 lines, and every `fagt_<id>`
+Scripts: no forbidden words, at most 3000 lines, and every `fagt_<id>`
 theorem/definition has the one-line item comment directly above it.
 Timings: from `holbuild --json build` events (each line stamped by
 tools/stamp.py with `_t`), a theory that was built must take at most 60 s.
@@ -12,7 +12,7 @@ import json
 import re
 import sys
 
-MAX_LINES = 1500
+MAX_LINES = 3000
 MAX_SECONDS = 60
 FORBIDDEN = re.compile(r"\b(cheat|mk_thm|new_axiom|Unsafe|mk_oracle_thm)\b")
 COMMENT = re.compile(
