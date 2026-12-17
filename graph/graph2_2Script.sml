@@ -1,6 +1,6 @@
 Theory graph2_2
 
-Ancestors catA_1
+Ancestors catA_1 algB_1 list
 
 (* Def 2.11-u1 p25 l48 | deps: Def 2.10 | proof: book *)
 Definition fagt_2_11_u1_def:
@@ -33,4 +33,197 @@ Theorem fagt_2_12_c1:
   is_category Sets
 Proof
 rw[fagt_2_10_def, Sets_def] >> rw[FUN_EQ_THM] >> rw[]
+QED
+
+Datatype:
+  fagt_2_12_c4_alg = <| carrier : 's -> 'a set ;
+                        opfun   : 'o -> ('a list -> 'a) |>
+End
+
+Datatype:
+  fagt_2_12_c4_hom = <| hfun : 's -> 'a -> 'a |>
+End
+
+(* aux for 2.12-c4 *)
+Definition fagt_2_12_c4_map_def:
+  fagt_2_12_c4_map H w args =
+    MAP2 (\s x. H.hfun s x) w args
+End
+
+Definition fagt_2_12_c4_wf_alg_def:
+  wf_alg_2 SIG A <=>
+    (!s. s NOTIN SIG.sorts ==> A.carrier s = EMPTY) /\
+    (!w s op args.
+       op IN SIG.ops (w, s) /\ LENGTH args = LENGTH w /\
+       (!i. i < LENGTH w ==> EL i args IN A.carrier (EL i w)) ==>
+       A.opfun op args IN A.carrier s)
+End
+
+Definition fagt_2_12_c4_is_hom_def:
+  is_hom_2 SIG A B H <=>
+    wf_alg_2 SIG A /\ wf_alg_2 SIG B /\
+    (!s x. s IN SIG.sorts /\ x IN A.carrier s ==> H.hfun s x IN B.carrier s) /\
+    (!s x. (s NOTIN SIG.sorts \/ x NOTIN A.carrier s) ==> H.hfun s x = ARB) /\
+    (!w s op args.
+       op IN SIG.ops (w, s) /\ LENGTH args = LENGTH w /\
+       (!i. i < LENGTH w ==> EL i args IN A.carrier (EL i w)) ==>
+       H.hfun s (A.opfun op args) =
+       B.opfun op (fagt_2_12_c4_map H w args))
+End
+
+Definition fagt_2_12_c4_Alg_def:
+  fagt_2_12_c4_Alg SIG =
+    <| obj := {A | wf_alg_2 SIG A} ;
+       hom := \A B. {H | is_hom_2 SIG A B H} ;
+       id := \A. <| hfun := \s x. if s IN SIG.sorts /\ x IN A.carrier s then x else ARB |> ;
+       comp := \A B Cc g f.
+                 <| hfun := \s x. if s IN SIG.sorts /\ x IN A.carrier s
+                                  then g.hfun s (f.hfun s x) else ARB |> |>
+End
+
+Theorem fagt_2_12_c4_aux_1:
+  !SIG w s op.
+    wf_sig SIG /\ op IN SIG.ops (w, s) ==>
+    set w SUBSET SIG.sorts /\ s IN SIG.sorts
+Proof
+rw[fagt_B_1_def] >> CCONTR_TAC >> fs[] >> metis_tac[pred_setTheory.NOT_IN_EMPTY]
+QED
+
+Theorem fagt_2_12_c4_aux_2:
+  !H w args.
+    LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==> H.hfun (EL i w) (EL i args) = EL i args) ==>
+    fagt_2_12_c4_map H w args = args
+Proof
+rw[fagt_2_12_c4_map_def, LIST_EQ_REWRITE] >> rw[EL_MAP2]
+QED
+
+Theorem fagt_2_12_c4_aux_3:
+  !H w args.
+    LENGTH args = LENGTH w ==>
+    LENGTH (fagt_2_12_c4_map H w args) = LENGTH w /\
+    (!i. i < LENGTH w ==>
+       EL i (fagt_2_12_c4_map H w args) =
+       H.hfun (EL i w) (EL i args))
+Proof
+rw[fagt_2_12_c4_map_def, LENGTH_MAP2, EL_MAP2]
+QED
+
+Theorem fagt_2_12_c4_aux_4:
+  !H G F w args.
+    LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==>
+       H.hfun (EL i w) (EL i args) =
+       G.hfun (EL i w) (F.hfun (EL i w) (EL i args))) ==>
+    fagt_2_12_c4_map H w args =
+    fagt_2_12_c4_map G w (fagt_2_12_c4_map F w args)
+Proof
+rw[fagt_2_12_c4_map_def, LIST_EQ_REWRITE, LENGTH_MAP2, EL_MAP2, fagt_2_12_c4_aux_3]
+QED
+
+Theorem fagt_2_12_c4_aux_5:
+  !H1 H2. H1 = H2 <=> H1.hfun = H2.hfun
+Proof
+Cases_on ‘H1’ >> Cases_on ‘H2’ >> rw[]
+QED
+
+Theorem fagt_2_12_c4_aux_6:
+  !SIG w s op i.
+    wf_sig SIG /\ op IN SIG.ops (w, s) /\ i < LENGTH w ==>
+    EL i w IN SIG.sorts
+Proof
+rw[fagt_2_12_c4_aux_1, pred_setTheory.SUBSET_DEF, listTheory.EL_MEM, listTheory.LIST_TO_SET_DEF] >> fs[fagt_2_12_c4_aux_1, pred_setTheory.SUBSET_DEF, listTheory.EL_MEM] >> metis_tac[fagt_2_12_c4_aux_1, pred_setTheory.SUBSET_DEF, listTheory.EL_MEM]
+QED
+
+Theorem fagt_2_12_c4_aux_7:
+  !SIG A w s op args.
+    wf_alg_2 SIG A /\ op IN SIG.ops (w, s) /\
+    LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==> EL i args IN A.carrier (EL i w)) ==>
+    A.opfun op args IN A.carrier s
+Proof
+fs[fagt_2_12_c4_wf_alg_def] >> metis_tac[]
+QED
+
+Theorem fagt_2_12_c4_aux_8:
+  !SIG A w s op args.
+    wf_sig SIG /\ op IN SIG.ops (w, s) /\ LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==> EL i args IN A.carrier (EL i w)) ==>
+    fagt_2_12_c4_map
+      <| hfun := (\t x. if t IN SIG.sorts /\ x IN A.carrier t then x else ARB) |>
+      w args = args
+Proof
+rpt strip_tac >> irule fagt_2_12_c4_aux_2 >> rw[] >> metis_tac[fagt_2_12_c4_aux_6]
+QED
+
+Theorem fagt_2_12_c4_aux_9:
+  !SIG A B H w s op args.
+    wf_sig SIG /\ op IN SIG.ops (w, s) /\
+    LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==> EL i args IN A.carrier (EL i w)) /\
+    (!t x. t IN SIG.sorts /\ x IN A.carrier t ==> H.hfun t x IN B.carrier t) ==>
+    LENGTH (fagt_2_12_c4_map H w args) = LENGTH w /\
+    (!i. i < LENGTH w ==> EL i (fagt_2_12_c4_map H w args) IN B.carrier (EL i w))
+Proof
+rpt strip_tac >> metis_tac[fagt_2_12_c4_aux_3, fagt_2_12_c4_aux_6]
+QED
+
+Theorem fagt_2_12_c4_aux_10:
+  !SIG A.
+    wf_sig SIG /\ wf_alg_2 SIG A ==>
+    is_hom_2 SIG A A
+      <| hfun := (\t x. if t IN SIG.sorts /\ x IN A.carrier t then x else ARB) |>
+Proof
+rpt strip_tac >> rw[fagt_2_12_c4_is_hom_def] >> fs[fagt_2_12_c4_aux_1, fagt_2_12_c4_aux_6, fagt_2_12_c4_aux_7, fagt_2_12_c4_aux_8] >> qspecl_then [‘SIG’, ‘A’, ‘w’, ‘s’, ‘op’, ‘args’] mp_tac fagt_2_12_c4_aux_8 >> simp[] >> qspecl_then [‘SIG’, ‘w’, ‘s’, ‘op’] mp_tac fagt_2_12_c4_aux_1 >> qspecl_then [‘SIG’, ‘A’, ‘w’, ‘s’, ‘op’, ‘args’] mp_tac fagt_2_12_c4_aux_7 >> simp[] >> rw[] >> fs[]
+QED
+
+Theorem fagt_2_12_c4_aux_11:
+  !SIG A B Cc f g.
+    wf_sig SIG /\ is_hom_2 SIG A B f /\ is_hom_2 SIG B Cc g ==>
+    is_hom_2 SIG A Cc
+      <| hfun := (\t x. if t IN SIG.sorts /\ x IN A.carrier t
+                         then g.hfun t (f.hfun t x) else ARB) |>
+Proof
+rpt strip_tac >> rw[fagt_2_12_c4_is_hom_def] >> fs[fagt_2_12_c4_is_hom_def] >> rw[fagt_2_12_c4_aux_1, fagt_2_12_c4_aux_7] >> fs[fagt_2_12_c4_aux_1, fagt_2_12_c4_aux_6, fagt_2_12_c4_aux_7, fagt_2_12_c4_aux_9] >> rw[fagt_2_12_c4_aux_1, fagt_2_12_c4_aux_7] >> TRY (metis_tac[fagt_2_12_c4_aux_1]) >> TRY (metis_tac[fagt_2_12_c4_aux_7]) >> qpat_x_assum ‘∀w s op args. _ ⇒ f.hfun _ _ = _’ (qspecl_then [‘w’, ‘s’, ‘op’, ‘args’] mp_tac) >> rw[] >> qspecl_then [‘SIG’, ‘A’, ‘B’, ‘f’, ‘w’, ‘s’, ‘op’, ‘args’] mp_tac fagt_2_12_c4_aux_9 >> fs[] >> rw[] >> qpat_x_assum ‘∀w s op args. _ ⇒ g.hfun _ _ = _’ (qspecl_then [‘w’, ‘s’, ‘op’, ‘fagt_2_12_c4_map f w args’] mp_tac) >> fs[] >> rw[fagt_2_12_c4_aux_4, fagt_2_12_c4_aux_6] >> qspecl_then [‘<|hfun := (\t x. if t IN SIG.sorts /\ x IN A.carrier t then g.hfun t (f.hfun t x) else ARB)|>’, ‘g’, ‘f’, ‘w’, ‘args’] mp_tac fagt_2_12_c4_aux_4 >> fs[fagt_2_12_c4_aux_6] >> rpt strip_tac >> metis_tac[fagt_2_12_c4_aux_6]
+QED
+
+Theorem fagt_2_12_c4_aux_12:
+  !SIG A B Cc D f g h.
+    wf_sig SIG /\ is_hom_2 SIG A B f /\ is_hom_2 SIG B Cc g /\
+    is_hom_2 SIG Cc D h ==>
+    (\t x. if t IN SIG.sorts /\ x IN A.carrier t then
+             (if f.hfun t x IN B.carrier t then h.hfun t (g.hfun t (f.hfun t x))
+              else ARB)
+           else ARB) =
+    (\t x. if t IN SIG.sorts /\ x IN A.carrier t then
+             h.hfun t (g.hfun t (f.hfun t x)) else ARB)
+Proof
+rpt strip_tac >> rw[FUN_EQ_THM] >> fs[fagt_2_12_c4_is_hom_def]
+QED
+
+Theorem fagt_2_12_c4_aux_13:
+  !SIG A B f.
+    wf_sig SIG /\ is_hom_2 SIG A B f ==>
+    <| hfun := (\t x. if t IN SIG.sorts /\ x IN A.carrier t then f.hfun t x else ARB) |>
+    = f
+Proof
+rpt strip_tac >> rw[fagt_2_12_c4_aux_5] >> rw[FUN_EQ_THM, fagt_2_12_c4_is_hom_def] >> fs[fagt_2_12_c4_is_hom_def] >> rw[] >> metis_tac[]
+QED
+
+Theorem fagt_2_12_c4_aux_14:
+  !SIG A B f.
+    wf_sig SIG /\ is_hom_2 SIG A B f ==>
+    <| hfun := (\t x. if t IN SIG.sorts /\ x IN A.carrier t then
+                       (if f.hfun t x IN B.carrier t then f.hfun t x else ARB)
+                     else ARB) |>
+    = f
+Proof
+rpt strip_tac >> rw[fagt_2_12_c4_aux_5] >> rw[FUN_EQ_THM, fagt_2_12_c4_is_hom_def] >> fs[fagt_2_12_c4_is_hom_def] >> rw[] >> metis_tac[]
+QED
+
+(* Claim 2.12-c4 p26 l15 | deps: Def 2.10, Def B.1 | proof: book *)
+Theorem fagt_2_12_c4:
+  !SIG. wf_sig SIG ==> is_category (fagt_2_12_c4_Alg SIG)
+Proof
+rw[fagt_2_10_def, fagt_2_12_c4_Alg_def, fagt_2_12_c4_aux_10, fagt_2_12_c4_aux_11, fagt_2_12_c4_aux_12, fagt_2_12_c4_aux_13, fagt_2_12_c4_aux_14] >> metis_tac[fagt_2_12_c4_aux_11, fagt_2_12_c4_aux_12, fagt_2_12_c4_aux_13]
 QED
