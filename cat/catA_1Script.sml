@@ -28,6 +28,35 @@ Definition fagt_2_10_def:
        C.comp A B B (C.id B) f = f)
 End
 
+(* aux for A.3-c3 *)
+Definition is_poset_def:
+  is_poset (P : 'a set # ('a # 'a) set) <=>
+    SND P SUBSET (FST P CROSS FST P) /\
+    (!x. x IN FST P ==> (x, x) IN SND P) /\
+    (!x y. x IN FST P /\ y IN FST P /\
+           (x, y) IN SND P /\ (y, x) IN SND P ==> x = y) /\
+    (!x y z. x IN FST P /\ y IN FST P /\ z IN FST P /\
+             (x, y) IN SND P /\ (y, z) IN SND P ==> (x, z) IN SND P)
+End
+
+(* aux for A.3-c3 *)
+Definition Posets_def:
+  Posets =
+    <| obj := {P | is_poset P} ;
+       hom := \P Q. {f | (!x. x IN FST P ==> f x IN FST Q) /\
+                          (!x. x NOTIN FST P ==> f x = ARB) /\
+                          (!x y. (x, y) IN SND P ==> (f x, f y) IN SND Q)} ;
+       id := \P. \x. if x IN FST P then x else ARB ;
+       comp := \P Q R g f. \x. if x IN FST P then g (f x) else ARB |>
+End
+
+(* Claim A.3-c3 p330 l13 | deps: Def A.1 | proof: book *)
+Theorem fagt_A_3_c3:
+  is_category Posets
+Proof
+rw[fagt_2_10_def, Posets_def, is_poset_def] >> rw[SUBSET_DEF, CROSS_DEF] >> fs[SUBSET_DEF, CROSS_DEF, pairTheory.FST, pairTheory.SND] >> qpat_x_assum ‘∀x. x ∈ SND A ⇒ FST x ∈ FST A ∧ SND x ∈ FST A’ (fn th => imp_res_tac th) >> fs[pairTheory.FST, pairTheory.SND] >> rw[FUN_EQ_THM] >> Cases_on ‘x ∈ FST A’ >> fs[]
+QED
+
 (* Def A.1 p329 l20 | deps: - | proof: book *)
 Theorem fagt_A_1_def:
   is_category (C : ('o, 'm) cat) <=>
