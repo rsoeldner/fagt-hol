@@ -51,3 +51,289 @@ Definition tgluing_condition_def:
       SUBSET FST (gluing_points K l) /\
     SND (identification_points L m) SUBSET SND (gluing_points K l)
 End
+
+(* aux for 3.10-c1 *)
+Definition sf_TG_def:
+  sf_TG = <|
+    V := {0n; 1n; 2n; 3n} ;
+    E := {0n; 1n; 2n; 3n; 4n; 5n; 6n; 7n} ;
+    s := \e. if e = 0 then 0 else if e = 1 then 0 else
+              if e = 2 then 0 else if e = 3 then 0 else
+              if e = 4 then 0 else if e = 5 then 3 else
+              if e = 6 then 1 else if e = 7 then 1 else ARB ;
+    t := \e. if e = 0 then 0 else if e = 1 then 0 else
+              if e = 2 then 0 else if e = 3 then 0 else
+              if e = 4 then 3 else if e = 5 then 2 else
+              if e = 6 then 0 else if e = 7 then 2 else ARB |>
+End
+
+Definition sf_L_def:
+  sf_L = <|
+    V := {0n; 1n} ;
+    E := {0n; 1n} ;
+    s := \e. if e = 0 then 0 else if e = 1 then 0 else ARB ;
+    t := \e. if e = 0 then 0 else if e = 1 then 0 else ARB |>
+End
+
+Definition sf_K_def:
+  sf_K = <|
+    V := {0n; 1n} ;
+    E := EMPTY ;
+    s := \e. ARB ;
+    t := \e. ARB |>
+End
+
+Definition sf_R_def:
+  sf_R = <|
+    V := {0n; 1n; 2n} ;
+    E := {0n; 1n; 2n; 3n} ;
+    s := \e. if e = 0 then 0 else if e = 1 then 0 else
+              if e = 2 then 0 else if e = 3 then 1 else ARB ;
+    t := \e. if e = 0 then 0 else if e = 1 then 0 else
+              if e = 2 then 1 else if e = 3 then 2 else ARB |>
+End
+
+Definition sf_S_def:
+  sf_S = <|
+    V := {0n; 1n; 2n; 3n} ;
+    E := {0n; 1n; 2n; 3n; 4n; 5n} ;
+    s := \e. if e = 0 then 0 else if e = 1 then 0 else
+              if e = 2 then 1 else if e = 3 then 1 else
+              if e = 4 then 2 else if e = 5 then 2 else ARB ;
+    t := \e. if e = 0 then 0 else if e = 1 then 0 else
+              if e = 2 then 1 else if e = 3 then 1 else
+              if e = 4 then 0 else if e = 5 then 3 else ARB |>
+End
+
+Definition sf_tL_def:
+  sf_tL = <|
+    fV := \v. if v = 0 then 0 else if v = 1 then 2 else ARB ;
+    fE := \e. if e = 0 then 0 else if e = 1 then 1 else ARB |>
+End
+
+Definition sf_tK_def:
+  sf_tK = <|
+    fV := \v. if v = 0 then 0 else if v = 1 then 2 else ARB ;
+    fE := \e. ARB |>
+End
+
+Definition sf_tR_def:
+  sf_tR = <|
+    fV := \v. if v = 0 then 0 else if v = 1 then 3 else
+              if v = 2 then 2 else ARB ;
+    fE := \e. if e = 0 then 2 else if e = 1 then 3 else
+              if e = 2 then 4 else if e = 3 then 5 else ARB |>
+End
+
+Definition sf_tS_def:
+  sf_tS = <|
+    fV := \v. if v = 0 then 0 else if v = 1 then 0 else
+              if v = 2 then 1 else if v = 3 then 2 else ARB ;
+    fE := \e. if e = 0 then 0 else if e = 1 then 1 else
+              if e = 2 then 0 else if e = 3 then 1 else
+              if e = 4 then 6 else if e = 5 then 7 else ARB |>
+End
+
+Definition sf_l_def:
+  sf_l = <|
+    fV := \v. if v = 0 then 0 else if v = 1 then 1 else ARB ;
+    fE := \e. ARB |>
+End
+
+Definition sf_r_def:
+  sf_r = <|
+    fV := \v. if v = 0 then 0 else if v = 1 then 2 else ARB ;
+    fE := \e. ARB |>
+End
+
+Definition sf_m_def:
+  sf_m = <|
+    fV := \v. if v = 0 then 1 else if v = 1 then 3 else ARB ;
+    fE := \e. if e = 0 then 2 else if e = 1 then 3 else ARB |>
+End
+
+(* aux for 3.10-c1 *)
+Theorem fagt_3_10_c1_aux_1:
+  gluing_points sf_K sf_l = ({0n; 1n}, EMPTY)
+Proof
+rw[gluing_points_def, sf_K_def, sf_l_def]
+QED
+
+Theorem fagt_3_10_c1_aux_2a:
+  wf_graph sf_L /\ wf_graph sf_K /\ wf_graph sf_R
+Proof
+  rw[fagt_2_1_def, sf_L_def, sf_K_def, sf_R_def]
+QED
+
+Theorem fagt_3_10_c1_aux_2b:
+  is_typed_graph sf_TG sf_L sf_tL
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_def, fagt_2_4_def, fagt_2_1_def,
+    sf_TG_def, sf_L_def, sf_tL_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_2c:
+  is_typed_graph sf_TG sf_K sf_tK
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_def, fagt_2_4_def, fagt_2_1_def,
+    sf_TG_def, sf_K_def, sf_tK_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_2d:
+  is_typed_graph sf_TG sf_R sf_tR
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_def, fagt_2_4_def, fagt_2_1_def,
+    sf_TG_def, sf_R_def, sf_tR_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_2e:
+  is_typed_gmor sf_TG sf_K sf_tK sf_L sf_tL sf_l
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+    fagt_2_1_def, sf_TG_def, sf_K_def, sf_tK_def, sf_L_def,
+    sf_tL_def, sf_l_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_2f:
+  is_typed_gmor sf_TG sf_K sf_tK sf_R sf_tR sf_r
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+    fagt_2_1_def, sf_TG_def, sf_K_def, sf_tK_def, sf_R_def,
+    sf_tR_def, sf_r_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_2g:
+  gmor_inj sf_K sf_L sf_l
+Proof
+  PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def, fagt_2_1_def,
+    sf_K_def, sf_L_def, sf_l_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_2h:
+  gmor_inj sf_K sf_R sf_r
+Proof
+  PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def, fagt_2_1_def,
+    sf_K_def, sf_R_def, sf_r_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_2:
+  is_tprod sf_TG sf_L sf_tL sf_K sf_tK sf_R sf_tR sf_l sf_r
+Proof
+  rw[is_tprod_def, fagt_3_10_c1_aux_2a, fagt_3_10_c1_aux_2b,
+     fagt_3_10_c1_aux_2c, fagt_3_10_c1_aux_2d,
+     fagt_3_10_c1_aux_2e, fagt_3_10_c1_aux_2f,
+     fagt_3_10_c1_aux_2g, fagt_3_10_c1_aux_2h]
+QED
+
+Theorem fagt_3_10_c1_aux_3:
+  is_typed_graph sf_TG sf_S sf_tS
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_def, fagt_2_4_def, fagt_2_1_def,
+    sf_TG_def, sf_S_def, sf_tS_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_4:
+  is_typed_gmor sf_TG sf_L sf_tL sf_S sf_tS sf_m
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+    fagt_2_1_def, sf_TG_def, sf_L_def, sf_tL_def, sf_S_def,
+    sf_tS_def, sf_m_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_5:
+  identification_points sf_L sf_m = (EMPTY, EMPTY)
+Proof
+PURE_REWRITE_TAC[identification_points_def, sf_L_def, sf_m_def] >>
+EVAL_TAC >>
+SIMP_TAC (bool_ss) [pred_setTheory.SUBSET_DEF, pred_setTheory.IN_GSPEC_IFF,
+  pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_6:
+  dangling_points sf_L sf_S sf_m = {1n}
+Proof
+PURE_REWRITE_TAC[dangling_points_def, sf_L_def, sf_S_def, sf_m_def] >>
+EVAL_TAC >>
+SIMP_TAC (bool_ss) [pred_setTheory.SUBSET_DEF, pred_setTheory.IN_GSPEC_IFF,
+  pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+CONJ_TAC >> TRY (GEN_TAC >> rpt strip_tac >> rw[]) >>
+TRY (qexists_tac `5` >> EVAL_TAC)
+QED
+
+Theorem fagt_3_10_c1_aux_7:
+  is_prod sf_L sf_K sf_R sf_l sf_r
+Proof
+  PURE_REWRITE_TAC[fagt_3_1_def, fagt_2_4_inj_def, fagt_2_4_def,
+    fagt_2_1_def, sf_L_def, sf_K_def, sf_R_def, sf_l_def, sf_r_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_8:
+  wf_graph sf_S
+Proof
+  PURE_REWRITE_TAC[fagt_2_1_def, sf_S_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_9:
+  is_gmor sf_L sf_S sf_m
+Proof
+  PURE_REWRITE_TAC[fagt_2_4_def, sf_L_def, sf_S_def, sf_m_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_10_c1_aux_10:
+  gluing_condition sf_L sf_K sf_R sf_l sf_r sf_S sf_m
+Proof
+  rw[fagt_3_9_def, fagt_3_10_c1_aux_7, fagt_3_10_c1_aux_8,
+     fagt_3_10_c1_aux_9, fagt_3_10_c1_aux_1, fagt_3_10_c1_aux_5,
+     fagt_3_10_c1_aux_6, pred_setTheory.SUBSET_DEF]
+QED
+
+Theorem fagt_3_10_c1_aux_11:
+  tgluing_condition sf_TG sf_L sf_tL sf_K sf_tK sf_R sf_tR
+                    sf_l sf_r sf_S sf_tS sf_m
+Proof
+  rw[tgluing_condition_def, fagt_3_10_c1_aux_2, fagt_3_10_c1_aux_3,
+     fagt_3_10_c1_aux_4, fagt_3_10_c1_aux_1, fagt_3_10_c1_aux_5,
+     fagt_3_10_c1_aux_6, pred_setTheory.SUBSET_DEF]
+QED
+
+(* Claim 3.10-c1 p45 l18 | deps: Def 3.9, Ex 3.6 | proof: book *)
+Theorem fagt_3_10_c1:
+  is_tprod sf_TG sf_L sf_tL sf_K sf_tK sf_R sf_tR sf_l sf_r /\
+  is_typed_graph sf_TG sf_S sf_tS /\
+  is_typed_gmor sf_TG sf_L sf_tL sf_S sf_tS sf_m /\
+  gluing_points sf_K sf_l = ({0n; 1n}, EMPTY) /\
+  identification_points sf_L sf_m = (EMPTY, EMPTY) /\
+  dangling_points sf_L sf_S sf_m = {1n} /\
+  gluing_condition sf_L sf_K sf_R sf_l sf_r sf_S sf_m /\
+  tgluing_condition sf_TG sf_L sf_tL sf_K sf_tK sf_R sf_tR
+                    sf_l sf_r sf_S sf_tS sf_m
+Proof
+  rw[fagt_3_10_c1_aux_1, fagt_3_10_c1_aux_2, fagt_3_10_c1_aux_3,
+     fagt_3_10_c1_aux_4, fagt_3_10_c1_aux_5, fagt_3_10_c1_aux_6,
+     fagt_3_10_c1_aux_10, fagt_3_10_c1_aux_11]
+QED
