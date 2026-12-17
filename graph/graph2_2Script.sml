@@ -1021,8 +1021,8 @@ Definition fagt_2_16_def:
        h IN C.hom B X /\ k IN C.hom Cc X /\
        C.comp A Cc X k g = C.comp A B X h f ==>
        ?!x. x IN C.hom D X /\
-            C.comp D B X x g' = h /\
-            C.comp D Cc X x f' = k)
+            C.comp B D X x g' = h /\
+            C.comp Cc D X x f' = k)
 End
 
 (* Def 2.22 p33 l23 | deps: Def 2.10 | proof: book *)
