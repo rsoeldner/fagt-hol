@@ -268,3 +268,16 @@ Proof
   rw[fagt_A_12_def, fagt_A_12_epi_def] >>
   metis_tac[]
 QED
+
+(* Claim A.13-c1 p333 l8 | deps: Def A.8, Def A.12 | proof: book *)
+Theorem fagt_A_13_c1:
+  !(C : ('o,'m) cat) B Cc m.
+    is_category C /\
+    B IN C.obj /\ Cc IN C.obj /\ m IN C.hom B Cc ==>
+    (mono C B Cc m <=> epi (dual_cat C) Cc B m) /\
+    (epi C B Cc m <=> mono (dual_cat C) Cc B m)
+Proof
+  rpt strip_tac >>
+  rw[fagt_A_12_def, fagt_A_12_epi_def, fagt_A_8_def] >>
+  metis_tac[]
+QED
