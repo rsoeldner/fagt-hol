@@ -129,3 +129,19 @@ Theorem fagt_A_1_def:
 Proof
   rw[fagt_2_10_def]
 QED
+
+(* aux for A.3-c2 *)
+Definition Rels_def:
+  Rels =
+    <| obj := UNIV ;
+       hom := \A B. {R | R SUBSET (A CROSS B)} ;
+       id := \A. {p | ?a. a IN A /\ p = (a, a)} ;
+       comp := \A B Cc Q R. {p | ?a b c. p = (a, c) /\ (a, b) IN R /\ (b, c) IN Q} |>
+End
+
+(* Claim A.3-c2 p330 l9 | deps: Def A.1 | proof: book *)
+Theorem fagt_A_3_c2:
+  is_category Rels
+Proof
+rw[fagt_A_1_def, Rels_def] >> rw[SUBSET_DEF, CROSS_DEF] >> rw[] >> fs[SUBSET_DEF] >> fs[pairTheory.FST, pairTheory.SND] >> TRY (metis_tac[pairTheory.FST, pairTheory.SND]) >> rw[EXTENSION] >> Cases_on ‘x’ >> fs[] >> fs[pairTheory.FST, pairTheory.SND] >> TRY (metis_tac[]) >> metis_tac[pairTheory.FST, pairTheory.SND]
+QED
