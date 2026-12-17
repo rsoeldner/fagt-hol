@@ -1147,3 +1147,12 @@ Proof
           >- (`n NOTIN g44_P.E` by metis_tac[pred_setTheory.NOT_IN_EMPTY] >>
               `p.fE n = ARB` by metis_tac[] >> pop_assum (fn h => pop_assum (fn h2 => rpt (pop_assum kall_tac) >> simp[h, h2])))))
 QED
+
+(* Def 3.42-u1 p66 l51 | deps: Def 3.39 | proof: book *)
+Definition fagt_3_42_u1_def:
+  fagt_3_42_u1 (G : ('v,'e) graph) (P : ('v,'e) graph) (C : ('v,'e) graph)
+          (a : ('v,'v,'e,'e) gmor) <=>
+    wf_graph G /\ wf_graph P /\ wf_graph C /\ is_gmor P C a /\
+    (!p. gmor_inj P G p ==>
+         ~(?q. gmor_inj C G q /\ gmor_comp P q a = p))
+End
