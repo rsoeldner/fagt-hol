@@ -19,3 +19,8 @@ Definition fagt_B_1_ops_def:
   sig_ops (SIG : ('s, 'o) alg_sig) =
     BIGUNION (IMAGE SIG.ops UNIV)
 End
+
+(* Def B.2-u1 p353 l25 | deps: Def B.1 | proof: book *)
+Definition fagt_B_2_u1_def:
+  is_const_sym SIG op <=> (?s. op IN SIG.ops ([], s))
+End
