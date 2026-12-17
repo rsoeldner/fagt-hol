@@ -354,3 +354,9 @@ Proof
               `C.comp D X X' x'' x = z0` by metis_tac[fagt_2_20_aux_1] >>
               metis_tac[])))
 QED
+
+(* Def A.20 p336 l10 | deps: Def A.17 | proof: book *)
+Definition fagt_A_20_def:
+  is_pushout_complement C A B Cc D f n m g <=>
+    is_pushout C (A,B,Cc,D) (f,m) (g,n)
+End
