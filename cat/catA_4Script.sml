@@ -1,6 +1,13 @@
 Theory catA_4
 
-Ancestors pred_set
+Ancestors catA_1 pred_set
+
+(* Def A.30 p344 l7 | deps: Def A.1 | proof: book *)
+Definition fagt_A_30_def:
+  is_initial C I <=>
+    I IN C.obj /\
+    (!A. A IN C.obj ==> ?!f. f IN C.hom I A)
+End
 
 (* Claim A.32-c1 p344 l23 | deps: Rem A.32 | proof: book *)
 Theorem fagt_A_32_c1:
