@@ -60,6 +60,15 @@ Definition fagt_A_7_def:
                              (FST (SND N)) (FST (SND M)), R)) |>
 End
 
+(* Def A.8 p332 l3 | deps: Def A.1 | proof: book *)
+Definition fagt_A_8_def:
+  dual_cat C =
+    <| obj := C.obj ;
+       hom := \A B. C.hom B A ;
+       id := \A. C.id A ;
+       comp := \A B Cc g f. C.comp Cc B A f g |>
+End
+
 (* aux for A.3-c3 *)
 Definition is_poset_def:
   is_poset (P : 'a set # ('a # 'a) set) <=>
