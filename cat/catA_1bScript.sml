@@ -384,3 +384,34 @@ Proof
   >- (rpt strip_tac >> metis_tac[fagt_2_20_aux_4])
   >- (rpt strip_tac >> metis_tac[fagt_2_20_aux_5])
 QED
+
+(* Claim A.28-c1 p341 l28 | deps: Def A.26, Ex A.3 | proof: book *)
+Theorem fagt_A_28_c1:
+  !(A : 'a set) (B : 'b set).
+    is_coproduct Sets
+      (IMAGE INL A, IMAGE INR B, IMAGE INL A UNION IMAGE INR B)
+      ((\x. if x IN IMAGE INL A then x else ARB),
+       (\x. if x IN IMAGE INR B then x else ARB))
+Proof
+  rpt strip_tac >>
+  rw[fagt_A_26_def, Sets_def]
+  >- (rw[] >> metis_tac[])
+  >- (rw[] >> metis_tac[])
+  >- (rpt strip_tac >>
+      simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+      conj_tac
+      >- (qexists_tac `\x : 'a + 'b.
+            if (∃x'. x = INL x' ∧ x' ∈ A) then f x else
+            if (∃x'. x = INR x' ∧ x' ∈ B) then g x else ARB` >>
+          rw[Sets_def, FUN_EQ_THM] >>
+          rpt strip_tac >>
+          Cases_on `x` >> fs[] >>
+          BasicProvers.EVERY_CASE_TAC >> fs[] >> metis_tac[])
+      >- (fs[FUN_EQ_THM] >>
+          rpt strip_tac >>
+          Cases_on `x IN IMAGE INL A`
+          >- (fs[] >> metis_tac[])
+          >- (Cases_on `x IN IMAGE INR B`
+              >- (fs[] >> metis_tac[])
+              >- (fs[] >> metis_tac[]))))
+QED
