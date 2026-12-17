@@ -1,6 +1,6 @@
 Theory graph3_4
 
-Ancestors graph2_1 graph2_2 relation
+Ancestors graph2_1 graph2_2 graph3_2 relation
 
 Datatype:
   gcon =
@@ -543,4 +543,430 @@ Proof
       `CARD {x; y} <= CARD G.V` by metis_tac[pred_setTheory.CARD_SUBSET] >>
       `CARD {x; y} = 2` by simp[pred_setTheory.CARD_INSERT] >>
       fs[])
+QED
+
+
+(* aux for 3.41-c1 *)
+Definition g41_P_def:
+  g41_P = <| V := {0n}; E := EMPTY; s := \e. ARB; t := \e. ARB |>
+End
+
+Definition g41_tP_def:
+  g41_tP = <| fV := \v. if v = 0 then 2 else ARB; fE := \e. ARB |>
+End
+
+Definition g41_C_def:
+  g41_C = <|
+    V := {0n; 1n; 2n} ;
+    E := {0n; 1n} ;
+    s := \e. if e = 0 then 1 else if e = 1 then 1 else ARB ;
+    t := \e. if e = 0 then 0 else if e = 1 then 2 else ARB |>
+End
+
+Definition g41_tC_def:
+  g41_tC = <|
+    fV := \v. if v = 0 then 0 else if v = 1 then 1 else
+              if v = 2 then 2 else ARB ;
+    fE := \e. if e = 0 then 6 else if e = 1 then 7 else ARB |>
+End
+
+Definition g41_a_def:
+  g41_a = <| fV := \v. if v = 0 then 2 else ARB; fE := \e. ARB |>
+End
+
+(* aux for 3.41-c1 *)
+Theorem fagt_3_41_c1_sf_table:
+  sf_TG.V = {0n; 1n; 2n; 3n} /\
+  sf_TG.s 0 = 0 /\ sf_TG.s 1 = 0 /\ sf_TG.s 2 = 0 /\ sf_TG.s 3 = 0 /\
+  sf_TG.s 4 = 0 /\ sf_TG.s 5 = 3 /\ sf_TG.s 6 = 1 /\ sf_TG.s 7 = 1 /\
+  sf_TG.t 0 = 0 /\ sf_TG.t 1 = 0 /\ sf_TG.t 2 = 0 /\ sf_TG.t 3 = 0 /\
+  sf_TG.t 4 = 3 /\ sf_TG.t 5 = 2 /\ sf_TG.t 6 = 0 /\ sf_TG.t 7 = 2 /\
+  sf_TG.E = {0n; 1n; 2n; 3n; 4n; 5n; 6n; 7n}
+Proof
+  EVAL_TAC
+QED
+
+(* aux for 3.41-c1 *)
+Theorem fagt_3_41_c1_aux_6a0:
+  !n. n IN sf_TG.E /\ sf_TG.s n = 1 /\ sf_TG.t n = 0 ==> n = 6
+Proof
+  rpt strip_tac >>
+  fs[fagt_3_41_c1_sf_table, pred_setTheory.IN_INSERT,
+     pred_setTheory.NOT_IN_EMPTY] >>
+  qpat_x_assum `n = _` SUBST_ALL_TAC >>
+  fs[fagt_3_41_c1_sf_table]
+QED
+
+Theorem fagt_3_41_c1_aux_6b0:
+  !n. n IN sf_TG.E /\ sf_TG.s n = 1 /\ sf_TG.t n = 2 ==> n = 7
+Proof
+  rpt strip_tac >>
+  fs[fagt_3_41_c1_sf_table, pred_setTheory.IN_INSERT,
+     pred_setTheory.NOT_IN_EMPTY] >>
+  qpat_x_assum `n = _` SUBST_ALL_TAC >>
+  fs[fagt_3_41_c1_sf_table]
+QED
+
+(* aux for 3.41-c1 *)
+Theorem fagt_3_41_c1_aux_1:
+  wf_graph g41_P /\ wf_graph g41_C /\
+  is_typed_graph sf_TG g41_P g41_tP /\
+  is_typed_graph sf_TG g41_C g41_tC /\
+  is_typed_gmor sf_TG g41_P g41_tP g41_C g41_tC g41_a
+Proof
+PURE_REWRITE_TAC[fagt_2_1_def, fagt_2_6_def, fagt_2_6_mor_def,
+  fagt_2_4_def, sf_TG_def, g41_P_def, g41_tP_def, g41_C_def,
+  g41_tC_def, g41_a_def] >>
+SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_41_c1_aux_2:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   (p : (num,num,num,num) gmor).
+    is_typed_gmor sf_TG g41_P g41_tP G tG p /\
+    gmor_inj g41_P G p ==>
+    p.fV 0 IN G.V /\ tG.fV (p.fV 0) = 2 /\
+    p = <| fV := (\v. if v = 0 then p.fV 0 else ARB) ; fE := (\e. ARB) |>
+Proof
+rw[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, fagt_2_4_inj_def,
+   g41_P_def, g41_tP_def, gmor_component_equality, FUN_EQ_THM] >>
+rw[]
+QED
+
+Theorem fagt_3_41_c1_aux_3:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor) r'.
+    wf_graph G /\ is_typed_graph sf_TG G tG /\
+    r' IN G.V /\ tG.fV r' = 2 ==>
+    is_typed_gmor sf_TG (g41_P : (num,num) graph) g41_tP G tG
+      <| fV := (\v. if v = 0 then r' else ARB) ; fE := (\e. ARB) |> /\
+    gmor_inj (g41_P : (num,num) graph) G
+      <| fV := (\v. if v = 0 then r' else ARB) ; fE := (\e. ARB) |>
+Proof
+PURE_REWRITE_TAC[fagt_2_1_def, fagt_2_6_def, fagt_2_6_mor_def,
+  fagt_2_4_def, fagt_2_4_inj_def, sf_TG_def, g41_P_def, g41_tP_def] >>
+SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+rpt strip_tac >> rw[]
+QED
+
+Theorem fagt_3_41_c1_aux_4:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   (q : (num,num,num,num) gmor).
+    is_typed_gmor sf_TG g41_C g41_tC G tG q /\
+    gmor_inj g41_C G q ==>
+    q.fV 2 IN G.V /\ tG.fV (q.fV 2) = 2 /\
+    q.fV 1 IN G.V /\ tG.fV (q.fV 1) = 1 /\
+    q.fV 0 IN G.V /\ tG.fV (q.fV 0) = 0 /\
+    q.fE 0 IN G.E /\ q.fE 1 IN G.E /\
+    G.s (q.fE 0) = q.fV 1 /\ G.t (q.fE 0) = q.fV 0 /\
+    G.s (q.fE 1) = q.fV 1 /\ G.t (q.fE 1) = q.fV 2
+Proof
+rpt strip_tac >>
+fs[fagt_2_6_mor_def, fagt_2_4_def, g41_C_def, g41_tC_def] >>
+qpat_x_assum `∀e. e = 0 ∨ e = 1 ⇒ q.fV (if e = 0 then 0 else 2) = G.t (q.fE e)`
+  (fn th => assume_tac (Q.SPEC `0` th) >> assume_tac (Q.SPEC `1` th)) >>
+rw[]
+QED
+
+Theorem fagt_3_41_c1_aux_5:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   (q : (num,num,num,num) gmor).
+    is_typed_gmor sf_TG g41_C g41_tC G tG q /\
+    gmor_inj g41_C G q ==>
+    q = <|
+      fV := (\v. if v = 0 then q.fV 0 else if v = 1 then q.fV 1 else
+                  if v = 2 then q.fV 2 else ARB) ;
+      fE := (\e. if e = 0 then q.fE 0 else if e = 1 then q.fE 1 else ARB) |>
+Proof
+rpt strip_tac >>
+fs[fagt_2_6_mor_def, fagt_2_4_def, g41_C_def, gmor_component_equality, FUN_EQ_THM] >>
+rw[]
+QED
+
+Theorem fagt_3_41_c1_aux_6:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   r' t' p' e1 e2.
+    wf_graph G /\ is_typed_graph sf_TG G tG /\
+    r' IN G.V /\ t' IN G.V /\ p' IN G.V /\
+    tG.fV r' = 2 /\ tG.fV t' = 1 /\ tG.fV p' = 0 /\
+    e1 IN G.E /\ e2 IN G.E /\
+    G.s e1 = t' /\ G.t e1 = p' /\
+    G.s e2 = t' /\ G.t e2 = r' ==>
+    is_typed_gmor sf_TG g41_C g41_tC G tG
+      <| fV := (\v. if v = 0 then p' else if v = 1 then t' else
+                    if v = 2 then r' else ARB) ;
+         fE := (\e. if e = 0 then e1 else if e = 1 then e2 else ARB) |> /\
+    gmor_inj g41_C G
+      <| fV := (\v. if v = 0 then p' else if v = 1 then t' else
+                    if v = 2 then r' else ARB) ;
+         fE := (\e. if e = 0 then e1 else if e = 1 then e2 else ARB) |>
+Proof
+rpt strip_tac >>
+`tG.fV (G.s e1) = 1` by fs[] >>
+`tG.fV (G.t e1) = 0` by fs[] >>
+`tG.fV (G.s e2) = 1` by fs[] >>
+`tG.fV (G.t e2) = 2` by fs[] >>
+`tG.fE e1 = 6` by (
+  qpat_x_assum `is_typed_graph sf_TG G tG` mp_tac >>
+  PURE_REWRITE_TAC[fagt_2_6_def, fagt_2_4_def] >>
+  SIMP_TAC bool_ss [] >>
+  rpt strip_tac >>
+  rpt (qpat_x_assum `∀e. e ∈ G.E ⇒ _`
+    (fn th => qpat_assum `e1 ∈ G.E`
+      (fn h => assume_tac (MP (Q.SPEC `e1` th) h)))) >>
+  qspecl_then [`tG.fE e1`] mp_tac fagt_3_41_c1_aux_6a0 >>
+  fs[]
+) >>
+`tG.fE e2 = 7` by (
+  qpat_x_assum `is_typed_graph sf_TG G tG` mp_tac >>
+  PURE_REWRITE_TAC[fagt_2_6_def, fagt_2_4_def] >>
+  SIMP_TAC bool_ss [] >>
+  rpt strip_tac >>
+  rpt (qpat_x_assum `∀e. e ∈ G.E ⇒ _`
+    (fn th => qpat_assum `e2 ∈ G.E`
+      (fn h => assume_tac (MP (Q.SPEC `e2` th) h)))) >>
+  qspecl_then [`tG.fE e2`] mp_tac fagt_3_41_c1_aux_6b0 >>
+  fs[]
+) >>
+`is_typed_graph sf_TG g41_C g41_tC` by metis_tac[fagt_3_41_c1_aux_1] >>
+fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, fagt_2_4_inj_def,
+   g41_C_def, g41_tC_def] >>
+rw[] >>
+rw[fagt_3_41_c1_sf_table, pred_setTheory.IN_INSERT,
+   pred_setTheory.NOT_IN_EMPTY] >>
+rpt strip_tac >> fs[]
+QED
+
+(* aux for 3.41-c1 *)
+Theorem fagt_3_41_c1_aux_7a0:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   (q : (num,num,num,num) gmor) r'.
+    wf_graph G /\ is_typed_graph sf_TG G tG /\
+    r' IN G.V /\ tG.fV r' = 2 /\
+    is_typed_gmor sf_TG g41_C g41_tC G tG q /\
+    gmor_inj g41_C G q /\
+    gmor_comp g41_P q g41_a =
+      <| fV := (\v. if v = 0 then r' else ARB) ; fE := (\e. ARB) |>
+    ==> q.fV 2 = r'
+Proof
+rpt strip_tac >>
+qspecl_then [`G`,`tG`,`q`] mp_tac fagt_3_41_c1_aux_4 >>
+fs[] >>
+fs[gmor_comp_def, restrict_def, g41_P_def, g41_a_def,
+   gmor_component_equality, FUN_EQ_THM] >>
+qpat_x_assum `∀x. _` (fn th => assume_tac (Q.SPEC `0` th)) >>
+fs[]
+QED
+
+Theorem fagt_3_41_c1_aux_7a:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   (q : (num,num,num,num) gmor) r'.
+    wf_graph G /\ is_typed_graph sf_TG G tG /\
+    r' IN G.V /\ tG.fV r' = 2 /\
+    is_typed_gmor sf_TG g41_C g41_tC G tG q /\
+    gmor_inj g41_C G q /\
+    gmor_comp g41_P q g41_a =
+      <| fV := (\v. if v = 0 then r' else ARB) ; fE := (\e. ARB) |>
+    ==> ?e1 e2.
+      G.s e1 IN G.V /\ G.t e1 IN G.V /\
+      tG.fV (G.s e1) = 1 /\ tG.fV (G.t e1) = 0 /\
+      e1 IN G.E /\ e2 IN G.E /\
+      G.s e2 = G.s e1 /\ G.t e2 = r'
+Proof
+rpt strip_tac >>
+qspecl_then [`G`,`tG`,`q`] mp_tac fagt_3_41_c1_aux_4 >>
+fs[] >>
+fs[gmor_comp_def, restrict_def, g41_P_def, g41_a_def,
+   gmor_component_equality, FUN_EQ_THM] >>
+qpat_x_assum `∀x. _` (fn th => assume_tac (Q.SPEC `0` th)) >>
+fs[] >>
+rpt strip_tac >>
+qexists_tac `q.fE 0` >>
+qexists_tac `q.fE 1` >>
+fs[]
+QED
+
+Theorem fagt_3_41_c1_aux_7b:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   (p : (num,num,num,num) gmor).
+    wf_graph G /\ is_typed_graph sf_TG G tG /\
+    is_typed_gmor sf_TG g41_P g41_tP G tG p /\
+    gmor_inj g41_P G p /\
+    (!r'. r' IN G.V /\ tG.fV r' = 2 ==>
+          ?t' p' e1 e2.
+            t' IN G.V /\ p' IN G.V /\
+            tG.fV t' = 1 /\ tG.fV p' = 0 /\
+            e1 IN G.E /\ e2 IN G.E /\
+            G.s e1 = t' /\ G.t e1 = p' /\
+            G.s e2 = t' /\ G.t e2 = r')
+    ==> ?q. is_typed_gmor sf_TG g41_C g41_tC G tG q /\
+            gmor_inj g41_C G q /\
+            gmor_comp g41_P q g41_a = p
+Proof
+rpt strip_tac >>
+qspecl_then [`G`,`tG`,`p`] mp_tac fagt_3_41_c1_aux_2 >>
+fs[] >>
+rpt strip_tac >>
+res_tac >>
+qexists_tac `<| fV := (\v. if v = 0 then G.t e1 else if v = 1 then G.s e1 else if v = 2 then p.fV 0 else ARB) ; fE := (\e. if e = 0 then e1 else if e = 1 then e2 else ARB) |>` >>
+qspecl_then [`G`,`tG`,`p.fV 0`,`G.s e1`,`G.t e1`,`e1`,`e2`] mp_tac fagt_3_41_c1_aux_6 >>
+fs[] >>
+rpt strip_tac >>
+rw[gmor_comp_def, restrict_def, g41_P_def, g41_a_def,
+   gmor_component_equality, FUN_EQ_THM] >>
+fs[] >>
+qpat_x_assum `p = _` SUBST_ALL_TAC >>
+fs[]
+QED
+
+(* aux for 3.41-c1 *)
+Theorem fagt_3_41_c1_sf_S_table:
+  sf_S.V = {0n; 1n; 2n; 3n} /\
+  sf_S.E = {0n; 1n; 2n; 3n; 4n; 5n} /\
+  sf_S.s 0 = 0 /\ sf_S.s 1 = 0 /\ sf_S.s 2 = 1 /\ sf_S.s 3 = 1 /\
+  sf_S.s 4 = 2 /\ sf_S.s 5 = 2 /\
+  sf_S.t 0 = 0 /\ sf_S.t 1 = 0 /\ sf_S.t 2 = 1 /\ sf_S.t 3 = 1 /\
+  sf_S.t 4 = 0 /\ sf_S.t 5 = 3 /\
+  sf_tS.fV 0 = 0 /\ sf_tS.fV 1 = 0 /\ sf_tS.fV 2 = 1 /\ sf_tS.fV 3 = 2
+Proof
+  EVAL_TAC
+QED
+
+Theorem fagt_3_41_c1_aux_7c:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor) r'.
+    wf_graph G /\ is_typed_graph sf_TG G tG /\
+    r' IN G.V /\ tG.fV r' = 2 /\
+    (!(p : (num,num,num,num) gmor).
+       is_typed_gmor sf_TG g41_P g41_tP G tG p /\
+       gmor_inj g41_P G p ==>
+       (?q. is_typed_gmor sf_TG g41_C g41_tC G tG q /\
+            gmor_inj g41_C G q /\
+            gmor_comp g41_P q g41_a = p))
+    ==> ?e1 e2.
+      G.s e1 IN G.V /\ G.t e1 IN G.V /\
+      tG.fV (G.s e1) = 1 /\ tG.fV (G.t e1) = 0 /\
+      e1 IN G.E /\ e2 IN G.E /\
+      G.s e2 = G.s e1 /\ G.t e2 = r'
+Proof
+rpt strip_tac >>
+qspecl_then [`G`,`tG`,`r'`] mp_tac fagt_3_41_c1_aux_3 >>
+fs[] >> rpt strip_tac >>
+pop_assum (fn h2 => pop_assum (fn h1 => pop_assum (fn th =>
+  assume_tac (MP (SPEC (last (snd (strip_comb (concl h1)))) th)
+                 (CONJ h1 h2))))) >>
+pop_assum strip_assume_tac >>
+metis_tac[fagt_3_41_c1_aux_7a]
+QED
+
+Theorem fagt_3_41_c1_aux_7d:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor)
+   (p : (num,num,num,num) gmor).
+    wf_graph G /\ is_typed_graph sf_TG G tG /\
+    is_typed_gmor sf_TG g41_P g41_tP G tG p /\
+    gmor_inj g41_P G p /\
+    (!r'. r' IN G.V /\ tG.fV r' = 2 ==>
+      ?e1 e2.
+        G.s e1 IN G.V /\ G.t e1 IN G.V /\
+        tG.fV (G.s e1) = 1 /\ tG.fV (G.t e1) = 0 /\
+        e1 IN G.E /\ e2 IN G.E /\
+        G.s e2 = G.s e1 /\ G.t e2 = r')
+    ==> ?q. is_typed_gmor sf_TG g41_C g41_tC G tG q /\
+            gmor_inj g41_C G q /\
+            gmor_comp g41_P q g41_a = p
+Proof
+rpt strip_tac >>
+qspecl_then [`G`,`tG`,`p`] mp_tac fagt_3_41_c1_aux_2 >>
+fs[] >>
+rpt strip_tac >>
+res_tac >>
+qexists_tac `<| fV := (\v. if v = 0 then G.t e1 else if v = 1 then G.s e1 else if v = 2 then p.fV 0 else ARB) ; fE := (\e. if e = 0 then e1 else if e = 1 then e2 else ARB) |>` >>
+qspecl_then [`G`,`tG`,`p.fV 0`,`G.s e1`,`G.t e1`,`e1`,`e2`] mp_tac fagt_3_41_c1_aux_6 >>
+fs[] >>
+rpt strip_tac >>
+rw[gmor_comp_def, restrict_def, g41_P_def, g41_a_def,
+   gmor_component_equality, FUN_EQ_THM] >>
+fs[] >>
+qpat_x_assum `p = _` SUBST_ALL_TAC >>
+fs[]
+QED
+
+Theorem fagt_3_41_c1_aux_7:
+  !(G : (num,num) graph) (tG : (num,num,num,num) gmor).
+     wf_graph G /\ is_typed_graph sf_TG G tG ==>
+     (tcon_sat sf_TG G tG
+        (tcon_atom g41_P g41_tP g41_C g41_tC g41_a) <=>
+      (!r'. r' IN G.V /\ tG.fV r' = 2 ==>
+         (?t' p' e1 e2.
+            t' IN G.V /\ p' IN G.V /\
+            tG.fV t' = 1 /\ tG.fV p' = 0 /\
+            e1 IN G.E /\ e2 IN G.E /\
+            G.s e1 = t' /\ G.t e1 = p' /\
+            G.s e2 = t' /\ G.t e2 = r')))
+Proof
+rpt strip_tac >>
+PURE_REWRITE_TAC[tcon_sat_def] >>
+fs[fagt_3_41_c1_aux_1] >>
+rw[EQ_IMP_THM]
+>- (qspecl_then [`G`,`tG`,`r'`] mp_tac fagt_3_41_c1_aux_7c >> fs[])
+>- (qspecl_then [`G`,`tG`,`p`] mp_tac fagt_3_41_c1_aux_7d >> fs[])
+QED
+
+Theorem fagt_3_41_c1_aux_8node:
+  !r'. r' IN sf_S.V /\ sf_tS.fV r' = 2 ==>
+      ?e1 e2.
+        sf_S.s e1 IN sf_S.V /\ sf_S.t e1 IN sf_S.V /\
+        sf_tS.fV (sf_S.s e1) = 1 /\ sf_tS.fV (sf_S.t e1) = 0 /\
+        e1 IN sf_S.E /\ e2 IN sf_S.E /\
+        sf_S.s e2 = sf_S.s e1 /\ sf_S.t e2 = r'
+Proof
+rpt strip_tac >>
+fs[fagt_3_41_c1_sf_S_table, pred_setTheory.IN_INSERT,
+   pred_setTheory.NOT_IN_EMPTY] >>
+gvs[fagt_3_41_c1_sf_S_table] >>
+qexistsl_tac [`4`,`5`] >>
+simp[fagt_3_41_c1_sf_S_table]
+QED
+
+Theorem fagt_3_41_c1_aux_8:
+  tcon_sat sf_TG sf_S sf_tS
+    (tcon_atom g41_P g41_tP g41_C g41_tC g41_a)
+Proof
+qspecl_then [`sf_S`,`sf_tS`] mp_tac fagt_3_41_c1_aux_7 >>
+impl_tac >- simp[fagt_3_10_c1_aux_8, fagt_3_10_c1_aux_3] >>
+disch_then (fn th => irule (snd (EQ_IMP_RULE th))) >>
+rpt strip_tac >>
+drule_all fagt_3_41_c1_aux_8node >> strip_tac >>
+qexistsl_tac [`sf_S.s e1`,`sf_S.t e1`,`e1`,`e2`] >>
+fs[]
+QED
+
+(* Claim 3.41-c1 p66 l3 | deps: Def 3.39, Ex 3.6 | proof: book *)
+Theorem fagt_3_41_c1:
+  wf_graph g41_P /\ wf_graph g41_C /\
+  is_typed_graph sf_TG g41_P g41_tP /\
+  is_typed_graph sf_TG g41_C g41_tC /\
+  is_typed_gmor sf_TG g41_P g41_tP g41_C g41_tC g41_a /\
+  (!(G : (num,num) graph) (tG : (num,num,num,num) gmor).
+     wf_graph G /\ is_typed_graph sf_TG G tG ==>
+     (tcon_sat sf_TG G tG
+        (tcon_atom g41_P g41_tP g41_C g41_tC g41_a) <=>
+      (!r'. r' IN G.V /\ tG.fV r' = 2 ==>
+         (?t' p' e1 e2.
+            t' IN G.V /\ p' IN G.V /\
+            tG.fV t' = 1 /\ tG.fV p' = 0 /\
+            e1 IN G.E /\ e2 IN G.E /\
+            G.s e1 = t' /\ G.t e1 = p' /\
+            G.s e2 = t' /\ G.t e2 = r')))) /\
+  tcon_sat sf_TG sf_S sf_tS
+    (tcon_atom g41_P g41_tP g41_C g41_tC g41_a)
+Proof
+  strip_assume_tac fagt_3_41_c1_aux_1 >>
+  rpt conj_tac
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
+  >- (rpt strip_tac >> drule_all fagt_3_41_c1_aux_7 >> simp[])
+  >- ACCEPT_TAC fagt_3_41_c1_aux_8
 QED
