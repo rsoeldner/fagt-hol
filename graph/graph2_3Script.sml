@@ -1,6 +1,6 @@
 Theory graph2_3
 
-Ancestors graph2_2 pred_set relation cardinal
+Ancestors graph2_1 graph2_2 pred_set relation cardinal
 
 (* aux for 2.17 *)
 Definition po_rel_def:
@@ -510,4 +510,81 @@ Proof
       drule_all_then strip_assume_tac spo_props_4 >> simp[] >>
       drule_all_then strip_assume_tac spo_props_4a >> simp[] >>
       rpt strip_tac >> first_x_assum irule >> simp[])
+QED
+
+(* aux for 2.17: componentwise pushout of graphs *)
+Definition gpo_def:
+  gpo (A : ('a,'b) graph) B C (f : ('a,'a,'b,'b) gmor) (g : ('a,'a,'b,'b) gmor)
+      (D : ('a,'b) graph) (f' : ('a,'a,'b,'b) gmor) (g' : ('a,'a,'b,'b) gmor) <=>
+    wf_graph D /\ is_gmor C D f' /\ is_gmor B D g' /\
+    spo A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+    spo A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE
+End
+
+Definition gmed_def:
+  gmed B C D f' g' k h =
+    <| fV := po_med B.V C.V D.V f'.fV g'.fV k.fV h.fV ;
+       fE := po_med B.E C.E D.E f'.fE g'.fE k.fE h.fE |>
+End
+
+Definition gcompat_def:
+  gcompat A f g h k <=>
+    (!a. a IN A.V ==> h.fV (f.fV a) = k.fV (g.fV a)) /\
+    (!a. a IN A.E ==> h.fE (f.fE a) = k.fE (g.fE a))
+End
+
+Theorem gmed_mem:
+  gpo A B C f g D f' g' /\ gcompat A f g h k /\
+  is_gmor B (X : ('a,'b) graph) (h : ('a,'a,'b,'b) gmor) /\
+  is_gmor C X (k : ('a,'a,'b,'b) gmor) ==>
+  (!d. d IN D.V ==> (gmed B C D f' g' k h).fV d IN X.V) /\
+  (!d. d IN D.E ==> (gmed B C D f' g' k h).fE d IN X.E)
+Proof
+  strip_tac >> fs[gpo_def, gcompat_def, gmed_def, fagt_2_4_def] >> conj_tac
+  >- (rpt strip_tac >> irule spo_med_IN >> rpt conj_tac >>
+      TRY (first_assum ACCEPT_TAC) >>
+      qexistsl_tac [`A.V`,`f.fV`,`g.fV`] >> simp[])
+  >- (rpt strip_tac >> irule spo_med_IN >> rpt conj_tac >>
+      TRY (first_assum ACCEPT_TAC) >>
+      qexistsl_tac [`A.E`,`f.fE`,`g.fE`] >> simp[])
+QED
+
+Theorem gmed_arb:
+  (!d. d NOTIN D.V ==> (gmed B C D f' g' k h).fV d = ARB) /\
+  (!d. d NOTIN D.E ==> (gmed B C D f' g' k h).fE d = ARB)
+Proof
+  rw[gmed_def, po_med_def]
+QED
+
+Theorem gmed_gens:
+  gpo A B C f g D f' g' /\ gcompat A f g h k ==>
+  (!b. b IN B.V ==> (gmed B C D f' g' k h).fV (g'.fV b) = h.fV b) /\
+  (!c. c IN C.V ==> (gmed B C D f' g' k h).fV (f'.fV c) = k.fV c) /\
+  (!b. b IN B.E ==> (gmed B C D f' g' k h).fE (g'.fE b) = h.fE b) /\
+  (!c. c IN C.E ==> (gmed B C D f' g' k h).fE (f'.fE c) = k.fE c)
+Proof
+  rw[gpo_def, gcompat_def, gmed_def]
+  >- (irule spo_med_INL >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      qexistsl_tac [`A.V`,`f.fV`,`g.fV`] >> simp[])
+  >- (irule spo_med_INR >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      qexistsl_tac [`A.V`,`f.fV`,`g.fV`] >> simp[])
+  >- (irule spo_med_INL >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      qexistsl_tac [`A.E`,`f.fE`,`g.fE`] >> simp[])
+  >- (irule spo_med_INR >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      qexistsl_tac [`A.E`,`f.fE`,`g.fE`] >> simp[])
+QED
+
+(* aux for 2.17: Sets part *)
+Theorem fagt_2_17_aux_sets:
+  (INFINITE univ(:'a) ==>
+     !A B C (f : 'a -> 'a) (g : 'a -> 'a). ?D f' g'. spo A B C f g D f' g') /\
+  (!A B C (f : 'a -> 'a) (g : 'a -> 'a) D f' g'.
+     spo A B C f g D f' g' /\ f IN Sets.hom A B /\ g IN Sets.hom A C ==>
+     is_pushout Sets (A,B,C,D) (f,g) (f',g') /\ po_props A B C f g D f' g')
+Proof
+  conj_tac
+  >- (strip_tac >> irule spo_exists >> simp[])
+  >- (rpt strip_tac
+      >- (irule spo_sets_pushout >> simp[])
+      >- (irule spo_props >> simp[]))
 QED
