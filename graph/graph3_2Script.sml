@@ -1,6 +1,6 @@
 Theory graph3_2
 
-Ancestors graph2_1 graph3_1
+Ancestors graph2_1 graph2_2 graph3_1
 
 (* aux for 3.9 *)
 Definition gluing_points_def:
@@ -479,3 +479,57 @@ Proof
      fagt_3_10_c2_aux_5, fagt_3_10_c2_aux_6,
      fagt_3_10_c2_aux_10, fagt_3_10_c2_aux_11]
 QED
+
+(* Def 3.2 p38 l3 | deps: Def 3.1, Def 2.16, Def 2.6, Fact 2.17 | proof: book *)
+Definition fagt_3_2_def:
+  dpo_step (L : ('v,'e) graph) (K : ('v,'e) graph) (R : ('v,'e) graph)
+           (l : ('v,'v,'e,'e) gmor) (r : ('v,'v,'e,'e) gmor)
+           (G : ('v,'e) graph) (m : ('v,'v,'e,'e) gmor)
+           (D : ('v,'e) graph) (k : ('v,'v,'e,'e) gmor)
+           (f : ('v,'v,'e,'e) gmor) (H : ('v,'e) graph)
+           (n : ('v,'v,'e,'e) gmor) (g : ('v,'v,'e,'e) gmor) <=>
+    is_prod L K R l r /\ m IN Graphs.hom L G /\
+    is_pushout Graphs (K, L, D, G) (l, k) (f, m) /\
+    is_pushout Graphs (K, R, D, H) (r, k) (g, n)
+End
+
+(* aux for 3.2: typed direct transformation *)
+Definition tdpo_step_def:
+  tdpo_step TG (L : ('v,'e) graph) tL (K : ('v,'e) graph) tK
+            (R : ('v,'e) graph) tR
+            (l : ('v,'v,'e,'e) gmor) (r : ('v,'v,'e,'e) gmor)
+            (G : ('v,'e) graph) tG (m : ('v,'v,'e,'e) gmor)
+            (D : ('v,'e) graph) tD (k : ('v,'v,'e,'e) gmor)
+            (f : ('v,'v,'e,'e) gmor) (H : ('v,'e) graph) tH
+            (n : ('v,'v,'e,'e) gmor) (g : ('v,'v,'e,'e) gmor) <=>
+    is_tprod TG L tL K tK R tR l r /\
+    m IN (GraphsTG TG).hom (L,tL) (G,tG) /\
+    is_pushout (GraphsTG TG) ((K,tK), (L,tL), (D,tD), (G,tG)) (l, k) (f, m) /\
+    is_pushout (GraphsTG TG) ((K,tK), (R,tR), (D,tD), (H,tH)) (r, k) (g, n)
+End
+
+(* aux for 3.2: G => H by some production of the set P *)
+Definition gt_direct_def:
+  gt_direct P (G : ('v,'e) graph) (H : ('v,'e) graph) <=>
+    ?L K R l r m D k f n g. (L,K,R,l,r) IN P /\
+      dpo_step L K R l r G m D k f H n g
+End
+
+(* aux for 3.2: =>* closed under isomorphism, as the book allows for n = 0 *)
+Definition gt_star_def:
+  gt_star P (G : ('v,'e) graph) (H : ('v,'e) graph) <=>
+    RTC (\G1 H1. gt_direct P G1 H1 \/ ?i. iso Graphs G1 H1 i) G H
+End
+
+Definition tgt_direct_def:
+  tgt_direct TG P (G : ('v,'e) graph, tG) (H : ('v,'e) graph, tH) <=>
+    ?L tL K tK R tR l r m D tD k f n g.
+      ((L,tL),(K,tK),(R,tR),l,r) IN P /\
+      tdpo_step TG L tL K tK R tR l r G tG m D tD k f H tH n g
+End
+
+Definition tgt_star_def:
+  tgt_star TG P GG HH <=>
+    RTC (\G1 H1. tgt_direct TG P G1 H1 \/
+                 ?i. iso (GraphsTG TG) G1 H1 i) GG HH
+End
