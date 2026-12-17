@@ -360,3 +360,27 @@ Definition fagt_A_20_def:
   is_pushout_complement C A B Cc D f n m g <=>
     is_pushout C (A,B,Cc,D) (f,m) (g,n)
 End
+
+(* Lem A.21 p336 l23 | deps: Def A.17, Fact 2.20, Def 2.16 | proof: elsewhere *)
+Theorem fagt_A_21:
+  (!C A B Cc D E F f g f' g' e e' e''.
+     is_category C /\
+     is_pushout C (A,B,Cc,D) (f,g) (f',g') /\
+     is_pushout C (B,E,D,F) (e,g') (e',e'') ==>
+     is_pushout C (A,E,Cc,F)
+       (C.comp A B E e f, g)
+       (C.comp Cc D F e' f', e'')) /\
+  (!C A B Cc D E F f g f' g' e e' e''.
+     is_category C /\
+     e IN C.hom B E /\ e' IN C.hom D F /\ e'' IN C.hom E F /\
+     C.comp B E F e'' e = C.comp B D F e' g' /\
+     is_pushout C (A,B,Cc,D) (f,g) (f',g') /\
+     is_pushout C (A,E,Cc,F)
+       (C.comp A B E e f, g)
+       (C.comp Cc D F e' f', e'') ==>
+     is_pushout C (B,E,D,F) (e,g') (e',e''))
+Proof
+  conj_tac
+  >- (rpt strip_tac >> metis_tac[fagt_2_20_aux_4])
+  >- (rpt strip_tac >> metis_tac[fagt_2_20_aux_5])
+QED
