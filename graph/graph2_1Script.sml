@@ -142,3 +142,19 @@ Theorem fagt_2_5:
 Proof
 rw[fagt_2_4_def, fagt_2_1_def, restrict_def]
 QED
+
+(* Claim 2.7-c1 p23 l17 | deps: Def 2.1, Def 2.4, Def 2.6 | proof: book *)
+Theorem fagt_2_7_c1:
+  !(s : 'vt) (t : 'vt) (e : 'et)
+   (G : ('v, 'e) graph) (type : ('v, 'et, 'e, 'vt) gmor).
+    wf_graph G /\ s <> t /\
+    is_typed_graph
+      <| V := {s; t} ; E := {e} ; s := (\x. s) ; t := (\x. t) |>
+      G type ==>
+    (!x. x IN G.E ==> type.fV (G.s x) = s /\ type.fV (G.t x) = t) /\
+    (!v. v IN G.V ==>
+       ~(?x y. x IN G.E /\ y IN G.E /\ G.s x = v /\ G.t y = v)) /\
+    (!x. x IN G.E ==> G.s x <> G.t x)
+Proof
+rw[fagt_2_6_def, fagt_2_4_def, fagt_2_1_def] >> metis_tac[]
+QED
