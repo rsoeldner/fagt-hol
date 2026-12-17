@@ -92,6 +92,7 @@ End
 (* Def 2.8 p23 l49 | deps: Def 2.1, Def 2.4 | proof: book *)
 Definition fagt_2_8_def:
   is_labeled_graph LV LE LG <=>
+    wf_graph LG.base /\
     (!v. v IN LG.base.V ==> LG.lV v IN LV) /\
     (!v. v NOTIN LG.base.V ==> LG.lV v = ARB) /\
     (!e. e IN LG.base.E ==> LG.lE e IN LE) /\
