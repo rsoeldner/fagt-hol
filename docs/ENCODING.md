@@ -90,6 +90,14 @@ extensional on their domain as above.
 3. Finiteness only where the book states it.
 4. Choice through HOL's `@` / `CHOICE` where the book chooses.
 
+5. Fresh elements: the book builds new nodes, edges or set elements
+   (copies, disjoint unions, products) without comment. Node, edge and
+   element types are fixed HOL types, so a statement that needs such a
+   construction may assume `INFINITE univ(:'v)` and `INFINITE univ(:'e)`
+   (resp. `INFINITE univ(:'a)`), or a weaker size condition such as two
+   distinct elements. The hypothesis is the weakest that works, goes only on
+   the theorem or direction that needs it, and the PR names it.
+
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
 

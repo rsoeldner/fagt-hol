@@ -1,0 +1,14 @@
+# Items that need the INFINITE hypothesis (ENCODING.md, allowed difference 5)
+
+The book builds fresh nodes, edges or elements without comment. Our node,
+edge and element types are fixed HOL types, so such statements are false
+for finite types. Add `INFINITE univ(:'v)` / `INFINITE univ(:'e)` /
+`INFINITE univ(:'a)` only on the direction that needs it, and name it in
+the PR. Check every new item for this before proving.
+
+| item | where | status |
+|---|---|---|
+| 2.15 | epi => surjective in Graphs, GraphsTG (counterexample: unit types, empty graph -> one node) | done: INFINITE univ(:'v), INFINITE univ(:'e) on the epi parts only; epi in Sets needs two distinct elements |
+| 2.17 | pushouts in Sets/Graphs (disjoint union in one type) | suspected, unchecked |
+| 2.23 | pullbacks in Sets/Graphs (pairs in one type) | suspected, unchecked |
+| later | gluing, constructions with copies/disjoint unions (ch 2-3, 4+) | check each |
