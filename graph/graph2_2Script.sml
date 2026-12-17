@@ -227,3 +227,19 @@ Theorem fagt_2_12_c4:
 Proof
 rw[fagt_2_10_def, fagt_2_12_c4_Alg_def, fagt_2_12_c4_aux_10, fagt_2_12_c4_aux_11, fagt_2_12_c4_aux_12, fagt_2_12_c4_aux_13, fagt_2_12_c4_aux_14] >> metis_tac[fagt_2_12_c4_aux_11, fagt_2_12_c4_aux_12, fagt_2_12_c4_aux_13]
 QED
+
+(* Def 2.16 p29 l12 | deps: Def 2.10 | proof: book *)
+Definition fagt_2_16_def:
+  is_pushout C (A, B, Cc, D) (f, g) (f', g') <=>
+    A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\ D IN C.obj /\
+    f IN C.hom A B /\ g IN C.hom A Cc /\
+    f' IN C.hom Cc D /\ g' IN C.hom B D /\
+    C.comp A Cc D f' g = C.comp A B D g' f /\
+    (!X h k.
+       X IN C.obj /\
+       h IN C.hom B X /\ k IN C.hom Cc X /\
+       C.comp A Cc X k g = C.comp A B X h f ==>
+       ?!x. x IN C.hom D X /\
+            C.comp D B X x g' = h /\
+            C.comp D Cc X x f' = k)
+End
