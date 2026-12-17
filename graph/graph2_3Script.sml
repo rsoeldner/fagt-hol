@@ -535,8 +535,7 @@ End
 
 Theorem gmed_mem:
   gpo A B C f g D f' g' /\ gcompat A f g h k /\
-  is_gmor B (X : ('a,'b) graph) (h : ('a,'a,'b,'b) gmor) /\
-  is_gmor C X (k : ('a,'a,'b,'b) gmor) ==>
+  is_gmor B X h /\ is_gmor C X k ==>
   (!d. d IN D.V ==> (gmed B C D f' g' k h).fV d IN X.V) /\
   (!d. d IN D.E ==> (gmed B C D f' g' k h).fE d IN X.E)
 Proof
@@ -672,9 +671,9 @@ QED
 
 (* aux for 2.17: edges of D come from B or C *)
 Theorem fagt_2_17_aux_gmed_mor:
-  wf_graph A /\ wf_graph B /\ wf_graph C /\ wf_graph (X : ('a,'b) graph) /\
+  wf_graph A /\ wf_graph B /\ wf_graph C /\ wf_graph X /\
   gpo A B C f g D f' g' /\
-  gcompat A f g (h : ('a,'a,'b,'b) gmor) (k : ('a,'a,'b,'b) gmor) /\
+  gcompat A f g h k /\
   is_gmor B X h /\ is_gmor C X k ==>
   is_gmor D X (gmed B C D f' g' k h)
 Proof
@@ -764,4 +763,52 @@ Proof
           qexistsl_tac [`A`,`B`,`C`,`D`,`X`,`f`,`f'`,`g`,`g'`] >> simp[] >>
           imp_res_tac fagt_2_17_aux_gen >>
           rpt conj_tac >> rpt strip_tac >> metis_tac[]))
+QED
+
+(* aux for 2.17: componentwise properties of a graph pushout *)
+Theorem fagt_2_17_aux_gprops:
+  is_gmor A B f /\ is_gmor A C g /\ gpo A B C f g D f' g' ==>
+  po_props A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+  po_props A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE
+Proof
+  strip_tac >>
+  `spo A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+   spo A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE` by fs[gpo_def] >>
+  fs[fagt_2_4_def] >> conj_tac >> irule spo_props >> simp[Sets_def]
+QED
+
+(* aux for 2.17: existence of the graph pushout *)
+Theorem fagt_2_17_aux_gex:
+  INFINITE univ(:'a) /\ INFINITE univ(:'b) ==>
+  !(A : ('a,'b) graph) B C f g.
+    wf_graph A /\ wf_graph B /\ wf_graph C /\ is_gmor A B f /\ is_gmor A C g ==>
+    ?D f' g'. gpo A B C f g D f' g'
+Proof
+  rpt strip_tac >>
+  `?DV fv gv. spo A.V B.V C.V f.fV g.fV DV fv gv` by metis_tac[spo_exists] >>
+  `?DE fe ge. spo A.E B.E C.E f.fE g.fE DE fe ge` by metis_tac[spo_exists] >>
+  qexistsl_tac [`gpo_graph B C DV DE <|fV := fv; fE := fe|> <|fV := gv; fE := ge|>`,
+                `<|fV := fv; fE := fe|>`, `<|fV := gv; fE := ge|>`] >>
+  irule fagt_2_17_aux_gpo >> fs[spo_def]
+QED
+
+(* aux for 2.17: typing of the pushout graph *)
+Theorem fagt_2_17_aux_tg_typ:
+  wf_graph A /\ wf_graph B /\ wf_graph C /\ wf_graph (TG : ('a,'b) graph) /\
+  is_gmor A B f /\ is_gmor A C g /\ gpo A B C f g D f' g' /\
+  is_typed_gmor TG A tA B tB f /\ is_typed_gmor TG A tA C tC g ==>
+  is_gmor D TG (gmed B C D f' g' tC tB) /\
+  (!b. b IN B.V ==> (gmed B C D f' g' tC tB).fV (g'.fV b) = tB.fV b) /\
+  (!c. c IN C.V ==> (gmed B C D f' g' tC tB).fV (f'.fV c) = tC.fV c) /\
+  (!b. b IN B.E ==> (gmed B C D f' g' tC tB).fE (g'.fE b) = tB.fE b) /\
+  (!c. c IN C.E ==> (gmed B C D f' g' tC tB).fE (f'.fE c) = tC.fE c)
+Proof
+  strip_tac >>
+  `gcompat A f g tB tC` by
+    (fs[gcompat_def, fagt_2_6_mor_def] >> metis_tac[]) >>
+  `is_gmor B TG tB /\ is_gmor C TG tC` by
+    fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `wf_graph A` by simp[] >>
+  imp_res_tac gmed_gens >> rpt (pop_assum mp_tac) >> rpt strip_tac >>
+  simp[] >> irule fagt_2_17_aux_gmed_mor >> simp[] >> metis_tac[]
 QED
