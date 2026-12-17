@@ -63,9 +63,28 @@ Proof
 rw[fagt_2_10_def, Graphs_def, gmor_id_def, gmor_comp_def, fagt_2_4_def, fagt_2_1_def, restrict_def] >> rw[gmor_comp_def, restrict_def, FUN_EQ_THM] >> Cases_on ‘f’ >> rw[FUN_EQ_THM] >> rw[] >> fs[] >> rw[FUN_EQ_THM] >> Cases_on ‘x ∈ A.V’ >> fs[] >> rw[gmor_11, FUN_EQ_THM] >> Cases_on ‘gmor f' f0’ >> Cases_on ‘gmor (λv. if v ∈ A.V then f' v else ARB) (λe. if e ∈ A.E then f0 e else ARB)’ >> fs[gmor_11, FUN_EQ_THM] >> rw[gmor_component_equality, FUN_EQ_THM] >> (TRY (Cases_on ‘x' ∈ A.V’ >> fs[])) >> (TRY (Cases_on ‘x' ∈ A.E’ >> fs[])) >> metis_tac[]
 QED
 
+(* aux for 2.12-c3 *)
+Definition GraphsTG_def:
+  GraphsTG TG =
+    <| obj := {P | wf_graph (FST P) /\
+                     is_typed_graph TG (FST P) (SND P)} ;
+       hom := \P Q.
+                {f | is_typed_gmor TG (FST P) (SND P)
+                                  (FST Q) (SND Q) f} ;
+       id := \P. gmor_id (FST P) ;
+       comp := \P Q R g f. gmor_comp (FST P) g f |>
+End
+
+(* Claim 2.12-c3 p26 l12 | deps: Def 2.6, Def 2.10, Ex A.6, Claim 2.12-c2 | proof: book *)
+Theorem fagt_2_12_c3:
+  !TG. is_category (GraphsTG TG)
+Proof
+rw[fagt_2_10_def, GraphsTG_def, fagt_2_6_mor_def, fagt_2_6_def, gmor_id_def, gmor_comp_def, fagt_2_4_def, fagt_2_1_def, restrict_def] >> Cases_on ‘f’ >> rw[FUN_EQ_THM] >> fs[] >> rw[gmor_component_equality, FUN_EQ_THM] >> (TRY (Cases_on ‘x ∈ (FST A).V’ >> fs[])) >> (TRY (Cases_on ‘x ∈ (FST A).E’ >> fs[]))
+QED
+
 Datatype:
   fagt_2_12_c4_alg = <| carrier : 's -> 'a set ;
-                        opfun   : 'o -> ('a list -> 'a) |>
+                        opfun   : 'o -> ('a list -> 'a) |> 
 End
 
 Datatype:
