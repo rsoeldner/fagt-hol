@@ -1156,3 +1156,28 @@ Definition fagt_3_42_u1_def:
     (!p. gmor_inj P G p ==>
          ~(?q. gmor_inj C G q /\ gmor_comp P q a = p))
 End
+
+(* Def 3.47 p68 l24 | deps: Def 3.45 | proof: book *)
+Definition fagt_3_47_nac_def:
+  fagt_3_47_nac (L : ('v,'e) graph) (G : ('v,'e) graph)
+                 (m : ('v,'v,'e,'e) gmor) (X : ('v,'e) graph)
+                 (x : ('v,'v,'e,'e) gmor) <=>
+     wf_graph L /\ wf_graph G /\ wf_graph X /\ is_gmor L G m /\
+     is_gmor L X x /\
+     ~(?p. gmor_inj X G p /\ gmor_comp L p x = m)
+End
+
+(* Def 3.47 p68 l31 | deps: Def 3.45 | proof: book *)
+Definition fagt_3_47_def:
+  fagt_3_47 (L : ('v,'e) graph) (G : ('v,'e) graph)
+                    (m : ('v,'v,'e,'e) gmor) (X : ('v,'e) graph)
+                    (x : ('v,'v,'e,'e) gmor) (I : 'i set)
+                    (Cf : 'i -> ('v,'e) graph)
+                    (xif : 'i -> ('v,'v,'e,'e) gmor) <=>
+     wf_graph L /\ wf_graph G /\ wf_graph X /\ is_gmor L G m /\
+     is_gmor L X x /\
+     (!i. i IN I ==> wf_graph (Cf i) /\ is_gmor X (Cf i) (xif i)) /\
+     (!p. gmor_inj X G p /\ gmor_comp L p x = m ==>
+          ~(?i q. i IN I /\ gmor_inj (Cf i) G q /\
+                  gmor_comp X q (xif i) = p))
+End
