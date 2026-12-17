@@ -946,3 +946,20 @@ Proof
       >- (imp_res_tac fagt_2_17_aux_gprops >> simp[]))
   >- (rpt strip_tac >> irule fagt_2_17_aux_tgpo >> metis_tac[])
 QED
+
+(* aux for 2.18-u1: the relation ~ on the disjoint union *)
+Definition sim_rel_def:
+  sim_rel (A : 'a set) (f : 'a -> 'b) (g : 'a -> 'c) (u : 'b + 'c) (v : 'b + 'c) <=>
+    ?a. a IN A /\ u = INL (f a) /\ v = INR (g a)
+End
+
+(* aux for 2.18-u1: the class [x] of the generated equivalence *)
+Definition eq_class_def:
+  eq_class A f g (x : 'b + 'c) = {y | EQC (sim_rel A f g) x y}
+End
+
+(* Constr 2.18-u1 p30 l33 | deps: Def 2.16, Fact 2.17 | proof: book *)
+Definition fagt_2_18_u1_def:
+  sets_po A (B : 'b set) (C : 'c set) f g =
+    {eq_class A f g x | x | (?b. b IN B /\ x = INL b) \/ (?c. c IN C /\ x = INR c)}
+End
