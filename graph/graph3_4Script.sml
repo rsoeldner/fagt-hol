@@ -1059,3 +1059,91 @@ Proof
       >- metis_tac[]
       >- (eq_tac >> rw[] >> metis_tac[]))
 QED
+
+(* aux for 3.41-c4 *)
+Definition g44_P_def:
+  g44_P = <| V := {0n}; E := ({} : num set); s := (\e. ARB : num); t := (\e. ARB : num) |>
+End
+Definition g44_C_def:
+  g44_C = <| V := {0n}; E := {0n}; s := (\e. 0n); t := (\e. 0n) |>
+End
+Definition g44_a_def:
+  g44_a = <| fV := (\v. if v = 0n then 0n else ARB); fE := (\e. ARB : num) |>
+End
+(* aux for 3.41-c4 *)
+Theorem fagt_3_41_c4_aux_1:
+  wf_graph g44_P /\ wf_graph g44_C /\ is_gmor g44_P g44_C g44_a
+Proof
+  rw[fagt_2_1_def, fagt_2_4_def, g44_P_def, g44_C_def, g44_a_def]
+QED
+(* aux for 3.41-c4 *)
+Theorem fagt_3_41_c4_aux_2:
+  g44_C.V = {0n} /\ g44_C.E = {0n} /\ g44_C.s 0 = 0 /\ g44_C.t 0 = 0 /\
+  g44_P.V = {0n} /\ g44_P.E = {}
+Proof
+  EVAL_TAC
+QED
+(* aux for 3.41-c4 *)
+Theorem fagt_3_41_c4_aux_3:
+  wf_graph (G : (num,num) graph) /\ x IN G.V /\ e IN G.E /\ G.s e = x /\ G.t e = x ==>
+  gmor_inj g44_C G <| fV := (\v. if v = 0n then x else ARB);
+                      fE := (\e'. if e' = 0n then e else ARB) |>
+Proof
+  strip_tac >>
+  strip_assume_tac fagt_3_41_c4_aux_2 >>
+  rw[fagt_2_4_inj_def, fagt_2_4_def] >> rw[] >> fs[]
+QED
+(* Claim 3.41-c4 p66 l24 | deps: Def 3.39 | proof: book *)
+Theorem fagt_3_41_c4:
+  wf_graph g44_P /\ wf_graph g44_C /\ is_gmor g44_P g44_C g44_a /\
+  !(G : (num,num) graph).
+    wf_graph G ==>
+    (gcon_sat G (gcon_atom g44_P g44_C g44_a) <=>
+     !v. v IN G.V ==> ?e. e IN G.E /\ G.s e = v /\ G.t e = v)
+Proof
+  strip_assume_tac fagt_3_41_c4_aux_1 >> rpt conj_tac >>
+  TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  rpt strip_tac >> simp[fagt_3_39_def] >> eq_tac
+  >- (strip_tac >> rpt strip_tac >>
+      first_x_assum (qspec_then
+        `<| fV := (\x. if x = 0n then v else ARB); fE := (\e. ARB) |>` mp_tac) >>
+      impl_tac
+      >- (rw[fagt_2_4_inj_def, fagt_2_4_def, g44_P_def] >> rw[])
+      >- (strip_tac >>
+          qpat_x_assum `gmor_comp _ _ _ = _` mp_tac >>
+          simp[gmor_comp_def, restrict_def, g44_P_def, g44_a_def,
+               gmor_component_equality, FUN_EQ_THM] >>
+          disch_then (qspec_then `0` mp_tac) >> simp[] >> strip_tac >>
+          qpat_x_assum `gmor_inj _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_4_inj_def, fagt_2_4_def]) >>
+          qexists_tac `q.fE 0` >>
+          `0n IN g44_C.E` by EVAL_TAC >>
+          `g44_C.s 0 = 0 /\ g44_C.t 0 = 0` by EVAL_TAC >>
+          `!e. e IN g44_C.E ==> q.fE e IN G.E` by metis_tac[] >>
+          `!e. e IN g44_C.E ==> q.fV (g44_C.s e) = G.s (q.fE e)` by metis_tac[] >>
+          `!e. e IN g44_C.E ==> q.fV (g44_C.t e) = G.t (q.fE e)` by metis_tac[] >>
+          first_assum (qspec_then `0` mp_tac) >>
+          first_assum (qspec_then `0` mp_tac) >>
+          first_assum (qspec_then `0` mp_tac) >>
+          asm_rewrite_tac[] >> metis_tac[]))
+  >- (strip_tac >> rpt strip_tac >>
+      qpat_x_assum `gmor_inj _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_4_inj_def, fagt_2_4_def]) >>
+      `0n IN g44_P.V` by EVAL_TAC >>
+      `p.fV 0 IN G.V` by metis_tac[] >>
+      `?e'. e' IN G.E /\ G.s e' = p.fV 0 /\ G.t e' = p.fV 0` by metis_tac[] >>
+      pop_assum strip_assume_tac >>
+      `g44_C.V = {0n} /\ g44_C.E = {0n} /\ g44_C.s 0 = 0 /\ g44_C.t 0 = 0` by EVAL_TAC >>
+      `g44_P.V = {0n} /\ g44_P.E = {}` by EVAL_TAC >>
+      qexists_tac `<| fV := (\x. if x = 0n then p.fV 0 else ARB); fE := (\e. if e = 0n then e' else ARB) |>` >>
+      conj_tac
+      >- (irule fagt_3_41_c4_aux_3 >> rpt conj_tac >> first_assum ACCEPT_TAC)
+      >- (REWRITE_TAC[gmor_comp_def, gmor_component_equality] >>
+          conj_tac >> CONV_TAC FUN_EQ_CONV >> gen_tac >>
+          REWRITE_TAC[restrict_def] >> BETA_TAC
+          >- (Cases_on `n IN g44_P.V`
+              >- (`n = 0n` by metis_tac[pred_setTheory.IN_SING] >>
+                  pop_assum SUBST_ALL_TAC >>
+                  rpt (pop_assum kall_tac) >> simp[g44_a_def, fagt_3_41_c4_aux_2])
+              >- (`p.fV n = ARB` by metis_tac[] >> pop_assum (fn h => pop_assum (fn h2 => rpt (pop_assum kall_tac) >> simp[h, h2]))))
+          >- (`n NOTIN g44_P.E` by metis_tac[pred_setTheory.NOT_IN_EMPTY] >>
+              `p.fE n = ARB` by metis_tac[] >> pop_assum (fn h => pop_assum (fn h2 => rpt (pop_assum kall_tac) >> simp[h, h2])))))
+QED
