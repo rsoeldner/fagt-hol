@@ -69,6 +69,19 @@ Definition fagt_A_8_def:
        comp := \A B Cc g f. C.comp Cc B A f g |>
 End
 
+(* Def A.9 p332 l25 | deps: Def A.1 | proof: book *)
+Definition fagt_A_9_def:
+  iso C A B i <=>
+    A IN C.obj /\ B IN C.obj /\ i IN C.hom A B /\
+    (?j. j IN C.hom B A /\
+         C.comp B A B i j = C.id B /\
+         C.comp A B A j i = C.id A)
+End
+
+Definition fagt_A_9_obj_def:
+  isomorphic C A B <=> (?i. iso C A B i)
+End
+
 (* aux for A.3-c3 *)
 Definition is_poset_def:
   is_poset (P : 'a set # ('a # 'a) set) <=>
