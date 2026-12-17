@@ -83,6 +83,31 @@ Definition fagt_2_6_mor_def:
     (!e. e IN G1.E ==> type2.fE (f.fE e) = type1.fE e)
 End
 
+Datatype:
+  lgraph = <| base : ('v, 'e) graph ;
+              lV : 'v -> 'lv ;
+              lE : 'e -> 'le |>
+End
+
+(* Def 2.8 p23 l49 | deps: Def 2.1, Def 2.4 | proof: book *)
+Definition fagt_2_8_def:
+  is_labeled_graph LV LE LG <=>
+    wf_graph LG.base /\
+    (!v. v IN LG.base.V ==> LG.lV v IN LV) /\
+    (!v. v NOTIN LG.base.V ==> LG.lV v = ARB) /\
+    (!e. e IN LG.base.E ==> LG.lE e IN LE) /\
+    (!e. e NOTIN LG.base.E ==> LG.lE e = ARB)
+End
+
+Definition fagt_2_8_mor_def:
+  is_labeled_gmor LV LE G1 G2 f <=>
+    is_labeled_graph LV LE G1 /\
+    is_labeled_graph LV LE G2 /\
+    is_gmor G1.base G2.base f /\
+    (!v. v IN G1.base.V ==> G2.lV (f.fV v) = G1.lV v) /\
+    (!e. e IN G1.base.E ==> G2.lE (f.fE e) = G1.lE e)
+End
+
 Definition fagt_2_4_inj_def:
   gmor_inj (G1 : ('v1, 'e1) graph) (G2 : ('v2, 'e2) graph)
            (f : ('v1, 'v2, 'e1, 'e2) gmor) <=>
