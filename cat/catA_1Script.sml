@@ -82,6 +82,23 @@ Definition fagt_A_9_obj_def:
   isomorphic C A B <=> (?i. iso C A B i)
 End
 
+(* Def A.12 p332 l45 | deps: Def A.1 | proof: book *)
+Definition fagt_A_12_def:
+  mono C B Cc m <=>
+    B IN C.obj /\ Cc IN C.obj /\ m IN C.hom B Cc /\
+    (!A f g. A IN C.obj /\
+             f IN C.hom A B /\ g IN C.hom A B /\
+             C.comp A B Cc m f = C.comp A B Cc m g ==> f = g)
+End
+
+Definition fagt_A_12_epi_def:
+  epi C A B e <=>
+    A IN C.obj /\ B IN C.obj /\ e IN C.hom A B /\
+    (!Cc f g. Cc IN C.obj /\
+              f IN C.hom B Cc /\ g IN C.hom B Cc /\
+              C.comp A B Cc f e = C.comp A B Cc g e ==> f = g)
+End
+
 (* aux for A.3-c3 *)
 Definition is_poset_def:
   is_poset (P : 'a set # ('a # 'a) set) <=>
