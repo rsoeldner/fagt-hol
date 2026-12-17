@@ -131,3 +131,178 @@ Definition tcon_equiv_def:
     (!G tG. wf_graph G /\ is_typed_graph TG G tG ==>
              (tcon_sat TG G tG c <=> tcon_sat TG G tG c'))
 End
+
+Datatype:
+  acon =
+      acon_true
+    | acon_atom (('a,'b) graph) (('a,'a,'b,'b) gmor)
+                (num -> ('a,'b) graph)
+                (num -> ('a,'a,'b,'b) gmor)
+    | acon_neg acon
+    | acon_conj (num -> acon)
+    | acon_disj (num -> acon)
+End
+
+Datatype:
+  tacon =
+      tacon_true
+    | tacon_atom (('a,'b) graph) (('a,'c,'b,'d) gmor)
+                 (('a,'a,'b,'b) gmor)
+                 (num -> ('a,'b) graph)
+                 (num -> ('a,'c,'b,'d) gmor)
+                 (num -> ('a,'a,'b,'b) gmor)
+    | tacon_neg tacon
+    | tacon_conj (num -> tacon)
+    | tacon_disj (num -> tacon)
+End
+
+(* aux for 3.45 *)
+Definition acon_sub_def:
+  acon_sub x y <=>
+    (?c. y = acon_neg c /\ x = c) \/
+    (?k. y = acon_conj k /\ x IN IMAGE k UNIV) \/
+    (?k. y = acon_disj k /\ x IN IMAGE k UNIV)
+End
+
+Definition tacon_sub_def:
+  tacon_sub x y <=>
+    (?c. y = tacon_neg c /\ x = c) \/
+    (?k. y = tacon_conj k /\ x IN IMAGE k UNIV) \/
+    (?k. y = tacon_disj k /\ x IN IMAGE k UNIV)
+End
+
+Definition acon_sat_rel_def:
+  acon_sat_rel = inv_image acon_sub (\(L,G,m,c). c)
+End
+
+Definition tacon_sat_rel_def:
+  tacon_sat_rel = inv_image tacon_sub (\(TG,L,tL,G,tG,m,c). c)
+End
+
+Theorem acon_sub_wf:
+  WF acon_sub
+Proof
+  rw[relationTheory.WF_EQ_INDUCTION_THM] >>
+  MATCH_MP_TAC (DB.fetch "graph3_4" "acon_induction") >>
+  rpt strip_tac >>
+  rw[acon_sub_def, DB.fetch "graph3_4" "acon_distinct"]
+QED
+
+Theorem tacon_sub_wf:
+  WF tacon_sub
+Proof
+  rw[relationTheory.WF_EQ_INDUCTION_THM] >>
+  MATCH_MP_TAC (DB.fetch "graph3_4" "tacon_induction") >>
+  rpt strip_tac >>
+  rw[tacon_sub_def, DB.fetch "graph3_4" "tacon_distinct"]
+QED
+
+Theorem acon_sat_rel_wf:
+  WF acon_sat_rel
+Proof
+  rw[acon_sat_rel_def] >> irule relationTheory.WF_inv_image >>
+  rw[acon_sub_wf]
+QED
+
+Theorem tacon_sat_rel_wf:
+  WF tacon_sat_rel
+Proof
+  rw[tacon_sat_rel_def] >> irule relationTheory.WF_inv_image >>
+  rw[tacon_sub_wf]
+QED
+
+(* Def 3.45 p67 l31 | deps: Def 2.4, Def 2.6 | proof: book *)
+Definition fagt_3_45_def:
+  (acon_sat (L : ('v,'e) graph) (G : ('v,'e) graph)
+            (m : ('v,'v,'e,'e) gmor)
+            (acon_true : ('v,'e) acon) <=>
+     wf_graph L /\ wf_graph G /\ is_gmor L G m) /\
+  (acon_sat L G m (acon_atom X x Cf xif) <=>
+     wf_graph L /\ wf_graph G /\ is_gmor L G m /\
+     wf_graph X /\ is_gmor L X x /\
+     (!i. wf_graph (Cf i) /\ is_gmor X (Cf i) (xif i)) /\
+     (!p. gmor_inj X G p /\ gmor_comp L p x = m ==>
+          ?i q. gmor_inj (Cf i) G q /\
+                gmor_comp X q (xif i) = p)) /\
+  (acon_sat L G m (acon_neg c) <=>
+     wf_graph L /\ wf_graph G /\ is_gmor L G m /\
+     ~acon_sat L G m c) /\
+  (acon_sat L G m (acon_conj k) <=>
+     wf_graph L /\ wf_graph G /\ is_gmor L G m /\
+     (!i. acon_sat L G m (k i))) /\
+  (acon_sat L G m (acon_disj k) <=>
+     wf_graph L /\ wf_graph G /\ is_gmor L G m /\
+     (?i. acon_sat L G m (k i)))
+Termination
+  WF_REL_TAC `acon_sat_rel` >>
+  rw[acon_sat_rel_wf, acon_sat_rel_def, relationTheory.inv_image_thm,
+     acon_sub_def] >> metis_tac[]
+End
+
+(* aux for 3.45 *)
+Definition tacon_sat_def:
+  (tacon_sat TG L tL G tG m tacon_true <=>
+     wf_graph L /\ wf_graph G /\
+     is_typed_graph TG L tL /\ is_typed_graph TG G tG /\
+     is_typed_gmor TG L tL G tG m) /\
+  (tacon_sat TG L tL G tG m (tacon_atom X tX x Cf tCf xif) <=>
+     wf_graph L /\ wf_graph G /\ wf_graph X /\
+     is_typed_graph TG L tL /\ is_typed_graph TG G tG /\
+     is_typed_graph TG X tX /\
+     is_typed_gmor TG L tL G tG m /\
+     is_typed_gmor TG L tL X tX (x : ('v,'v,'e,'e) gmor) /\
+     (!i. wf_graph (Cf i) /\ is_typed_graph TG (Cf i) (tCf i) /\
+          is_typed_gmor TG X tX (Cf i) (tCf i) (xif i)) /\
+     (!p. is_typed_gmor TG X tX G tG (p : ('v,'v,'e,'e) gmor) /\
+          gmor_inj X G (p : ('v,'v,'e,'e) gmor) /\
+          gmor_comp L (p : ('v,'v,'e,'e) gmor)
+                   (x : ('v,'v,'e,'e) gmor) = m ==>
+          ?i q. is_typed_gmor TG (Cf i) (tCf i) G tG
+                 (q : ('v,'v,'e,'e) gmor) /\
+                gmor_inj (Cf i) G (q : ('v,'v,'e,'e) gmor) /\
+                gmor_comp X (q : ('v,'v,'e,'e) gmor) (xif i) =
+                (p : ('v,'v,'e,'e) gmor))) /\
+  (tacon_sat TG L tL G tG m (tacon_neg c) <=>
+     wf_graph L /\ wf_graph G /\
+     is_typed_graph TG L tL /\ is_typed_graph TG G tG /\
+     is_typed_gmor TG L tL G tG m /\
+     ~tacon_sat TG L tL G tG m c) /\
+  (tacon_sat TG L tL G tG m (tacon_conj k) <=>
+     wf_graph L /\ wf_graph G /\
+     is_typed_graph TG L tL /\ is_typed_graph TG G tG /\
+     is_typed_gmor TG L tL G tG m /\
+     (!i. tacon_sat TG L tL G tG m (k i))) /\
+  (tacon_sat TG L tL G tG m (tacon_disj k) <=>
+     wf_graph L /\ wf_graph G /\
+     is_typed_graph TG L tL /\ is_typed_graph TG G tG /\
+     is_typed_gmor TG L tL G tG m /\
+     (?i. tacon_sat TG L tL G tG m (k i)))
+Termination
+  WF_REL_TAC `tacon_sat_rel` >>
+  rw[tacon_sat_rel_wf, tacon_sat_rel_def, relationTheory.inv_image_thm,
+     tacon_sub_def] >> metis_tac[]
+End
+
+(* aux for 3.45 *)
+Definition acon_equiv_def:
+  acon_equiv L acc acc' <=>
+    (!G m. wf_graph L /\ wf_graph G /\ is_gmor L G m ==>
+           (acon_sat L G m acc <=> acon_sat L G m acc'))
+End
+
+Definition tacon_equiv_def:
+  tacon_equiv TG L tL acc acc' <=>
+    (!G tG m. wf_graph L /\ wf_graph G /\
+              is_typed_graph TG L tL /\ is_typed_graph TG G tG /\
+              is_typed_gmor TG L tL G tG m ==>
+              (tacon_sat TG L tL G tG m acc <=>
+               tacon_sat TG L tL G tG m acc'))
+End
+
+Definition acon_false_def:
+  acon_false = acon_neg acon_true
+End
+
+Definition tacon_false_def:
+  tacon_false = tacon_neg tacon_true
+End
