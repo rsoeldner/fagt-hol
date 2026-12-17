@@ -184,3 +184,36 @@ Definition fagt_2_9_u1_t2l_def:
        lV := type.fV ;
        lE := restrict G.E (\e. FST (SND (type.fE e))) |>
 End
+
+(* Fact 2.9 p24 l15 | deps: Def 2.1, Def 2.4, Def 2.6, Def 2.8, Constr 2.9-u1 | proof: book *)
+Theorem fagt_2_9:
+  (!(LV : 'lv set) (LE : 'le set) LG.
+     is_labeled_graph LV LE LG ==>
+     is_typed_graph (tg_of_labels LV LE) LG.base (SND (label_to_typed LG)) /\
+     typed_to_label LG.base (SND (label_to_typed LG)) = LG) /\
+  (!(LV : 'lv set) (LE : 'le set) G type.
+     wf_graph G /\ is_typed_graph (tg_of_labels LV LE) G type ==>
+     is_labeled_graph LV LE (typed_to_label G type) /\
+     label_to_typed (typed_to_label G type) = (G, type)) /\
+  (!(LV : 'lv set) (LE : 'le set) LG1 LG2 f.
+     is_labeled_graph LV LE LG1 /\ is_labeled_graph LV LE LG2 ==>
+     (is_labeled_gmor LV LE LG1 LG2 f <=>
+      is_typed_gmor (tg_of_labels LV LE)
+        (FST (label_to_typed LG1)) (SND (label_to_typed LG1))
+        (FST (label_to_typed LG2)) (SND (label_to_typed LG2)) f)) /\
+  (!(LV : 'lv set) (LE : 'le set) G1 type1 G2 type2 f.
+     wf_graph G1 /\ is_typed_graph (tg_of_labels LV LE) G1 type1 /\
+     wf_graph G2 /\ is_typed_graph (tg_of_labels LV LE) G2 type2 ==>
+     (is_typed_gmor (tg_of_labels LV LE) G1 type1 G2 type2 f <=>
+      is_labeled_gmor LV LE (typed_to_label G1 type1)
+                          (typed_to_label G2 type2) f))
+Proof
+rw[fagt_2_9_u1_def, fagt_2_9_u1_tg_def, fagt_2_9_u1_t2l_def, fagt_2_8_def, fagt_2_8_mor_def, fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+rw[DB.fetch "graph2_1" "lgraph_component_equality", DB.fetch "graph2_1" "gmor_component_equality", FUN_EQ_THM] >>
+rw[] >>
+rw[EQ_IMP_THM] >>
+rw[] >>
+TRY (metis_tac[]) >>
+((qpat_x_assum ‘∀e. e ∈ LG1.base.E ⇒ (if f.fE e ∈ LG2.base.E then (LG2.lV (LG2.base.s (f.fE e)),LG2.lE (f.fE e),LG2.lV (LG2.base.t (f.fE e))) else ARB) = (LG1.lV (LG1.base.s e),LG1.lE e,LG1.lV (LG1.base.t e))’ (fn th => qspecl_then [‘e’] mp_tac th) >> rw[]) ORELSE ALL_TAC) >>
+metis_tac[pairTheory.PAIR_FST_SND_EQ, pairTheory.FST, pairTheory.SND]
+QED
