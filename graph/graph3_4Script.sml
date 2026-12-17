@@ -970,3 +970,27 @@ Proof
   >- (rpt strip_tac >> drule_all fagt_3_41_c1_aux_7 >> simp[])
   >- ACCEPT_TAC fagt_3_41_c1_aux_8
 QED
+
+(* aux for 3.46-c1 *)
+Theorem fagt_3_46_c1_aux_1:
+  is_gmor X C f /\ gmor_inj C G q /\ gmor_inj X G (gmor_comp X q f) ==>
+  gmor_inj X C f
+Proof
+  rw[fagt_2_4_inj_def] >>
+  fs[fagt_2_4_inj_def, gmor_comp_def, restrict_def] >>
+  metis_tac[]
+QED
+
+(* Claim 3.46-c1 p68 l11 | deps: Def 3.45 | proof: own *)
+Theorem fagt_3_46_c1:
+  wf_graph L /\ wf_graph X /\ is_gmor L X x /\
+  (!i. i IN I ==> wf_graph (Cf i) /\ is_gmor X (Cf i) (xif i)) /\
+  wf_graph G /\ is_gmor L G m ==>
+  (acon_sat L G m (acon_atom I X x Cf xif) <=>
+   acon_sat L G m (acon_atom {i | i IN I /\ gmor_inj X (Cf i) (xif i)} X x Cf xif))
+Proof
+  strip_tac >> simp[fagt_3_45_def] >> eq_tac >> rpt strip_tac >> fs[] >>
+  first_x_assum drule_all >> strip_tac >>
+  qexistsl_tac [`i`,`q`] >> simp[] >>
+  metis_tac[fagt_3_46_c1_aux_1]
+QED
