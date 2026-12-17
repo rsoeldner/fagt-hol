@@ -90,3 +90,16 @@ Definition fagt_2_4_iso_def:
            (f : ('v1, 'v2, 'e1, 'e2) gmor) <=>
     gmor_inj G1 G2 f /\ gmor_surj G1 G2 f
 End
+
+(* Fact 2.5 p22 l34 | deps: Def 2.1, Def 2.4 | proof: book *)
+Theorem fagt_2_5:
+  !(G1 : ('v1, 'e1) graph) (G2 : ('v2, 'e2) graph) (G3 : ('v3, 'e3) graph)
+   (f : ('v1, 'v2, 'e1, 'e2) gmor) (g : ('v2, 'v3, 'e2, 'e3) gmor).
+    wf_graph G1 /\ wf_graph G2 /\ wf_graph G3 /\
+    is_gmor G1 G2 f /\ is_gmor G2 G3 g ==>
+    is_gmor G1 G3
+      <| fV := restrict G1.V (\v. g.fV (f.fV v)) ;
+         fE := restrict G1.E (\e. g.fE (f.fE e)) |>
+Proof
+rw[fagt_2_4_def, fagt_2_1_def, restrict_def]
+QED
