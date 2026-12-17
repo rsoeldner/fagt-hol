@@ -333,3 +333,29 @@ Proof
   rw[fagt_A_12_def, fagt_A_12_epi_def, fagt_A_8_def] >>
   metis_tac[]
 QED
+
+(* Claim A.27-c1 p341 l16 | deps: Def A.26 | proof: book *)
+Theorem fagt_A_27_c1:
+  !(C : ('o,'m) cat) A B A' B' D D' iA iB iA' iB' f g.
+    is_category C /\
+    is_coproduct C (A,B,D) (iA,iB) /\
+    is_coproduct C (A',B',D') (iA',iB') /\
+    f IN C.hom A A' /\ g IN C.hom B B' ==>
+    ?!h. h IN C.hom D D' /\
+         C.comp A D D' h iA = C.comp A A' D' iA' f /\
+         C.comp B D D' h iB = C.comp B B' D' iB' g
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_category C`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  qpat_assum `is_coproduct C (A,B,D) (iA,iB)`
+    (strip_assume_tac o REWRITE_RULE [fagt_A_26_def]) >>
+  qpat_assum `is_coproduct C (A',B',D') (iA',iB')`
+    (strip_assume_tac o REWRITE_RULE [fagt_A_26_def]) >>
+  `C.comp A A' D' iA' f IN C.hom A D'` by metis_tac[] >>
+  `C.comp B B' D' iB' g IN C.hom B D'` by metis_tac[] >>
+  qpat_x_assum `∀X f g. _ ==> ?!h. h IN C.hom D X ∧ _`
+    (qspecl_then [`D'`, `C.comp A A' D' iA' f`, `C.comp B B' D' iB' g`] mp_tac) >>
+  impl_tac >- metis_tac[] >>
+  strip_tac >> pop_assum ACCEPT_TAC
+QED
