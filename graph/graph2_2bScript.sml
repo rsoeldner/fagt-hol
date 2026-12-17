@@ -1,6 +1,6 @@
 Theory graph2_2b
 
-Ancestors graph2_1 graph2_2 pred_set cardinal
+Ancestors graph2_1 graph2_2 catA_1 pred_set cardinal
 
 (* aux for 2.23: p codes pairs of elements as elements *)
 Definition pb_inj_def:
@@ -532,4 +532,41 @@ Proof
   >- (rpt strip_tac >> irule pb_sets_sq >> simp[])
   >- (rpt strip_tac >> irule pg_pullback >> simp[])
   >- (rpt strip_tac >> irule pg_tg_pullback >> simp[])
+QED
+
+(* aux for 2.27: the opposite category *)
+Definition op_cat_def:
+  op_cat (C : ('o, 'm) cat) =
+    <| obj := C.obj ; hom := (\A B. C.hom B A) ; id := C.id ;
+       comp := (\A B Cc g f. C.comp Cc B A f g) |>
+End
+
+(* aux for 2.27 *)
+Theorem fagt_2_27_aux_1:
+  is_category C ==> is_category (op_cat C)
+Proof
+  rw[fagt_2_10_def, op_cat_def] >> metis_tac[]
+QED
+
+(* aux for 2.27 *)
+Theorem fagt_2_27_aux_2:
+  is_pullback C (A,B,Cc,D) (f,g) (f',g') <=>
+  is_pushout (op_cat C) (D,B,Cc,A) (g,f) (g',f')
+Proof
+  rw[fagt_2_22_def, fagt_2_16_def, op_cat_def] >> metis_tac[]
+QED
+
+(* aux for 2.27 *)
+Theorem fagt_2_27_aux_3:
+  iso (op_cat C) A B i <=> iso C B A i
+Proof
+  rw[fagt_2_13_def, op_cat_def] >> metis_tac[]
+QED
+
+(* aux for 2.27 *)
+Theorem fagt_2_27_aux_4:
+  (op_cat C).comp A B Cc g f = C.comp Cc B A f g /\
+  (op_cat C).hom A B = C.hom B A
+Proof
+  rw[op_cat_def]
 QED
