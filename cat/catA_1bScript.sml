@@ -44,3 +44,14 @@ Theorem fagt_A_17_def:
 Proof
   rw[fagt_2_16_def]
 QED
+
+(* Claim A.3-c4 p330 l18 | deps: Def 2.1, Def 2.4, Fact 2.5, Def A.1 | proof: own *)
+Theorem fagt_A_3_c4:
+  is_category Graphs /\
+  (!G. G IN Graphs.obj <=> wf_graph G) /\
+  (!G H f. f IN Graphs.hom G H <=> is_gmor G H f) /\
+  (!G H K g f. Graphs.comp G H K g f = gmor_comp G g f) /\
+  (!G. Graphs.id G = gmor_id G)
+Proof
+  rw[fagt_2_12_c2, Graphs_def]
+QED
