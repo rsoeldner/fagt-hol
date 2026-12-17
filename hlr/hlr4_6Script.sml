@@ -1,6 +1,6 @@
 Theory hlr4_6
 
-Ancestors pred_set list
+Ancestors algB_1 pred_set list
 
 Datatype:
   hgraph = <| V : 'v set ;
@@ -37,6 +37,31 @@ Definition fagt_4_17_u1_inj_def:
     is_hmor G1 G2 f /\
     (!v1 v2. v1 IN G1.V /\ v2 IN G1.V /\ f.fV v1 = f.fV v2 ==> v1 = v2) /\
     (!e1 e2. e1 IN G1.E /\ e2 IN G1.E /\ f.fE e1 = f.fE e2 ==> e1 = e2)
+End
+
+Datatype:
+  sig_mor = <| fS : 's1 -> 's2 ; fOP : 'o1 -> 'o2 |>
+End
+
+(* Def 4.19-u1 p91 l8 | deps: Fact 4.19, Def B.1 | proof: book *)
+Definition fagt_4_19_u1_def:
+  is_sig_mor (SIG : ('s1, 'o1) alg_sig) (SIG' : ('s2, 'o2) alg_sig)
+             (f : ('s1, 's2, 'o1, 'o2) sig_mor) <=>
+    (!s. s IN SIG.sorts ==> f.fS s IN SIG'.sorts) /\
+    (!s. s NOTIN SIG.sorts ==> f.fS s = ARB) /\
+    (!w s op. op IN SIG.ops (w, s) ==>
+       f.fOP op IN SIG'.ops (MAP f.fS w, f.fS s)) /\
+    (!op. op NOTIN sig_ops SIG ==> f.fOP op = ARB)
+End
+
+Definition fagt_4_19_u1_inj_def:
+  inj_sig_mor (SIG : ('s1, 'o1) alg_sig) (SIG' : ('s2, 'o2) alg_sig)
+              (f : ('s1, 's2, 'o1, 'o2) sig_mor) <=>
+    is_sig_mor SIG SIG' f /\
+    (!s1 s2. s1 IN SIG.sorts /\ s2 IN SIG.sorts /\
+              f.fS s1 = f.fS s2 ==> s1 = s2) /\
+    (!op1 op2. op1 IN sig_ops SIG /\ op2 IN sig_ops SIG /\
+               f.fOP op1 = f.fOP op2 ==> op1 = op2)
 End
 
 
