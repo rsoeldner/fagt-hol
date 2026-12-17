@@ -1181,3 +1181,141 @@ Definition fagt_3_47_def:
           ~(?i q. i IN I /\ gmor_inj (Cf i) G q /\
                   gmor_comp X q (xif i) = p))
 End
+
+(* aux for 3.49-c5 *)
+Definition g349_D2_def:
+  g349_D2 = <| V := {1n;2}; E := ({} : num set); s := (\e. e); t := (\e. e) |>
+End
+Definition g349_E12_def:
+  g349_E12 = <| V := {1n;2}; E := {1n}; s := (\e. 1n); t := (\e. 2n) |>
+End
+Definition g349_B12_def:
+  g349_B12 = <| V := {1n;2}; E := {1n;2};
+                s := (\e. if e = 1 then 1n else 2);
+                t := (\e. if e = 1 then 2n else 1) |>
+End
+Definition g349_x_def:
+  g349_x = <| fV := restrict {1n;2} (\v. v); fE := restrict {} (\e:num. e) |>
+End
+Definition g349_x1_def:
+  g349_x1 = <| fV := restrict {1n;2} (\v. v); fE := restrict {1n} (\e:num. e) |>
+End
+Theorem fagt_3_49_c5_aux_0:
+  g349_D2.V = {1n;2} /\ g349_D2.E = {} /\
+  g349_E12.V = {1n;2} /\ g349_E12.E = {1n} /\
+  g349_B12.V = {1n;2} /\ g349_B12.E = {1n;2}
+Proof
+  EVAL_TAC
+QED
+(* aux for 3.49-c5 *)
+Theorem fagt_3_49_c5_aux_1:
+  wf_graph g349_D2 /\ wf_graph g349_E12 /\ wf_graph g349_B12 /\
+  is_gmor g349_D2 g349_E12 g349_x /\ is_gmor g349_E12 g349_B12 g349_x1
+Proof
+  rw[fagt_2_1_def, fagt_2_4_def, g349_D2_def, g349_E12_def, g349_B12_def,
+     g349_x_def, g349_x1_def, restrict_def] >> rw[] >> fs[]
+QED
+(* aux for 3.49-c5 *)
+Theorem fagt_3_49_c5_aux_2:
+  gmor_comp g349_D2 p g349_x = m ==>
+  p.fV 1 = m.fV 1 /\ p.fV 2 = m.fV 2
+Proof
+  rw[] >> simp[gmor_comp_def, restrict_def, g349_D2_def, g349_x_def]
+QED
+(* Claim 3.49-c5 p69 l28 | deps: Def 3.45 | proof: own *)
+Theorem fagt_3_49_c5:
+  !G m. wf_graph (G : (num,num) graph) /\ gmor_inj g349_D2 G m ==>
+    (acon_sat g349_D2 G m
+       (acon_atom {0n} g349_E12 g349_x (\i. g349_B12) (\i. g349_x1)) <=>
+     ((?e. e IN G.E /\ G.s e = m.fV 1 /\ G.t e = m.fV 2) ==>
+      (?e. e IN G.E /\ G.s e = m.fV 2 /\ G.t e = m.fV 1)))
+Proof
+  rpt strip_tac >>
+  `m.fV 1 <> m.fV 2` by
+    (strip_tac >>
+     `!v1 v2. v1 IN g349_D2.V /\ v2 IN g349_D2.V /\ m.fV v1 = m.fV v2 ==> v1 = v2`
+       by metis_tac[fagt_2_4_inj_def] >>
+     `1n IN g349_D2.V /\ 2n IN g349_D2.V` by
+       simp_tac std_ss [fagt_3_49_c5_aux_0, pred_setTheory.IN_INSERT] >>
+     first_x_assum (qspecl_then [`1`,`2`] mp_tac) >>
+     asm_simp_tac std_ss []) >>
+  `is_gmor g349_D2 G m` by fs[fagt_2_4_inj_def] >>
+  assume_tac fagt_3_49_c5_aux_1 >>
+  simp[fagt_3_45_def] >> eq_tac
+  >- (strip_tac >> strip_tac >>
+      first_x_assum (qspec_then `<| fV := restrict {1n;2} (\v. if v = 1 then m.fV 1 else m.fV 2);
+                                   fE := restrict {1n} (\x. e) |>` mp_tac) >>
+      impl_tac
+      >- (conj_tac
+          >- (REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >>
+              simp_tac std_ss [fagt_3_49_c5_aux_0, g349_E12_def, restrict_def,
+                               pred_setTheory.IN_INSERT, pred_setTheory.IN_SING,
+                               pred_setTheory.NOT_IN_EMPTY] >>
+              fs[fagt_2_4_def, fagt_3_49_c5_aux_0] >>
+              rpt conj_tac >> rpt strip_tac >> rw[] >> fs[] >>
+              metis_tac[fagt_2_4_def, fagt_3_49_c5_aux_0, pred_setTheory.IN_INSERT])
+          >- (simp[gmor_comp_def, g349_D2_def, g349_x_def, restrict_def, gmor_component_equality,
+                   FUN_EQ_THM] >> rw[] >>
+                  qpat_x_assum `is_gmor g349_D2 G m` (mp_tac o REWRITE_RULE [fagt_2_4_def, fagt_3_49_c5_aux_0]) >>
+                  rw[] >> metis_tac[]))
+      >- (strip_tac >>
+          qexists_tac `q.fE 2` >>
+          `q.fV 1 = m.fV 1 /\ q.fV 2 = m.fV 2` by
+            (qpat_x_assum `gmor_comp _ _ _ = _` (fn th =>
+               mp_tac (AP_TERM ``\r:(num,num,num,num) gmor. (r.fV 1n, r.fV 2n)`` th)) >>
+             simp[gmor_comp_def, restrict_def, g349_E12_def, g349_x1_def,
+                  fagt_3_49_c5_aux_0]) >>
+          `is_gmor g349_B12 G q` by metis_tac[fagt_2_4_inj_def] >>
+          `2n IN g349_B12.E` by simp_tac std_ss [fagt_3_49_c5_aux_0, pred_setTheory.IN_INSERT] >>
+          `q.fE 2 IN G.E` by metis_tac[fagt_2_4_def] >>
+          `q.fV (g349_B12.s 2) = G.s (q.fE 2)` by metis_tac[fagt_2_4_def] >>
+          `q.fV (g349_B12.t 2) = G.t (q.fE 2)` by metis_tac[fagt_2_4_def] >>
+          `g349_B12.s 2 = 2n /\ g349_B12.t 2 = 1n` by EVAL_TAC >>
+          fs[]))
+  >- (strip_tac >> rpt strip_tac >>
+      `p.fV 1 = m.fV 1 /\ p.fV 2 = m.fV 2` by metis_tac[fagt_3_49_c5_aux_2] >>
+      `is_gmor g349_E12 G p` by metis_tac[fagt_2_4_inj_def] >>
+      `1n IN g349_E12.E` by simp_tac std_ss [fagt_3_49_c5_aux_0, pred_setTheory.IN_INSERT] >>
+      `p.fE 1 IN G.E /\ p.fV (g349_E12.s 1) = G.s (p.fE 1) /\
+       p.fV (g349_E12.t 1) = G.t (p.fE 1)` by metis_tac[fagt_2_4_def] >>
+      `g349_E12.s 1 = 1n /\ g349_E12.t 1 = 2n` by EVAL_TAC >>
+      `?e'. e' IN G.E /\ G.s e' = m.fV 2 /\ G.t e' = m.fV 1` by
+        (first_x_assum irule >> qexists_tac `p.fE 1` >> fs[]) >>
+      `p.fE 1 <> e'` by (strip_tac >> fs[]) >>
+      qpat_x_assum `gmor_inj g349_E12 G p` (fn th =>
+        strip_assume_tac (REWRITE_RULE [fagt_2_4_inj_def, fagt_2_4_def, fagt_3_49_c5_aux_0] th)) >>
+      `m.fV 1 IN G.V /\ m.fV 2 IN G.V` by
+        (qpat_x_assum `!v. v IN {1n;2} ==> p.fV v IN G.V` (fn th =>
+           mp_tac (Q.SPEC `1` th) >> mp_tac (Q.SPEC `2` th)) >>
+         simp_tac std_ss [pred_setTheory.IN_INSERT] >> metis_tac[]) >>
+      `G.s (p.fE 1) = m.fV 1 /\ G.t (p.fE 1) = m.fV 2` by
+        (metis_tac[])  >>
+      `p.fV 1 <> p.fV 2` by metis_tac[] >>
+      qexists_tac `<| fV := restrict {1n;2} p.fV;
+                      fE := restrict {1n;2} (\x. if x = 1 then p.fE 1 else e') |>` >>
+      conj_tac
+      >- (REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >>
+          simp_tac std_ss [fagt_3_49_c5_aux_0, restrict_def, g349_B12_def,
+                           pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+          rpt conj_tac >> rpt strip_tac >> simp_tac (srw_ss()) [] >> rpt strip_tac >> BasicProvers.EVERY_CASE_TAC >> TRY (asm_simp_tac std_ss [] >> NO_TAC) >> TRY (qpat_x_assum `~(_ \/ _)` mp_tac >> asm_simp_tac std_ss [] >> NO_TAC) >>
+          TRY (qpat_x_assum `!v. v NOTIN _ ==> p.fV v = ARB` (qspec_then `v` mp_tac) >>
+               simp_tac std_ss [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+               asm_simp_tac std_ss [] >> NO_TAC) >>
+          TRY (rpt BasicProvers.VAR_EQ_TAC >> pop_assum mp_tac >>
+               simp_tac (srw_ss()) [] >>
+               qpat_x_assum `p.fV 1 <> p.fV 2` mp_tac >>
+               metis_tac[] >> NO_TAC) >> metis_tac[])
+      >- (REWRITE_TAC[gmor_comp_def, g349_x1_def, g349_E12_def, gmor_component_equality] >>
+          conj_tac >> CONV_TAC FUN_EQ_CONV >> gen_tac >>
+          simp_tac (srw_ss()) [restrict_def]
+          >- (Cases_on `n = 1 \/ n = 2` >> simp_tac std_ss [] >>
+              qpat_x_assum `!v. v NOTIN _ ==> p.fV v = ARB` (qspec_then `n` mp_tac) >>
+              simp_tac std_ss [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+              strip_tac >> Cases_on `n = 1 \/ n = 2` >> pop_assum (fn c => qpat_x_assum `_ ==> _` mp_tac >> assume_tac c) >>
+              simp_tac std_ss [] >> metis_tac[])
+          >- (Cases_on `n = 1` >> simp_tac std_ss []
+              >- (pop_assum SUBST_ALL_TAC >> simp_tac std_ss [])
+              >- (qpat_x_assum `!e. e NOTIN _ ==> p.fE e = ARB` (qspec_then `n` mp_tac) >>
+                  simp_tac std_ss [pred_setTheory.IN_SING] >> strip_tac >>
+                  asm_simp_tac bool_ss [] >> simp_tac std_ss []))))
+QED
