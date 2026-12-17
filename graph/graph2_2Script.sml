@@ -367,6 +367,96 @@ Proof
   rw[fagt_2_14_c1_aux_1, fagt_2_14_c1_aux_2, fagt_2_14_c1_aux_3]
 QED
 
+(* aux for 2.14-c2 *)
+Definition fagt_2_14_c2_cat_def:
+  fagt_2_14_c2_cat =
+    <| obj := UNIV ;
+       hom := \A B.
+         if A = B then {if A then 1 else 0}
+         else if (~A /\ B) then {2}
+         else EMPTY ;
+       id := \A. if A then 1 else 0 ;
+       comp := \A B Cc g f.
+         if A = B /\ B = Cc then f
+         else if A = B then g
+         else if B = Cc then f
+         else f |>
+End
+
+(* aux for 2.14-c2 *)
+Theorem fagt_2_14_c2_aux_1:
+  (!(C : ('o, 'm) cat) A B i.
+     is_category C /\ iso C A B i ==> mono C A B i)
+Proof
+rpt strip_tac >>
+qpat_x_assum ‘is_category C’ (fn th => mp_tac (REWRITE_RULE[fagt_2_10_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘iso C A B i’ (fn th => mp_tac (REWRITE_RULE[fagt_A_9_def] th)) >> rpt strip_tac >>
+PURE_REWRITE_TAC[fagt_A_12_def] >> rpt strip_tac >>
+rw[] >>
+metis_tac[]
+QED
+
+(* aux for 2.14-c2 *)
+Theorem fagt_2_14_c2_aux_2:
+  (!(C : ('o, 'm) cat) A B i.
+     is_category C /\ iso C A B i ==> epi C A B i)
+Proof
+rpt strip_tac >>
+qpat_x_assum ‘is_category C’ (fn th => mp_tac (REWRITE_RULE[fagt_2_10_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘iso C A B i’ (fn th => mp_tac (REWRITE_RULE[fagt_A_9_def] th)) >> rpt strip_tac >>
+PURE_REWRITE_TAC[fagt_A_12_epi_def] >> rpt strip_tac >>
+rw[] >>
+metis_tac[]
+QED
+
+(* aux for 2.14-c2 *)
+Theorem fagt_2_14_c2_aux_3:
+  is_category fagt_2_14_c2_cat
+Proof
+rw[fagt_2_10_def, fagt_2_14_c2_cat_def] >>
+rw[] >>
+rw[] >>
+TRY (Cases_on ‘A’) >> TRY (Cases_on ‘B’) >> TRY (Cases_on ‘Cc’) >> TRY (Cases_on ‘D’) >> rw[] >>
+fs[]
+QED
+
+(* aux for 2.14-c2 *)
+Theorem fagt_2_14_c2_aux_4:
+  mono fagt_2_14_c2_cat F T 2
+Proof
+rw[fagt_A_12_def, fagt_2_14_c2_cat_def] >>
+Cases_on ‘A’ >> rw[] >>
+fs[]
+QED
+
+(* aux for 2.14-c2 *)
+Theorem fagt_2_14_c2_aux_5:
+  epi fagt_2_14_c2_cat F T 2
+Proof
+rw[fagt_A_12_epi_def, fagt_2_14_c2_cat_def] >>
+Cases_on ‘Cc’ >> rw[] >> fs[]
+QED
+
+(* aux for 2.14-c2 *)
+Theorem fagt_2_14_c2_aux_6:
+  ~iso fagt_2_14_c2_cat F T 2
+Proof
+rw[fagt_A_9_def, fagt_2_14_c2_cat_def]
+QED
+
+(* Claim 2.14-c2 p26 l46 | deps: Def 2.10, Def 2.13 | proof: book *)
+Theorem fagt_2_14_c2:
+  (!(C : ('o, 'm) cat) A B i.
+     is_category C /\ iso C A B i ==> mono C A B i /\ epi C A B i) /\
+  (?(C : (num, bool) cat) (A : bool) (B : bool) (i : num).
+     is_category C /\ mono C A B i /\ epi C A B i /\ ~iso C A B i)
+Proof
+  rw[fagt_2_14_c2_aux_1, fagt_2_14_c2_aux_2] >>
+  qexists_tac ‘fagt_2_14_c2_cat’ >>
+  qexists_tac ‘F’ >> qexists_tac ‘T’ >> qexists_tac ‘2’ >>
+  rw[fagt_2_14_c2_aux_3, fagt_2_14_c2_aux_4, fagt_2_14_c2_aux_5, fagt_2_14_c2_aux_6]
+QED
+
 (* Def 2.16 p29 l12 | deps: Def 2.10 | proof: book *)
 Definition fagt_2_16_def:
   is_pushout C (A, B, Cc, D) (f, g) (f', g') <=>
