@@ -69,6 +69,37 @@ Definition fagt_A_8_def:
        comp := \A B Cc g f. C.comp Cc B A f g |>
 End
 
+(* aux for A.8-u1 *)
+Theorem fagt_A_8_u1_aux_1:
+  !(C : ('o,'m) cat). dual_cat (dual_cat C) = C
+Proof
+  rw[fagt_A_8_def, DB.fetch "catA_1" "cat_component_equality", FUN_EQ_THM]
+QED
+
+(* aux for A.8-u1 *)
+Theorem fagt_A_8_u1_aux_2:
+  !(C : ('o,'m) cat). is_category C ==> is_category (dual_cat C)
+Proof
+  rw[fagt_2_10_def, fagt_A_8_def] >> metis_tac[]
+QED
+
+(* Def A.8-u1 p332 l10 | deps: Def A.8 | proof: book *)
+Definition fagt_A_8_u1_def:
+  duality_principle (P : ('o,'m) cat -> bool) <=>
+    (!C. is_category C ==> P C) ==>
+    (!C. is_category C ==> P (dual_cat C))
+End
+
+(* Def A.8-u1 p332 l10 | deps: Def A.8 | proof: book *)
+Theorem fagt_A_8_u1:
+  !(P : ('o,'m) cat -> bool). duality_principle P
+Proof
+  rpt strip_tac >> simp[fagt_A_8_u1_def] >>
+  rpt strip_tac >>
+  `is_category (dual_cat C)` by metis_tac[fagt_A_8_u1_aux_2] >>
+  metis_tac[]
+QED
+
 (* Def A.9 p332 l25 | deps: Def A.1 | proof: book *)
 Definition fagt_A_9_def:
   iso C A B i <=>
