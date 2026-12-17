@@ -906,3 +906,43 @@ Proof
   >- (rpt gen_tac >> strip_tac >>
       first_x_assum irule >> fs[fagt_2_6_mor_def] >> metis_tac[])
 QED
+
+(* Fact 2.17 p29 l33 | deps: Def 2.16, Def 2.1, Def 2.4, Def 2.6 | proof: own *)
+Theorem fagt_2_17:
+  (* Sets: quotient construction, pushout, and properties 1-4 *)
+  ((INFINITE univ(:'a) ==>
+      !A B C (f : 'a -> 'a) (g : 'a -> 'a). ?D f' g'. spo A B C f g D f' g') /\
+   (!A B C (f : 'a -> 'a) (g : 'a -> 'a) D f' g'.
+      spo A B C f g D f' g' /\ f IN Sets.hom A B /\ g IN Sets.hom A C ==>
+      is_pushout Sets (A,B,C,D) (f,g) (f',g') /\ po_props A B C f g D f' g')) /\
+  (* Graphs: componentwise *)
+  ((INFINITE univ(:'a) /\ INFINITE univ(:'b) ==>
+      !(A : ('a,'b) graph) B C f g.
+        wf_graph A /\ wf_graph B /\ wf_graph C /\ is_gmor A B f /\ is_gmor A C g ==>
+        ?D f' g'. gpo A B C f g D f' g') /\
+   (!(A : ('a,'b) graph) B C f g D f' g'.
+      wf_graph A /\ wf_graph B /\ wf_graph C /\ is_gmor A B f /\ is_gmor A C g /\
+      gpo A B C f g D f' g' ==>
+      is_pushout Graphs (A,B,C,D) (f,g) (f',g') /\
+      po_props A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+      po_props A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE)) /\
+  (* Graphs_TG: pushout graph with induced typing *)
+  (!(TG : ('a,'b) graph) (A : ('a,'b) graph) B C f g D f' g' tA tB tC.
+      wf_graph TG /\ wf_graph A /\ wf_graph B /\ wf_graph C /\
+      is_gmor A B f /\ is_gmor A C g /\ gpo A B C f g D f' g' /\
+      is_typed_gmor TG A tA B tB f /\ is_typed_gmor TG A tA C tC g ==>
+      is_pushout (GraphsTG TG) ((A,tA),(B,tB),(C,tC),(D,gmed B C D f' g' tC tB))
+                 (f,g) (f',g'))
+Proof
+  rpt conj_tac
+  >- (strip_tac >> irule spo_exists >> simp[])
+  >- (rpt strip_tac
+      >- (irule spo_sets_pushout >> simp[])
+      >- (irule spo_props >> simp[]))
+  >- (rpt strip_tac >> irule fagt_2_17_aux_gex >> simp[])
+  >- (rpt strip_tac
+      >- (irule fagt_2_17_aux_graphs >> simp[] >> metis_tac[])
+      >- (imp_res_tac fagt_2_17_aux_gprops >> simp[])
+      >- (imp_res_tac fagt_2_17_aux_gprops >> simp[]))
+  >- (rpt strip_tac >> irule fagt_2_17_aux_tgpo >> metis_tac[])
+QED
