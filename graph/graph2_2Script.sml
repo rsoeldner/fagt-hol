@@ -243,3 +243,19 @@ Definition fagt_2_16_def:
             C.comp D B X x g' = h /\
             C.comp D Cc X x f' = k)
 End
+
+(* Def 2.22 p33 l23 | deps: Def 2.10 | proof: book *)
+Definition fagt_2_22_def:
+  is_pullback C (A, B, Cc, D) (f, g) (f', g') <=>
+    A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\ D IN C.obj /\
+    f IN C.hom Cc D /\ g IN C.hom B D /\
+    f' IN C.hom A B /\ g' IN C.hom A Cc /\
+    C.comp A B D g f' = C.comp A Cc D f g' /\
+    (!X h k.
+       X IN C.obj /\
+       h IN C.hom X B /\ k IN C.hom X Cc /\
+       C.comp X Cc D f k = C.comp X B D g h ==>
+       ?!x. x IN C.hom X A /\
+            C.comp X A B f' x = h /\
+            C.comp X A Cc g' x = k)
+End
