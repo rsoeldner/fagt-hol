@@ -588,3 +588,84 @@ Proof
       >- (irule spo_sets_pushout >> simp[])
       >- (irule spo_props >> simp[]))
 QED
+
+(* aux for 2.17: pushout graph, s and t induced on the edge pushout *)
+Definition gpo_graph_def:
+  gpo_graph B C DV DE fp gp =
+    <| V := DV ; E := DE ;
+       s := po_med B.E C.E DE fp.fE gp.fE
+              (\c. fp.fV (C.s c)) (\b. gp.fV (B.s b)) ;
+       t := po_med B.E C.E DE fp.fE gp.fE
+              (\c. fp.fV (C.t c)) (\b. gp.fV (B.t b)) |>
+End
+
+Theorem fagt_2_17_aux_compat:
+  wf_graph A /\ is_gmor A B f /\ is_gmor A C g /\
+  spo A.V B.V C.V f.fV g.fV DV fp.fV gp.fV ==>
+  (!a. a IN A.E ==> gp.fV (B.s (f.fE a)) = fp.fV (C.s (g.fE a))) /\
+  (!a. a IN A.E ==> gp.fV (B.t (f.fE a)) = fp.fV (C.t (g.fE a)))
+Proof
+  strip_tac >> fs[fagt_2_1_def, fagt_2_4_def] >> conj_tac >> rpt strip_tac >>
+  first_x_assum (drule_then assume_tac) >>
+  `A.s a IN A.V /\ A.t a IN A.V` by metis_tac[] >>
+  metis_tac[spo_comm]
+QED
+
+(* aux for 2.17 *)
+Theorem fagt_2_17_aux_med:
+  !A B C f g D f' g' kB kC.
+    spo A B C f g D f' g' /\ (!a. a IN A ==> kB (f a) = kC (g a)) ==>
+    (!b. b IN B ==> po_med B C D f' g' kC kB (g' b) = kB b) /\
+    (!c. c IN C ==> po_med B C D f' g' kC kB (f' c) = kC c)
+Proof
+  rpt strip_tac >> metis_tac[spo_med_INL, spo_med_INR]
+QED
+
+(* aux for 2.17: the pushout graph is a graph and f', g' are morphisms *)
+Theorem fagt_2_17_aux_gpo:
+  wf_graph A /\ wf_graph B /\ wf_graph C /\ is_gmor A B f /\ is_gmor A C g /\
+  spo A.V B.V C.V f.fV g.fV DV fp.fV gp.fV /\
+  spo A.E B.E C.E f.fE g.fE DE fp.fE gp.fE /\
+  (!v. v NOTIN C.V ==> fp.fV v = ARB) /\ (!e. e NOTIN C.E ==> fp.fE e = ARB) /\
+  (!v. v NOTIN B.V ==> gp.fV v = ARB) /\ (!e. e NOTIN B.E ==> gp.fE e = ARB) ==>
+  gpo A B C f g (gpo_graph B C DV DE fp gp) fp gp
+Proof
+  strip_tac >>
+  drule_all fagt_2_17_aux_compat >> strip_tac >>
+  `!b. b IN B.E ==> gp.fV (B.s b) IN DV /\ gp.fV (B.t b) IN DV` by
+    (fs[fagt_2_1_def, spo_def] >> metis_tac[]) >>
+  `!c. c IN C.E ==> fp.fV (C.s c) IN DV /\ fp.fV (C.t c) IN DV` by
+    (fs[fagt_2_1_def, spo_def] >> metis_tac[]) >>
+  `!z. z IN DE ==> po_med B.E C.E DE fp.fE gp.fE (\c. fp.fV (C.s c)) (\b. gp.fV (B.s b)) z IN DV` by
+    (rpt strip_tac >> irule spo_med_IN >> simp[] >>
+     qexistsl_tac [`A.E`,`f.fE`,`g.fE`] >> simp[] >> fs[fagt_2_4_def]) >>
+  `!z. z IN DE ==> po_med B.E C.E DE fp.fE gp.fE (\c. fp.fV (C.t c)) (\b. gp.fV (B.t b)) z IN DV` by
+    (rpt strip_tac >> irule spo_med_IN >> simp[] >>
+     qexistsl_tac [`A.E`,`f.fE`,`g.fE`] >> simp[] >> fs[fagt_2_4_def]) >>
+  `!b. b IN B.E ==> po_med B.E C.E DE fp.fE gp.fE (\c. fp.fV (C.s c)) (\b. gp.fV (B.s b)) (gp.fE b) = gp.fV (B.s b)` by
+    (rpt strip_tac >>
+     qspecl_then [`A.E`,`B.E`,`C.E`,`f.fE`,`g.fE`,`DE`,`fp.fE`,`gp.fE`,
+                  `\b. gp.fV (B.s b)`,`\c. fp.fV (C.s c)`] mp_tac fagt_2_17_aux_med >>
+     impl_tac >- simp[] >> metis_tac[]) >>
+  `!b. b IN B.E ==> po_med B.E C.E DE fp.fE gp.fE (\c. fp.fV (C.t c)) (\b. gp.fV (B.t b)) (gp.fE b) = gp.fV (B.t b)` by
+    (rpt strip_tac >>
+     qspecl_then [`A.E`,`B.E`,`C.E`,`f.fE`,`g.fE`,`DE`,`fp.fE`,`gp.fE`,
+                  `\b. gp.fV (B.t b)`,`\c. fp.fV (C.t c)`] mp_tac fagt_2_17_aux_med >>
+     impl_tac >- simp[] >> metis_tac[]) >>
+  `!c. c IN C.E ==> po_med B.E C.E DE fp.fE gp.fE (\c. fp.fV (C.s c)) (\b. gp.fV (B.s b)) (fp.fE c) = fp.fV (C.s c)` by
+    (rpt strip_tac >>
+     qspecl_then [`A.E`,`B.E`,`C.E`,`f.fE`,`g.fE`,`DE`,`fp.fE`,`gp.fE`,
+                  `\b. gp.fV (B.s b)`,`\c. fp.fV (C.s c)`] mp_tac fagt_2_17_aux_med >>
+     impl_tac >- simp[] >> metis_tac[]) >>
+  `!c. c IN C.E ==> po_med B.E C.E DE fp.fE gp.fE (\c. fp.fV (C.t c)) (\b. gp.fV (B.t b)) (fp.fE c) = fp.fV (C.t c)` by
+    (rpt strip_tac >>
+     qspecl_then [`A.E`,`B.E`,`C.E`,`f.fE`,`g.fE`,`DE`,`fp.fE`,`gp.fE`,
+                  `\b. gp.fV (B.t b)`,`\c. fp.fV (C.t c)`] mp_tac fagt_2_17_aux_med >>
+     impl_tac >- simp[] >> metis_tac[]) >>
+  `!e. e IN C.E ==> fp.fE e IN DE` by fs[spo_def] >>
+  `!e. e IN B.E ==> gp.fE e IN DE` by fs[spo_def] >>
+  `!v. v IN C.V ==> fp.fV v IN DV` by fs[spo_def] >>
+  `!v. v IN B.V ==> gp.fV v IN DV` by fs[spo_def] >>
+  simp[gpo_def, fagt_2_1_def, fagt_2_4_def, gpo_graph_def] >>
+  rpt conj_tac >> rpt strip_tac >> simp[]
+QED
