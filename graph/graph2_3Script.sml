@@ -812,3 +812,97 @@ Proof
   imp_res_tac gmed_gens >> rpt (pop_assum mp_tac) >> rpt strip_tac >>
   simp[] >> irule fagt_2_17_aux_gmed_mor >> simp[] >> metis_tac[]
 QED
+
+(* aux for 2.17 *)
+Theorem fagt_2_17_aux_ext:
+  spo A B C f g D f' g' ==>
+  !(p : 'a -> 'c) (q : 'a -> 'c). (!b. b IN B ==> p (g' b) = q (g' b)) /\ (!c. c IN C ==> p (f' c) = q (f' c)) ==>
+  !z. z IN D ==> p z = q z
+Proof
+  metis_tac[spo_uniq]
+QED
+
+(* aux for 2.17: the mediating graph morphism respects the induced typing *)
+Theorem fagt_2_17_aux_tg_med:
+  !A B C f g D f' g' G x h k tB tC tG TG.
+  gpo A B C f g D f' g' /\ is_gmor D G x /\
+  gmor_comp B x g' = h /\ gmor_comp C x f' = k /\
+  is_typed_gmor TG B tB G tG h /\ is_typed_gmor TG C tC G tG k /\
+  (!b. b IN B.V ==> (gmed B C D f' g' tC tB).fV (g'.fV b) = tB.fV b) /\
+  (!c. c IN C.V ==> (gmed B C D f' g' tC tB).fV (f'.fV c) = tC.fV c) /\
+  (!b. b IN B.E ==> (gmed B C D f' g' tC tB).fE (g'.fE b) = tB.fE b) /\
+  (!c. c IN C.E ==> (gmed B C D f' g' tC tB).fE (f'.fE c) = tC.fE c) /\
+  is_typed_graph TG D (gmed B C D f' g' tC tB) /\ is_typed_graph TG G tG ==>
+  is_typed_gmor TG D (gmed B C D f' g' tC tB) G tG x
+Proof
+  rpt gen_tac >> strip_tac >>
+  `spo A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+   spo A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE` by fs[gpo_def] >>
+  `!b. b IN B.V ==> x.fV (g'.fV b) = h.fV b` by
+    (rpt strip_tac >> qpat_x_assum `gmor_comp B x g' = h` (SUBST1_TAC o SYM) >>
+     simp[gmor_comp_def, restrict_def]) >>
+  `!c. c IN C.V ==> x.fV (f'.fV c) = k.fV c` by
+    (rpt strip_tac >> qpat_x_assum `gmor_comp C x f' = k` (SUBST1_TAC o SYM) >>
+     simp[gmor_comp_def, restrict_def]) >>
+  `!b. b IN B.E ==> x.fE (g'.fE b) = h.fE b` by
+    (rpt strip_tac >> qpat_x_assum `gmor_comp B x g' = h` (SUBST1_TAC o SYM) >>
+     simp[gmor_comp_def, restrict_def]) >>
+  `!c. c IN C.E ==> x.fE (f'.fE c) = k.fE c` by
+    (rpt strip_tac >> qpat_x_assum `gmor_comp C x f' = k` (SUBST1_TAC o SYM) >>
+     simp[gmor_comp_def, restrict_def]) >>
+  `(!b. b IN B.V ==> tG.fV (h.fV b) = tB.fV b) /\ (!c. c IN C.V ==> tG.fV (k.fV c) = tC.fV c) /\
+   (!b. b IN B.E ==> tG.fE (h.fE b) = tB.fE b) /\ (!c. c IN C.E ==> tG.fE (k.fE c) = tC.fE c)` by
+    fs[fagt_2_6_mor_def] >>
+  simp[fagt_2_6_mor_def] >> conj_tac >> rpt strip_tac
+  >- (      `(tG.fV o x.fV) v = (gmed B C D f' g' tC tB).fV v` suffices_by simp[] >>
+      irule spo_uniq >> qexistsl_tac [`A.V`,`B.V`,`C.V`,`D.V`,`f.fV`,`f'.fV`,`g.fV`,`g'.fV`] >>
+      simp[])
+  >- (      `(tG.fE o x.fE) e = (gmed B C D f' g' tC tB).fE e` suffices_by simp[] >>
+      irule spo_uniq >> qexistsl_tac [`A.E`,`B.E`,`C.E`,`D.E`,`f.fE`,`f'.fE`,`g.fE`,`g'.fE`] >>
+      simp[])
+QED
+
+(* aux for 2.17: the pushout graph with the induced typing is a pushout in GraphsTG *)
+Theorem fagt_2_17_aux_tgpo:
+  wf_graph A /\ wf_graph B /\ wf_graph C /\ wf_graph (TG : ('a,'b) graph) /\
+  is_gmor A B f /\ is_gmor A C g /\ gpo A B C f g D f' g' /\
+  is_typed_gmor TG A tA B tB f /\ is_typed_gmor TG A tA C tC g ==>
+  is_pushout (GraphsTG TG) ((A,tA),(B,tB),(C,tC),(D,gmed B C D f' g' tC tB)) (f,g) (f',g')
+Proof
+  strip_tac >>
+  qpat_x_assum `gpo _ _ _ _ _ _ _ _` (fn th => assume_tac th >> assume_tac th) >>
+  drule_all fagt_2_17_aux_tg_typ >> strip_tac >>
+  `wf_graph D /\ is_gmor C D f' /\ is_gmor B D g'` by fs[gpo_def] >>
+  `spo A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+   spo A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE` by fs[gpo_def] >>
+  qabbrev_tac `tD = gmed B C D f' g' tC tB` >>
+  `is_typed_graph TG D tD` by fs[fagt_2_6_def] >>
+  `is_typed_gmor TG C tC D tD f'` by
+    (fs[fagt_2_6_mor_def, fagt_2_6_def] >> metis_tac[]) >>
+  `is_typed_gmor TG B tB D tD g'` by
+    (fs[fagt_2_6_mor_def, fagt_2_6_def] >> metis_tac[]) >>
+  `is_pushout Graphs (A,B,C,D) (f,g) (f',g')` by metis_tac[fagt_2_17_aux_graphs] >>
+  qpat_x_assum `is_pushout Graphs _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  fs[Graphs_def] >>
+  simp[fagt_2_16_def, GraphsTG_def] >>
+  `is_typed_graph TG A tA /\ is_typed_graph TG B tB /\ is_typed_graph TG C tC` by
+    fs[fagt_2_6_mor_def] >>
+  simp[] >> rpt gen_tac >> strip_tac >>
+  Cases_on `X` >> fs[] >> rename1 `is_typed_gmor TG B tB G tG h` >>
+  qpat_x_assum `!X h k. _` (qspecl_then [`G`,`h`,`k`] mp_tac) >>
+  impl_tac >- fs[fagt_2_6_mor_def] >>
+  strip_tac >>
+  pop_assum (strip_assume_tac o CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  `gpo A B C f g D f' g'` by first_assum ACCEPT_TAC >>
+  CONV_TAC EXISTS_UNIQUE_CONV >> conj_tac
+  >- (qexists_tac `x` >> rpt conj_tac
+      >- (qunabbrev_tac `tD` >>
+          qspecl_then [`A`,`B`,`C`,`f`,`g`,`D`,`f'`,`g'`,`G`,`x`,`h`,`k`,`tB`,`tC`,`tG`,`TG`]
+            mp_tac fagt_2_17_aux_tg_med >>
+          impl_tac >- (rpt conj_tac >> FIRST [first_assum ACCEPT_TAC, metis_tac[], simp[]]) >>
+          simp[])
+      >- first_assum ACCEPT_TAC
+      >- first_assum ACCEPT_TAC)
+  >- (rpt gen_tac >> strip_tac >>
+      first_x_assum irule >> fs[fagt_2_6_mor_def] >> metis_tac[])
+QED
