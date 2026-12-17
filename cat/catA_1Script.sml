@@ -82,6 +82,28 @@ Definition fagt_A_9_obj_def:
   isomorphic C A B <=> (?i. iso C A B i)
 End
 
+(* Claim A.10-c2 p332 l35 | deps: Def A.9 | proof: book *)
+Theorem fagt_A_10_c2:
+  !(C : ('o,'m) cat) A B i j j'.
+    is_category C /\
+    A IN C.obj /\ B IN C.obj /\
+    i IN C.hom A B /\ j IN C.hom B A /\ j' IN C.hom B A /\
+    C.comp B A B i j = C.id B /\
+    C.comp A B A j i = C.id A /\
+    C.comp B A B i j' = C.id B /\
+    C.comp A B A j' i = C.id A ==>
+    j = j'
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_category C`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  `C.comp B B A j (C.id B) = j` by metis_tac[] >>
+  `C.comp B A A (C.id A) j' = j'` by metis_tac[] >>
+  `C.comp B B A j (C.comp B A B i j') = C.comp B A A (C.comp A B A j i) j'`
+    by metis_tac[] >>
+  metis_tac[]
+QED
+
 (* Def A.12 p332 l45 | deps: Def A.1 | proof: book *)
 Definition fagt_A_12_def:
   mono C B Cc m <=>
