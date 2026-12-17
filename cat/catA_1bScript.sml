@@ -55,3 +55,10 @@ Theorem fagt_A_3_c4:
 Proof
   rw[fagt_2_12_c2, Graphs_def]
 QED
+
+(* Claim A.3-c5 p330 l21 | deps: Def 2.6, Def A.1, Ex A.3, Ex A.6 | proof: own *)
+Theorem fagt_A_3_c5:
+  !TG. is_category (GraphsTG TG)
+Proof
+  ACCEPT_TAC fagt_2_12_c3
+QED
