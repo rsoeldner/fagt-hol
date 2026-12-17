@@ -19,3 +19,26 @@ Theorem fagt_A_32_c1:
 Proof
 rw[] >> rw[EXISTS_UNIQUE_THM] >> fs[SING_DEF] >> TRY (qexists_tac `\y. if y IN A then x else ARB`) >> rw[FUN_EQ_THM, IN_SING] >> fs[IN_SING] >> Cases_on ‘x' IN A’ >> fs[]
 QED
+
+Datatype:
+  functor = <| fobj : 'o1 -> 'o2 ;
+               fmor : 'o1 -> 'o1 -> 'm1 -> 'm2 |>
+End
+
+(* Def A.33 p344 l37 | deps: Def A.1 | proof: book *)
+Definition fagt_A_33_def:
+  is_functor C D Fun <=>
+    (!A. A IN C.obj ==> Fun.fobj A IN D.obj) /\
+    (!A. A NOTIN C.obj ==> Fun.fobj A = ARB) /\
+    (!A B f. A IN C.obj /\ B IN C.obj /\ f IN C.hom A B ==>
+       Fun.fmor A B f IN D.hom (Fun.fobj A) (Fun.fobj B)) /\
+    (!A B f. (A NOTIN C.obj \/ B NOTIN C.obj \/ f NOTIN C.hom A B) ==>
+       Fun.fmor A B f = ARB) /\
+    (!A B Cc f g. A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\
+       f IN C.hom A B /\ g IN C.hom B Cc ==>
+       Fun.fmor A Cc (C.comp A B Cc g f) =
+       D.comp (Fun.fobj A) (Fun.fobj B) (Fun.fobj Cc)
+              (Fun.fmor B Cc g) (Fun.fmor A B f)) /\
+    (!A. A IN C.obj ==>
+       Fun.fmor A A (C.id A) = D.id (Fun.fobj A))
+End
