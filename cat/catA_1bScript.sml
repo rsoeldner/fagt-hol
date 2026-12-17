@@ -279,3 +279,78 @@ Proof
             by (qexists_tac `J` >> fs[]) >>
           fs[fagt_A_9_def] >> metis_tac[]))
 QED
+
+(* Claim A.18-c1 p334 l46 | deps: Def A.17, Def A.9, Fact 2.20 | proof: book *)
+Theorem fagt_A_18_c1:
+  (!C A B Cc D X f g f' g' k h.
+     is_category C /\
+     is_pushout C (A,B,Cc,D) (f,g) (f',g') /\
+     is_pushout C (A,B,Cc,X) (f,g) (k,h) ==>
+     ?!x. x IN C.hom D X /\
+          C.comp B D X x g' = h /\
+          C.comp Cc D X x f' = k /\
+          iso C D X x) /\
+  (!C A B Cc D X f g f' g' x.
+     is_category C /\
+     is_pushout C (A,B,Cc,D) (f,g) (f',g') /\
+     iso C D X x ==>
+     is_pushout C (A,B,Cc,X) (f,g)
+       (C.comp Cc D X x f', C.comp B D X x g'))
+Proof
+  rpt conj_tac
+  >- (rpt strip_tac >>
+      qspecl_then [`C`,`A`,`B`,`Cc`,`D`,`X`,`f`,`g`,`f'`,`g'`,`k`,`h`]
+        mp_tac fagt_2_20_aux_3 >>
+      impl_tac >- fs[] >>
+      strip_tac >>
+      pop_assum strip_assume_tac >>
+      qpat_assum `iso C D X d`
+        (strip_assume_tac o REWRITE_RULE [fagt_A_9_def]) >>
+      simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+      conj_tac
+      >- (qexists_tac `d` >> metis_tac[])
+      >- (rpt strip_tac >> metis_tac[fagt_2_20_aux_1]))
+  >- (rpt strip_tac >>
+      qpat_assum `is_category C`
+        (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+      qpat_assum `iso C D X x`
+        (strip_assume_tac o REWRITE_RULE [fagt_A_9_def]) >>
+      qpat_assum `is_pushout C (A,B,Cc,D) (f,g) (f',g')`
+        (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+      rewrite_tac[fagt_2_16_def] >>
+      rpt conj_tac
+      >- fs[]
+      >- fs[]
+      >- fs[]
+      >- fs[]
+      >- fs[]
+      >- fs[]
+      >- metis_tac[]
+      >- metis_tac[]
+      >- metis_tac[]
+      >- (rpt strip_tac >>
+          `?z0. z0 IN C.hom D X' /\ C.comp B D X' z0 g' = h /\
+                 C.comp Cc D X' z0 f' = k` by
+            (qspecl_then [`C`,`A`,`B`,`Cc`,`D`,`f`,`g`,`f'`,`g'`,`X'`,`h`,`k`]
+               mp_tac fagt_2_20_aux_2 >>
+             impl_tac >- fs[] >>
+             strip_tac >> qexists_tac `x'` >> metis_tac[]) >>
+          pop_assum strip_assume_tac >>
+          simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+          conj_tac
+          >- (qexists_tac `C.comp X D X' z0 j` >>
+              `C.comp X D X' z0 j IN C.hom X X'` by metis_tac[] >>
+              `C.comp B X X' (C.comp X D X' z0 j) (C.comp B D X x g') = h` by metis_tac[] >>
+              `C.comp Cc X X' (C.comp X D X' z0 j) (C.comp Cc D X x f') = k` by metis_tac[] >>
+              fs[])
+          >- (rpt strip_tac >>
+              `C.comp D X X' x' x IN C.hom D X' /\
+               C.comp Cc D X' (C.comp D X X' x' x) f' = k /\
+               C.comp B D X' (C.comp D X X' x' x) g' = h` by metis_tac[] >>
+              `C.comp D X X' x'' x IN C.hom D X' /\
+               C.comp Cc D X' (C.comp D X X' x'' x) f' = k /\
+               C.comp B D X' (C.comp D X X' x'' x) g' = h` by metis_tac[] >>
+              `C.comp D X X' x' x = z0` by metis_tac[fagt_2_20_aux_1] >>
+              `C.comp D X X' x'' x = z0` by metis_tac[fagt_2_20_aux_1] >>
+              metis_tac[])))
+QED
