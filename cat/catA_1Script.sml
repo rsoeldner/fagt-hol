@@ -44,6 +44,22 @@ Definition fagt_A_5_def:
                              (FST (SND N)) (FST (SND M)), R)) |>
 End
 
+(* Def A.7 p331 l30 | deps: Def A.1, Rem A.2 | proof: book *)
+Definition fagt_A_7_def:
+  coslice_cat C X =
+    <| obj := {P | FST P IN C.obj /\ SND P IN C.hom X (FST P)} ;
+       hom := \P Q.
+                {M | ?m. M = (P, (m, Q)) /\
+                            FST P IN C.obj /\ SND P IN C.hom X (FST P) /\
+                            FST Q IN C.obj /\ SND Q IN C.hom X (FST Q) /\
+                            m IN C.hom (FST P) (FST Q) /\
+                            C.comp X (FST P) (FST Q) m (SND P) = SND Q} ;
+       id := \P. (P, (C.id (FST P), P)) ;
+       comp := \P Q R N M.
+                 (P, (C.comp (FST P) (FST Q) (FST R)
+                             (FST (SND N)) (FST (SND M)), R)) |>
+End
+
 (* aux for A.3-c3 *)
 Definition is_poset_def:
   is_poset (P : 'a set # ('a # 'a) set) <=>
