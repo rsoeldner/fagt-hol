@@ -570,3 +570,83 @@ Theorem fagt_2_27_aux_4:
 Proof
   rw[op_cat_def]
 QED
+
+(* aux for 2.27 *)
+Theorem fagt_2_27_aux_5:
+  is_pullback C (A,B,Cc,D) (f,g) (f',g') <=>
+  is_pullback C (A,Cc,B,D) (g,f) (g',f')
+Proof
+  rw[fagt_2_22_def] >> eq_tac >> rpt strip_tac >> fs[] >>
+  first_x_assum (qspecl_then [`X`,`k`,`h`] mp_tac) >> simp[] >>
+  metis_tac[]
+QED
+
+(* aux for 2.27 *)
+Theorem fagt_2_27_aux_6:
+  is_pushout C (A,B,Cc,D) (f,g) (f',g') <=>
+  is_pushout C (A,Cc,B,D) (g,f) (g',f')
+Proof
+  rw[fagt_2_16_def] >> eq_tac >> rpt strip_tac >> fs[] >>
+  first_x_assum (qspecl_then [`X`,`k`,`h`] mp_tac) >> simp[] >>
+  metis_tac[]
+QED
+
+(* Fact 2.27 p35 l28 | deps: Fact 2.20, Def 2.22, Def 2.16, Def 2.10, Def 2.13 | proof: elsewhere *)
+Theorem fagt_2_27:
+  (!(C : ('o, 'm) cat) A A'' B Cc D f g f' g' f'' g''.
+    is_category C /\
+    is_pullback C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pullback C (A'', B, Cc, D) (f, g) (f'', g'') ==>
+    (?d. iso C A'' A d /\
+         C.comp A'' A B f' d = f'' /\
+         C.comp A'' A Cc g' d = g'')) /\
+  (!(C : ('o, 'm) cat) A B Cc D E F f g f' g' h k e.
+    is_category C /\
+    is_pullback C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pullback C (B, E, D, F) (h, k) (e, g) ==>
+    is_pullback C (A, E, Cc, F)
+      (C.comp Cc D F h f, k)
+      (C.comp A B E e f', g')) /\
+  (!(C : ('o, 'm) cat) A B Cc D E F f g f' g' h k e.
+    is_category C /\
+    f IN C.hom Cc D /\ f' IN C.hom A B /\ g' IN C.hom A Cc /\
+    C.comp A B D g f' = C.comp A Cc D f g' /\
+    is_pullback C (B, E, D, F) (h, k) (e, g) /\
+    is_pullback C (A, E, Cc, F)
+      (C.comp Cc D F h f, k)
+      (C.comp A B E e f', g') ==>
+    is_pullback C (A, B, Cc, D) (f, g) (f', g'))
+Proof
+  rpt conj_tac >> rpt gen_tac >> strip_tac
+  >- (`is_category (op_cat C)` by simp[fagt_2_27_aux_1] >>
+      `is_pushout (op_cat C) (D,B,Cc,A) (g,f) (g',f') /\
+       is_pushout (op_cat C) (D,B,Cc,A'') (g,f) (g'',f'')` by
+        fs[fagt_2_27_aux_2] >>
+      mp_tac (CONJUNCT1 fagt_2_20) >>
+      disch_then (qspecl_then [`op_cat C`,`D`,`B`,`Cc`,`A`,`A''`,`g`,`f`,`g'`,`f'`,`g''`,`f''`] mp_tac) >>
+      simp[] >> strip_tac >>
+      qexists_tac `d` >> fs[fagt_2_27_aux_3, op_cat_def])
+  >- (`is_category (op_cat C)` by simp[fagt_2_27_aux_1] >>
+      `is_pushout (op_cat C) (F',D,E,B) (h,k) (e,g)` by
+        metis_tac[fagt_2_27_aux_2, fagt_2_27_aux_6] >>
+      `is_pushout (op_cat C) (D,Cc,B,A) (f,g) (f',g')` by
+        metis_tac[fagt_2_27_aux_2, fagt_2_27_aux_6] >>
+      mp_tac (el 2 (CONJUNCTS fagt_2_20)) >>
+      disch_then (qspecl_then [`op_cat C`,`F'`,`D`,`E`,`B`,`Cc`,`A`,`h`,`k`,`e`,`g`,`f`,`f'`,`g'`] mp_tac) >>
+      simp[] >> strip_tac >>
+      `is_pushout (op_cat C) (F',Cc,E,A) (C.comp Cc D F' h f,k) (C.comp A B E e f',g')` by
+        fs[op_cat_def] >>
+      metis_tac[fagt_2_27_aux_2, fagt_2_27_aux_6])
+  >- (`is_category (op_cat C)` by simp[fagt_2_27_aux_1] >>
+      `is_pushout (op_cat C) (F',D,E,B) (h,k) (e,g)` by
+        metis_tac[fagt_2_27_aux_2, fagt_2_27_aux_6] >>
+      `is_pushout (op_cat C) (F',Cc,E,A) (C.comp Cc D F' h f,k) (C.comp A B E e f',g')` by
+        metis_tac[fagt_2_27_aux_2, fagt_2_27_aux_6] >>
+      mp_tac (el 3 (CONJUNCTS fagt_2_20)) >>
+      disch_then (qspecl_then [`op_cat C`,`F'`,`D`,`E`,`B`,`Cc`,`A`,`h`,`k`,`e`,`g`,`f`,`f'`,`g'`] mp_tac) >>
+      impl_tac >- fs[op_cat_def] >>
+      strip_tac >>
+      `is_pushout (op_cat C) (D,Cc,B,A) (f,g) (f',g')` by
+        (first_x_assum irule >> fs[op_cat_def]) >>
+      metis_tac[fagt_2_27_aux_2, fagt_2_27_aux_6])
+QED
