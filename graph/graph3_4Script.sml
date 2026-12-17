@@ -461,3 +461,86 @@ Proof
           qpat_x_assum `gmor_inj gempty G _` (mp_tac o REWRITE_RULE [fagt_2_4_inj_def]) >>
           strip_tac >> imp_res_tac fagt_3_40_u1_aux_1 >> simp[fagt_3_40_u1_aux_7]))
 QED
+
+(* aux for 3.41-c2 *)
+Definition g42_P_def:
+  g42_P = <| V := {0n; 1n}; E := ({} : num set); s := (\e. ARB : num); t := (\e. ARB : num) |>
+End
+
+Definition g42_C_def:
+  g42_C = <| V := {0n}; E := ({} : num set); s := \e. ARB; t := \e. ARB |>
+End
+
+Definition g42_a_def:
+  g42_a = <| fV := (\v. if v IN {0n; 1n} then 0n else ARB); fE := (\e. ARB) |>
+End
+
+(* aux for 3.41-c2 *)
+Theorem fagt_3_41_c2_aux_1:
+  wf_graph g42_P /\ wf_graph g42_C /\ is_gmor g42_P g42_C g42_a
+Proof
+  rw[fagt_2_1_def, fagt_2_4_def, g42_P_def, g42_C_def, g42_a_def] >> rw[]
+QED
+
+(* aux for 3.41-c2 *)
+Theorem fagt_3_41_c2_aux_P:
+  0n IN g42_P.V /\ 1n IN g42_P.V
+Proof
+  EVAL_TAC
+QED
+
+(* aux for 3.41-c2 *)
+Theorem fagt_3_41_c2_aux_2:
+  wf_graph (G : (num,num) graph) ==>
+  ((!p. gmor_inj g42_P G p ==>
+        ?q. gmor_inj g42_C G q /\ gmor_comp g42_P q g42_a = p) <=>
+   (!x y. x IN G.V /\ y IN G.V ==> x = y))
+Proof
+  strip_tac >> eq_tac
+  >- (rpt strip_tac >> CCONTR_TAC >>
+      first_x_assum (qspec_then
+        `<| fV := (\v. if v = 0 then x else if v = 1 then y else ARB);
+            fE := (\e. ARB) |>` mp_tac) >>
+      impl_tac
+      >- (rw[fagt_2_4_inj_def, fagt_2_4_def, g42_P_def] >> rw[] >> fs[])
+      >- (strip_tac >>
+          fs[gmor_comp_def, restrict_def, g42_P_def, g42_a_def,
+             gmor_component_equality, FUN_EQ_THM] >>
+          first_assum (qspec_then `0` mp_tac) >>
+          first_x_assum (qspec_then `1` mp_tac) >> simp[]))
+  >- (rpt strip_tac >>
+      qpat_x_assum `gmor_inj _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_4_inj_def, fagt_2_4_def]) >>
+      strip_assume_tac fagt_3_41_c2_aux_P >>
+      `p.fV 0 IN G.V` by metis_tac[] >>
+      `p.fV 1 IN G.V` by metis_tac[] >>
+      `p.fV 0 = p.fV 1` by metis_tac[] >>
+      `0n = 1n` by metis_tac[] >>
+      fs[])
+QED
+
+(* Claim 3.41-c2 p66 l22 | deps: Def 3.39, Claim 3.41-c8 | proof: book *)
+Theorem fagt_3_41_c2:
+  wf_graph g42_P /\ wf_graph g42_C /\ is_gmor g42_P g42_C g42_a /\
+  !(G : (num,num) graph).
+    wf_graph G ==>
+    (gcon_sat G (gcon_atom g42_P g42_C g42_a) <=>
+     FINITE G.V /\ CARD G.V <= 1)
+Proof
+  strip_assume_tac fagt_3_41_c2_aux_1 >> rpt conj_tac >>
+  TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  rpt strip_tac >>
+  simp[fagt_3_39_def] >>
+  mp_tac fagt_3_41_c2_aux_2 >> impl_tac >- first_assum ACCEPT_TAC >>
+  disch_then (fn th => REWRITE_TAC [th]) >>
+  eq_tac
+  >- (strip_tac >>
+      Cases_on `G.V = {}` >- simp[] >>
+      `?x. x IN G.V` by metis_tac[pred_setTheory.MEMBER_NOT_EMPTY] >>
+      `G.V = {x}` by (simp[pred_setTheory.EXTENSION] >> metis_tac[]) >>
+      simp[])
+  >- (rpt strip_tac >> CCONTR_TAC >>
+      `{x; y} SUBSET G.V` by simp[pred_setTheory.SUBSET_DEF, pred_setTheory.IN_INSERT] >>
+      `CARD {x; y} <= CARD G.V` by metis_tac[pred_setTheory.CARD_SUBSET] >>
+      `CARD {x; y} = 2` by simp[pred_setTheory.CARD_INSERT] >>
+      fs[])
+QED
