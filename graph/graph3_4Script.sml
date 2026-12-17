@@ -421,3 +421,43 @@ End
 Definition tacon_false_def:
   tacon_false = tacon_neg tacon_true
 End
+
+(* aux for 3.40-c1 *)
+Theorem fagt_3_40_u1_aux_7:
+  gmor_comp gempty q gempty_mor = gempty_mor
+Proof
+  rw[gmor_comp_def, gempty_def, gempty_mor_def, restrict_def, gmor_component_equality, FUN_EQ_THM]
+QED
+
+(* Def 3.40-u1 p65 l33 | deps: Def 3.39 | proof: own *)
+Theorem fagt_3_40_u1_sat:
+  (!G C. wf_graph C ==>
+     (gcon_sat G (gcon_pc C) <=> wf_graph G /\ ?q. gmor_inj C G q)) /\
+  (!TG G tG C tC. is_typed_graph TG C tC /\ wf_graph C ==>
+     (tcon_sat TG G tG (tcon_pc C tC) <=>
+      wf_graph G /\ is_typed_graph TG G tG /\
+      ?q. is_typed_gmor TG C tC G tG q /\ gmor_inj C G q))
+Proof
+  conj_tac
+  >- (rw[fagt_3_40_u1_def, fagt_3_39_def, fagt_3_40_u1_aux_4, fagt_3_40_u1_aux_3, EQ_IMP_THM]
+      >- (first_x_assum (qspec_then `gempty_mor` mp_tac) >>
+          simp[fagt_3_40_u1_aux_2] >> metis_tac[])
+      >- (`p = gempty_mor` by metis_tac[fagt_2_4_inj_def, fagt_3_40_u1_aux_1] >>
+          qexists_tac `q` >> simp[fagt_3_40_u1_aux_7]))
+  >- (rpt strip_tac >> simp[tcon_pc_def, tcon_sat_def, fagt_3_40_u1_aux_4] >>
+      eq_tac
+      >- (strip_tac >>
+          first_x_assum (qspec_then `gempty_mor` mp_tac) >>
+          imp_res_tac fagt_3_40_u1_aux_6 >> simp[fagt_3_40_u1_aux_2] >>
+          strip_tac >> asm_simp_tac bool_ss [] >> metis_tac[])
+      >- (strip_tac >> `is_typed_gmor TG gempty gempty_mor C tC gempty_mor /\
+                        is_typed_graph TG gempty gempty_mor` by
+            metis_tac[fagt_3_40_u1_aux_6] >>
+          asm_simp_tac bool_ss [] >>
+          rpt conj_tac >> TRY (simp[fagt_2_6_def, fagt_3_40_u1_aux_3] >> NO_TAC) >>
+          TRY (metis_tac[fagt_3_40_u1_aux_6] >> NO_TAC) >>
+          rpt strip_tac >>
+          qexists_tac `q` >> simp[] >>
+          qpat_x_assum `gmor_inj gempty G _` (mp_tac o REWRITE_RULE [fagt_2_4_inj_def]) >>
+          strip_tac >> imp_res_tac fagt_3_40_u1_aux_1 >> simp[fagt_3_40_u1_aux_7]))
+QED
