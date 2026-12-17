@@ -981,8 +981,8 @@ Proof
   metis_tac[]
 QED
 
-(* Claim 3.46-c1 p68 l11 | deps: Def 3.45 | proof: own *)
-Theorem fagt_3_46_c1:
+(* aux for 3.46-c1: the atomic case *)
+Theorem fagt_3_46_c1_aux_2:
   wf_graph L /\ wf_graph X /\ is_gmor L X x /\
   (!i. i IN I ==> wf_graph (Cf i) /\ is_gmor X (Cf i) (xif i)) /\
   wf_graph G /\ is_gmor L G m ==>
@@ -993,4 +993,69 @@ Proof
   first_x_assum drule_all >> strip_tac >>
   qexistsl_tac [`i`,`q`] >> simp[] >>
   metis_tac[fagt_3_46_c1_aux_1]
+QED
+
+(* aux for 3.46-c1: keep only injective second components *)
+Definition acon_inj_def:
+  (acon_inj acon_true = acon_true) /\
+  (acon_inj (acon_atom I X x Cf xif) =
+     acon_atom {i | i IN I /\ gmor_inj X (Cf i) (xif i)} X x Cf xif) /\
+  (acon_inj (acon_neg c) = acon_neg (acon_inj c)) /\
+  (acon_inj (acon_conj I k) = acon_conj I (\i. acon_inj (k i))) /\
+  (acon_inj (acon_disj I k) = acon_disj I (\i. acon_inj (k i)))
+Termination
+  WF_REL_TAC `acon_sub` >> rw[acon_sub_wf, acon_sub_def] >> metis_tac[]
+End
+
+(* aux for 3.46-c1: well-formed atoms *)
+Definition acon_wfc_def:
+  (acon_wfc L acon_true <=> T) /\
+  (acon_wfc L (acon_atom I X x Cf xif) <=>
+     wf_graph X /\ is_gmor L X x /\
+     (!i. i IN I ==> wf_graph (Cf i) /\ is_gmor X (Cf i) (xif i))) /\
+  (acon_wfc L (acon_neg c) <=> acon_wfc L c) /\
+  (acon_wfc L (acon_conj I k) <=> (!i. i IN I ==> acon_wfc L (k i))) /\
+  (acon_wfc L (acon_disj I k) <=> (!i. i IN I ==> acon_wfc L (k i)))
+Termination
+  WF_REL_TAC `inv_image acon_sub SND` >>
+  rw[relationTheory.WF_inv_image, acon_sub_wf, relationTheory.inv_image_thm,
+     acon_sub_def] >> metis_tac[]
+End
+
+(* aux for 3.46-c1: all atoms have injective second components *)
+Definition acon_injective_def:
+  (acon_injective acon_true <=> T) /\
+  (acon_injective (acon_atom I X x Cf xif) <=>
+     (!i. i IN I ==> gmor_inj X (Cf i) (xif i))) /\
+  (acon_injective (acon_neg c) <=> acon_injective c) /\
+  (acon_injective (acon_conj I k) <=> (!i. i IN I ==> acon_injective (k i))) /\
+  (acon_injective (acon_disj I k) <=> (!i. i IN I ==> acon_injective (k i)))
+Termination
+  WF_REL_TAC `acon_sub` >> rw[acon_sub_wf, acon_sub_def] >> metis_tac[]
+End
+
+(* Claim 3.46-c1 p68 l11 | deps: Def 3.45 | proof: own *)
+Theorem fagt_3_46_c1:
+  (wf_graph L /\ wf_graph X /\ is_gmor L X x /\
+   (!i. i IN I ==> wf_graph (Cf i) /\ is_gmor X (Cf i) (xif i)) /\
+   wf_graph G /\ is_gmor L G m ==>
+   (acon_sat L G m (acon_atom I X x Cf xif) <=>
+    acon_sat L G m
+      (acon_atom {i | i IN I /\ gmor_inj X (Cf i) (xif i)} X x Cf xif))) /\
+  (!c. acon_injective (acon_inj c)) /\
+  (!c. acon_wfc L c /\ wf_graph L /\ wf_graph G /\ is_gmor L G m ==>
+       (acon_sat L G m c <=> acon_sat L G m (acon_inj c)))
+Proof
+  rpt conj_tac
+  >- (strip_tac >> irule fagt_3_46_c1_aux_2 >> simp[])
+  >- (Induct >> simp[acon_inj_def, acon_injective_def])
+  >- (Induct >> rpt strip_tac >>
+      fs[acon_wfc_def, acon_inj_def, fagt_3_45_def]
+      >- (eq_tac >> strip_tac >> gen_tac >> strip_tac >>
+          first_x_assum drule_all >> strip_tac >>
+          qexistsl_tac [`i`,`q`] >> simp[] >>
+          `gmor_inj g G (gmor_comp g q (f1 i))` by metis_tac[] >>
+          metis_tac[fagt_3_46_c1_aux_1])
+      >- metis_tac[]
+      >- (eq_tac >> rw[] >> metis_tac[]))
 QED
