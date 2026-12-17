@@ -669,3 +669,99 @@ Proof
   simp[gpo_def, fagt_2_1_def, fagt_2_4_def, gpo_graph_def] >>
   rpt conj_tac >> rpt strip_tac >> simp[]
 QED
+
+(* aux for 2.17: edges of D come from B or C *)
+Theorem fagt_2_17_aux_gmed_mor:
+  wf_graph A /\ wf_graph B /\ wf_graph C /\ wf_graph (X : ('a,'b) graph) /\
+  gpo A B C f g D f' g' /\
+  gcompat A f g (h : ('a,'a,'b,'b) gmor) (k : ('a,'a,'b,'b) gmor) /\
+  is_gmor B X h /\ is_gmor C X k ==>
+  is_gmor D X (gmed B C D f' g' k h)
+Proof
+  strip_tac >>
+  drule_all_then strip_assume_tac gmed_mem >>
+  drule_all_then strip_assume_tac gmed_gens >>
+  `(!d. d NOTIN D.V ==> (gmed B C D f' g' k h).fV d = ARB) /\
+   (!d. d NOTIN D.E ==> (gmed B C D f' g' k h).fE d = ARB)` by simp[gmed_arb] >>
+  `!z. z IN D.E ==> (?b. b IN B.E /\ g'.fE b = z) \/ (?c. c IN C.E /\ f'.fE c = z)` by
+    fs[gpo_def, spo_def] >>
+  `is_gmor B D g' /\ is_gmor C D f'` by fs[gpo_def] >>
+  simp[fagt_2_4_def] >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+  rpt strip_tac >>
+  first_x_assum (qspec_then `e` mp_tac) >> simp[] >> strip_tac >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  `!b. b IN B.E ==> B.s b IN B.V /\ B.t b IN B.V` by fs[fagt_2_1_def] >>
+  `!c. c IN C.E ==> C.s c IN C.V /\ C.t c IN C.V` by fs[fagt_2_1_def] >>
+  `!b. b IN B.E ==> D.s (g'.fE b) = g'.fV (B.s b) /\ D.t (g'.fE b) = g'.fV (B.t b)` by
+    (fs[fagt_2_4_def]) >>
+  `!c. c IN C.E ==> D.s (f'.fE c) = f'.fV (C.s c) /\ D.t (f'.fE c) = f'.fV (C.t c)` by
+    (fs[fagt_2_4_def]) >>
+  `!b. b IN B.E ==> h.fV (B.s b) = X.s (h.fE b) /\ h.fV (B.t b) = X.t (h.fE b)` by
+    (fs[fagt_2_4_def]) >>
+  `!c. c IN C.E ==> k.fV (C.s c) = X.s (k.fE c) /\ k.fV (C.t c) = X.t (k.fE c)` by
+    (fs[fagt_2_4_def]) >>
+  res_tac >> simp[]
+QED
+
+(* aux for 2.17: morphisms out of the pushout graph agree if they agree on generators *)
+Theorem fagt_2_17_aux_guniq:
+  gpo A B C f g D f' g' /\ is_gmor D X x /\ is_gmor D X y /\
+  (!b. b IN B.V ==> x.fV (g'.fV b) = y.fV (g'.fV b)) /\
+  (!c. c IN C.V ==> x.fV (f'.fV c) = y.fV (f'.fV c)) /\
+  (!b. b IN B.E ==> x.fE (g'.fE b) = y.fE (g'.fE b)) /\
+  (!c. c IN C.E ==> x.fE (f'.fE c) = y.fE (f'.fE c)) ==>
+  x = y
+Proof
+  strip_tac >>
+  `spo A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+   spo A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE` by fs[gpo_def] >>
+  simp[gmor_component_equality, FUN_EQ_THM] >> conj_tac >> qx_gen_tac `z`
+  >- (Cases_on `z IN D.V`
+      >- metis_tac[spo_uniq3]
+      >- fs[fagt_2_4_def])
+  >- (Cases_on `z IN D.E`
+      >- metis_tac[spo_uniq3]
+      >- fs[fagt_2_4_def])
+QED
+
+(* aux for 2.17 *)
+Theorem fagt_2_17_aux_gen:
+  gmor_comp B y p = h ==>
+  (!b. b IN B.V ==> y.fV (p.fV b) = h.fV b) /\
+  (!b. b IN B.E ==> y.fE (p.fE b) = h.fE b)
+Proof
+  strip_tac >> pop_assum (SUBST1_TAC o SYM) >> simp[gmor_comp_def, restrict_def]
+QED
+
+(* aux for 2.17: the pushout of graphs is a pushout in Graphs *)
+Theorem fagt_2_17_aux_graphs:
+  wf_graph A /\ wf_graph B /\ wf_graph C /\ is_gmor A B f /\ is_gmor A C g /\
+  gpo A B C f g D f' g' ==>
+  is_pushout Graphs (A,B,C,D) (f,g) (f',g')
+Proof
+  strip_tac >>
+  `wf_graph D` by fs[gpo_def] >>
+  `is_gmor C D f' /\ is_gmor B D g'` by fs[gpo_def] >>
+  `spo A.V B.V C.V f.fV g.fV D.V f'.fV g'.fV /\
+   spo A.E B.E C.E f.fE g.fE D.E f'.fE g'.fE` by fs[gpo_def] >>
+  simp[fagt_2_16_def, Graphs_def] >>
+  conj_tac
+  >- (simp[gmor_component_equality, gmor_comp_def, restrict_def, FUN_EQ_THM] >>
+      conj_tac >> rpt strip_tac >> rw[] >>
+      fs[fagt_2_4_def] >> metis_tac[spo_comm])
+  >- (rpt strip_tac >>
+      `gcompat A f g h k` by
+        (fs[gcompat_def, gmor_comp_def, restrict_def, gmor_component_equality, FUN_EQ_THM] >>
+         conj_tac >> rpt strip_tac >> rpt (first_x_assum (qspec_then `a` mp_tac)) >>
+         simp[]) >>
+      simp[EXISTS_UNIQUE_THM] >> conj_tac
+      >- (qexists_tac `gmed B C D f' g' k h` >>
+          drule_all_then assume_tac fagt_2_17_aux_gmed_mor >> simp[] >>
+          drule_all_then strip_assume_tac gmed_gens >>
+          simp[gmor_comp_def, gmor_component_equality, restrict_def, FUN_EQ_THM] >>
+          rpt conj_tac >> rpt strip_tac >> rw[] >> fs[fagt_2_4_def])
+      >- (rpt strip_tac >> irule fagt_2_17_aux_guniq >>
+          qexistsl_tac [`A`,`B`,`C`,`D`,`X`,`f`,`f'`,`g`,`g'`] >> simp[] >>
+          imp_res_tac fagt_2_17_aux_gen >>
+          rpt conj_tac >> rpt strip_tac >> metis_tac[]))
+QED
