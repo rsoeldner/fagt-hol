@@ -69,6 +69,20 @@ Definition fagt_2_4_def:
     (!e. e IN G1.E ==> f.fV (G1.t e) = G2.t (f.fE e))
 End
 
+(* Def 2.6 p22 l50 | deps: Def 2.1, Def 2.4 | proof: book *)
+Definition fagt_2_6_def:
+  is_typed_graph TG G type <=> is_gmor G TG type
+End
+
+Definition fagt_2_6_mor_def:
+  is_typed_gmor TG G1 type1 G2 type2 f <=>
+    is_typed_graph TG G1 type1 /\
+    is_typed_graph TG G2 type2 /\
+    is_gmor G1 G2 f /\
+    (!v. v IN G1.V ==> type2.fV (f.fV v) = type1.fV v) /\
+    (!e. e IN G1.E ==> type2.fE (f.fE e) = type1.fE e)
+End
+
 Definition fagt_2_4_inj_def:
   gmor_inj (G1 : ('v1, 'e1) graph) (G2 : ('v2, 'e2) graph)
            (f : ('v1, 'v2, 'e1, 'e2) gmor) <=>
