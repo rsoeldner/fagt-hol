@@ -275,6 +275,30 @@ Proof
 rw[fagt_2_10_def, fagt_2_12_c4_Alg_def, fagt_2_12_c4_aux_10, fagt_2_12_c4_aux_11, fagt_2_12_c4_aux_12, fagt_2_12_c4_aux_13, fagt_2_12_c4_aux_14] >> metis_tac[fagt_2_12_c4_aux_11, fagt_2_12_c4_aux_12, fagt_2_12_c4_aux_13]
 QED
 
+(* Def 2.13 p26 l26 | deps: Def 2.10, Def 2.11-u1 | proof: book *)
+Theorem fagt_2_13_def:
+  (!C B Cc m.
+     mono C B Cc m <=>
+       B IN C.obj /\ Cc IN C.obj /\ m IN C.hom B Cc /\
+       (!A f g. A IN C.obj /\
+                f IN C.hom A B /\ g IN C.hom A B /\
+                C.comp A B Cc m f = C.comp A B Cc m g ==> f = g)) /\
+  (!C A B e.
+     epi C A B e <=>
+       A IN C.obj /\ B IN C.obj /\ e IN C.hom A B /\
+       (!Cc f g. Cc IN C.obj /\
+                 f IN C.hom B Cc /\ g IN C.hom B Cc /\
+                 C.comp A B Cc f e = C.comp A B Cc g e ==> f = g)) /\
+  (!C A B i.
+     iso C A B i <=>
+       A IN C.obj /\ B IN C.obj /\ i IN C.hom A B /\
+       (?j. j IN C.hom B A /\
+            C.comp B A B i j = C.id B /\
+            C.comp A B A j i = C.id A))
+Proof
+  rw[fagt_A_12_def, fagt_A_12_epi_def, fagt_A_9_def]
+QED
+
 (* Def 2.16 p29 l12 | deps: Def 2.10 | proof: book *)
 Definition fagt_2_16_def:
   is_pushout C (A, B, Cc, D) (f, g) (f', g') <=>
