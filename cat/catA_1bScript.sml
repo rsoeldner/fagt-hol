@@ -2,6 +2,24 @@ Theory catA_1b
 
 Ancestors graph2_2 catA_1
 
+(* Def A.22 p336 l40 | deps: Def A.1 | proof: book *)
+Theorem fagt_A_22_def:
+  is_pullback C (A, B, Cc, D) (f, g) (f', g') <=>
+    A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\ D IN C.obj /\
+    f IN C.hom Cc D /\ g IN C.hom B D /\
+    f' IN C.hom A B /\ g' IN C.hom A Cc /\
+    C.comp A B D g f' = C.comp A Cc D f g' /\
+    (!X h k.
+       X IN C.obj /\
+       h IN C.hom X B /\ k IN C.hom X Cc /\
+       C.comp X Cc D f k = C.comp X B D g h ==>
+       ?!x. x IN C.hom X A /\
+            C.comp X A B f' x = h /\
+            C.comp X A Cc g' x = k)
+Proof
+  rw[fagt_2_22_def]
+QED
+
 (* Claim A.3-c1 p330 l4 | deps: Def A.1 | proof: book *)
 Theorem fagt_A_3_c1:
   is_category Sets
