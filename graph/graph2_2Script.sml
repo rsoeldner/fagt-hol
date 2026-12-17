@@ -299,6 +299,74 @@ Proof
   rw[fagt_A_12_def, fagt_A_12_epi_def, fagt_A_9_def]
 QED
 
+(* aux for 2.14-c1 *)
+Theorem fagt_2_14_c1_aux_1:
+  (!(C : ('o, 'm) cat) A B Cc f g.
+     is_category C /\ mono C A B f /\ mono C B Cc g ==>
+     mono C A Cc (C.comp A B Cc g f))
+Proof
+rpt strip_tac >>
+qpat_x_assum ‘is_category C’ (fn th => mp_tac (REWRITE_RULE[fagt_2_10_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘mono C A B f’ (fn th => mp_tac (REWRITE_RULE[fagt_A_12_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘mono C B Cc g’ (fn th => mp_tac (REWRITE_RULE[fagt_A_12_def] th)) >> rpt strip_tac >>
+PURE_REWRITE_TAC[fagt_A_12_def] >> rpt strip_tac >>
+rw[] >>
+qpat_x_assum ‘∀A' f' g. A' ∈ C.obj ∧ f' ∈ C.hom A' A ∧ g ∈ C.hom A' A ∧ C.comp A' A B f f' = C.comp A' A B f g ⇒ f' = g’ (fn mf => qspecl_then [‘A'’, ‘f'’, ‘g'’] irule mf) >>
+qexists_tac ‘A'’ >> rw[] >>
+qpat_x_assum ‘∀A f g'. A ∈ C.obj ∧ f ∈ C.hom A B ∧ g' ∈ C.hom A B ∧ C.comp A B Cc g f = C.comp A B Cc g g' ⇒ f = g'’ (fn mg => qspecl_then [‘A'’, ‘C.comp A' A B f f'’, ‘C.comp A' A B f g'’] irule mg) >>
+rw[] >>
+pop_assum mp_tac >> rw[]
+QED
+
+(* aux for 2.14-c1 *)
+Theorem fagt_2_14_c1_aux_2:
+  (!(C : ('o, 'm) cat) A B Cc f g.
+     is_category C /\ epi C A B f /\ epi C B Cc g ==>
+     epi C A Cc (C.comp A B Cc g f))
+Proof
+rpt strip_tac >>
+qpat_x_assum ‘is_category C’ (fn th => mp_tac (REWRITE_RULE[fagt_2_10_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘epi C A B f’ (fn th => mp_tac (REWRITE_RULE[fagt_A_12_epi_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘epi C B Cc g’ (fn th => mp_tac (REWRITE_RULE[fagt_A_12_epi_def] th)) >> rpt strip_tac >>
+PURE_REWRITE_TAC[fagt_A_12_epi_def] >> rpt strip_tac >>
+rw[] >>
+qpat_x_assum ‘∀Cc' f g'. Cc' ∈ C.obj ∧ f ∈ C.hom Cc Cc' ∧ g' ∈ C.hom Cc Cc' ∧ C.comp B Cc Cc' f g = C.comp B Cc Cc' g' g ⇒ f = g'’ (fn mg => qspecl_then [‘Cc'’, ‘f'’, ‘g'’] irule mg) >>
+qexists_tac ‘Cc'’ >> rw[] >>
+qpat_x_assum ‘∀Cc f' g. Cc ∈ C.obj ∧ f' ∈ C.hom B Cc ∧ g ∈ C.hom B Cc ∧ C.comp A B Cc f' f = C.comp A B Cc g f ⇒ f' = g’ (fn mf => qspecl_then [‘Cc'’, ‘C.comp B Cc Cc' f' g’, ‘C.comp B Cc Cc' g' g’] irule mf) >>
+rw[]
+QED
+
+(* aux for 2.14-c1 *)
+Theorem fagt_2_14_c1_aux_3:
+  (!(C : ('o, 'm) cat) A B Cc f g.
+     is_category C /\ iso C A B f /\ iso C B Cc g ==>
+     iso C A Cc (C.comp A B Cc g f))
+Proof
+rpt strip_tac >>
+qpat_x_assum ‘is_category C’ (fn th => mp_tac (REWRITE_RULE[fagt_2_10_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘iso C A B f’ (fn th => mp_tac (REWRITE_RULE[fagt_A_9_def] th)) >> rpt strip_tac >>
+qpat_x_assum ‘iso C B Cc g’ (fn th => mp_tac (REWRITE_RULE[fagt_A_9_def] th)) >> rpt strip_tac >>
+PURE_REWRITE_TAC[fagt_A_9_def] >> rpt strip_tac >>
+rw[] >>
+qexists_tac ‘C.comp Cc B A j j'’ >> rw[] >>
+metis_tac[]
+QED
+
+(* Claim 2.14-c1 p26 l43 | deps: Def 2.10, Def 2.13 | proof: book *)
+Theorem fagt_2_14_c1:
+  (!(C : ('o, 'm) cat) A B Cc f g.
+     is_category C /\ mono C A B f /\ mono C B Cc g ==>
+     mono C A Cc (C.comp A B Cc g f)) /\
+  (!(C : ('o, 'm) cat) A B Cc f g.
+     is_category C /\ epi C A B f /\ epi C B Cc g ==>
+     epi C A Cc (C.comp A B Cc g f)) /\
+  (!(C : ('o, 'm) cat) A B Cc f g.
+     is_category C /\ iso C A B f /\ iso C B Cc g ==>
+     iso C A Cc (C.comp A B Cc g f))
+Proof
+  rw[fagt_2_14_c1_aux_1, fagt_2_14_c1_aux_2, fagt_2_14_c1_aux_3]
+QED
+
 (* Def 2.16 p29 l12 | deps: Def 2.10 | proof: book *)
 Definition fagt_2_16_def:
   is_pushout C (A, B, Cc, D) (f, g) (f', g') <=>
