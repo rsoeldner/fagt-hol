@@ -28,6 +28,22 @@ Definition fagt_2_10_def:
        C.comp A B B (C.id B) f = f)
 End
 
+(* Def A.5 p331 l10 | deps: Def A.1, Rem A.2 | proof: book *)
+Definition fagt_A_5_def:
+  slice_cat C X =
+    <| obj := {P | FST P IN C.obj /\ SND P IN C.hom (FST P) X} ;
+       hom := \P Q.
+                {M | ?m. M = (P, (m, Q)) /\
+                            FST P IN C.obj /\ SND P IN C.hom (FST P) X /\
+                            FST Q IN C.obj /\ SND Q IN C.hom (FST Q) X /\
+                            m IN C.hom (FST P) (FST Q) /\
+                            C.comp (FST P) (FST Q) X (SND Q) m = SND P} ;
+       id := \P. (P, (C.id (FST P), P)) ;
+       comp := \P Q R N M.
+                 (P, (C.comp (FST P) (FST Q) (FST R)
+                             (FST (SND N)) (FST (SND M)), R)) |>
+End
+
 (* aux for A.3-c3 *)
 Definition is_poset_def:
   is_poset (P : 'a set # ('a # 'a) set) <=>
