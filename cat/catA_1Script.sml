@@ -251,3 +251,20 @@ Theorem fagt_A_3_c2:
 Proof
 rw[fagt_A_1_def, Rels_def] >> rw[SUBSET_DEF, CROSS_DEF] >> rw[] >> fs[SUBSET_DEF] >> fs[pairTheory.FST, pairTheory.SND] >> TRY (metis_tac[pairTheory.FST, pairTheory.SND]) >> rw[EXTENSION] >> Cases_on ‘x’ >> fs[] >> fs[pairTheory.FST, pairTheory.SND] >> TRY (metis_tac[]) >> metis_tac[pairTheory.FST, pairTheory.SND]
 QED
+
+(* Claim A.10-c1 p332 l34 | deps: Def A.9, Def A.12 | proof: book *)
+Theorem fagt_A_10_c1:
+  !(C : ('o,'m) cat) A B i j.
+    is_category C /\
+    A IN C.obj /\ B IN C.obj /\
+    i IN C.hom A B /\ j IN C.hom B A /\
+    C.comp B A B i j = C.id B /\
+    C.comp A B A j i = C.id A ==>
+    mono C A B i /\ epi C A B i
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_category C`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  rw[fagt_A_12_def, fagt_A_12_epi_def] >>
+  metis_tac[]
+QED
