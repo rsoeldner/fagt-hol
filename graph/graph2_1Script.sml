@@ -158,3 +158,29 @@ Theorem fagt_2_7_c1:
 Proof
 rw[fagt_2_6_def, fagt_2_4_def, fagt_2_1_def] >> metis_tac[]
 QED
+
+(* aux for 2.9-u1 *)
+Definition fagt_2_9_u1_tg_def:
+  tg_of_labels (LV : 'lv set) (LE : 'le set) =
+    <| V := LV ;
+       E := LV CROSS (LE CROSS LV) ;
+       s := FST ;
+       t := (\p. SND (SND p)) |>
+End
+
+(* Constr 2.9-u1 p24 l25 | deps: Def 2.1, Def 2.4, Def 2.6, Def 2.8, Fact 2.9 | proof: book *)
+Definition fagt_2_9_u1_def:
+  label_to_typed LG =
+    (LG.base,
+     <| fV := LG.lV ;
+        fE := restrict LG.base.E (\e. (LG.lV (LG.base.s e),
+                                      (LG.lE e,
+                                       LG.lV (LG.base.t e)))) |>)
+End
+
+Definition fagt_2_9_u1_t2l_def:
+  typed_to_label G type =
+    <| base := G ;
+       lV := type.fV ;
+       lE := restrict G.E (\e. FST (SND (type.fE e))) |>
+End
