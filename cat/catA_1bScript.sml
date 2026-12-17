@@ -384,3 +384,60 @@ Proof
   >- (rpt strip_tac >> metis_tac[fagt_2_20_aux_4])
   >- (rpt strip_tac >> metis_tac[fagt_2_20_aux_5])
 QED
+
+(* aux for A.6-c1 *)
+Theorem fagt_A_6_c1_aux_1:
+  !(TG : ('v,'e) graph) (G1 : ('v,'e) graph) (G2 : ('v,'e) graph)
+   (t1 t2 m : ('v,'v,'e,'e) gmor).
+    wf_graph G1 /\ is_gmor G1 TG t1 /\ wf_graph G2 /\ is_gmor G2 TG t2 ==>
+    (is_typed_gmor TG G1 t1 G2 t2 m <=>
+     is_gmor G1 G2 m /\ gmor_comp G1 t2 m = t1)
+Proof
+  rpt strip_tac >> eq_tac
+  >- (strip_tac >>
+      `is_gmor G1 G2 m /\ is_typed_graph TG G1 t1 /\ is_typed_graph TG G2 t2 /\
+       (!v. v IN G1.V ==> t2.fV (m.fV v) = t1.fV v) /\
+       (!e. e IN G1.E ==> t2.fE (m.fE e) = t1.fE e)` by
+        fs[fagt_2_6_mor_def] >>
+      conj_tac >- metis_tac[] >>
+      `!v. v NOTIN G1.V ==> t1.fV v = ARB` by
+        (fs[fagt_2_4_def] >> metis_tac[]) >>
+      `!e. e NOTIN G1.E ==> t1.fE e = ARB` by
+        (fs[fagt_2_4_def] >> metis_tac[]) >>
+      rw[gmor_comp_def, restrict_def, gmor_component_equality, FUN_EQ_THM]
+      >- (rpt strip_tac >> Cases_on `x IN G1.V` >> simp[] >> metis_tac[])
+      >- (rpt strip_tac >> Cases_on `x IN G1.E` >> simp[] >> metis_tac[]))
+  >- (strip_tac >>
+      `is_gmor G1 G2 m` by metis_tac[] >>
+      `!v. v IN G1.V ==> t2.fV (m.fV v) = t1.fV v` by
+        (qpat_x_assum `gmor_comp G1 t2 m = t1` mp_tac >>
+         simp[gmor_comp_def, restrict_def, gmor_component_equality, FUN_EQ_THM] >>
+         metis_tac[]) >>
+      `!e. e IN G1.E ==> t2.fE (m.fE e) = t1.fE e` by
+        (qpat_x_assum `gmor_comp G1 t2 m = t1` mp_tac >>
+         simp[gmor_comp_def, restrict_def, gmor_component_equality, FUN_EQ_THM] >>
+         metis_tac[]) >>
+      rw[fagt_2_6_mor_def, fagt_2_6_def])
+QED
+(* Claim A.6-c1 p331 l24 | deps: Def A.5, Def 2.6, Ex A.3 | proof: book *)
+Theorem fagt_A_6_c1:
+  !(TG : ('v,'e) graph).
+    (slice_cat Graphs TG).obj = (GraphsTG TG).obj /\
+    (!P Q m.
+       P IN (GraphsTG TG).obj /\ Q IN (GraphsTG TG).obj ==>
+       (m IN (GraphsTG TG).hom P Q <=>
+        (P, (m, Q)) IN (slice_cat Graphs TG).hom P Q))
+Proof
+  rpt strip_tac
+  >- (rw[pred_setTheory.EXTENSION, fagt_A_5_def, GraphsTG_def, Graphs_def,
+          fagt_2_6_def])
+  >- (rpt strip_tac >>
+      `wf_graph (FST P) /\ is_gmor (FST P) TG (SND P) /\
+       wf_graph (FST Q) /\ is_gmor (FST Q) TG (SND Q)` by
+        fs[GraphsTG_def, fagt_2_6_def] >>
+      `is_typed_gmor TG (FST P) (SND P) (FST Q) (SND Q) m <=>
+       is_gmor (FST P) (FST Q) m /\
+       gmor_comp (FST P) (SND Q) m = SND P` by
+        metis_tac[fagt_A_6_c1_aux_1] >>
+      rw[fagt_A_5_def, GraphsTG_def, Graphs_def])
+QED
