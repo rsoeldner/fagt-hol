@@ -1150,20 +1150,9 @@ QED
 
 (* Def 3.42-u1 p66 l51 | deps: Def 3.39 | proof: book *)
 Definition fagt_3_42_u1_def:
-  gnc_sat (G : ('v,'e) graph) (P : ('v,'e) graph) (C : ('v,'e) graph)
+  fagt_3_42_u1 (G : ('v,'e) graph) (P : ('v,'e) graph) (C : ('v,'e) graph)
           (a : ('v,'v,'e,'e) gmor) <=>
     wf_graph G /\ wf_graph P /\ wf_graph C /\ is_gmor P C a /\
     (!p. gmor_inj P G p ==>
          ~(?q. gmor_inj C G q /\ gmor_comp P q a = p))
-End
-(* aux for 3.42-u1: typed negative atomic constraint *)
-Definition tnc_sat_def:
-  tnc_sat TG (G : ('v,'e) graph) tG (P : ('v,'e) graph) tP
-          (C : ('v,'e) graph) tC (a : ('v,'v,'e,'e) gmor) <=>
-    wf_graph G /\ wf_graph P /\ wf_graph C /\
-    is_typed_graph TG G tG /\ is_typed_graph TG P tP /\
-    is_typed_graph TG C tC /\ is_typed_gmor TG P tP C tC a /\
-    (!p. is_typed_gmor TG P tP G tG p /\ gmor_inj P G p ==>
-         ~(?q. is_typed_gmor TG C tC G tG q /\ gmor_inj C G q /\
-               gmor_comp P q a = p))
 End
