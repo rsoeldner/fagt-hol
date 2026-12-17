@@ -99,6 +99,17 @@ Definition fagt_A_12_epi_def:
               C.comp A B Cc f e = C.comp A B Cc g e ==> f = g)
 End
 
+(* Def A.16 p334 l16 | deps: Def A.1 | proof: book *)
+Definition fagt_A_16_def:
+  jointly_epi C A1 A2 B e1 e2 <=>
+    A1 IN C.obj /\ A2 IN C.obj /\ B IN C.obj /\
+    e1 IN C.hom A1 B /\ e2 IN C.hom A2 B /\
+    (!Cc g h. Cc IN C.obj /\
+              g IN C.hom B Cc /\ h IN C.hom B Cc /\
+              C.comp A1 B Cc g e1 = C.comp A1 B Cc h e1 /\
+              C.comp A2 B Cc g e2 = C.comp A2 B Cc h e2 ==> g = h)
+End
+
 (* aux for A.3-c3 *)
 Definition is_poset_def:
   is_poset (P : 'a set # ('a # 'a) set) <=>
