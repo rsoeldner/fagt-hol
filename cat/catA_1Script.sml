@@ -57,6 +57,17 @@ Proof
 rw[fagt_2_10_def, Posets_def, is_poset_def] >> rw[SUBSET_DEF, CROSS_DEF] >> fs[SUBSET_DEF, CROSS_DEF, pairTheory.FST, pairTheory.SND] >> qpat_x_assum ‘∀x. x ∈ SND A ⇒ FST x ∈ FST A ∧ SND x ∈ FST A’ (fn th => imp_res_tac th) >> fs[pairTheory.FST, pairTheory.SND] >> rw[FUN_EQ_THM] >> Cases_on ‘x ∈ FST A’ >> fs[]
 QED
 
+(* Def A.4 p330 l40 | deps: Def A.1 | proof: book *)
+Definition fagt_A_4_def:
+  prod_cat (C : ('o1, 'm1) cat) (D : ('o2, 'm2) cat) =
+    <| obj := C.obj CROSS D.obj ;
+       hom := \P Q. C.hom (FST P) (FST Q) CROSS D.hom (SND P) (SND Q) ;
+       id := \P. (C.id (FST P), D.id (SND P)) ;
+       comp := \P Q R g f.
+                 (C.comp (FST P) (FST Q) (FST R) (FST g) (FST f),
+                  D.comp (SND P) (SND Q) (SND R) (SND g) (SND f)) |>
+End
+
 (* Def A.1 p329 l20 | deps: - | proof: book *)
 Theorem fagt_A_1_def:
   is_category (C : ('o, 'm) cat) <=>
