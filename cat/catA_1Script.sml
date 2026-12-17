@@ -251,3 +251,96 @@ Theorem fagt_A_3_c2:
 Proof
 rw[fagt_A_1_def, Rels_def] >> rw[SUBSET_DEF, CROSS_DEF] >> rw[] >> fs[SUBSET_DEF] >> fs[pairTheory.FST, pairTheory.SND] >> TRY (metis_tac[pairTheory.FST, pairTheory.SND]) >> rw[EXTENSION] >> Cases_on ‘x’ >> fs[] >> fs[pairTheory.FST, pairTheory.SND] >> TRY (metis_tac[]) >> metis_tac[pairTheory.FST, pairTheory.SND]
 QED
+
+(* Claim A.11-c2 p332 l40 | deps: Def A.9, Def A.4, Def A.5, Def A.7 | proof: book *)
+Theorem fagt_A_11_c2:
+  (!C D A B A' B' f f'.
+     is_category C /\ is_category D /\
+     A IN C.obj /\ B IN C.obj /\ A' IN D.obj /\ B' IN D.obj /\
+     f IN C.hom A B /\ f' IN D.hom A' B' ==>
+     (iso (prod_cat C D) (A,A') (B,B') (f,f') <=>
+      iso C A B f /\ iso D A' B' f')) /\
+  (!C X P Q m.
+     is_category C /\ X IN C.obj /\
+     P IN (slice_cat C X).obj /\ Q IN (slice_cat C X).obj /\
+     (P,(m,Q)) IN (slice_cat C X).hom P Q ==>
+     (iso (slice_cat C X) P Q (P,(m,Q)) <=>
+      iso C (FST P) (FST Q) m)) /\
+  (!C X P Q m.
+     is_category C /\ X IN C.obj /\
+     P IN (coslice_cat C X).obj /\ Q IN (coslice_cat C X).obj /\
+     (P,(m,Q)) IN (coslice_cat C X).hom P Q ==>
+     (iso (coslice_cat C X) P Q (P,(m,Q)) <=>
+      iso C (FST P) (FST Q) m))
+Proof
+  rpt conj_tac
+  >- (rpt strip_tac >> eq_tac
+      >- (strip_tac >>
+          fs[fagt_A_9_def, fagt_A_4_def] >>
+          conj_tac
+          >- (qexists_tac `FST j` >> fs[])
+          >- (qexists_tac `SND j` >> fs[]))
+      >- (strip_tac >>
+          fs[fagt_A_9_def, fagt_A_4_def] >>
+          qexists_tac `(j,j')` >> fs[]))
+  >- (rpt strip_tac >> eq_tac
+      >- (strip_tac >>
+          fs[fagt_A_9_def, fagt_A_5_def, fagt_2_10_def] >>
+          `m' = FST (SND j)` by fs[] >>
+          pop_assum SUBST_ALL_TAC >>
+          qexists_tac `FST (SND j)` >> fs[])
+      >- (strip_tac >>
+          fs[fagt_A_9_def, fagt_A_5_def, fagt_2_10_def] >>
+          `C.comp (FST Q) (FST P) X (SND P) j = SND Q` by
+            (qpat_x_assum `∀A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = C.comp A Cc D h (C.comp A B Cc g f)`
+               (qspecl_then [`FST Q`,`FST P`,`FST Q`,`X`,`j`,`m`,`SND Q`] mp_tac) >>
+             impl_tac >- fs[] >>
+             strip_tac >>
+             `C.comp (FST Q) (FST Q) X (SND Q) (C.id (FST Q)) = SND Q` by
+               (qpat_x_assum `∀A B f. _ ==> C.comp A A B f (C.id A) = f /\ C.comp A B B (C.id B) f = f`
+                  (qspecl_then [`FST Q`,`X`,`SND Q`] mp_tac) >>
+                impl_tac >- fs[] >> strip_tac >> fs[]) >>
+             qpat_x_assum `C.comp (FST P) (FST Q) X (SND Q) m = SND P`
+               (fn tri =>
+             qpat_x_assum `C.comp (FST Q) (FST P) (FST Q) m j = C.id (FST Q)`
+               (fn inv =>
+             qpat_x_assum `C.comp (FST Q) (FST Q) X (SND Q) (C.id (FST Q)) = SND Q`
+               (fn idn =>
+             qpat_x_assum `C.comp (FST Q) (FST P) X (C.comp (FST P) (FST Q) X (SND Q) m) j = C.comp (FST Q) (FST Q) X (SND Q) (C.comp (FST Q) (FST P) (FST Q) m j)`
+               (fn assoc =>
+             ACCEPT_TAC (REWRITE_RULE [tri, inv, idn] assoc)))))) >>
+          qexists_tac `(Q,(j,P))` >>
+          conj_tac
+          >- (qexists_tac `j` >> fs[])
+          >- fs[]))
+  >- (rpt strip_tac >> eq_tac
+      >- (strip_tac >>
+          fs[fagt_A_9_def, fagt_A_7_def, fagt_2_10_def] >>
+          `m' = FST (SND j)` by fs[] >>
+          pop_assum SUBST_ALL_TAC >>
+          qexists_tac `FST (SND j)` >> fs[])
+      >- (strip_tac >>
+          fs[fagt_A_9_def, fagt_A_7_def, fagt_2_10_def] >>
+          `C.comp X (FST Q) (FST P) j (SND Q) = SND P` by
+            (qpat_x_assum `∀A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = C.comp A Cc D h (C.comp A B Cc g f)`
+               (qspecl_then [`X`,`FST P`,`FST Q`,`FST P`,`SND P`,`m`,`j`] mp_tac) >>
+             impl_tac >- fs[] >>
+             strip_tac >>
+             `C.comp X (FST P) (FST P) (C.id (FST P)) (SND P) = SND P` by
+               (qpat_x_assum `∀A B f. _ ==> C.comp A A B f (C.id A) = f /\ C.comp A B B (C.id B) f = f`
+                  (qspecl_then [`X`,`FST P`,`SND P`] mp_tac) >>
+                impl_tac >- fs[] >> strip_tac >> fs[]) >>
+             qpat_x_assum `C.comp X (FST P) (FST Q) m (SND P) = SND Q`
+               (fn tri =>
+             qpat_x_assum `C.comp (FST P) (FST Q) (FST P) j m = C.id (FST P)`
+               (fn inv =>
+             qpat_x_assum `C.comp X (FST P) (FST P) (C.id (FST P)) (SND P) = SND P`
+               (fn idn =>
+             qpat_x_assum `C.comp X (FST P) (FST P) (C.comp (FST P) (FST Q) (FST P) j m) (SND P) = C.comp X (FST Q) (FST P) j (C.comp X (FST P) (FST Q) m (SND P))`
+               (fn assoc =>
+             ACCEPT_TAC (SYM (REWRITE_RULE [inv, idn, tri] assoc))))))) >>
+          qexists_tac `(Q,(j,P))` >>
+          conj_tac
+          >- (qexists_tac `j` >> fs[])
+          >- fs[]))
+QED
