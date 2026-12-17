@@ -1040,3 +1040,254 @@ Definition fagt_2_22_def:
             C.comp X A B f' x = h /\
             C.comp X A Cc g' x = k)
 End
+
+(* aux for 2.20 *)
+Theorem fagt_2_20_aux_1:
+  !(C : ('o, 'm) cat) A B Cc D f g f' g' X x y.
+    is_category C /\
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    X IN C.obj /\ x IN C.hom D X /\ y IN C.hom D X /\
+    C.comp B D X x g' = C.comp B D X y g' /\
+    C.comp Cc D X x f' = C.comp Cc D X y f' ==>
+    x = y
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_x_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  `C.comp A Cc X (C.comp Cc D X x f') g = C.comp A B X (C.comp B D X x g') f` by
+    (`C.comp A Cc X (C.comp Cc D X x f') g = C.comp A D X x (C.comp A Cc D f' g)` by
+       (first_x_assum (qspecl_then [`A`, `Cc`, `D`, `X`, `g`, `f'`, `x`] mp_tac) >> simp[]) >>
+     `C.comp A B X (C.comp B D X x g') f = C.comp A D X x (C.comp A B D g' f)` by
+       (first_x_assum (qspecl_then [`A`, `B`, `D`, `X`, `f`, `g'`, `x`] mp_tac) >> simp[]) >>
+     asm_rewrite_tac[]) >>
+  `C.comp B D X x g' IN C.hom B X /\ C.comp Cc D X x f' IN C.hom Cc X` by metis_tac[] >>
+  qpat_x_assum `!X h k. _ ==> ?!x. _`
+    (qspecl_then [`X`, `C.comp B D X x g'`, `C.comp Cc D X x f'`] mp_tac) >>
+  asm_rewrite_tac[EXISTS_UNIQUE_THM] >> metis_tac[]
+QED
+
+(* aux for 2.20 *)
+Theorem fagt_2_20_aux_2:
+  !(C : ('o, 'm) cat) A B Cc D f g f' g' X h k.
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    X IN C.obj /\ h IN C.hom B X /\ k IN C.hom Cc X /\
+    C.comp A Cc X k g = C.comp A B X h f ==>
+    ?x. x IN C.hom D X /\ C.comp B D X x g' = h /\ C.comp Cc D X x f' = k
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  first_x_assum (qspecl_then [`X`, `h`, `k`] mp_tac) >>
+  asm_rewrite_tac[EXISTS_UNIQUE_THM] >> strip_tac >> asm_rewrite_tac[] >>
+  qpat_x_assum `?!x. _` (strip_assume_tac o SIMP_RULE bool_ss [EXISTS_UNIQUE_THM]) >>
+  qexists_tac `x` >> asm_rewrite_tac[]
+QED
+
+(* aux for 2.20 *)
+Theorem fagt_2_20_aux_3:
+  !(C : ('o, 'm) cat) A B Cc D D'' f g f' g' f'' g''.
+    is_category C /\
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pushout C (A, B, Cc, D'') (f, g) (f'', g'') ==>
+    ?d. iso C D D'' d /\
+        C.comp Cc D D'' d f' = f'' /\
+        C.comp B D D'' d g' = g''
+Proof
+  rpt strip_tac >>
+  `D'' IN C.obj /\ g'' IN C.hom B D'' /\ f'' IN C.hom Cc D'' /\
+   C.comp A Cc D'' f'' g = C.comp A B D'' g'' f /\
+   D IN C.obj /\ g' IN C.hom B D /\ f' IN C.hom Cc D /\
+   C.comp A Cc D f' g = C.comp A B D g' f /\
+   A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\ f IN C.hom A B /\ g IN C.hom A Cc` by
+    fs[fagt_2_16_def] >>
+  qspecl_then [`C`, `A`, `B`, `Cc`, `D`, `f`, `g`, `f'`, `g'`, `D''`, `g''`, `f''`]
+    mp_tac fagt_2_20_aux_2 >>
+  asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`C`, `A`, `B`, `Cc`, `D''`, `f`, `g`, `f''`, `g''`, `D`, `g'`, `f'`]
+    mp_tac fagt_2_20_aux_2 >>
+  asm_rewrite_tac[] >> strip_tac >>
+  qpat_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  `C.comp D D'' D x' x IN C.hom D D /\ C.comp D'' D D'' x x' IN C.hom D'' D''` by
+    metis_tac[] >>
+  `C.comp B D D (C.comp D D'' D x' x) g' = g' /\
+   C.comp Cc D D (C.comp D D'' D x' x) f' = f'` by
+    (conj_tac >| [
+       qpat_x_assum `!A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = _`
+         (qspecl_then [`B`, `D`, `D''`, `D`, `g'`, `x`, `x'`] mp_tac),
+       qpat_x_assum `!A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = _`
+         (qspecl_then [`Cc`, `D`, `D''`, `D`, `f'`, `x`, `x'`] mp_tac)] >>
+     asm_rewrite_tac[]) >>
+  `C.comp B D'' D'' (C.comp D'' D D'' x x') g'' = g'' /\
+   C.comp Cc D'' D'' (C.comp D'' D D'' x x') f'' = f''` by
+    (conj_tac >| [
+       qpat_x_assum `!A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = _`
+         (qspecl_then [`B`, `D''`, `D`, `D''`, `g''`, `x'`, `x`] mp_tac),
+       qpat_x_assum `!A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = _`
+         (qspecl_then [`Cc`, `D''`, `D`, `D''`, `f''`, `x'`, `x`] mp_tac)] >>
+     asm_rewrite_tac[]) >>
+  `C.comp D D'' D x' x = C.id D` by
+    (qspecl_then [`C`, `A`, `B`, `Cc`, `D`, `f`, `g`, `f'`, `g'`, `D`,
+                  `C.comp D D'' D x' x`, `C.id D`] mp_tac fagt_2_20_aux_1 >>
+     disch_then irule >> metis_tac[]) >>
+  `C.comp D'' D D'' x x' = C.id D''` by
+    (qspecl_then [`C`, `A`, `B`, `Cc`, `D''`, `f`, `g`, `f''`, `g''`, `D''`,
+                  `C.comp D'' D D'' x x'`, `C.id D''`] mp_tac fagt_2_20_aux_1 >>
+     disch_then irule >> metis_tac[]) >>
+  qexists_tac `x` >> asm_rewrite_tac[fagt_A_9_def] >>
+  qexists_tac `x'` >> asm_rewrite_tac[]
+QED
+
+(* aux for 2.20 *)
+Theorem fagt_2_20_aux_4:
+  !(C : ('o, 'm) cat) A B Cc D E F f g f' g' e e' e''.
+    is_category C /\
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pushout C (B, E, D, F) (e, g') (e', e'') ==>
+    is_pushout C (A, E, Cc, F)
+      (C.comp A B E e f, g)
+      (C.comp Cc D F e' f', e'')
+Proof
+  rpt strip_tac >>
+  qpat_assum `is_pushout C (A,B,Cc,D) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_assum `is_pushout C (B,E,D,_) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  rewrite_tac[fagt_2_16_def] >>
+  `C.comp A B E e f IN C.hom A E` by metis_tac[] >>
+  `C.comp Cc D F' e' f' IN C.hom Cc F'` by metis_tac[] >>
+  let
+    fun AS l = qpat_assum `!A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = _`
+                 (qspecl_then l mp_tac) >> impl_tac >- asm_rewrite_tac[] >> strip_tac
+  in
+  AS [`A`, `Cc`, `D`, `F'`, `g`, `f'`, `e'`] >>
+  AS [`A`, `B`, `D`, `F'`, `f`, `g'`, `e'`] >>
+  AS [`A`, `B`, `E`, `F'`, `f`, `e`, `e''`] >>
+  `C.comp A Cc F' (C.comp Cc D F' e' f') g = C.comp A E F' e'' (C.comp A B E e f)` by
+     metis_tac[] >>
+  asm_rewrite_tac[] >> rpt strip_tac >>
+  (* mediating map: first through (1), then through (2) *)
+  `C.comp B E X h e IN C.hom B X` by metis_tac[] >>
+  AS [`A`, `B`, `E`, `X`, `f`, `e`, `h`] >>
+  `?y. y IN C.hom D X /\ C.comp B D X y g' = C.comp B E X h e /\
+       C.comp Cc D X y f' = k` by
+     (qspecl_then [`C`, `A`, `B`, `Cc`, `D`, `f`, `g`, `f'`, `g'`, `X`,
+                   `C.comp B E X h e`, `k`] mp_tac fagt_2_20_aux_2 >>
+      impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
+      rewrite_tac[]) >>
+  `?x. x IN C.hom F' X /\ C.comp E F' X x e'' = h /\ C.comp D F' X x e' = y` by
+     (qspecl_then [`C`, `B`, `E`, `D`, `F'`, `e`, `g'`, `e'`, `e''`, `X`, `h`, `y`]
+        mp_tac fagt_2_20_aux_2 >> impl_tac >- asm_rewrite_tac[] >>
+      rewrite_tac[]) >>
+  AS [`Cc`, `D`, `F'`, `X`, `f'`, `e'`, `x`] >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >> conj_tac
+  >- (qexists_tac `x` >> metis_tac[]) >>
+  `!z. z IN C.hom F' X /\ C.comp E F' X z e'' = h /\
+       C.comp Cc F' X z (C.comp Cc D F' e' f') = k ==> z = x`
+    suffices_by metis_tac[] >>
+  rpt strip_tac >>
+  (* uniqueness: z agrees with x after e'', and z e' = y by (1) *)
+  AS [`Cc`, `D`, `F'`, `X`, `f'`, `e'`, `z`] >>
+  AS [`B`, `D`, `F'`, `X`, `g'`, `e'`, `z`] >>
+  AS [`B`, `E`, `F'`, `X`, `e`, `e''`, `z`] >>
+  `C.comp D F' X z e' IN C.hom D X` by metis_tac[] >>
+  `C.comp D F' X z e' = y` by
+     (qspecl_then [`C`, `A`, `B`, `Cc`, `D`, `f`, `g`, `f'`, `g'`, `X`,
+                   `C.comp D F' X z e'`, `y`] mp_tac fagt_2_20_aux_1 >>
+      impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
+      rewrite_tac[]) >>
+  qspecl_then [`C`, `B`, `E`, `D`, `F'`, `e`, `g'`, `e'`, `e''`, `X`, `z`, `x`]
+    mp_tac fagt_2_20_aux_1 >> impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
+  rewrite_tac[]
+  end
+QED
+
+(* aux for 2.20 *)
+Theorem fagt_2_20_aux_5:
+  !(C : ('o, 'm) cat) A B Cc D E F f g f' g' e e' e''.
+    is_category C /\
+    e IN C.hom B E /\ e' IN C.hom D F /\ e'' IN C.hom E F /\
+    C.comp B E F e'' e = C.comp B D F e' g' /\
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pushout C (A, E, Cc, F)
+      (C.comp A B E e f, g)
+      (C.comp Cc D F e' f', e'') ==>
+    is_pushout C (B, E, D, F) (e, g') (e', e'')
+Proof
+  rpt strip_tac >>
+  qpat_assum `is_pushout C (A,B,Cc,D) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_assum `is_pushout C (A,E,Cc,_) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  rewrite_tac[fagt_2_16_def] >> asm_rewrite_tac[] >> rpt strip_tac >>
+  let
+    fun AS l = qpat_assum `!A B Cc D f g h. _ ==> C.comp A B D (C.comp B Cc D h g) f = _`
+                 (qspecl_then l mp_tac) >> impl_tac >- asm_rewrite_tac[] >> strip_tac
+  in
+  (* mediating map from the outer pushout, applied to (h, k f') *)
+  `C.comp Cc D X k f' IN C.hom Cc X` by metis_tac[] >>
+  AS [`A`, `Cc`, `D`, `X`, `g`, `f'`, `k`] >>
+  AS [`A`, `B`, `D`, `X`, `f`, `g'`, `k`] >>
+  AS [`A`, `B`, `E`, `X`, `f`, `e`, `h`] >>
+  `C.comp A Cc X (C.comp Cc D X k f') g = C.comp A E X h (C.comp A B E e f)` by
+     metis_tac[] >>
+  `?x. x IN C.hom F' X /\ C.comp E F' X x e'' = h /\
+       C.comp Cc F' X x (C.comp Cc D F' e' f') = C.comp Cc D X k f'` by
+     (qspecl_then [`C`, `A`, `E`, `Cc`, `F'`, `C.comp A B E e f`, `g`,
+                   `C.comp Cc D F' e' f'`, `e''`, `X`, `h`, `C.comp Cc D X k f'`]
+        mp_tac fagt_2_20_aux_2 >> impl_tac >- asm_rewrite_tac[] >>
+      rewrite_tac[]) >>
+  AS [`Cc`, `D`, `F'`, `X`, `f'`, `e'`, `x`] >>
+  AS [`B`, `D`, `F'`, `X`, `g'`, `e'`, `x`] >>
+  AS [`B`, `E`, `F'`, `X`, `e`, `e''`, `x`] >>
+  (* x e' = k by uniqueness in (1) *)
+  `C.comp D F' X x e' IN C.hom D X` by metis_tac[] >>
+  `C.comp D F' X x e' = k` by
+     (qspecl_then [`C`, `A`, `B`, `Cc`, `D`, `f`, `g`, `f'`, `g'`, `X`,
+                   `C.comp D F' X x e'`, `k`] mp_tac fagt_2_20_aux_1 >>
+      impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
+      rewrite_tac[]) >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >> conj_tac
+  >- (qexists_tac `x` >> asm_rewrite_tac[]) >>
+  `!z. z IN C.hom F' X /\ C.comp E F' X z e'' = h /\
+       C.comp D F' X z e' = k ==> z = x`
+    suffices_by metis_tac[] >>
+  rpt strip_tac >>
+  (* uniqueness by the outer pushout *)
+  AS [`Cc`, `D`, `F'`, `X`, `f'`, `e'`, `z`] >>
+  qspecl_then [`C`, `A`, `E`, `Cc`, `F'`, `C.comp A B E e f`, `g`,
+               `C.comp Cc D F' e' f'`, `e''`, `X`, `z`, `x`]
+    mp_tac fagt_2_20_aux_1 >>
+  impl_tac >- (asm_rewrite_tac[fagt_2_16_def] >> metis_tac[]) >>
+  rewrite_tac[]
+  end
+QED
+
+(* Fact 2.20 p31 l32 | deps: Def 2.10, Def 2.13, Def 2.16, Rem A.18 | proof: book *)
+Theorem fagt_2_20:
+  (!(C : ('o, 'm) cat) A B Cc D D'' f g f' g' f'' g''.
+    is_category C /\
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pushout C (A, B, Cc, D'') (f, g) (f'', g'') ==>
+    (?d. iso C D D'' d /\
+         C.comp Cc D D'' d f' = f'' /\
+         C.comp B D D'' d g' = g'')) /\
+  (!(C : ('o, 'm) cat) A B Cc D E F f g f' g' e e' e''.
+    is_category C /\
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pushout C (B, E, D, F) (e, g') (e', e'') ==>
+    is_pushout C (A, E, Cc, F)
+      (C.comp A B E e f, g)
+      (C.comp Cc D F e' f', e'')) /\
+  (!(C : ('o, 'm) cat) A B Cc D E F f g f' g' e e' e''.
+    is_category C /\
+    e IN C.hom B E /\ e' IN C.hom D F /\ e'' IN C.hom E F /\
+    C.comp B E F e'' e = C.comp B D F e' g' /\
+    is_pushout C (A, B, Cc, D) (f, g) (f', g') /\
+    is_pushout C (A, E, Cc, F)
+      (C.comp A B E e f, g)
+      (C.comp Cc D F e' f', e'') ==>
+    is_pushout C (B, E, D, F) (e, g') (e', e''))
+Proof
+  metis_tac[fagt_2_20_aux_3, fagt_2_20_aux_4, fagt_2_20_aux_5]
+QED
