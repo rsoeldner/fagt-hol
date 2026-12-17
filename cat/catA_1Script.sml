@@ -110,6 +110,18 @@ Definition fagt_A_16_def:
               C.comp A2 B Cc g e2 = C.comp A2 B Cc h e2 ==> g = h)
 End
 
+(* Def A.26 p340 l54 | deps: Def A.1 | proof: book *)
+Definition fagt_A_26_def:
+  is_coproduct C (A, B, D) (iA, iB) <=>
+    A IN C.obj /\ B IN C.obj /\ D IN C.obj /\
+    iA IN C.hom A D /\ iB IN C.hom B D /\
+    (!X f g. X IN C.obj /\
+             f IN C.hom A X /\ g IN C.hom B X ==>
+             ?!h. h IN C.hom D X /\
+                  C.comp A D X h iA = f /\
+                  C.comp B D X h iB = g)
+End
+
 (* aux for A.3-c3 *)
 Definition is_poset_def:
   is_poset (P : 'a set # ('a # 'a) set) <=>
