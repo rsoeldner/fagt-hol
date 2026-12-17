@@ -457,6 +457,558 @@ Proof
   rw[fagt_2_14_c2_aux_3, fagt_2_14_c2_aux_4, fagt_2_14_c2_aux_5, fagt_2_14_c2_aux_6]
 QED
 
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_1:
+  (!(A : 'a set) (B : 'a set) (f : 'a -> 'a).
+     mono Sets A B f <=> f IN Sets.hom A B /\ INJ f A B)
+Proof
+  rw[fagt_A_12_def, Sets_def, pred_setTheory.INJ_DEF, EQ_IMP_THM] >> fs[] >>
+  TRY (first_x_assum (qspecl_then [`{x}`, `\z. if z = x then x else ARB`,
+         `\z. if z = x then y else ARB`] mp_tac) >>
+       impl_tac >- (rw[FUN_EQ_THM] >> rw[] >> fs[]) >>
+       rw[FUN_EQ_THM] >> pop_assum (qspec_then `x` mp_tac) >> rw[] >> NO_TAC) >>
+  rw[FUN_EQ_THM] >> Cases_on `x IN A'` >> fs[] >>
+  qpat_x_assum `_ = _` (mp_tac o C AP_THM ``x``) >> rw[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_2:
+  (?x y : 'a. x <> y) ==>
+  (!(A : 'a set) (B : 'a set) (f : 'a -> 'a).
+     epi Sets A B f <=> f IN Sets.hom A B /\ SURJ f A B)
+Proof
+  strip_tac >> rpt gen_tac >> eq_tac
+  >- (rw[fagt_A_12_epi_def, Sets_def, pred_setTheory.SURJ_DEF] >>
+      CCONTR_TAC >> fs[] >>
+      first_x_assum (qspecl_then [`{x; y}`,
+        `\z. if z IN B then (if z = x' then x else y) else ARB`,
+        `\z. if z IN B then y else ARB`] mp_tac) >>
+      impl_tac
+      >- (rw[FUN_EQ_THM] >> rw[] >> fs[] >> metis_tac[]) >>
+      rw[FUN_EQ_THM] >> qexists_tac `x'` >> rw[] >> metis_tac[])
+  >- (rw[fagt_A_12_epi_def, Sets_def, pred_setTheory.SURJ_DEF] >> fs[] >>
+      `!w. w IN A ==> f' (f w) = g (f w)` by
+        (rpt strip_tac >>
+         qpat_x_assum `(_ : 'a -> 'a) = _` (fn th => mp_tac (AP_THM th ``w``)) >>
+         rw[]) >>
+      irule EQ_EXT >> qx_gen_tac `z` >> Cases_on `z IN B`
+      >- metis_tac[]
+      >- metis_tac[])
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_3:
+  (!(A : 'a set) (B : 'a set) (f : 'a -> 'a).
+     iso Sets A B f <=> f IN Sets.hom A B /\ BIJ f A B)
+Proof
+  rpt gen_tac >> eq_tac >>
+  rw[fagt_A_9_def, Sets_def, pred_setTheory.BIJ_DEF, pred_setTheory.INJ_DEF,
+     pred_setTheory.SURJ_DEF] >> fs[FUN_EQ_THM]
+  >- (first_assum (qspec_then `x` mp_tac) >>
+      first_assum (qspec_then `y` mp_tac) >> rw[] >> metis_tac[])
+  >- (qexists_tac `j x` >> first_assum (qspec_then `x` mp_tac) >> rw[] >>
+      metis_tac[])
+  >- (qexists_tac `\b. if b IN B then @a. a IN A /\ f a = b else ARB` >>
+      rw[] >> SELECT_ELIM_TAC >> metis_tac[])
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_4:
+  !(A : ('v, 'e) graph) (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+   (m : ('v, 'v, 'e, 'e) gmor) f1 f2.
+    is_gmor A G1 f1 /\ is_gmor A G1 f2 /\ gmor_inj G1 G2 m /\
+    gmor_comp A m f1 = gmor_comp A m f2 ==> f1 = f2
+Proof
+  rw[gmor_comp_def, restrict_def, fagt_2_4_inj_def, fagt_2_4_def,
+     gmor_component_equality, FUN_EQ_THM] >>
+  rpt (qpat_x_assum `!x. (if _ then _ else _) = _`
+         (fn th => assume_tac (SPEC ``x`` th))) >>
+  rpt (COND_CASES_TAC >> fs[]) >> fs[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_5:
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (C : ('v, 'e) graph)
+   (e : ('v, 'v, 'e, 'e) gmor) g1 g2.
+    gmor_surj G1 G2 e /\ is_gmor G2 C g1 /\ is_gmor G2 C g2 /\
+    gmor_comp G1 g1 e = gmor_comp G1 g2 e ==> g1 = g2
+Proof
+  rw[gmor_comp_def, restrict_def, fagt_2_4_surj_def, fagt_2_4_def,
+     gmor_component_equality, FUN_EQ_THM] >|
+  [Cases_on `x IN G2.V`, Cases_on `x IN G2.E`] >>
+  TRY (metis_tac[] >> NO_TAC) >> res_tac >>
+  rpt (qpat_x_assum `!x. (if _ then _ else _) = _`
+         (fn th => assume_tac (SPEC ``v1:'v`` th) ORELSE
+                   assume_tac (SPEC ``e1:'e`` th))) >> rfs[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_6:
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+    wf_graph G1 /\ wf_graph G2 /\ gmor_iso G1 G2 f ==>
+    ?j. is_gmor G2 G1 j /\ gmor_comp G2 f j = gmor_id G2 /\
+        gmor_comp G1 j f = gmor_id G1
+Proof
+  rw[fagt_2_4_iso_def, fagt_2_4_inj_def, fagt_2_4_surj_def] >>
+  qabbrev_tac `jv = \v. if v IN G2.V then @u. u IN G1.V /\ f.fV u = v else ARB` >>
+  qabbrev_tac `je = \d. if d IN G2.E then @a. a IN G1.E /\ f.fE a = d else ARB` >>
+  `!v. v IN G2.V ==> jv v IN G1.V /\ f.fV (jv v) = v` by
+    (rw[Abbr `jv`] >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  `!d. d IN G2.E ==> je d IN G1.E /\ f.fE (je d) = d` by
+    (rw[Abbr `je`] >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  `!v. v IN G1.V ==> jv (f.fV v) = v` by
+    (rpt strip_tac >> fs[fagt_2_4_def] >> metis_tac[]) >>
+  `!d. d IN G1.E ==> je (f.fE d) = d` by
+    (rpt strip_tac >> fs[fagt_2_4_def] >> metis_tac[]) >>
+  `(!v. v NOTIN G2.V ==> jv v = ARB) /\ (!d. d NOTIN G2.E ==> je d = ARB)` by
+    rw[Abbr `jv`, Abbr `je`] >>
+  qexists_tac `<| fV := jv; fE := je |>` >>
+  rpt conj_tac
+  >- (simp[fagt_2_4_def] >> fs[fagt_2_4_def, fagt_2_1_def] >> metis_tac[])
+  >- (simp[gmor_comp_def, gmor_id_def, restrict_def, gmor_component_equality,
+           FUN_EQ_THM] >> rw[])
+  >- (simp[gmor_comp_def, gmor_id_def, restrict_def, gmor_component_equality,
+           FUN_EQ_THM] >> rw[])
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_7:
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor) j.
+    is_gmor G1 G2 f /\ is_gmor G2 G1 j /\
+    gmor_comp G2 f j = gmor_id G2 /\ gmor_comp G1 j f = gmor_id G1 ==>
+    gmor_iso G1 G2 f
+Proof
+  rw[fagt_2_4_iso_def, fagt_2_4_inj_def, fagt_2_4_surj_def] >>
+  fs[fagt_2_4_def, gmor_comp_def, gmor_id_def, restrict_def,
+     gmor_component_equality, FUN_EQ_THM] >>
+  metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_8:
+  !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor) j.
+    is_typed_gmor TG G1 type1 G2 type2 f /\ is_gmor G2 G1 j /\
+    gmor_comp G2 f j = gmor_id G2 ==>
+    is_typed_gmor TG G2 type2 G1 type1 j
+Proof
+  rw[fagt_2_6_mor_def] >>
+  fs[fagt_2_4_def, gmor_comp_def, gmor_id_def, restrict_def,
+     gmor_component_equality, FUN_EQ_THM] >>
+  metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_9:
+  INFINITE univ(:'a) ==>
+  ?(i : 'a -> 'a) z. (!x y. i x = i y ==> x = y) /\ (!x. i x <> z)
+Proof
+  rw[pred_setTheory.INFINITE_INJ_NOT_SURJ, pred_setTheory.INJ_DEF,
+     pred_setTheory.SURJ_DEF] >> qexists_tac `f` >> fs[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_22:
+  !(G1 : ('v1, 'e1) graph) (f : ('v1, 'v2, 'e1, 'e2) gmor)
+   (g1 : ('v2, 'v3, 'e2, 'e3) gmor) g2.
+    (!v. v IN G1.V ==> g1.fV (f.fV v) = g2.fV (f.fV v)) /\
+    (!e. e IN G1.E ==> g1.fE (f.fE e) = g2.fE (f.fE e)) ==>
+    gmor_comp G1 g1 f = gmor_comp G1 g2 f
+Proof
+  rw[gmor_comp_def, restrict_def, gmor_component_equality, FUN_EQ_THM] >>
+  rw[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_10:
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+    wf_graph G1 /\ wf_graph G2 /\ mono Graphs G1 G2 f ==>
+    gmor_inj G1 G2 f
+Proof
+  rw[fagt_A_12_def, Graphs_def] >> simp[fagt_2_4_inj_def] >>
+  (* 7 *)
+  `!v1 v2. v1 IN G1.V /\ v2 IN G1.V /\ f.fV v1 = f.fV v2 ==> v1 = v2` by
+   (rpt strip_tac >>
+    first_x_assum (qspecl_then [`<| V := {v1}; E := {}; s := G1.s; t := G1.t |>`,
+       `<| fV := restrict {v1} (\x. v1); fE := \x. ARB |>`,
+       `<| fV := restrict {v1} (\x. v2); fE := \x. ARB |>`] mp_tac) >>
+    fs[fagt_2_1_def, fagt_2_4_def, gmor_comp_def, restrict_def, FUN_EQ_THM] >>
+    rw[] >> fs[] >> metis_tac[]) >>
+  (* 8 *)
+  simp[] >> rpt strip_tac >>
+  `G1.s e1 = G1.s e2 /\ G1.t e1 = G1.t e2` by
+     (fs[fagt_2_4_def, fagt_2_1_def] >> metis_tac[]) >>
+  first_x_assum (qspecl_then [`<| V := G1.V; E := {e1}; s := G1.s; t := G1.t |>`,
+       `<| fV := restrict G1.V (\x. x); fE := restrict {e1} (\x. e1) |>`,
+       `<| fV := restrict G1.V (\x. x); fE := restrict {e1} (\x. e2) |>`] mp_tac) >>
+  fs[fagt_2_1_def, fagt_2_4_def, gmor_comp_def, restrict_def, FUN_EQ_THM] >>
+  rw[] >> fs[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_11:
+  !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 /\
+     mono (GraphsTG TG) (G1, type1) (G2, type2) f ==>
+     gmor_inj G1 G2 f
+Proof
+  rw[fagt_A_12_def, GraphsTG_def] >> simp[fagt_2_4_inj_def] >>
+  fs[fagt_2_6_mor_def] >>
+  (* 7 *)
+  `!v1 v2. v1 IN G1.V /\ v2 IN G1.V /\ f.fV v1 = f.fV v2 ==> v1 = v2` by
+   (rpt strip_tac >>
+    first_x_assum (qspecl_then [`(<| V := {v1}; E := {}; s := G1.s; t := G1.t |>,
+         <| fV := restrict {v1} type1.fV; fE := \x. ARB |>)`,
+       `<| fV := restrict {v1} (\x. v1); fE := \x. ARB |>`,
+       `<| fV := restrict {v1} (\x. v2); fE := \x. ARB |>`] mp_tac) >>
+    fs[fagt_2_6_def, fagt_2_1_def, fagt_2_4_def, gmor_comp_def, restrict_def,
+       FUN_EQ_THM] >>
+    rw[] >> fs[] >> metis_tac[]) >>
+  (* 8 *)
+  simp[] >> rpt strip_tac >>
+  `G1.s e1 = G1.s e2 /\ G1.t e1 = G1.t e2` by
+     (fs[fagt_2_6_def, fagt_2_4_def, fagt_2_1_def] >> metis_tac[]) >>
+  first_x_assum (qspecl_then [`(<| V := G1.V; E := {e1}; s := G1.s; t := G1.t |>,
+         <| fV := type1.fV; fE := restrict {e1} type1.fE |>)`,
+       `<| fV := restrict G1.V (\x. x); fE := restrict {e1} (\x. e1) |>`,
+       `<| fV := restrict G1.V (\x. x); fE := restrict {e1} (\x. e2) |>`] mp_tac) >>
+  fs[fagt_2_6_def, fagt_2_1_def, fagt_2_4_def, gmor_comp_def, restrict_def,
+     FUN_EQ_THM] >>
+  rw[] >> fs[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_12:
+  INFINITE univ(:'v) ==>
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+    wf_graph G1 /\ wf_graph G2 /\ epi Graphs G1 G2 f ==>
+    !e2. e2 IN G2.E ==> ?e1. e1 IN G1.E /\ f.fE e1 = e2
+Proof
+  strip_tac >> drule fagt_2_15_aux_9 >> strip_tac >>
+  rw[fagt_A_12_epi_def, Graphs_def] >> CCONTR_TAC >> fs[] >>
+  (* 10 *)
+  qabbrev_tac `jinv = \x. @y. y IN G2.E /\ i y = x` >>
+  `!y. y IN G2.E ==> jinv (i y) = y` by
+    (rw[Abbr `jinv`] >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  qabbrev_tac `C = G2 with <| E := z INSERT IMAGE i G2.E;
+         s := (\x. if x = z then G2.s e2 else G2.s (jinv x));
+         t := (\x. if x = z then G2.t e2 else G2.t (jinv x)) |>` >>
+  qabbrev_tac `g1 = <| fV := restrict G2.V (\x. x); fE := restrict G2.E i |>` >>
+  qabbrev_tac `g2 = <| fV := restrict G2.V (\x. x);
+                       fE := restrict G2.E (\x. if x = e2 then z else i x) |>` >>
+  `wf_graph C` by (fs[Abbr `C`, fagt_2_1_def] >> rw[] >> fs[] >> metis_tac[]) >>
+  `is_gmor G2 C g1` by
+    (fs[Abbr `C`, Abbr `g1`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `is_gmor G2 C g2` by
+    (fs[Abbr `C`, Abbr `g2`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `!a. a IN G1.E ==> f.fE a IN G2.E /\ f.fE a <> e2` by
+    (fs[fagt_2_4_def] >> metis_tac[]) >>
+  `gmor_comp G1 g1 f = gmor_comp G1 g2 f` by
+    (irule fagt_2_15_aux_22 >>
+     simp[Abbr `g1`, Abbr `g2`, restrict_def] >> rw[] >> metis_tac[]) >>
+  `g1 = g2` by metis_tac[] >>
+  `g1.fE e2 = g2.fE e2` by simp[] >>
+  pop_assum mp_tac >> simp[Abbr `g1`, Abbr `g2`, restrict_def]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_13:
+  INFINITE univ(:'v) ==>
+  !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 /\
+     epi (GraphsTG TG) (G1, type1) (G2, type2) f ==>
+     !e2. e2 IN G2.E ==> ?e1. e1 IN G1.E /\ f.fE e1 = e2
+Proof
+  strip_tac >> drule fagt_2_15_aux_9 >> strip_tac >>
+  rw[fagt_A_12_epi_def, GraphsTG_def] >> CCONTR_TAC >> fs[fagt_2_6_mor_def] >>
+  (* 10 *)
+  qabbrev_tac `jinv = \x. @y. y IN G2.E /\ i y = x` >>
+  `!y. y IN G2.E ==> jinv (i y) = y` by
+    (rw[Abbr `jinv`] >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  qabbrev_tac `C = G2 with <| E := z INSERT IMAGE i G2.E;
+         s := (\x. if x = z then G2.s e2 else G2.s (jinv x));
+         t := (\x. if x = z then G2.t e2 else G2.t (jinv x)) |>` >>
+  qabbrev_tac `tC = <| fV := type2.fV;
+         fE := restrict (z INSERT IMAGE i G2.E)
+                 (\x. if x = z then type2.fE e2 else type2.fE (jinv x)) |>` >>
+  qabbrev_tac `g1 = <| fV := restrict G2.V (\x. x); fE := restrict G2.E i |>` >>
+  qabbrev_tac `g2 = <| fV := restrict G2.V (\x. x);
+                       fE := restrict G2.E (\x. if x = e2 then z else i x) |>` >>
+  `wf_graph C` by (fs[Abbr `C`, fagt_2_1_def] >> rw[] >> fs[] >> metis_tac[]) >>
+  `is_typed_graph TG C tC` by
+    (fs[Abbr `C`, Abbr `tC`, fagt_2_6_def, fagt_2_4_def, fagt_2_1_def,
+        restrict_def] >> rw[] >> fs[] >> metis_tac[]) >>
+  `is_gmor G2 C g1` by
+    (fs[Abbr `C`, Abbr `g1`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `is_gmor G2 C g2` by
+    (fs[Abbr `C`, Abbr `g2`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `(!v. v IN G2.V ==> tC.fV (g1.fV v) = type2.fV v) /\
+   (!d. d IN G2.E ==> tC.fE (g1.fE d) = type2.fE d) /\
+   (!v. v IN G2.V ==> tC.fV (g2.fV v) = type2.fV v) /\
+   (!d. d IN G2.E ==> tC.fE (g2.fE d) = type2.fE d)` by
+     (fs[Abbr `tC`, Abbr `g1`, Abbr `g2`, restrict_def] >> rw[] >> metis_tac[]) >>
+  `!a. a IN G1.E ==> f.fE a IN G2.E /\ f.fE a <> e2` by
+    (fs[fagt_2_4_def] >> metis_tac[]) >>
+  `gmor_comp G1 g1 f = gmor_comp G1 g2 f` by
+    (irule fagt_2_15_aux_22 >>
+     simp[Abbr `g1`, Abbr `g2`, restrict_def] >> rw[] >> metis_tac[]) >>
+  `g1 = g2` by
+    (first_x_assum (qspecl_then [`(C, tC)`, `g1`, `g2`] mp_tac) >> simp[]) >>
+  `g1.fE e2 = g2.fE e2` by simp[] >>
+  fs[Abbr `g1`, Abbr `g2`, restrict_def] >> rfs[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_14:
+  INFINITE univ(:'e) ==>
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+    wf_graph G1 /\ wf_graph G2 /\ epi Graphs G1 G2 f /\
+    (!e2. e2 IN G2.E ==> ?e1. e1 IN G1.E /\ f.fE e1 = e2) ==>
+    !v2. v2 IN G2.V ==> ?v1. v1 IN G1.V /\ f.fV v1 = v2
+Proof
+  strip_tac >> drule fagt_2_15_aux_9 >> strip_tac >>
+  rw[fagt_A_12_epi_def, Graphs_def] >> CCONTR_TAC >> fs[] >>
+  (* 9 *)
+  `!d. d IN G2.E ==> G2.s d <> v2 /\ G2.t d <> v2` by
+    (rpt gen_tac >> strip_tac >> first_x_assum (drule_then strip_assume_tac) >>
+     fs[fagt_2_4_def, fagt_2_1_def] >> metis_tac[]) >>
+  qabbrev_tac `C = G2 with <| V := z INSERT IMAGE i G2.V;
+         s := (\x. i (G2.s x)); t := (\x. i (G2.t x)) |>` >>
+  qabbrev_tac `g1 = <| fV := restrict G2.V i; fE := restrict G2.E (\x. x) |>` >>
+  qabbrev_tac `g2 = <| fV := restrict G2.V (\x. if x = v2 then z else i x);
+                       fE := restrict G2.E (\x. x) |>` >>
+  `wf_graph C` by (fs[Abbr `C`, fagt_2_1_def] >> rw[] >> metis_tac[]) >>
+  `is_gmor G2 C g1` by
+    (fs[Abbr `C`, Abbr `g1`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `is_gmor G2 C g2` by
+    (fs[Abbr `C`, Abbr `g2`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `!a. a IN G1.V ==> f.fV a IN G2.V /\ f.fV a <> v2` by
+    (fs[fagt_2_4_def] >> metis_tac[]) >>
+  `!a. a IN G1.E ==> f.fE a IN G2.E` by (fs[fagt_2_4_def]) >>
+  `gmor_comp G1 g1 f = gmor_comp G1 g2 f` by
+    (irule fagt_2_15_aux_22 >>
+     simp[Abbr `g1`, Abbr `g2`, restrict_def] >> rw[] >> metis_tac[]) >>
+  `g1 = g2` by metis_tac[] >>
+  `g1.fV v2 = g2.fV v2` by simp[] >>
+  fs[Abbr `g1`, Abbr `g2`, restrict_def] >> rfs[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_15:
+  INFINITE univ(:'e) ==>
+  !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 /\
+     epi (GraphsTG TG) (G1, type1) (G2, type2) f /\
+     (!e2. e2 IN G2.E ==> ?e1. e1 IN G1.E /\ f.fE e1 = e2) ==>
+     !v2. v2 IN G2.V ==> ?v1. v1 IN G1.V /\ f.fV v1 = v2
+Proof
+  strip_tac >> drule fagt_2_15_aux_9 >> strip_tac >>
+  rw[fagt_A_12_epi_def, GraphsTG_def] >> CCONTR_TAC >> fs[fagt_2_6_mor_def] >>
+  (* 9 *)
+  `!d. d IN G2.E ==> G2.s d <> v2 /\ G2.t d <> v2` by
+    (rpt gen_tac >> strip_tac >> first_x_assum (drule_then strip_assume_tac) >>
+     fs[fagt_2_4_def, fagt_2_1_def] >> metis_tac[]) >>
+  qabbrev_tac `jinv = \x. @y. y IN G2.V /\ i y = x` >>
+  `!y. y IN G2.V ==> jinv (i y) = y` by
+    (rw[Abbr `jinv`] >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  qabbrev_tac `C = G2 with <| V := z INSERT IMAGE i G2.V;
+         s := (\x. i (G2.s x)); t := (\x. i (G2.t x)) |>` >>
+  qabbrev_tac `tC = <| fV := restrict (z INSERT IMAGE i G2.V)
+                 (\x. if x = z then type2.fV v2 else type2.fV (jinv x));
+         fE := type2.fE |>` >>
+  qabbrev_tac `g1 = <| fV := restrict G2.V i; fE := restrict G2.E (\x. x) |>` >>
+  qabbrev_tac `g2 = <| fV := restrict G2.V (\x. if x = v2 then z else i x);
+                       fE := restrict G2.E (\x. x) |>` >>
+  `wf_graph C` by (fs[Abbr `C`, fagt_2_1_def] >> rw[] >> metis_tac[]) >>
+  `is_typed_graph TG C tC` by
+    (fs[Abbr `C`, Abbr `tC`, fagt_2_6_def, fagt_2_4_def, fagt_2_1_def,
+        restrict_def] >> rw[] >> fs[] >> metis_tac[]) >>
+  `is_gmor G2 C g1` by
+    (fs[Abbr `C`, Abbr `g1`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `is_gmor G2 C g2` by
+    (fs[Abbr `C`, Abbr `g2`, fagt_2_4_def, fagt_2_1_def, restrict_def] >>
+     rw[] >> metis_tac[]) >>
+  `(!v. v IN G2.V ==> tC.fV (g1.fV v) = type2.fV v) /\
+   (!d. d IN G2.E ==> tC.fE (g1.fE d) = type2.fE d) /\
+   (!v. v IN G2.V ==> tC.fV (g2.fV v) = type2.fV v) /\
+   (!d. d IN G2.E ==> tC.fE (g2.fE d) = type2.fE d)` by
+     (fs[Abbr `tC`, Abbr `g1`, Abbr `g2`, restrict_def] >> rw[] >> metis_tac[]) >>
+  `!a. a IN G1.V ==> f.fV a IN G2.V /\ f.fV a <> v2` by
+    (fs[fagt_2_4_def] >> metis_tac[]) >>
+  `!a. a IN G1.E ==> f.fE a IN G2.E` by (fs[fagt_2_4_def]) >>
+  `gmor_comp G1 g1 f = gmor_comp G1 g2 f` by
+    (irule fagt_2_15_aux_22 >>
+     simp[Abbr `g1`, Abbr `g2`, restrict_def] >> rw[] >> metis_tac[]) >>
+  `g1 = g2` by
+    (first_x_assum (qspecl_then [`(C, tC)`, `g1`, `g2`] mp_tac) >> simp[]) >>
+  `g1.fV v2 = g2.fV v2` by simp[] >>
+  fs[Abbr `g1`, Abbr `g2`, restrict_def] >> rfs[] >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_16:
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+    wf_graph G1 /\ wf_graph G2 ==>
+    (mono Graphs G1 G2 f <=> gmor_inj G1 G2 f)
+Proof
+  rpt strip_tac >> eq_tac >- metis_tac[fagt_2_15_aux_10] >>
+  rw[fagt_A_12_def, Graphs_def] >- fs[fagt_2_4_inj_def] >>
+  irule fagt_2_15_aux_4 >> metis_tac[]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_17:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+    wf_graph G1 /\ wf_graph G2 ==>
+    (epi Graphs G1 G2 f <=> gmor_surj G1 G2 f)
+Proof
+  rpt strip_tac >> eq_tac >> strip_tac >>
+  qspecl_then [`G1`, `G2`, `f`] mp_tac (UNDISCH fagt_2_15_aux_12) >>
+  asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`G1`, `G2`, `f`] mp_tac (UNDISCH fagt_2_15_aux_14) >>
+  asm_rewrite_tac[] >> strip_tac >>
+  fs[fagt_A_12_epi_def, Graphs_def, fagt_2_4_surj_def] >>
+  rpt strip_tac >>
+  qspecl_then [`G1`, `G2`, `Cc`, `f`, `f'`, `g`] mp_tac fagt_2_15_aux_5 >>
+  disch_then irule >> asm_rewrite_tac[fagt_2_4_surj_def]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_18:
+  !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+    wf_graph G1 /\ wf_graph G2 ==>
+    (iso Graphs G1 G2 f <=> gmor_iso G1 G2 f)
+Proof
+  rpt strip_tac >> eq_tac >> strip_tac >| [
+    fs[fagt_A_9_def, Graphs_def] >>
+    qspecl_then [`G1`, `G2`, `f`, `j`] mp_tac fagt_2_15_aux_7 >> asm_rewrite_tac[],
+    qspecl_then [`G1`, `G2`, `f`] mp_tac fagt_2_15_aux_6 >> asm_rewrite_tac[] >>
+    strip_tac >>
+    `is_gmor G1 G2 f` by fs[fagt_2_4_iso_def, fagt_2_4_inj_def] >>
+    asm_rewrite_tac[fagt_A_9_def] >> simp[Graphs_def] >>
+    qexists_tac `j` >> asm_rewrite_tac[]]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_19:
+  !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 ==>
+     (mono (GraphsTG TG) (G1, type1) (G2, type2) f <=>
+        is_typed_gmor TG G1 type1 G2 type2 f /\ gmor_inj G1 G2 f)
+Proof
+  rpt strip_tac >> eq_tac >> strip_tac >| [
+    `is_typed_gmor TG G1 type1 G2 type2 f` by fs[fagt_A_12_def, GraphsTG_def] >>
+    asm_rewrite_tac[] >> irule fagt_2_15_aux_11 >> metis_tac[],
+    simp[fagt_A_12_def, GraphsTG_def] >> rpt strip_tac >>
+    irule fagt_2_15_aux_4 >> fs[fagt_2_6_mor_def] >> metis_tac[]]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_20:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 ==>
+     (epi (GraphsTG TG) (G1, type1) (G2, type2) f <=>
+        is_typed_gmor TG G1 type1 G2 type2 f /\ gmor_surj G1 G2 f)
+Proof
+  rpt strip_tac >> eq_tac >> strip_tac >| [
+    qspecl_then [`TG`, `G1`, `G2`, `type1`, `type2`, `f`] mp_tac (UNDISCH fagt_2_15_aux_13) >>
+    asm_rewrite_tac[] >> strip_tac >>
+    qspecl_then [`TG`, `G1`, `G2`, `type1`, `type2`, `f`] mp_tac (UNDISCH fagt_2_15_aux_15) >>
+    asm_rewrite_tac[] >> strip_tac >>
+    fs[fagt_A_12_epi_def, GraphsTG_def, fagt_2_4_surj_def, fagt_2_6_mor_def],
+    simp[fagt_A_12_epi_def, GraphsTG_def] >> rpt strip_tac >>
+    qspecl_then [`G1`, `G2`, `FST Cc`, `f`, `f'`, `g`] mp_tac fagt_2_15_aux_5 >>
+    disch_then irule >> fs[fagt_2_6_mor_def]]
+QED
+
+(* aux for 2.15 *)
+Theorem fagt_2_15_aux_21:
+  !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 ==>
+     (iso (GraphsTG TG) (G1, type1) (G2, type2) f <=>
+        is_typed_gmor TG G1 type1 G2 type2 f /\ gmor_iso G1 G2 f)
+Proof
+  rpt strip_tac >> eq_tac >> strip_tac >| [
+    fs[fagt_A_9_def, GraphsTG_def] >>
+    `is_gmor G1 G2 f /\ is_gmor G2 G1 j` by fs[fagt_2_6_mor_def] >>
+    qspecl_then [`G1`, `G2`, `f`, `j`] mp_tac fagt_2_15_aux_7 >> asm_rewrite_tac[],
+    qspecl_then [`G1`, `G2`, `f`] mp_tac fagt_2_15_aux_6 >>
+    `is_gmor G1 G2 f` by fs[fagt_2_6_mor_def] >>
+    asm_rewrite_tac[] >> strip_tac >>
+    qspecl_then [`TG`, `G1`, `G2`, `type1`, `type2`, `f`, `j`] mp_tac fagt_2_15_aux_8 >>
+    asm_rewrite_tac[] >> strip_tac >>
+    asm_rewrite_tac[fagt_A_9_def] >> simp[GraphsTG_def] >>
+    qexists_tac `j` >> asm_rewrite_tac[]]
+QED
+
+(* Fact 2.15 p27 l3 | deps: Def 2.1, Def 2.4, Def 2.6, Def 2.10, Ex 2.12, Def 2.13, Rem 2.14, Fact 2.5 | proof: book *)
+Theorem fagt_2_15:
+  (!(A : 'a set) (B : 'a set) (f : 'a -> 'a).
+     (mono Sets A B f <=> f IN Sets.hom A B /\ INJ f A B) /\
+     (iso Sets A B f <=> f IN Sets.hom A B /\ BIJ f A B)) /\
+  ((?x y : 'a. x <> y) ==>
+   !(A : 'a set) (B : 'a set) (f : 'a -> 'a).
+     epi Sets A B f <=> f IN Sets.hom A B /\ SURJ f A B) /\
+  (!(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ wf_graph G2 ==>
+     ((mono Graphs G1 G2 f <=> gmor_inj G1 G2 f) /\
+      (iso Graphs G1 G2 f <=> gmor_iso G1 G2 f))) /\
+  (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+   !(G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph) (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ wf_graph G2 ==>
+     (epi Graphs G1 G2 f <=> gmor_surj G1 G2 f)) /\
+  (!TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 ==>
+     ((mono (GraphsTG TG) (G1, type1) (G2, type2) f <=>
+         is_typed_gmor TG G1 type1 G2 type2 f /\ gmor_inj G1 G2 f) /\
+      (iso (GraphsTG TG) (G1, type1) (G2, type2) f <=>
+         is_typed_gmor TG G1 type1 G2 type2 f /\ gmor_iso G1 G2 f))) /\
+  (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+   !TG (G1 : ('v, 'e) graph) (G2 : ('v, 'e) graph)
+     (type1 : ('v, 'vt, 'e, 'et) gmor) (type2 : ('v, 'vt, 'e, 'et) gmor)
+     (f : ('v, 'v, 'e, 'e) gmor).
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\
+     wf_graph G2 /\ is_typed_graph TG G2 type2 ==>
+     (epi (GraphsTG TG) (G1, type1) (G2, type2) f <=>
+        is_typed_gmor TG G1 type1 G2 type2 f /\ gmor_surj G1 G2 f))
+Proof
+  rpt conj_tac >> rpt strip_tac >>
+  metis_tac[fagt_2_15_aux_1, fagt_2_15_aux_2, fagt_2_15_aux_3,
+            fagt_2_15_aux_16, fagt_2_15_aux_17, fagt_2_15_aux_18,
+            fagt_2_15_aux_19, fagt_2_15_aux_20, fagt_2_15_aux_21]
+QED
+
 (* Def 2.16 p29 l12 | deps: Def 2.10 | proof: book *)
 Definition fagt_2_16_def:
   is_pushout C (A, B, Cc, D) (f, g) (f', g') <=>
