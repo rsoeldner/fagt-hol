@@ -1,6 +1,6 @@
 Theory graph2_2
 
-Ancestors catA_1 algB_1 list
+Ancestors catA_1 graph2_1 algB_1 list
 
 (* Def 2.11-u1 p25 l48 | deps: Def 2.10 | proof: book *)
 Definition fagt_2_11_u1_def:
@@ -33,6 +33,34 @@ Theorem fagt_2_12_c1:
   is_category Sets
 Proof
 rw[fagt_2_10_def, Sets_def] >> rw[FUN_EQ_THM] >> rw[]
+QED
+
+(* aux for 2.12-c2 *)
+Definition gmor_id_def:
+  gmor_id G =
+    <| fV := restrict G.V (\v. v) ; fE := restrict G.E (\e. e) |>
+End
+
+Definition gmor_comp_def:
+  gmor_comp G1 g f =
+    <| fV := restrict G1.V (\v. g.fV (f.fV v)) ;
+       fE := restrict G1.E (\e. g.fE (f.fE e)) |>
+End
+
+(* aux for 2.12-c2 *)
+Definition Graphs_def:
+  Graphs =
+    <| obj := {G | wf_graph G} ;
+       hom := \G1 G2. {f | is_gmor G1 G2 f} ;
+       id := \G. gmor_id G ;
+       comp := \G1 G2 G3 g f. gmor_comp G1 g f |>
+End
+
+(* Claim 2.12-c2 p26 l8 | deps: Def 2.1, Def 2.4, Fact 2.5, Def 2.10 | proof: book *)
+Theorem fagt_2_12_c2:
+  is_category Graphs
+Proof
+rw[fagt_2_10_def, Graphs_def, gmor_id_def, gmor_comp_def, fagt_2_4_def, fagt_2_1_def, restrict_def] >> rw[gmor_comp_def, restrict_def, FUN_EQ_THM] >> Cases_on ‘f’ >> rw[FUN_EQ_THM] >> rw[] >> fs[] >> rw[FUN_EQ_THM] >> Cases_on ‘x ∈ A.V’ >> fs[] >> rw[gmor_11, FUN_EQ_THM] >> Cases_on ‘gmor f' f0’ >> Cases_on ‘gmor (λv. if v ∈ A.V then f' v else ARB) (λe. if e ∈ A.E then f0 e else ARB)’ >> fs[gmor_11, FUN_EQ_THM] >> rw[gmor_component_equality, FUN_EQ_THM] >> (TRY (Cases_on ‘x' ∈ A.V’ >> fs[])) >> (TRY (Cases_on ‘x' ∈ A.E’ >> fs[])) >> metis_tac[]
 QED
 
 Datatype:
