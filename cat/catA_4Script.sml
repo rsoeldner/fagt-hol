@@ -9,6 +9,25 @@ Definition fagt_A_30_def:
     (!A. A IN C.obj ==> ?!f. f IN C.hom I A)
 End
 
+(* Claim A.31-c4 p344 l14 | deps: Def A.30, Def A.4 | proof: book *)
+Theorem fagt_A_31_c4:
+  !(C : ('o1,'m1) cat) (D : ('o2,'m2) cat) I1 I2.
+    is_initial C I1 /\ is_initial D I2 ==>
+    is_initial (prod_cat C D) (I1,I2)
+Proof
+  rpt strip_tac >>
+  fs[fagt_A_30_def, fagt_A_4_def, EXISTS_UNIQUE_THM] >>
+  rpt strip_tac >>
+  `?f1. f1 IN C.hom I1 (FST A)` by metis_tac[] >>
+  `?f2. f2 IN D.hom I2 (SND A)` by metis_tac[] >>
+  pop_assum strip_assume_tac >>
+  pop_assum strip_assume_tac
+  >- (qexists_tac `(f1,f2)` >> fs[])
+  >- (rpt strip_tac >>
+      `FST f = FST f' /\ SND f = SND f'` by metis_tac[] >>
+      fs[pairTheory.PAIR_FST_SND_EQ])
+QED
+
 (* Claim A.31-c1 p344 l11 | deps: Def A.30 | proof: book *)
 Theorem fagt_A_31_c1:
   is_initial Sets (EMPTY : 'a set)
