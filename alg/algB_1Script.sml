@@ -72,7 +72,7 @@ Definition wf_term_def:
   (wf_term SIG X (TVar s v) <=> s IN SIG.sorts /\ v IN X s) /\
   (wf_term SIG X (TConst s op) <=> s IN SIG.sorts /\ op IN SIG.ops ([], s)) /\
   (wf_term SIG X (TOp s op args) <=>
-     s IN SIG.sorts /\
+     s IN SIG.sorts /\ args <> [] /\
      (?w. LENGTH args = LENGTH w /\ op IN SIG.ops (w, s) /\
           (!i. i < LENGTH w ==> term_sort (EL i args) = EL i w) /\
           EVERY (wf_term SIG X) args))
@@ -80,9 +80,9 @@ End
 
 (* Def B.13 p357 l35 | deps: Def B.1, Def B.2-u1 | proof: book *)
 Definition fagt_B_13_def:
-  T_sigma SIG X = \s. {t | wf_term SIG X t /\ term_sort t = s}
+  fagt_B_13 SIG X = \s. {t | wf_term SIG X t /\ term_sort t = s}
 End
 
 Definition fagt_B_13_ground_def:
-  T_sigma_ground SIG = T_sigma SIG (\s. EMPTY)
+  fagt_B_13_ground SIG = fagt_B_13 SIG (\s. EMPTY)
 End
