@@ -266,7 +266,7 @@ Proof
       >- (REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >>
           simp_tac std_ss [fagt_3_49_c5_aux_0, restrict_def, g349_B12_def,
                            pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
-          rpt conj_tac >> rpt strip_tac >> simp_tac (srw_ss()) [] >> rpt strip_tac >> BasicProvers.EVERY_CASE_TAC >> TRY (asm_simp_tac std_ss [] >> NO_TAC) >> TRY (qpat_x_assum `~(_ \/ _)` mp_tac >> asm_simp_tac std_ss [] >> NO_TAC) >>
+          rpt conj_tac >> rpt strip_tac >> simp_tac (srw_ss()) [] >> rpt strip_tac >> BasicProvers.EVERY_CASE_TAC >> TRY (qpat_x_assum `~(_ \/ _)` mp_tac >> asm_simp_tac std_ss [] >> NO_TAC) >>
           TRY (qpat_x_assum `!v. v NOTIN _ ==> p.fV v = ARB` (qspec_then `v` mp_tac) >>
                simp_tac std_ss [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
                asm_simp_tac std_ss [] >> NO_TAC) >>
@@ -742,4 +742,43 @@ Proof
           `~tcon_sat sf_TG G tG (tcon_pc g344_C g344_tC)` by
             metis_tac[fagt_3_44_c1_aux_3] >>
           REWRITE_TAC[tcon_sat_def] >> metis_tac[]))
+QED
+
+(* Claim 3.48-c1 p68 l43 | deps: Def 3.45, Def 3.47 | proof: book *)
+Theorem fagt_3_48_c1:
+  (!(L : ('v,'e) graph) (G : ('v,'e) graph) (m : ('v,'v,'e,'e) gmor)
+    (X : ('v,'e) graph) (x : ('v,'v,'e,'e) gmor).
+     fagt_3_47_nac L G m X x <=>
+     acon_sat L G m
+       (acon_atom ({} : num set) X x (\i. ARB) (\i. ARB))) /\
+  (!(TG : ('vt,'et) graph) (L : ('v,'e) graph)
+    (tL : ('v,'vt,'e,'et) gmor)
+    (G : ('v,'e) graph) (tG : ('v,'vt,'e,'et) gmor)
+    (X : ('v,'e) graph) (tX : ('v,'vt,'e,'et) gmor)
+    (x : ('v,'v,'e,'e) gmor) (m : ('v,'v,'e,'e) gmor).
+     wf_graph L /\ wf_graph G /\ wf_graph X /\
+     is_typed_graph TG L tL /\ is_typed_graph TG G tG /\
+     is_typed_graph TG X tX /\
+     is_typed_gmor TG L tL G tG m /\
+     is_typed_gmor TG L tL X tX x ==>
+     ((!p. is_typed_gmor TG X tX G tG p /\ gmor_inj X G p /\
+           gmor_comp L p x = m ==> F) <=>
+      tacon_sat TG L tL G tG m
+        (tacon_atom ({} : num set) X tX x (\i. ARB) (\i. ARB) (\i. ARB)))) /\
+  (!(L : ('v,'e) graph) (G : ('v,'e) graph) (m : ('v,'v,'e,'e) gmor)
+    (X : ('v,'e) graph) (x : ('v,'v,'e,'e) gmor)
+    (I : 'i set) (Cf : 'i -> ('v,'e) graph)
+    (xif : 'i -> ('v,'v,'e,'e) gmor).
+     fagt_3_47 L G m X x I Cf xif <=>
+     wf_graph L /\ wf_graph G /\ wf_graph X /\ is_gmor L G m /\
+     is_gmor L X x /\
+     (!i. i IN I ==> wf_graph (Cf i) /\ is_gmor X (Cf i) (xif i)) /\
+     (!p. gmor_inj X G p /\ gmor_comp L p x = m ==>
+          !i. i IN I ==>
+              ~(?q. gmor_inj (Cf i) G q /\ gmor_comp X q (xif i) = p)))
+Proof
+  rpt conj_tac
+  >- (rw[fagt_3_47_nac_def, fagt_3_45_def] >> metis_tac[])
+  >- (rpt strip_tac >> rw[tacon_sat_def] >> metis_tac[])
+  >- (rw[fagt_3_47_def] >> metis_tac[])
 QED
