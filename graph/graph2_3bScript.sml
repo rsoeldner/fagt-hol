@@ -165,7 +165,7 @@ Proof
       first_x_assum irule >> fs[fagt_2_6_mor_def] >> metis_tac[])
 QED
 
-(* Claim 2.25(2) p40 l1 | deps: Def 2.16, Fact 2.17, Def 2.22, Fact 2.23 | proof: own *)
+(* Claim 2.25(2) p34 l38 | deps: Def 2.16, Fact 2.17, Def 2.22, Fact 2.23 | proof: own *)
 Theorem fagt_2_25_c2:
   (!(A : 'a set) B C D (f : 'a -> 'a) g f' g'. is_pullback Sets (A,B,C,D) (f,g) (f',g') /\ INJ f C D /\ INJ f' A B /\ IMAGE f C UNION IMAGE g B = D /\ (!b1 b2. b1 IN B /\ b2 IN B /\ b1 <> b2 /\ g b1 = g b2 ==> b1 IN IMAGE f' A /\ b2 IN IMAGE f' A) ==> is_pushout Sets (A,B,C,D) (f',g') (f,g)) /\
   (!A B C D f g f' g'. is_pullback Graphs (A,B,C,D) (f,g) (f',g') /\ gmor_inj C D f /\ gmor_inj A B f' /\ IMAGE f.fV C.V UNION IMAGE g.fV B.V = D.V /\ IMAGE f.fE C.E UNION IMAGE g.fE B.E = D.E /\ (!b1 b2. b1 IN B.V /\ b2 IN B.V /\ b1 <> b2 /\ g.fV b1 = g.fV b2 ==> b1 IN IMAGE f'.fV A.V /\ b2 IN IMAGE f'.fV A.V) /\ (!e1 e2. e1 IN B.E /\ e2 IN B.E /\ e1 <> e2 /\ g.fE e1 = g.fE e2 ==> e1 IN IMAGE f'.fE A.E /\ e2 IN IMAGE f'.fE A.E) ==> is_pushout Graphs (A,B,C,D) (f',g') (f,g)) /\
