@@ -573,7 +573,8 @@ Definition fagt_3_7_def:
     ?D k f. is_pushout Graphs (K,L,D,G) (l,k) (f,m)
 End
 
-Definition tapplicable_def:
+(* Def 3.7 p44 l3 | deps: Def 3.1, Def 3.2, Def 2.16 | proof: book *)
+Definition fagt_3_7_tapplicable_def:
   tapplicable TG L tL K tK R tR l r G tG m <=>
     is_tprod TG L tL K tK R tR l r /\
     ?D tD k f. is_pushout (GraphsTG TG)
