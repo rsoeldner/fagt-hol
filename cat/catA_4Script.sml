@@ -297,3 +297,16 @@ fs[] >>
 `?op : 'i -> 'mC. !i. op i = ARB` by (qexists_tac `\i. ARB` >> rw[]) >>
 metis_tac[pairTheory.PAIR]
 QED
+
+(* Def A.36 p345 l17 | deps: Def A.33, Def A.35, Def A.1 | proof: book *)
+Definition fagt_A_36_def:
+  functor_cat (C : ('o1,'m1) cat) (D : ('o2,'m2) cat) =
+    <| obj := is_functor C D ;
+       hom := \F G. is_nat_trans C D F G ;
+       id := \F. \A. if A IN C.obj then D.id (F.fobj A) else ARB ;
+       comp := \F G H beta alpha.
+                  \A. if A IN C.obj then
+                        D.comp (F.fobj A) (G.fobj A) (H.fobj A)
+                               (beta A) (alpha A)
+                      else ARB |>
+End
