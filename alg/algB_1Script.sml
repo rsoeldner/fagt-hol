@@ -86,3 +86,21 @@ End
 Definition fagt_B_13_ground_def:
   fagt_B_13_ground SIG = fagt_B_13 SIG (\s. EMPTY)
 End
+
+Datatype:
+  char_sort = CHAR_sort_char
+End
+Datatype:
+  char_opn = CHAR_a | CHAR_next
+End
+(* Def B.3-u2 p354 l11 | deps: Def B.1, Def B.2-u1 | proof: book *)
+Definition fagt_B_3_u2_def:
+  fagt_B_3_u2 =
+    <| sorts := {CHAR_sort_char};
+       ops := \(w,s).
+         if s = CHAR_sort_char then
+           if w = [] then {CHAR_a}
+           else if w = [CHAR_sort_char] then {CHAR_next}
+           else EMPTY
+         else EMPTY |>
+End
