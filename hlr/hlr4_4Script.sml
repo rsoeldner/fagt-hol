@@ -259,3 +259,46 @@ Definition fagt_4_5_def:
        (mono C A B m \/ mono C A Cc f) ==>
        is_van_kampen_square C A B Cc D m f g n)
 End
+
+(* Def 4.9 p86 l32 | deps: Def 4.1, Def A.12, Def A.17, Def A.22, Rem 4.10-u1 | proof: book *)
+Definition fagt_4_9_def:
+  is_adhesive_hlr_category C M <=>
+    (!A B f. A IN C.obj /\ B IN C.obj /\ f IN C.hom A B /\ f IN M ==>
+       mono C A B f) /\
+    (!A B A' B' f i j.
+       A IN C.obj /\ B IN C.obj /\ A' IN C.obj /\ B' IN C.obj /\
+       f IN C.hom A B /\ f IN M /\
+       iso C A' A i /\ iso C B B' j ==>
+       C.comp A' B B' j (C.comp A' A B f i) IN M) /\
+    (!A B Cc f g.
+       A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\
+       f IN C.hom A B /\ g IN C.hom B Cc /\ f IN M /\ g IN M ==>
+       C.comp A B Cc g f IN M) /\
+    (!A B Cc f g.
+       A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\
+       f IN C.hom A B /\ g IN C.hom B Cc /\
+       C.comp A B Cc g f IN M /\ g IN M ==>
+       f IN M) /\
+    (!A B Cc m f.
+       A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\
+       m IN C.hom A B /\ f IN C.hom A Cc /\
+       (m IN M \/ f IN M) ==>
+       ?D f' g'. is_pushout C (A,B,Cc,D) (m,f) (f',g')) /\
+    (!B Cc D f g.
+       B IN C.obj /\ Cc IN C.obj /\ D IN C.obj /\
+       f IN C.hom Cc D /\ g IN C.hom B D /\
+       (f IN M \/ g IN M) ==>
+       ?A f' g'. is_pullback C (A,B,Cc,D) (f,g) (f',g')) /\
+    (!A B Cc D m f n g.
+       is_pushout C (A,B,Cc,D) (m,f) (n,g) /\
+       (m IN M \/ f IN M) ==>
+       (m IN M ==> n IN M) /\ (f IN M ==> g IN M)) /\
+    (!A B Cc D f g f' g'.
+       is_pullback C (A,B,Cc,D) (f,g) (f',g') /\
+       (f IN M \/ g IN M) ==>
+       (f IN M ==> f' IN M) /\ (g IN M ==> g' IN M)) /\
+    (!A B Cc D m f g n.
+       is_pushout C (A,B,Cc,D) (m,f) (n,g) /\
+       (m IN M \/ f IN M) ==>
+       is_van_kampen_square C A B Cc D m f g n)
+End
