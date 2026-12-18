@@ -47,6 +47,9 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
      changed shape, call `hol_search_gaps` again (a job is keyed to the
      file's text, so a changed file gets a fresh attempt), then read
      `hol_file_status`.
+   - The background starts only on `hol_search_gaps`, `hol_check` or a
+     failed build, never on a file write. After an edit the old job stays
+     until you release it; the new call starts a new one.
 5. `hol_build` with `directory` = the worktree (without it the build runs in
    the main checkout and cannot see your files), then `hol_wait`. The reply's
    `tail` holds the build's own error. It must be `proved`, and

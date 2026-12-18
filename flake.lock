@@ -3,17 +3,17 @@
     "holbuild-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797569341,
-        "narHash": "sha256-MIp+Hb4SILmWeNLELbRra8JI+h+2sv5lxgHfBUeqH5Q=",
+        "lastModified": 1797600032,
+        "narHash": "sha256-ST7J9+Zw9gR4D3ocABlgWZzo+oRmiFcOaZWgW9qR5gE=",
         "owner": "rsoeldner",
         "repo": "holbuild",
-        "rev": "8fb8001775cc5faef04f0b79850ef20dd5ae55a1",
+        "rev": "f049d449a9f309f2447631decbd2df3748e89004",
         "type": "github"
       },
       "original": {
         "owner": "rsoeldner",
         "repo": "holbuild",
-        "rev": "8fb8001775cc5faef04f0b79850ef20dd5ae55a1",
+        "rev": "f049d449a9f309f2447631decbd2df3748e89004",
         "type": "github"
       }
     },
