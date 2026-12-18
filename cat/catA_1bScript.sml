@@ -441,3 +441,43 @@ Proof
         metis_tac[fagt_A_6_c1_aux_1] >>
       rw[fagt_A_5_def, GraphsTG_def, Graphs_def])
 QED
+
+(* Claim A.11-c2 p332 l40 | deps: Def A.9, Def A.4, Def A.5, Def A.7 | proof: book *)
+Theorem fagt_A_11_c2:
+  (!(C : ('o1,'m1) cat) (D : ('o2,'m2) cat)
+    A1 A2 B1 B2 f1 f2.
+      is_category C /\ is_category D /\
+      A1 IN C.obj /\ A2 IN D.obj /\ B1 IN C.obj /\ B2 IN D.obj /\
+      f1 IN C.hom A1 B1 /\ f2 IN D.hom A2 B2 ==>
+      (iso (prod_cat C D) (A1,A2) (B1,B2) (f1,f2) <=>
+       iso C A1 B1 f1 /\ iso D A2 B2 f2)) /\
+  (!(C : ('o,'m) cat) X P Q m.
+      is_category C /\ X IN C.obj /\
+      P IN (slice_cat C X).obj /\ Q IN (slice_cat C X).obj /\
+      (P,(m,Q)) IN (slice_cat C X).hom P Q ==>
+      (iso (slice_cat C X) P Q (P,(m,Q)) <=>
+       iso C (FST P) (FST Q) m)) /\
+  (!(C : ('o,'m) cat) X P Q m.
+      is_category C /\ X IN C.obj /\
+      P IN (coslice_cat C X).obj /\ Q IN (coslice_cat C X).obj /\
+      (P,(m,Q)) IN (coslice_cat C X).hom P Q ==>
+      (iso (coslice_cat C X) P Q (P,(m,Q)) <=>
+       iso C (FST P) (FST Q) m))
+Proof
+  rpt conj_tac
+  >- (rpt strip_tac >>
+      rw[fagt_A_9_def, fagt_A_4_def] >>
+      eq_tac >> metis_tac[pairTheory.FST, pairTheory.SND])
+  >- (rpt strip_tac >>
+      qpat_x_assum `is_category C`
+        (strip_assume_tac o REWRITE_RULE[fagt_2_10_def]) >>
+      rw[fagt_A_9_def, fagt_A_5_def] >>
+      eq_tac >> fs[fagt_A_5_def] >>
+      metis_tac[pairTheory.FST, pairTheory.SND])
+  >- (rpt strip_tac >>
+      qpat_x_assum `is_category C`
+        (strip_assume_tac o REWRITE_RULE[fagt_2_10_def]) >>
+      rw[fagt_A_9_def, fagt_A_7_def] >>
+      eq_tac >> fs[fagt_A_7_def] >>
+      metis_tac[pairTheory.FST, pairTheory.SND])
+QED
