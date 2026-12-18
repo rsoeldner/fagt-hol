@@ -9,21 +9,25 @@ import json
 import os
 import re
 import subprocess
+import time
 
-NO_VERDICT_TRIES = 5
+NO_VERDICT_TRIES = 8
+BACKOFF_S = 20  # after a try that hit a 429: wait this long, doubling, at most 5 minutes
 MODEL = os.environ.get("FAGT_MODEL", "baudwell/deepseek-v4.1-flash-1214")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def verdict(text):
     lines = [l.strip() for l in str(text).strip().splitlines() if l.strip()]
-    # the model may wrap the line in markdown: **PASS**, `FAIL: x`
-    last = (lines[-1] if lines else "").strip("*`_ ")
+    # the model may wrap the last line: **PASS**, `FAIL: x`, "- PASS.", "Verdict: PASS"
+    last = (lines[-1] if lines else "")
+    last = re.sub(r"^[\s>*_`#\-]+|[\s*_`.]+$", "", last)
+    last = re.sub(r"^(final\s+)?verdict\s*[:\-]\s*[*_`]*", "", last, flags=re.I).strip("*_` ")
     if last == "PASS":
         return "PASS", ""
     m = re.match(r"^FAIL:\s*(.*)$", last)
     if m:
-        return "FAIL", m.group(1)
+        return "FAIL", m.group(1).strip("*_` ")
     return "FAIL", "no verdict line from reviewer"
 
 
@@ -106,7 +110,7 @@ def review_docs(pr, run, log_path, item, n):
     return 0, f"docs-only review PASS: PR #{pr} merges when CI is green."
 
 
-def review(pr, run, log_path, state=None, pi=run_pi):
+def review(pr, run, log_path, state=None, pi=run_pi, sleep=time.sleep):
     import fagt
     info = json.loads(run(["gh", "pr", "view", pr, "--json", "number,body,headRefName"]))
     n = int(re.search(r"Closes #(\d+)", info["body"]).group(1))
@@ -123,10 +127,15 @@ def review(pr, run, log_path, state=None, pi=run_pi):
     for attempt in range(1, NO_VERDICT_TRIES + 1):
         text, u = pi(prompt)
         v, why = verdict(text)
-        fagt.log(log_path, {"event": "review", "id": item, "issue": n, "pr": int(pr), "verdict": v,
+        none = v == "FAIL" and why.startswith("no verdict")
+        # "NONE": the reviewer gave no answer; it is not a FAIL of the statement
+        fagt.log(log_path, {"event": "review", "id": item, "issue": n, "pr": int(pr),
+                            "verdict": "NONE" if none else v,
                             "reason": why, "model": MODEL, "try": attempt, **u})
-        if v == "PASS" or not why.startswith("no verdict"):
+        if not none:
             break
+        if attempt < NO_VERDICT_TRIES and u.get("retries_429"):
+            sleep(min(BACKOFF_S * 2 ** (attempt - 1), 300))
     if v == "PASS":
         try:
             run(["gh", "pr", "merge", pr, "--auto", "--squash", "--delete-branch"])

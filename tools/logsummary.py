@@ -26,7 +26,12 @@ def summarise(rows):
                 p["models"].add(r["model"])
         if ev == "review":
             p["reviews"] += 1
-            p["outcome"] = "merged" if r.get("verdict") == "PASS" else "review-failed"
+            if r.get("verdict") == "PASS":
+                p["outcome"] = "merged"
+            elif r.get("verdict") == "NONE":
+                p["outcome"] = p["outcome"] or "no-verdict"  # a reviewer problem, not a failed statement
+            else:
+                p["outcome"] = "review-failed"
         elif ev == "giveup":
             p["outcome"] = "gave-up"
         elif ev == "submit-failed" and not p["outcome"]:
