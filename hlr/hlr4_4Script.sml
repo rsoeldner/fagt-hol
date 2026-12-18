@@ -296,5 +296,9 @@ Definition fagt_4_9_def:
     (!A B Cc D f g f' g'.
        is_pullback C (A,B,Cc,D) (f,g) (f',g') /\
        (f IN M \/ g IN M) ==>
-       (f IN M ==> f' IN M) /\ (g IN M ==> g' IN M))
+       (f IN M ==> f' IN M) /\ (g IN M ==> g' IN M)) /\
+    (!A B Cc D m f g n.
+       is_pushout C (A,B,Cc,D) (m,f) (n,g) /\
+       (m IN M \/ f IN M) ==>
+       is_van_kampen_square C A B Cc D m f g n)
 End
