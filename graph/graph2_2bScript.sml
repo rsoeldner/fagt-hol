@@ -650,3 +650,759 @@ Proof
         (first_x_assum irule >> fs[op_cat_def]) >>
       metis_tac[fagt_2_27_aux_2, fagt_2_27_aux_6])
 QED
+
+(* aux for 2.24-c1 *)
+Definition set_incl_def:
+  set_incl A B = (\x. if x IN A then x else ARB)
+End
+
+Definition set_preimage_def:
+  set_preimage f C B = {x | x IN C /\ f x IN B}
+End
+
+(* aux for 2.24-c1: set pullback along an inclusion is preimage *)
+Theorem fagt_2_24_c1_sets_pre:
+  !C D B f.
+    B SUBSET D /\ f IN Sets.hom C D ==>
+    is_pullback Sets
+      (set_preimage f C B, B, C, D)
+      (f, set_incl B D)
+      (restrict (set_preimage f C B) f, set_incl (set_preimage f C B) C)
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `A = set_preimage f C B` >>
+  `set_incl B D IN Sets.hom B D` by
+    (rw[Sets_def, set_incl_def] >> metis_tac[SUBSET_DEF]) >>
+  `restrict A f IN Sets.hom A B` by
+    (rw[Sets_def, restrict_def] >> qunabbrev_tac `A` >> fs[set_preimage_def]) >>
+  `set_incl A C IN Sets.hom A C` by
+    (rw[Sets_def, set_incl_def] >> qunabbrev_tac `A` >> fs[set_preimage_def]) >>
+  `!a. a IN A ==> set_incl B D (restrict A f a) = f (set_incl A C a)` by
+    (rpt strip_tac >> qunabbrev_tac `A` >>
+     fs[set_preimage_def, set_incl_def, restrict_def]) >>
+  `is_pullback Sets (A,B,C,D) (f, set_incl B D)
+       (restrict A f, set_incl A C) <=>
+     !b c. b IN B /\ c IN C /\ set_incl B D b = f c ==>
+           ?!a. a IN A /\ restrict A f a = b /\ set_incl A C a = c` by
+    (irule pb_sets_sq >> rpt conj_tac >> fs[]) >>
+  qpat_x_assum `is_pullback Sets _ _ _ <=> _` (fn th => REWRITE_TAC[th]) >>
+  rpt strip_tac >>
+  `f c = b` by
+    (qpat_x_assum `set_incl B D b = f c` mp_tac >>
+     simp[set_incl_def]) >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+  conj_tac
+  >- (qexists_tac `c` >> qunabbrev_tac `A` >>
+      simp[set_preimage_def, restrict_def, set_incl_def])
+  >- (rpt strip_tac >>
+      fs[set_incl_def] >> metis_tac[])
+QED
+
+(* aux for 2.24-c1: set pullback of two inclusions is intersection *)
+Theorem fagt_2_24_c1_sets_inter:
+  !B C D.
+    B SUBSET D /\ C SUBSET D ==>
+    is_pullback Sets
+      (B INTER C, B, C, D)
+      (set_incl C D, set_incl B D)
+      (set_incl (B INTER C) B, set_incl (B INTER C) C)
+Proof
+  rpt strip_tac >>
+  `set_incl C D IN Sets.hom C D` by
+    (rw[Sets_def, set_incl_def] >> metis_tac[SUBSET_DEF]) >>
+  `set_incl B D IN Sets.hom B D` by
+    (rw[Sets_def, set_incl_def] >> metis_tac[SUBSET_DEF]) >>
+  `set_incl (B INTER C) B IN Sets.hom (B INTER C) B` by
+    (rw[Sets_def, set_incl_def] >> fs[]) >>
+  `set_incl (B INTER C) C IN Sets.hom (B INTER C) C` by
+    (rw[Sets_def, set_incl_def] >> fs[]) >>
+  `!a. a IN B INTER C ==>
+      set_incl B D (set_incl (B INTER C) B a) =
+      set_incl C D (set_incl (B INTER C) C a)` by
+    rw[set_incl_def] >>
+  `is_pullback Sets (B INTER C,B,C,D)
+       (set_incl C D, set_incl B D)
+       (set_incl (B INTER C) B, set_incl (B INTER C) C) <=>
+     !b c. b IN B /\ c IN C /\ set_incl B D b = set_incl C D c ==>
+           ?!a. a IN B INTER C /\ set_incl (B INTER C) B a = b /\
+                set_incl (B INTER C) C a = c` by
+    (irule pb_sets_sq >> rpt conj_tac >> metis_tac[]) >>
+  qpat_x_assum `is_pullback Sets _ _ _ <=> _` (fn th => REWRITE_TAC[th]) >>
+  rpt strip_tac >>
+  `b = c` by
+    (qpat_x_assum `set_incl B D b = set_incl C D c` mp_tac >>
+     simp[set_incl_def]) >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+  conj_tac
+  >- (qexists_tac `b` >> fs[set_incl_def]) >>
+  rpt strip_tac >> fs[set_incl_def] >> metis_tac[]
+QED
+
+(* aux for 2.24-c1: graph inclusion and subgraph *)
+Definition graph_incl_def:
+  graph_incl H G = gmor_id H
+End
+
+Definition subgraph_def:
+  subgraph H G <=>
+    wf_graph H /\ wf_graph G /\
+    H.V SUBSET G.V /\ H.E SUBSET G.E /\
+    (!e. e IN H.E ==> H.s e = G.s e /\ H.t e = G.t e)
+End
+
+Definition gmor_restrict_def:
+  gmor_restrict A f =
+    <| fV := restrict A.V f.fV; fE := restrict A.E f.fE |>
+End
+
+Definition preimage_graph_def:
+  preimage_graph C B f =
+    <| V := {v | v IN C.V /\ f.fV v IN B.V};
+       E := {e | e IN C.E /\ f.fE e IN B.E};
+       s := restrict {e | e IN C.E /\ f.fE e IN B.E} C.s;
+       t := restrict {e | e IN C.E /\ f.fE e IN B.E} C.t |>
+End
+
+Definition graph_inter_def:
+  graph_inter B C =
+    <| V := B.V INTER C.V;
+       E := B.E INTER C.E;
+       s := restrict (B.E INTER C.E) B.s;
+       t := restrict (B.E INTER C.E) B.t |>
+End
+
+(* aux for 2.24-c1 *)
+Theorem fagt_2_24_c1_subgraph_incl:
+  !H G.
+    subgraph H G ==>
+    H IN Graphs.obj /\ G IN Graphs.obj /\
+    is_gmor H G (graph_incl H G) /\
+    graph_incl H G IN Graphs.hom H G
+Proof
+  rw[subgraph_def, graph_incl_def, gmor_id_def, fagt_2_4_def, restrict_def,
+     fagt_2_1_def, Graphs_def, SUBSET_DEF] >> metis_tac[]
+QED
+
+(* aux for 2.24-c1 *)
+Theorem fagt_2_24_c1_preimage_subgraph:
+  !C B D f.
+    subgraph B D /\ wf_graph C /\ is_gmor C D f ==>
+    subgraph (preimage_graph C B f) C /\
+    is_gmor (preimage_graph C B f) B
+      (gmor_restrict (preimage_graph C B f) f)
+Proof
+  rw[subgraph_def, preimage_graph_def, gmor_restrict_def, restrict_def,
+     fagt_2_1_def, fagt_2_4_def, SUBSET_DEF] >>
+  fs[subgraph_def, fagt_2_1_def, fagt_2_4_def, SUBSET_DEF] >> metis_tac[]
+QED
+
+(* aux for 2.24-c1 *)
+Theorem fagt_2_24_c1_graph_inter_subgraph:
+  !B C D.
+    subgraph B D /\ subgraph C D ==>
+    subgraph (graph_inter B C) B /\ subgraph (graph_inter B C) C
+Proof
+  rw[subgraph_def, graph_inter_def, restrict_def, fagt_2_1_def, SUBSET_DEF] >>
+  fs[subgraph_def, fagt_2_1_def, SUBSET_DEF] >> metis_tac[]
+QED
+
+(* aux for 2.24-c1: graph pullback along a subgraph inclusion is preimage *)
+Theorem fagt_2_24_c1_graphs_pre:
+  !B C D f.
+    subgraph B D /\ wf_graph C /\ is_gmor C D f ==>
+    is_pullback Graphs
+      (preimage_graph C B f, B, C, D)
+      (f, graph_incl B D)
+      (gmor_restrict (preimage_graph C B f) f,
+       graph_incl (preimage_graph C B f) C)
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `A = preimage_graph C B f` >>
+  `subgraph A C /\ is_gmor A B (gmor_restrict A f)` by
+    (qunabbrev_tac `A` >> metis_tac[fagt_2_24_c1_preimage_subgraph]) >>
+  pop_assum strip_assume_tac >>
+  `A IN Graphs.obj /\ C IN Graphs.obj /\
+   is_gmor A C (graph_incl A C) /\ graph_incl A C IN Graphs.hom A C` by
+    metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  pop_assum strip_assume_tac >>
+  `B IN Graphs.obj /\ D IN Graphs.obj /\
+   is_gmor B D (graph_incl B D) /\ graph_incl B D IN Graphs.hom B D` by
+    metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  pop_assum strip_assume_tac >>
+  `f IN Graphs.hom C D` by fs[Graphs_def] >>
+  `gmor_restrict A f IN Graphs.hom A B` by fs[Graphs_def] >>
+  `Graphs.comp A B D (graph_incl B D) (gmor_restrict A f) =
+   Graphs.comp A C D f (graph_incl A C)` by
+    (qunabbrev_tac `A` >>
+     simp[gmor_component_equality, FUN_EQ_THM, Graphs_def, gmor_comp_def,
+          graph_incl_def, gmor_id_def, gmor_restrict_def, restrict_def,
+          preimage_graph_def] >>
+     rpt strip_tac >> fs[fagt_2_4_def, subgraph_def] >> metis_tac[]) >>
+  rw[fagt_2_22_def, Graphs_def] >>
+  rpt strip_tac >>
+  `is_gmor X B h` by fs[Graphs_def] >>
+  `is_gmor X C k` by fs[Graphs_def] >>
+  `(gmor_comp X f k).fV = (gmor_comp X (graph_incl B D) h).fV` by
+    metis_tac[gmor_component_equality] >>
+  `(gmor_comp X f k).fE = (gmor_comp X (graph_incl B D) h).fE` by
+    metis_tac[gmor_component_equality] >>
+  `!v. v IN X.V ==> f.fV (k.fV v) = h.fV v` by
+    (rpt strip_tac >>
+     qpat_x_assum `(gmor_comp X f k).fV = _` (fn th => mp_tac th) >>
+     rewrite_tac[gmor_comp_def, graph_incl_def, gmor_id_def, restrict_def,
+                 FUN_EQ_THM] >>
+     disch_then (qspec_then `v` mp_tac) >> fs[fagt_2_4_def]) >>
+  `!e. e IN X.E ==> f.fE (k.fE e) = h.fE e` by
+    (rpt strip_tac >>
+     qpat_x_assum `(gmor_comp X f k).fE = _` (fn th => mp_tac th) >>
+     rewrite_tac[gmor_comp_def, graph_incl_def, gmor_id_def, restrict_def,
+                 FUN_EQ_THM] >>
+     disch_then (qspec_then `e` mp_tac) >> fs[fagt_2_4_def]) >>
+  `!v. v IN X.V ==> k.fV v IN A.V` by
+    (rpt strip_tac >> qunabbrev_tac `A` >>
+     simp[preimage_graph_def] >>
+     `k.fV v IN C.V` by fs[fagt_2_4_def] >>
+     `h.fV v IN B.V` by fs[fagt_2_4_def] >>
+     metis_tac[]) >>
+  `!e. e IN X.E ==> k.fE e IN A.E` by
+    (rpt strip_tac >> qunabbrev_tac `A` >>
+     simp[preimage_graph_def] >>
+     `k.fE e IN C.E` by fs[fagt_2_4_def] >>
+     `h.fE e IN B.E` by fs[fagt_2_4_def] >>
+     metis_tac[]) >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+  conj_tac
+  >- (qexists_tac `gmor_restrict X k` >>
+      `is_gmor X A (gmor_restrict X k)` by
+        (qunabbrev_tac `A` >>
+         simp[fagt_2_4_def, gmor_restrict_def, restrict_def, preimage_graph_def,
+              fagt_2_1_def] >>
+         rpt conj_tac >> rpt strip_tac >>
+         fs[fagt_2_4_def, preimage_graph_def, fagt_2_1_def] >> metis_tac[]) >>
+      rpt conj_tac
+      >- fs[Graphs_def]
+      >- (simp[gmor_component_equality, FUN_EQ_THM, Graphs_def, gmor_comp_def,
+               gmor_restrict_def, restrict_def] >>
+          rpt strip_tac >> fs[fagt_2_4_def] >> metis_tac[])
+      >- (simp[gmor_component_equality, FUN_EQ_THM, Graphs_def, gmor_comp_def,
+               graph_incl_def, gmor_id_def, gmor_restrict_def, restrict_def] >>
+          rpt strip_tac >> fs[fagt_2_4_def] >> metis_tac[]))
+  >- (rpt strip_tac >>
+      `is_gmor X A x` by fs[Graphs_def] >>
+      `is_gmor X A x'` by fs[Graphs_def] >>
+      simp[gmor_component_equality, FUN_EQ_THM] >>
+      rpt conj_tac >> rpt strip_tac
+      >- (Cases_on `x'' IN X.V` >> fs[fagt_2_4_def] >>
+          `(gmor_comp X (graph_incl A C) x).fV = k.fV` by
+            metis_tac[gmor_component_equality] >>
+          `(gmor_comp X (graph_incl A C) x').fV = k.fV` by
+            metis_tac[gmor_component_equality] >>
+          `x.fV x'' = k.fV x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A C) x).fV = k.fV` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          `x'.fV x'' = k.fV x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A C) x').fV = k.fV` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          metis_tac[])
+      >- (Cases_on `x'' IN X.E` >> fs[fagt_2_4_def] >>
+          `(gmor_comp X (graph_incl A C) x).fE = k.fE` by
+            metis_tac[gmor_component_equality] >>
+          `(gmor_comp X (graph_incl A C) x').fE = k.fE` by
+            metis_tac[gmor_component_equality] >>
+          `x.fE x'' = k.fE x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A C) x).fE = k.fE` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          `x'.fE x'' = k.fE x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A C) x').fE = k.fE` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          metis_tac[]))
+QED
+
+(* aux for 2.24-c1: graph pullback of two subgraph inclusions is intersection *)
+Theorem fagt_2_24_c1_graphs_inter:
+  !B C D.
+    subgraph B D /\ subgraph C D ==>
+    is_pullback Graphs
+      (graph_inter B C, B, C, D)
+      (graph_incl C D, graph_incl B D)
+      (graph_incl (graph_inter B C) B,
+       graph_incl (graph_inter B C) C)
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `A = graph_inter B C` >>
+  `subgraph A B /\ subgraph A C` by
+    (qunabbrev_tac `A` >> metis_tac[fagt_2_24_c1_graph_inter_subgraph]) >>
+  pop_assum strip_assume_tac >>
+  `A IN Graphs.obj /\ B IN Graphs.obj /\
+   is_gmor A B (graph_incl A B) /\ graph_incl A B IN Graphs.hom A B` by
+    metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  pop_assum strip_assume_tac >>
+  `A IN Graphs.obj /\ C IN Graphs.obj /\
+   is_gmor A C (graph_incl A C) /\ graph_incl A C IN Graphs.hom A C` by
+    metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  pop_assum strip_assume_tac >>
+  `B IN Graphs.obj /\ D IN Graphs.obj /\
+   is_gmor B D (graph_incl B D) /\ graph_incl B D IN Graphs.hom B D` by
+    metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  pop_assum strip_assume_tac >>
+  `C IN Graphs.obj /\ D IN Graphs.obj /\
+   is_gmor C D (graph_incl C D) /\ graph_incl C D IN Graphs.hom C D` by
+    metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  pop_assum strip_assume_tac >>
+  `Graphs.comp A B D (graph_incl B D) (graph_incl A B) =
+   Graphs.comp A C D (graph_incl C D) (graph_incl A C)` by
+    (simp[gmor_component_equality, FUN_EQ_THM, Graphs_def, gmor_comp_def,
+          graph_incl_def, gmor_id_def, restrict_def] >>
+     rpt strip_tac >> fs[subgraph_def, SUBSET_DEF] >> metis_tac[]) >>
+  rw[fagt_2_22_def, Graphs_def] >>
+  rpt strip_tac >>
+  `is_gmor X B h` by fs[Graphs_def] >>
+  `is_gmor X C k` by fs[Graphs_def] >>
+  `(gmor_comp X (graph_incl C D) k).fV =
+   (gmor_comp X (graph_incl B D) h).fV` by
+    metis_tac[gmor_component_equality] >>
+  `(gmor_comp X (graph_incl C D) k).fE =
+   (gmor_comp X (graph_incl B D) h).fE` by
+    metis_tac[gmor_component_equality] >>
+  `!v. v IN X.V ==> h.fV v = k.fV v` by
+    (rpt strip_tac >>
+     qpat_x_assum `(gmor_comp X (graph_incl C D) k).fV =
+                    (gmor_comp X (graph_incl B D) h).fV` (fn th => mp_tac th) >>
+     rewrite_tac[gmor_comp_def, graph_incl_def, gmor_id_def, restrict_def,
+                 FUN_EQ_THM] >>
+     disch_then (qspec_then `v` mp_tac) >> fs[fagt_2_4_def]) >>
+  `!e. e IN X.E ==> h.fE e = k.fE e` by
+    (rpt strip_tac >>
+     qpat_x_assum `(gmor_comp X (graph_incl C D) k).fE =
+                    (gmor_comp X (graph_incl B D) h).fE` (fn th => mp_tac th) >>
+     rewrite_tac[gmor_comp_def, graph_incl_def, gmor_id_def, restrict_def,
+                 FUN_EQ_THM] >>
+     disch_then (qspec_then `e` mp_tac) >> fs[fagt_2_4_def]) >>
+  `!v. v IN X.V ==> k.fV v IN A.V` by
+    (rpt strip_tac >> qunabbrev_tac `A` >> simp[graph_inter_def] >>
+     `k.fV v IN C.V` by fs[fagt_2_4_def] >>
+     `h.fV v IN B.V` by fs[fagt_2_4_def] >>
+     metis_tac[]) >>
+  `!e. e IN X.E ==> k.fE e IN A.E` by
+    (rpt strip_tac >> qunabbrev_tac `A` >> simp[graph_inter_def] >>
+     `k.fE e IN C.E` by fs[fagt_2_4_def] >>
+     `h.fE e IN B.E` by fs[fagt_2_4_def] >>
+     metis_tac[]) >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+  conj_tac
+  >- (qexists_tac `gmor_restrict X k` >>
+      `is_gmor X A (gmor_restrict X k)` by
+        (qunabbrev_tac `A` >>
+         simp[fagt_2_4_def, gmor_restrict_def, restrict_def, graph_inter_def,
+              fagt_2_1_def] >>
+         rpt conj_tac >> rpt strip_tac >>
+         fs[fagt_2_4_def, graph_inter_def, subgraph_def, fagt_2_1_def] >> metis_tac[]) >>
+      rpt conj_tac
+      >- fs[Graphs_def]
+      >- (simp[gmor_component_equality, FUN_EQ_THM, Graphs_def, gmor_comp_def,
+               graph_incl_def, gmor_id_def, gmor_restrict_def, restrict_def] >>
+          rpt strip_tac >> fs[fagt_2_4_def] >> metis_tac[])
+      >- (simp[gmor_component_equality, FUN_EQ_THM, Graphs_def, gmor_comp_def,
+               graph_incl_def, gmor_id_def, gmor_restrict_def, restrict_def] >>
+          rpt strip_tac >> fs[fagt_2_4_def] >> metis_tac[]))
+  >- (rpt strip_tac >>
+      `is_gmor X A x` by fs[Graphs_def] >>
+      `is_gmor X A x'` by fs[Graphs_def] >>
+      simp[gmor_component_equality, FUN_EQ_THM] >>
+      rpt conj_tac >> rpt strip_tac
+      >- (Cases_on `x'' IN X.V` >> fs[fagt_2_4_def] >>
+          `(gmor_comp X (graph_incl A B) x).fV = h.fV` by
+            metis_tac[gmor_component_equality] >>
+          `(gmor_comp X (graph_incl A B) x').fV = h.fV` by
+            metis_tac[gmor_component_equality] >>
+          `x.fV x'' = h.fV x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A B) x).fV = h.fV` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          `x'.fV x'' = h.fV x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A B) x').fV = h.fV` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          metis_tac[])
+      >- (Cases_on `x'' IN X.E` >> fs[fagt_2_4_def] >>
+          `(gmor_comp X (graph_incl A B) x).fE = h.fE` by
+            metis_tac[gmor_component_equality] >>
+          `(gmor_comp X (graph_incl A B) x').fE = h.fE` by
+            metis_tac[gmor_component_equality] >>
+          `x.fE x'' = h.fE x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A B) x).fE = h.fE` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          `x'.fE x'' = h.fE x''` by
+            (qpat_x_assum `(gmor_comp X (graph_incl A B) x').fE = h.fE` (fn th =>
+               mp_tac (REWRITE_RULE [gmor_comp_def, graph_incl_def, gmor_id_def,
+                                     restrict_def, FUN_EQ_THM] th)) >>
+             disch_then (qspec_then `x''` mp_tac) >> simp[]) >>
+          metis_tac[]))
+QED
+
+(* aux for 2.24-c1 *)
+Theorem fagt_2_24_c1_gmor_incl_subgraph:
+  !H G.
+    wf_graph H /\ wf_graph G /\ is_gmor H G (graph_incl H G) ==>
+    subgraph H G
+Proof
+  rw[subgraph_def, graph_incl_def, gmor_id_def, fagt_2_4_def, restrict_def,
+     SUBSET_DEF, fagt_2_1_def] >> metis_tac[]
+QED
+
+(* aux for 2.24-c1 *)
+Theorem fagt_2_24_c1_restrict_gmor:
+  !A C D f.
+    subgraph A C /\ is_gmor C D f ==>
+    is_gmor A D (gmor_restrict A f)
+Proof
+  rw[fagt_2_4_def, gmor_restrict_def, restrict_def] >>
+  fs[subgraph_def, SUBSET_DEF, fagt_2_1_def] >> metis_tac[]
+QED
+
+(* aux for 2.24-c1: GraphsTG pullback along a typed subgraph inclusion *)
+Theorem fagt_2_24_c1_graphs_tg_pre:
+  !TG B tB C tC D tD f.
+    wf_graph TG /\ wf_graph B /\ wf_graph C /\ wf_graph D /\
+    is_typed_gmor TG B tB D tD (graph_incl B D) /\
+    is_typed_gmor TG C tC D tD f ==>
+    is_pullback (GraphsTG TG)
+      ((preimage_graph C B f, gmor_restrict (preimage_graph C B f) tC),
+       (B,tB), (C,tC), (D,tD))
+      (f, graph_incl B D)
+      (gmor_restrict (preimage_graph C B f) f,
+       graph_incl (preimage_graph C B f) C)
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `A = preimage_graph C B f` >>
+  qabbrev_tac `tA = gmor_restrict A tC` >>
+  `is_gmor B D (graph_incl B D)` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor C D f` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor B TG tB` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor C TG tC` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor D TG tD` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `subgraph B D` by metis_tac[fagt_2_24_c1_gmor_incl_subgraph] >>
+  `subgraph A C /\ is_gmor A B (gmor_restrict A f)` by
+    (qunabbrev_tac `A` >> metis_tac[fagt_2_24_c1_preimage_subgraph]) >>
+  pop_assum strip_assume_tac >>
+  `wf_graph A` by fs[subgraph_def] >>
+  `is_gmor A TG tA` by
+    (qunabbrev_tac `tA` >> metis_tac[fagt_2_24_c1_restrict_gmor]) >>
+  `is_gmor A C (graph_incl A C)` by
+    metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  `!v. v IN A.V ==> f.fV v IN B.V` by
+    (rpt strip_tac >> fs[fagt_2_4_def, gmor_restrict_def, restrict_def] >>
+     metis_tac[]) >>
+  `!e. e IN A.E ==> f.fE e IN B.E` by
+    (rpt strip_tac >> fs[fagt_2_4_def, gmor_restrict_def, restrict_def] >>
+     metis_tac[]) >>
+  `!v. v IN B.V ==> tD.fV v = tB.fV v` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def, graph_incl_def, gmor_id_def, restrict_def] >>
+     metis_tac[]) >>
+  `!e. e IN B.E ==> tD.fE e = tB.fE e` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def, graph_incl_def, gmor_id_def, restrict_def] >>
+     metis_tac[]) >>
+  `!v. v IN C.V ==> tD.fV (f.fV v) = tC.fV v` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def] >> metis_tac[]) >>
+  `!e. e IN C.E ==> tD.fE (f.fE e) = tC.fE e` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def] >> metis_tac[]) >>
+  `!v. v IN A.V ==> tC.fV v = tA.fV v` by
+    (rpt strip_tac >> fs[Abbr `tA`, gmor_restrict_def, restrict_def]) >>
+  `!e. e IN A.E ==> tC.fE e = tA.fE e` by
+    (rpt strip_tac >> fs[Abbr `tA`, gmor_restrict_def, restrict_def]) >>
+  `is_typed_gmor TG A tA B tB (gmor_restrict A f)` by
+    (qunabbrev_tac `tA` >>
+     rw[fagt_2_6_mor_def, fagt_2_6_def] >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def, gmor_restrict_def, graph_incl_def,
+        gmor_id_def, restrict_def, subgraph_def, SUBSET_DEF] >> metis_tac[]) >>
+  `is_typed_graph TG A tA` by metis_tac[fagt_2_6_def] >>
+  `is_typed_graph TG C tC` by metis_tac[fagt_2_6_def] >>
+  `is_typed_gmor TG A tA C tC (graph_incl A C)` by
+    (rw[fagt_2_6_mor_def] >>
+     rpt conj_tac
+     >- (rpt strip_tac >>
+         qpat_x_assum `∀v. v ∈ A.V ⇒ tC.fV v = tA.fV v`
+           (qspecl_then [`v`] mp_tac) >>
+         rewrite_tac[graph_incl_def, gmor_id_def, restrict_def] >> rw[])
+     >- (rpt strip_tac >>
+         qpat_x_assum `∀e. e ∈ A.E ⇒ tC.fE e = tA.fE e`
+           (qspecl_then [`e`] mp_tac) >>
+         rewrite_tac[graph_incl_def, gmor_id_def, restrict_def] >> rw[])) >>
+  `is_pullback Graphs (A,B,C,D) (f, graph_incl B D)
+     (gmor_restrict A f, graph_incl A C)` by
+    (qunabbrev_tac `A` >> metis_tac[fagt_2_24_c1_graphs_pre]) >>
+  qpat_x_assum `is_pullback Graphs _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def, Graphs_def]) >>
+  `gmor_comp A (graph_incl B D) (gmor_restrict A f) =
+   gmor_comp A f (graph_incl A C)` by fs[Graphs_def] >>
+  `is_typed_graph TG B tB` by metis_tac[fagt_2_6_def] >>
+  `is_typed_graph TG D tD` by metis_tac[fagt_2_6_def] >>
+  `!X h k.
+      X IN (GraphsTG TG).obj /\
+      h IN (GraphsTG TG).hom X (B,tB) /\
+      k IN (GraphsTG TG).hom X (C,tC) /\
+      (GraphsTG TG).comp X (C,tC) (D,tD) f k =
+      (GraphsTG TG).comp X (B,tB) (D,tD) (graph_incl B D) h ==>
+      ?!x. x IN (GraphsTG TG).hom X (A,tA) /\
+           (GraphsTG TG).comp X (A,tA) (B,tB) (gmor_restrict A f) x = h /\
+           (GraphsTG TG).comp X (A,tA) (C,tC) (graph_incl A C) x = k` by
+    (rpt strip_tac >>
+     Cases_on `X` >> fs[GraphsTG_def] >>
+     rename1 `is_typed_gmor TG Xg tX B tB h` >>
+     `is_typed_gmor TG Xg tX C tC k` by fs[] >>
+     `is_gmor Xg B h` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+     `is_gmor Xg C k` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+     `is_gmor Xg TG tX` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+     `is_typed_graph TG Xg tX` by metis_tac[fagt_2_6_def] >>
+     `wf_graph Xg` by fs[] >>
+     `gmor_comp Xg f k = gmor_comp Xg (graph_incl B D) h` by fs[GraphsTG_def] >>
+     simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+     conj_tac
+     >- (`?x. is_gmor Xg A x /\
+              gmor_comp Xg (gmor_restrict A f) x = h /\
+              gmor_comp Xg (graph_incl A C) x = k` by
+           (qpat_x_assum `!X h k. _` (fn th =>
+              qspecl_then [`Xg`,`h`,`k`] mp_tac th) >>
+            impl_tac >- fs[] >> metis_tac[EXISTS_UNIQUE_THM]) >>
+         pop_assum strip_assume_tac >>
+         `is_typed_gmor TG Xg tX A tA x` by
+           (qunabbrev_tac `tA` >>
+            rw[fagt_2_6_mor_def, fagt_2_6_def] >>
+            fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+               graph_incl_def, gmor_id_def, gmor_restrict_def, restrict_def,
+               gmor_comp_def, gmor_component_equality, FUN_EQ_THM] >>
+            metis_tac[]) >>
+         qexists_tac `x` >> fs[GraphsTG_def])
+     >- (rpt strip_tac >>
+         `is_gmor Xg A x` by fs[GraphsTG_def, fagt_2_6_mor_def, fagt_2_6_def] >>
+         `is_gmor Xg A x'` by fs[GraphsTG_def, fagt_2_6_mor_def, fagt_2_6_def] >>
+         `gmor_comp Xg (gmor_restrict A f) x = h` by fs[GraphsTG_def] >>
+         `gmor_comp Xg (gmor_restrict A f) x' = h` by fs[GraphsTG_def] >>
+         `gmor_comp Xg (graph_incl A C) x = k` by fs[GraphsTG_def] >>
+         `gmor_comp Xg (graph_incl A C) x' = k` by fs[GraphsTG_def] >>
+         qpat_x_assum `!X h k. _` (fn th =>
+           qspecl_then [`Xg`,`h`,`k`] mp_tac th) >>
+         impl_tac >- fs[] >>
+         metis_tac[EXISTS_UNIQUE_THM])) >>
+  rw[fagt_2_22_def, GraphsTG_def]
+QED
+
+(* aux for 2.24-c1: GraphsTG intersection of two typed subgraphs *)
+Theorem fagt_2_24_c1_graphs_tg_inter:
+  !TG B tB C tC D tD.
+    wf_graph TG /\ wf_graph B /\ wf_graph C /\ wf_graph D /\
+    is_typed_gmor TG B tB D tD (graph_incl B D) /\
+    is_typed_gmor TG C tC D tD (graph_incl C D) ==>
+    is_pullback (GraphsTG TG)
+      ((graph_inter B C, gmor_restrict (graph_inter B C) tB),
+       (B,tB), (C,tC), (D,tD))
+      (graph_incl C D, graph_incl B D)
+      (graph_incl (graph_inter B C) B,
+       graph_incl (graph_inter B C) C)
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `A = graph_inter B C` >>
+  qabbrev_tac `tA = gmor_restrict A tB` >>
+  `is_gmor B D (graph_incl B D)` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor C D (graph_incl C D)` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor B TG tB` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor C TG tC` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `is_gmor D TG tD` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+  `subgraph B D` by metis_tac[fagt_2_24_c1_gmor_incl_subgraph] >>
+  `subgraph C D` by metis_tac[fagt_2_24_c1_gmor_incl_subgraph] >>
+  `subgraph A B /\ subgraph A C` by
+    (qunabbrev_tac `A` >> metis_tac[fagt_2_24_c1_graph_inter_subgraph]) >>
+  pop_assum strip_assume_tac >>
+  `wf_graph A` by fs[subgraph_def] >>
+  `is_gmor A TG tA` by
+    (qunabbrev_tac `tA` >> metis_tac[fagt_2_24_c1_restrict_gmor]) >>
+  `is_gmor A B (graph_incl A B)` by metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  `is_gmor A C (graph_incl A C)` by metis_tac[fagt_2_24_c1_subgraph_incl] >>
+  `is_typed_graph TG B tB` by metis_tac[fagt_2_6_def] >>
+  `is_typed_graph TG C tC` by metis_tac[fagt_2_6_def] >>
+  `is_typed_graph TG D tD` by metis_tac[fagt_2_6_def] >>
+  `is_typed_graph TG A tA` by metis_tac[fagt_2_6_def] >>
+  `!v. v IN B.V ==> tD.fV v = tB.fV v` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def, graph_incl_def, gmor_id_def, restrict_def] >>
+     metis_tac[]) >>
+  `!e. e IN B.E ==> tD.fE e = tB.fE e` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def, graph_incl_def, gmor_id_def, restrict_def] >>
+     metis_tac[]) >>
+  `!v. v IN C.V ==> tD.fV v = tC.fV v` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def, graph_incl_def, gmor_id_def, restrict_def] >>
+     metis_tac[]) >>
+  `!e. e IN C.E ==> tD.fE e = tC.fE e` by
+    (rpt strip_tac >>
+     fs[fagt_2_6_mor_def, fagt_2_6_def, graph_incl_def, gmor_id_def, restrict_def] >>
+     metis_tac[]) >>
+  `!v. v IN A.V ==> tB.fV v = tA.fV v` by
+    (rpt strip_tac >> fs[Abbr `tA`, gmor_restrict_def, restrict_def]) >>
+  `!e. e IN A.E ==> tB.fE e = tA.fE e` by
+    (rpt strip_tac >> fs[Abbr `tA`, gmor_restrict_def, restrict_def]) >>
+  `!v. v IN A.V ==> tC.fV v = tA.fV v` by
+    (rpt strip_tac >>
+     `v IN B.V` by fs[subgraph_def, SUBSET_DEF] >>
+     `v IN C.V` by fs[subgraph_def, SUBSET_DEF] >>
+     metis_tac[]) >>
+  `!e. e IN A.E ==> tC.fE e = tA.fE e` by
+    (rpt strip_tac >>
+     `e IN B.E` by fs[subgraph_def, SUBSET_DEF] >>
+     `e IN C.E` by fs[subgraph_def, SUBSET_DEF] >>
+     metis_tac[]) >>
+  `is_typed_gmor TG A tA B tB (graph_incl A B)` by
+    (rw[fagt_2_6_mor_def] >>
+     rpt conj_tac
+     >- (rpt strip_tac >>
+         qpat_x_assum `∀v. v ∈ A.V ⇒ tB.fV v = tA.fV v`
+           (qspecl_then [`v`] mp_tac) >>
+         rewrite_tac[graph_incl_def, gmor_id_def, restrict_def] >> rw[])
+     >- (rpt strip_tac >>
+         qpat_x_assum `∀e. e ∈ A.E ⇒ tB.fE e = tA.fE e`
+           (qspecl_then [`e`] mp_tac) >>
+         rewrite_tac[graph_incl_def, gmor_id_def, restrict_def] >> rw[])) >>
+  `is_typed_gmor TG A tA C tC (graph_incl A C)` by
+    (rw[fagt_2_6_mor_def] >>
+     rpt conj_tac
+     >- (rpt strip_tac >>
+         qpat_x_assum `∀v. v ∈ A.V ⇒ tC.fV v = tA.fV v`
+           (qspecl_then [`v`] mp_tac) >>
+         rewrite_tac[graph_incl_def, gmor_id_def, restrict_def] >> rw[])
+     >- (rpt strip_tac >>
+         qpat_x_assum `∀e. e ∈ A.E ⇒ tC.fE e = tA.fE e`
+           (qspecl_then [`e`] mp_tac) >>
+         rewrite_tac[graph_incl_def, gmor_id_def, restrict_def] >> rw[])) >>
+  `is_pullback Graphs (A,B,C,D) (graph_incl C D, graph_incl B D)
+     (graph_incl A B, graph_incl A C)` by
+    (qunabbrev_tac `A` >> metis_tac[fagt_2_24_c1_graphs_inter]) >>
+  qpat_x_assum `is_pullback Graphs _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def, Graphs_def]) >>
+  `gmor_comp A (graph_incl B D) (graph_incl A B) =
+   gmor_comp A (graph_incl C D) (graph_incl A C)` by fs[Graphs_def] >>
+  `!X h k.
+      X IN (GraphsTG TG).obj /\
+      h IN (GraphsTG TG).hom X (B,tB) /\
+      k IN (GraphsTG TG).hom X (C,tC) /\
+      (GraphsTG TG).comp X (C,tC) (D,tD) (graph_incl C D) k =
+      (GraphsTG TG).comp X (B,tB) (D,tD) (graph_incl B D) h ==>
+      ?!x. x IN (GraphsTG TG).hom X (A,tA) /\
+           (GraphsTG TG).comp X (A,tA) (B,tB) (graph_incl A B) x = h /\
+           (GraphsTG TG).comp X (A,tA) (C,tC) (graph_incl A C) x = k` by
+    (rpt strip_tac >>
+     Cases_on `X` >> fs[GraphsTG_def] >>
+     rename1 `is_typed_gmor TG Xg tX B tB h` >>
+     `is_typed_gmor TG Xg tX C tC k` by fs[] >>
+     `is_gmor Xg B h` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+     `is_gmor Xg C k` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+     `is_gmor Xg TG tX` by fs[fagt_2_6_mor_def, fagt_2_6_def] >>
+     `is_typed_graph TG Xg tX` by metis_tac[fagt_2_6_def] >>
+     `wf_graph Xg` by fs[] >>
+     `gmor_comp Xg (graph_incl C D) k =
+      gmor_comp Xg (graph_incl B D) h` by fs[GraphsTG_def] >>
+     simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+     conj_tac
+     >- (`?x. is_gmor Xg A x /\
+              gmor_comp Xg (graph_incl A B) x = h /\
+              gmor_comp Xg (graph_incl A C) x = k` by
+           (qpat_x_assum `!X h k. _` (fn th =>
+              qspecl_then [`Xg`,`h`,`k`] mp_tac th) >>
+            impl_tac >- fs[] >> metis_tac[EXISTS_UNIQUE_THM]) >>
+         pop_assum strip_assume_tac >>
+         `is_typed_gmor TG Xg tX A tA x` by
+           (qunabbrev_tac `tA` >>
+            rw[fagt_2_6_mor_def, fagt_2_6_def] >>
+            fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+               graph_incl_def, gmor_id_def, gmor_restrict_def, restrict_def,
+               gmor_comp_def, gmor_component_equality, FUN_EQ_THM] >>
+            metis_tac[]) >>
+         qexists_tac `x` >> fs[GraphsTG_def])
+     >- (rpt strip_tac >>
+         `is_gmor Xg A x` by fs[GraphsTG_def, fagt_2_6_mor_def, fagt_2_6_def] >>
+         `is_gmor Xg A x'` by fs[GraphsTG_def, fagt_2_6_mor_def, fagt_2_6_def] >>
+         `gmor_comp Xg (graph_incl A B) x = h` by fs[GraphsTG_def] >>
+         `gmor_comp Xg (graph_incl A B) x' = h` by fs[GraphsTG_def] >>
+         `gmor_comp Xg (graph_incl A C) x = k` by fs[GraphsTG_def] >>
+         `gmor_comp Xg (graph_incl A C) x' = k` by fs[GraphsTG_def] >>
+         qpat_x_assum `!X h k. _` (fn th =>
+           qspecl_then [`Xg`,`h`,`k`] mp_tac th) >>
+         impl_tac >- fs[] >>
+         metis_tac[EXISTS_UNIQUE_THM])) >>
+  rw[fagt_2_22_def, GraphsTG_def]
+QED
+
+(* Claim 2.24-c1 p34 l27 | deps: Def 2.22, Fact 2.23 | proof: book *)
+Theorem fagt_2_24_c1:
+  (* Sets: preimage and intersection *)
+  (!C D B f.
+     B SUBSET D /\ f IN Sets.hom C D ==>
+     is_pullback Sets
+       (set_preimage f C B, B, C, D)
+       (f, set_incl B D)
+       (restrict (set_preimage f C B) f, set_incl (set_preimage f C B) C)) /\
+  (!B C D.
+     B SUBSET D /\ C SUBSET D ==>
+     is_pullback Sets
+       (B INTER C, B, C, D)
+       (set_incl C D, set_incl B D)
+       (set_incl (B INTER C) B, set_incl (B INTER C) C)) /\
+  (* Graphs: componentwise preimage and intersection *)
+  (!B C D f.
+     subgraph B D /\ wf_graph C /\ is_gmor C D f ==>
+     is_pullback Graphs
+       (preimage_graph C B f, B, C, D)
+       (f, graph_incl B D)
+       (gmor_restrict (preimage_graph C B f) f,
+        graph_incl (preimage_graph C B f) C)) /\
+  (!B C D.
+     subgraph B D /\ subgraph C D ==>
+     is_pullback Graphs
+       (graph_inter B C, B, C, D)
+       (graph_incl C D, graph_incl B D)
+       (graph_incl (graph_inter B C) B, graph_incl (graph_inter B C) C)) /\
+  (* GraphsTG: typed componentwise preimage and intersection *)
+  (!TG B tB C tC D tD f.
+     wf_graph TG /\ wf_graph B /\ wf_graph C /\ wf_graph D /\
+     is_typed_gmor TG B tB D tD (graph_incl B D) /\
+     is_typed_gmor TG C tC D tD f ==>
+     is_pullback (GraphsTG TG)
+       ((preimage_graph C B f, gmor_restrict (preimage_graph C B f) tC),
+        (B,tB), (C,tC), (D,tD))
+       (f, graph_incl B D)
+       (gmor_restrict (preimage_graph C B f) f,
+        graph_incl (preimage_graph C B f) C)) /\
+  (!TG B tB C tC D tD.
+     wf_graph TG /\ wf_graph B /\ wf_graph C /\ wf_graph D /\
+     is_typed_gmor TG B tB D tD (graph_incl B D) /\
+     is_typed_gmor TG C tC D tD (graph_incl C D) ==>
+     is_pullback (GraphsTG TG)
+       ((graph_inter B C, gmor_restrict (graph_inter B C) tB),
+        (B,tB), (C,tC), (D,tD))
+       (graph_incl C D, graph_incl B D)
+       (graph_incl (graph_inter B C) B, graph_incl (graph_inter B C) C))
+Proof
+  rpt conj_tac
+  >- metis_tac[fagt_2_24_c1_sets_pre]
+  >- metis_tac[fagt_2_24_c1_sets_inter]
+  >- metis_tac[fagt_2_24_c1_graphs_pre]
+  >- metis_tac[fagt_2_24_c1_graphs_inter]
+  >- metis_tac[fagt_2_24_c1_graphs_tg_pre]
+  >- metis_tac[fagt_2_24_c1_graphs_tg_inter]
+QED
