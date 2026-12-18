@@ -54,3 +54,4 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
   saying why. Then go to 1.
 - Keep the session lean: release HOL sessions you no longer need
   (`hol_release`).
+- A misprint item records its correction in the issue (section "Book misprints") and in `docs/MISPRINTS.md`.
