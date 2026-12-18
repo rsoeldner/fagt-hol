@@ -310,3 +310,14 @@ Definition fagt_A_36_def:
                                (beta A) (alpha A)
                       else ARB |>
 End
+
+(* Def A.47 p351 l36 | deps: Def A.33, Def A.35, Def A.9 | proof: book *)
+Definition fagt_A_47_def:
+  fagt_A_47 C D <=>
+    ?Fun1 Fun2 alpha beta.
+      is_functor C D Fun1 /\ is_functor D C Fun2 /\
+      is_nat_trans C C (fun_comp C Fun1 Fun2) (id_functor C) alpha /\
+      is_nat_trans D D (fun_comp D Fun2 Fun1) (id_functor D) beta /\
+      (!A. A IN C.obj ==> iso C (Fun2.fobj (Fun1.fobj A)) A (alpha A)) /\
+      (!B. B IN D.obj ==> iso D (Fun1.fobj (Fun2.fobj B)) B (beta B))
+End
