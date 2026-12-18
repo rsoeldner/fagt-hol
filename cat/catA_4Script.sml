@@ -1,6 +1,6 @@
 Theory catA_4
 
-Ancestors catA_1 pred_set graph2_2
+Ancestors catA_1 pred_set graph2_2 graph2_1
 
 (* Def A.30 p344 l7 | deps: Def A.1 | proof: book *)
 Definition fagt_A_30_def:
@@ -177,3 +177,59 @@ Definition fagt_A_44_def:
       fun_comp C Fun1 Fun2 = id_functor C /\
       fun_comp D Fun2 Fun1 = id_functor D
 End
+
+(* aux for A.31-c2 *)
+Definition empty_graph_def:
+  empty_graph = <| V := ({} : 'v set); E := ({} : 'e set);
+                  s := (\e. ARB); t := (\e. ARB) |>
+End
+Definition empty_gmor_def:
+  empty_gmor = <| fV := (\v. ARB); fE := (\e. ARB) |>
+End
+(* aux for A.31-c2 *)
+Theorem fagt_A_31_c2_aux_1:
+  !(G : ('v,'e) graph). is_gmor empty_graph G empty_gmor
+Proof
+  rw[fagt_2_4_def, empty_graph_def, empty_gmor_def,
+     pred_setTheory.NOT_IN_EMPTY]
+QED
+(* aux for A.31-c2 *)
+Theorem fagt_A_31_c2_aux_2:
+  !(G : ('v,'e) graph) (f : ('v,'v,'e,'e) gmor).
+    is_gmor empty_graph G f ==> f = empty_gmor
+Proof
+  rw[fagt_2_4_def, empty_graph_def, empty_gmor_def,
+     gmor_component_equality, FUN_EQ_THM, pred_setTheory.NOT_IN_EMPTY]
+QED
+(* Claim A.31-c2 p344 l12 | deps: Def A.30, Def 2.1, Def 2.4, Def 2.6 | proof: book *)
+Theorem fagt_A_31_c2:
+  is_initial Graphs (empty_graph : ('v,'e) graph) /\
+  (!(TG : ('vt,'et) graph).
+    is_initial (GraphsTG TG)
+      ((empty_graph : ('v,'e) graph),
+       (empty_gmor : ('v,'vt,'e,'et) gmor)))
+Proof
+  conj_tac
+  >- (rw[fagt_A_30_def, Graphs_def, empty_graph_def, fagt_2_1_def,
+         EXISTS_UNIQUE_THM]
+      >- (qexists_tac `empty_gmor` >>
+          rw[fagt_2_4_def, empty_graph_def, empty_gmor_def,
+             pred_setTheory.NOT_IN_EMPTY])
+      >- (rpt strip_tac >>
+          fs[fagt_2_4_def, empty_graph_def, empty_gmor_def,
+             gmor_component_equality, FUN_EQ_THM,
+             pred_setTheory.NOT_IN_EMPTY]))
+  >- (rpt strip_tac >>
+      rw[fagt_A_30_def, GraphsTG_def, empty_graph_def, fagt_2_6_def,
+         fagt_2_1_def, EXISTS_UNIQUE_THM]
+      >- (rw[fagt_2_4_def, empty_graph_def, empty_gmor_def,
+             pred_setTheory.NOT_IN_EMPTY])
+      >- (qexists_tac `empty_gmor` >>
+          fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+             empty_graph_def, empty_gmor_def,
+             pred_setTheory.NOT_IN_EMPTY])
+      >- (rpt strip_tac >>
+          fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+             empty_graph_def, empty_gmor_def, gmor_component_equality,
+             FUN_EQ_THM, pred_setTheory.NOT_IN_EMPTY]))
+QED
