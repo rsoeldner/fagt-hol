@@ -256,3 +256,10 @@ Proof
   >- (qexists_tac `m0` >> fs[])
   >- (rpt strip_tac >> fs[EXISTS_UNIQUE_THM] >> metis_tac[])
 QED
+
+(* Def A.32-u1 p344 l21 | deps: Def A.30, Def A.8, A.8-u1 | proof: book *)
+Definition fagt_A_32_u1_def:
+  is_final C Z <=>
+    Z IN C.obj /\
+    (!A. A IN C.obj ==> ?!f. f IN C.hom A Z)
+End
