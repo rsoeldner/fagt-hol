@@ -321,3 +321,87 @@ Definition fagt_A_47_def:
       (!A. A IN C.obj ==> iso C (Fun2.fobj (Fun1.fobj A)) A (alpha A)) /\
       (!B. B IN D.obj ==> iso D (Fun1.fobj (Fun2.fobj B)) B (beta B))
 End
+
+(* aux for A.48-c2 *)
+Theorem fagt_A_48_c2_aux:
+  !(P : bool) (a : 'a) (b : 'a) (c : 'a).
+    ((if P then a else b) = (if P then c else b)) <=> (P ==> a = c)
+Proof
+  rw[]
+QED
+
+(* aux for A.48-c2 *)
+Theorem fagt_A_48_c2_aux_fun_obj:
+  !C D F A. is_functor C D F /\ A IN C.obj ==> F.fobj A IN D.obj
+Proof
+  rw[fagt_A_33_def]
+QED
+
+(* aux for A.48-c2 *)
+Theorem fagt_A_48_c2_aux_fun_mor:
+  !C D F A B f.
+    is_functor C D F /\ A IN C.obj /\ B IN C.obj /\ f IN C.hom A B ==>
+    F.fmor A B f IN D.hom (F.fobj A) (F.fobj B)
+Proof
+  rw[fagt_A_33_def]
+QED
+
+(* aux for A.48-c2 *)
+Theorem fagt_A_48_c2_aux_comp_obj:
+  !C D Fun1 Fun2 A.
+    fun_comp C Fun1 Fun2 = id_functor C /\ A IN C.obj ==>
+    Fun2.fobj (Fun1.fobj A) = A
+Proof
+  rpt strip_tac >>
+  fs[fagt_A_48_c2_aux, DB.fetch "catA_4" "functor_component_equality",
+     fun_comp_def, id_functor_def, FUN_EQ_THM] >>
+  metis_tac[]
+QED
+
+(* aux for A.48-c2 *)
+Theorem fagt_A_48_c2_aux_comp_mor:
+  !C D Fun1 Fun2 A B f.
+    fun_comp C Fun1 Fun2 = id_functor C /\
+    A IN C.obj /\ B IN C.obj /\ f IN C.hom A B ==>
+    Fun2.fmor (Fun1.fobj A) (Fun1.fobj B) (Fun1.fmor A B f) = f
+Proof
+  rpt strip_tac >>
+  fs[fagt_A_48_c2_aux, DB.fetch "catA_4" "functor_component_equality",
+     fun_comp_def, id_functor_def, FUN_EQ_THM] >>
+  metis_tac[]
+QED
+
+(* Claim A.48-c2 p351 l45 | deps: Def A.44, Def A.33 | proof: book *)
+Theorem fagt_A_48_c2:
+  !(C : ('mC,'oC) cat) (D : ('mD,'oD) cat)
+   (Fun1 : ('mC,'mD,'oC,'oD) functor)
+   (Fun2 : ('mD,'mC,'oD,'oC) functor).
+    is_functor C D Fun1 /\ is_functor D C Fun2 /\
+    fun_comp C Fun1 Fun2 = id_functor C /\
+    fun_comp D Fun2 Fun1 = id_functor D ==>
+    BIJ Fun1.fobj C.obj D.obj /\
+    (!A B. A IN C.obj /\ B IN C.obj ==>
+      BIJ (Fun1.fmor A B) (C.hom A B)
+          (D.hom (Fun1.fobj A) (Fun1.fobj B)))
+Proof
+(rpt strip_tac >> rw[BIJ_DEF, INJ_DEF, SURJ_DEF])
+>- (qspecl_then [`C`,`D`,`Fun1`,`x`] mp_tac fagt_A_48_c2_aux_fun_obj >> fs[])
+>- (qspecl_then [`C`,`D`,`Fun1`,`Fun2`,`x`] mp_tac fagt_A_48_c2_aux_comp_obj >>
+    qspecl_then [`C`,`D`,`Fun1`,`Fun2`,`y`] mp_tac fagt_A_48_c2_aux_comp_obj >> fs[])
+>- (qspecl_then [`C`,`D`,`Fun1`,`x`] mp_tac fagt_A_48_c2_aux_fun_obj >> fs[])
+>- (qexists_tac `Fun2.fobj x` >> conj_tac
+    >- (qspecl_then [`D`,`C`,`Fun2`,`x`] mp_tac fagt_A_48_c2_aux_fun_obj >> fs[])
+    >- (qspecl_then [`D`,`C`,`Fun2`,`Fun1`,`x`] mp_tac fagt_A_48_c2_aux_comp_obj >> fs[]))
+>- (qspecl_then [`C`,`D`,`Fun1`,`A`,`B`,`x`] mp_tac fagt_A_48_c2_aux_fun_mor >> fs[])
+>- (qspecl_then [`C`,`D`,`Fun1`,`Fun2`,`A`,`B`,`x`] mp_tac fagt_A_48_c2_aux_comp_mor >>
+    qspecl_then [`C`,`D`,`Fun1`,`Fun2`,`A`,`B`,`y`] mp_tac fagt_A_48_c2_aux_comp_mor >> fs[])
+>- (qspecl_then [`C`,`D`,`Fun1`,`A`,`B`,`x`] mp_tac fagt_A_48_c2_aux_fun_mor >> fs[])
+>- (qexists_tac `Fun2.fmor (Fun1.fobj A) (Fun1.fobj B) x` >>
+    `Fun1.fobj A IN D.obj` by (qspecl_then [`C`,`D`,`Fun1`,`A`] mp_tac fagt_A_48_c2_aux_fun_obj >> fs[]) >>
+    `Fun1.fobj B IN D.obj` by (qspecl_then [`C`,`D`,`Fun1`,`B`] mp_tac fagt_A_48_c2_aux_fun_obj >> fs[]) >>
+    `Fun2.fobj (Fun1.fobj A) = A` by (qspecl_then [`C`,`D`,`Fun1`,`Fun2`,`A`] mp_tac fagt_A_48_c2_aux_comp_obj >> fs[]) >>
+    `Fun2.fobj (Fun1.fobj B) = B` by (qspecl_then [`C`,`D`,`Fun1`,`Fun2`,`B`] mp_tac fagt_A_48_c2_aux_comp_obj >> fs[]) >>
+    conj_tac
+    >- (qspecl_then [`D`,`C`,`Fun2`,`Fun1.fobj A`,`Fun1.fobj B`,`x`] mp_tac fagt_A_48_c2_aux_fun_mor >> fs[])
+    >- (qspecl_then [`D`,`C`,`Fun2`,`Fun1`,`Fun1.fobj A`,`Fun1.fobj B`,`x`] mp_tac fagt_A_48_c2_aux_comp_mor >> fs[]))
+QED
