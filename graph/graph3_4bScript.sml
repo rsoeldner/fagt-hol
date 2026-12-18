@@ -141,6 +141,16 @@ Definition fagt_3_47_def:
                   gmor_comp X q (xif i) = p))
 End
 
+(* Def 3.48-u1 p69 l8 | deps: Def 3.45, Def 3.47 | proof: book *)
+Definition fagt_3_48_u1_def:
+  fagt_3_48_u1 (L : ('v,'e) graph) (G : ('v,'e) graph)
+               (m : ('v,'v,'e,'e) gmor) (X : ('v,'e) graph)
+               (x : ('v,'v,'e,'e) gmor) <=>
+     wf_graph L /\ wf_graph G /\ wf_graph X /\ is_gmor L G m /\
+     is_gmor L X x /\
+     ?p. gmor_inj X G p /\ gmor_comp L p x = m
+End
+
 (* aux for 3.49-c5 *)
 Definition g349_D2_def:
   g349_D2 = <| V := {1n;2}; E := ({} : num set); s := (\e. e); t := (\e. e) |>
