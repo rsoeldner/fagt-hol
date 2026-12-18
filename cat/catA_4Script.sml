@@ -101,3 +101,21 @@ Definition fagt_A_35_def:
        D.comp (Fun1.fobj A) (Fun1.fobj B) (Fun2.fobj B) (eta B) (Fun1.fmor A B f) =
        D.comp (Fun1.fobj A) (Fun2.fobj A) (Fun2.fobj B) (Fun2.fmor A B f) (eta A))
 End
+
+(* finite multisets over A: finitely supported functions A -> num *)
+Definition fcm_multiset_def:
+  fcm_multiset A w <=>
+    (!x. x NOTIN A ==> w x = 0) /\
+    FINITE {x | w x <> 0}
+End
+
+(* Def A.40-u1 p348 l29 | deps: Def A.33 | proof: book *)
+Definition fagt_A_40_u1_def:
+  fagt_A_40_u1 =
+    <| fobj := \A. {w | fcm_multiset A w};
+       fmor := \A B f. \w.
+         if fcm_multiset A w then
+           (\b. SUM_IMAGE (\a. w a)
+                   {a | a IN A /\ w a <> 0 /\ f a = b})
+         else ARB |>
+End
