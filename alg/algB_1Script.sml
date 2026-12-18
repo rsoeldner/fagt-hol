@@ -55,3 +55,18 @@ Definition fagt_B_3_u1_def:
            else EMPTY
          else EMPTY |>
 End
+
+Datatype:
+  sigma_alg = <| alg_carrier : 's -> 'a set ;
+                 alg_opfun   : 'o -> ('a list -> 'a) |>
+End
+
+(* Def B.7 p355 l9 | deps: Def B.1, Def B.2-u1 | proof: book *)
+Definition fagt_B_7_def:
+  is_sigma_alg SIG A <=>
+    (!s. s NOTIN SIG.sorts ==> A.alg_carrier s = EMPTY) /\
+    (!w s op args.
+       op IN SIG.ops (w, s) /\ LENGTH args = LENGTH w /\
+       (!i. i < LENGTH w ==> EL i args IN A.alg_carrier (EL i w)) ==>
+       A.alg_opfun op args IN A.alg_carrier s)
+End
