@@ -6,6 +6,7 @@ Exit codes: 0 ok, 2 nothing to do, 1 error. Every attempt is logged to
 $FAGT_LOG (default ~/fagt-logs/attempts.jsonl): start, submit, review, giveup,
 with turns and tokens read from the pi session file ($PI_SESSION_FILE).
 """
+import glob
 import json
 import os
 import re
@@ -20,7 +21,12 @@ from issues import theorem_name  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKTREES = os.environ.get("FAGT_WORKTREES", REPO + ".worktrees")
 LOG = os.environ.get("FAGT_LOG", os.path.expanduser("~/fagt-logs/attempts.jsonl"))
-STATE = os.environ.get("FAGT_STATE", os.path.expanduser("~/fagt-logs/current.json"))
+# one state file per session (agent-deck instance id, stable across restarts), so
+# two sessions in one checkout never share their current item
+SESSION = os.environ.get("FAGT_SESSION") or os.environ.get("AGENTDECK_INSTANCE_ID") or ""
+STATE_DIR = os.path.expanduser("~/fagt-logs")
+STATE = os.environ.get("FAGT_STATE", os.path.join(
+    STATE_DIR, f"current-{SESSION}.json" if SESSION else "current.json"))
 MAIL_TO = os.environ.get("FAGT_MAIL_TO", "rsoeldner")
 MAIL_FROM = os.environ.get("FAGT_MAIL_FROM", "fagt-prover")
 MARK = re.compile(r"^fagt-id: (\S+)$", re.M)
@@ -192,10 +198,30 @@ def _resumable(run, state_path):
     return st
 
 
+def _owned_elsewhere(state_path):
+    """Item ids that another session's state file holds: not orphans."""
+    mine = os.path.abspath(state_path)
+    ids = set()
+    for f in glob.glob(os.path.join(os.path.dirname(mine), "current*.json")):
+        if os.path.abspath(f) == mine:
+            continue
+        try:
+            st = load_state(f)
+        except (OSError, ValueError):
+            continue
+        if st.get("id") and os.path.isdir(st.get("worktree", "")):
+            ids.add(st["id"])
+    return ids
+
+
 def _release_orphans(run, state_path):
     """In-progress items with no open PR that cannot be resumed (called after
-    _resumable): an earlier session left them. One prover runs at a time, so back to ready."""
+    _resumable): an earlier run of this session left them, back to ready. Items
+    that another session's state file holds stay in-progress."""
+    other = _owned_elsewhere(state_path)
     for k, it in gh_items(run).items():
+        if k in other:
+            continue
         if "in-progress" in it["labels"] and not _open_pr(run, k):
             run(["gh", "issue", "edit", str(it["number"]), "--remove-label", "in-progress"])
 
