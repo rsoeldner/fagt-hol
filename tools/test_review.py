@@ -1,3 +1,4 @@
+import json
 import review
 
 
@@ -163,3 +164,21 @@ def test_review_docs_only_fail_on_tools(tmp_path):
     rc, out = review.review("7", _docs_run("docs/a.md\ntools/fagt.py\n", calls), str(tmp_path / "l.jsonl"))
     assert rc == 1 and "tools/fagt.py" in out
     assert not any(c[:3] == ["gh", "pr", "merge"] for c in calls)
+
+
+def test_verdict_accepts_more_wrappers():
+    assert review.verdict("ok\n- PASS.")[0] == "PASS"
+    assert review.verdict("ok\nVerdict: **PASS**")[0] == "PASS"
+    assert review.verdict("ok\n> `PASS`\n\n")[0] == "PASS"
+    assert review.verdict("ok\n**FAIL: extra hypothesis**") == ("FAIL", "extra hypothesis")
+    assert review.verdict("PASS but not sure")[1].startswith("no verdict")
+
+
+def test_no_verdict_is_logged_as_none_and_backs_off_on_429(tmp_path):
+    waits, log = [], tmp_path / "l"
+    rc, _ = review.review("5", run=_fake_run([]), log_path=str(log),
+                          pi=lambda p: ("", {"turns": 1, "retries_429": 1}), sleep=waits.append)
+    rows = [json.loads(l) for l in open(log)]
+    assert rc == 1 and all(r["verdict"] == "NONE" for r in rows)
+    assert len(rows) == review.NO_VERDICT_TRIES
+    assert waits[:3] == [20, 40, 80] and len(waits) == review.NO_VERDICT_TRIES - 1
