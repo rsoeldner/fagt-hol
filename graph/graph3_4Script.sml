@@ -553,7 +553,6 @@ Proof
       fs[])
 QED
 
-
 (* aux for 3.41-c1 *)
 Definition g41_P_def:
   g41_P = <| V := {0n}; E := EMPTY; s := \e. ARB; t := \e. ARB |>
