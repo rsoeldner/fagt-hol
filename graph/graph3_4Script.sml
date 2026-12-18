@@ -244,6 +244,14 @@ Proof
       >- simp[fagt_3_40_u1_aux_5])
 QED
 
+(* Claim 3.40-c2 p65 l38 | deps: Def 3.39, 3.40-u1 | proof: own *)
+Theorem fagt_3_40_c2:
+  gcon_equiv (gcon_pc gempty) gcon_true /\
+  (!TG. tcon_equiv TG (tcon_pc gempty gempty_mor) tcon_true)
+Proof
+  metis_tac[fagt_3_40_u1]
+QED
+
 
 Datatype:
   acon =
