@@ -542,6 +542,7 @@ End
 
 Definition is_tgts_def:
   is_tgts TG P <=>
+    wf_graph TG /\
     !L tL K tK R tR l r. ((L,tL),(K,tK),(R,tR),l,r) IN P ==>
       is_tprod TG L tL K tK R tR l r
 End
