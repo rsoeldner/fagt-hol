@@ -119,3 +119,31 @@ Definition fagt_A_40_u1_def:
                    {a | a IN A /\ w a <> 0 /\ f a = b})
          else ARB |>
 End
+
+(* Def A.41 p350 l3 | deps: Def A.33, Def A.1 | proof: book *)
+Definition fagt_A_41_def:
+  fagt_A_41 A B C Fun1 Fun2 Idx =
+    <| obj := {X | ?a b op. X = (a,b,op) /\
+                    a IN A.obj /\ b IN B.obj /\
+                    (!i. i IN Idx ==> op i IN C.hom (Fun1.fobj a) (Fun2.fobj b)) /\
+                    (!i. i NOTIN Idx ==> op i = ARB)};
+       hom := \X Y.
+         {M | ?a b op a' b' op' fa fb.
+                X = (a,b,op) /\ Y = (a',b',op') /\ M = (fa,fb) /\
+                a IN A.obj /\ b IN B.obj /\ a' IN A.obj /\ b' IN B.obj /\
+                (!i. i IN Idx ==> op i IN C.hom (Fun1.fobj a) (Fun2.fobj b)) /\
+                (!i. i NOTIN Idx ==> op i = ARB) /\
+                (!i. i IN Idx ==> op' i IN C.hom (Fun1.fobj a') (Fun2.fobj b')) /\
+                (!i. i NOTIN Idx ==> op' i = ARB) /\
+                fa IN A.hom a a' /\ fb IN B.hom b b' /\
+                (!i. i IN Idx ==>
+                  C.comp (Fun1.fobj a) (Fun2.fobj b) (Fun2.fobj b')
+                         (Fun2.fmor b b' fb) (op i) =
+                  C.comp (Fun1.fobj a) (Fun1.fobj a') (Fun2.fobj b')
+                         (op' i) (Fun1.fmor a a' fa))};
+       id := \X. (A.id (FST X), B.id (FST (SND X)));
+       comp := \X Y Z M2 M1.
+         (A.comp (FST X) (FST Y) (FST Z) (FST M2) (FST M1),
+          B.comp (FST (SND X)) (FST (SND Y)) (FST (SND Z))
+                 (SND M2) (SND M1)) |>
+End
