@@ -26,13 +26,22 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
      `Datatype`) that states exactly the book's notion, plus the
      well-formedness lemmas the issue's "Done when" needs. Name per STYLE.
    - Theorem / lemma / fact / claim: the statement as a `Theorem` with the
-     proof body `cheat` first, then replace it.
-4. Prove it: build first (step 5: a session starts from the theory's
-   build checkpoint), then `hol_open_session` on the script's absolute path
-   in the worktree, `hol_goal` for the theorem,
-   then `hol_apply_tactic` step by step along the outline (mark steps
-   `(* n *)`). `hol_applicable` and `hol_search` find lemmas. When the
-   state is closed, `hol_write_proof` writes the verified proof.
+     proof body `cheat` first, then replace it. Right after writing it,
+     call `hol_search_gaps` on the script: the automatic discharge
+     (closers, applicable, holyHammer) then runs in the background while
+     you work.
+4. Prove it, following `docs/skills/fagt-mcp`:
+   - `hol_file_status` at the start of each attempt and after each failed
+     `hol_check`: the background may have closed the gap. If it did, write
+     that proof and let `hol_build` judge it.
+   - Write a whole proof along the outline (mark steps `(* n *)`), then
+     `hol_check` once. On failure, `hol_try` alternatives at the failing
+     step. `hol_applicable` and `hol_search` find lemmas.
+   - Sessions (`hol_open_session`, `hol_goal`, `hol_apply_tactic`) are the
+     fallback, only when `hol_check` and `hol_try` do not show what is
+     wrong. Build first (step 5), the session starts from the checkpoint.
+   - When you make progress of your own, release the background job for
+     that gap.
 5. `hol_build` with `directory` = the worktree (without it the build runs in
    the main checkout and cannot see your files), then `hol_wait`. The reply's
    `tail` holds the build's own error. It must be `proved`, and
@@ -55,3 +64,6 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
 - Keep the session lean: release HOL sessions you no longer need
   (`hol_release`).
 - A misprint item records its correction in the issue (section "Book misprints") and in `docs/MISPRINTS.md`.
+- `get_goal` does not exist for you: `docs/PROVER-GOAL.md` is your objective.
+- Read `hol_file_status` at the start of each attempt and after each failed
+  `hol_check`. Background results count only after `hol_build` says `proved`.
