@@ -27,9 +27,14 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
      well-formedness lemmas the issue's "Done when" needs. Name per STYLE.
    - Theorem / lemma / fact / claim: the statement as a `Theorem` with the
      proof body `cheat` first, then replace it. Right after writing it,
-     call `hol_search_gaps` on the script: the automatic discharge
-     (closers, applicable, holyHammer) then runs in the background while
-     you work.
+     call `hol_search_gaps` on the script and read `hol_file_status`
+     BEFORE your first proof attempt: the automatic discharge (closers,
+     applicable, holyHammer) then runs in the background while you work.
+     Write one line of what the two calls returned (searching, closed by
+     which tactic, open, or an error) in your item note: the last message
+     before `fagt_submit`. If `hol_search_gaps` or `hol_check` answers
+     "the worker did not start", retry it once at most, then go on by hand
+     (no mail, no giveup) and say so in that note.
 4. Prove it, following `docs/skills/fagt-mcp`:
    - `hol_file_status` at the start of each attempt and after each failed
      `hol_check`: the background may have closed the gap. If it did, write
