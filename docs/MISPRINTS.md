@@ -30,19 +30,19 @@ faithfully; `statement_public` carries the correction unless the last column say
 | #226 | 7.6 | M'' ; sentence copied from Def 7.2 | M'; "satisfiability of arbitrary application conditions" |
 | #238 | 7.16 | I constructed | I' ⊆ I |
 | #239 | 7.17 | solid Z_i → D also named z; uses Thm 6.18 (s ∈ M) | z' with z = z'∘z_i; Rem 6.19 (s ∈ M') added to deps |
-| #246 | 7.23 | no hypothesis that atomic constraints PC(a) have a ∈ M | hypothesis must be added; statement_public left as printed |
+| #246 | 7.23 | no hypothesis that atomic constraints PC(a) have a ∈ M | statement_public adds: c built from atomic constraints PC(a) with a in M |
 | #252 | A.29 | proof: i_{A_2} for i_{A_1}; h for h_1; label (1) on square (3) | corrected readings (proof text only) |
 | #253 | 5.18 | proof part 1: primes swapped on m_2 / m_2' | as in the theorem's diagram |
 | #271 | A.37 | α_a | α_A |
-| #272 | A.40-u1 | λ_i ≥ 0 in set, λ_i > 0 in normal form | λ_i > 0; kept as printed |
+| #272 | A.40-u1 | λ_i ≥ 0 in set, λ_i > 0 in normal form | λ_i > 0; kept as printed because the item is already proved against the printed text |
 | #277 | A.46 | F(G)(v)=V, F(G)(v')=E; "amd"; F^{-1} without target; Id_{catGraphs} | v ↦ E, v' ↦ V; "and"; F^{-1}: [S,Sets] → Graphs; Id_{Graphs} |
 | #302 | A.14 | "slice category" in last bullet | "coslice category" |
 | #304 | A.23 | op : s_1 … s_2 → s; comma missing | s_1 … s_n → s; ((x_1,y_1),…,(x_n,y_n)) |
 | #305 | 4.15 | words in math mode; "(weak) adhesive category" in proof item 1 | M-functor transformations; "(weak) adhesive HLR category" |
 | #309 | 3.27-c1 | "direct typed graph production" | "transformation" |
 | #332 | 4.18 | "Fact 4.15 item 3" | "Theorem 4.15, item 3" |
-| #340 | A.39 | claim P preserves pullbacks (false: uniqueness fails) | book error, counterexample in issue; only weak pullback, true along injective maps. correction not recorded in statement_public form |
-| #343 | A.40 | λ_i ≥ 0; "λ_j^1 ≠ o" | λ_i > 0 (kept as printed); ≠ 0 |
+| #340 | A.39 | claim P preserves pullbacks (false: uniqueness fails) | book error (counterexample in issue: only a weak pullback); statement_public: P preserves pullbacks along injective maps (f_1 or f_2 injective) |
+| #343 | A.40 | λ_i ≥ 0; "λ_j^1 ≠ o" | λ_i > 0 (corrected in statement_public); ≠ 0 |
 | #353 | A.24 | "Remark 4.21"; ⊆ P_A^{n+m}; g(t_C)=T; missing T-subscripts; [l] for [s] | Remark 4.22; ∈; g(t_C)=t; f'_T, g'_T; [s] |
 | #369 | 8.12 | t_1, t_2 | t^1, t^2 |
 | #372 | 8.14 | pullback of f, g with f ∈ M | of f', g' with f' ∈ M |
