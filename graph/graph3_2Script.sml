@@ -580,3 +580,55 @@ Definition fagt_3_7_tapplicable_def:
     ?D tD k f. is_pushout (GraphsTG TG)
       ((K,tK),(L,tL),(D,tD),(G,tG)) (l,k) (f,m)
 End
+
+(* Def 3.15 p47 l43 | deps: Def 3.1, Def 3.2, Def 3.9 | proof: book *)
+Definition fagt_3_15_def:
+  parallel_independent
+    L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1
+    L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2 <=>
+    dpo_step L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 /\
+    dpo_step L2 K2 R2 l2 r2 G m2 D2 k2 f2 H2 n2 g2 /\
+    (IMAGE m1.fV L1.V INTER IMAGE m2.fV L2.V) SUBSET
+      (IMAGE m1.fV (IMAGE l1.fV K1.V) INTER IMAGE m2.fV (IMAGE l2.fV K2.V)) /\
+    (IMAGE m1.fE L1.E INTER IMAGE m2.fE L2.E) SUBSET
+      (IMAGE m1.fE (IMAGE l1.fE K1.E) INTER IMAGE m2.fE (IMAGE l2.fE K2.E))
+End
+
+(* Def 3.15 p47 l43 | deps: Def 3.1, Def 3.2, Def 3.9 | proof: book *)
+Definition fagt_3_15_sequential_def:
+  sequential_independent
+    L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1
+    L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2 <=>
+    dpo_step L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 /\
+    dpo_step L2 K2 R2 l2 r2 H1 m2 D2 k2 f2 H2 n2 g2 /\
+    (IMAGE n1.fV R1.V INTER IMAGE m2.fV L2.V) SUBSET
+      (IMAGE n1.fV (IMAGE r1.fV K1.V) INTER IMAGE m2.fV (IMAGE l2.fV K2.V)) /\
+    (IMAGE n1.fE R1.E INTER IMAGE m2.fE L2.E) SUBSET
+      (IMAGE n1.fE (IMAGE r1.fE K1.E) INTER IMAGE m2.fE (IMAGE l2.fE K2.E))
+End
+
+(* Def 3.15 p47 l43 | deps: Def 3.1, Def 3.2, Def 3.9 | proof: book *)
+Definition fagt_3_15_tparallel_def:
+  tparallel_independent TG
+    L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1
+    L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 <=>
+    tdpo_step TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 /\
+    tdpo_step TG L2 tL2 K2 tK2 R2 tR2 l2 r2 G tG m2 D2 tD2 k2 f2 H2 tH2 n2 g2 /\
+    (IMAGE m1.fV L1.V INTER IMAGE m2.fV L2.V) SUBSET
+      (IMAGE m1.fV (IMAGE l1.fV K1.V) INTER IMAGE m2.fV (IMAGE l2.fV K2.V)) /\
+    (IMAGE m1.fE L1.E INTER IMAGE m2.fE L2.E) SUBSET
+      (IMAGE m1.fE (IMAGE l1.fE K1.E) INTER IMAGE m2.fE (IMAGE l2.fE K2.E))
+End
+
+(* Def 3.15 p47 l43 | deps: Def 3.1, Def 3.2, Def 3.9 | proof: book *)
+Definition fagt_3_15_tsequential_def:
+  tsequential_independent TG
+    L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1
+    L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 <=>
+    tdpo_step TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 /\
+    tdpo_step TG L2 tL2 K2 tK2 R2 tR2 l2 r2 H1 tH1 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 /\
+    (IMAGE n1.fV R1.V INTER IMAGE m2.fV L2.V) SUBSET
+      (IMAGE n1.fV (IMAGE r1.fV K1.V) INTER IMAGE m2.fV (IMAGE l2.fV K2.V)) /\
+    (IMAGE n1.fE R1.E INTER IMAGE m2.fE L2.E) SUBSET
+      (IMAGE n1.fE (IMAGE r1.fE K1.E) INTER IMAGE m2.fE (IMAGE l2.fE K2.E))
+End
