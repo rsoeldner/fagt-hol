@@ -67,12 +67,92 @@ Proof
   metis_tac[fagt_2_17]
 QED
 
+(* aux for 3.8-c1: typing of D, induced from S *)
+Definition sf_tD_def:
+  sf_tD = <| fV := \v. if v IN sf_D.V then sf_tS.fV (sf_f.fV v) else ARB;
+             fE := \e. if e IN sf_D.E then sf_tS.fE (sf_f.fE e) else ARB |>
+End
+
+(* aux for 3.8-c1 *)
+Theorem fagt_3_8_c1_aux_tD:
+  is_typed_graph sf_TG sf_D sf_tD /\ is_typed_gmor sf_TG sf_K sf_tK sf_D sf_tD sf_k
+Proof
+  PURE_REWRITE_TAC[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def,
+    fagt_2_1_def, sf_TG_def, sf_K_def, sf_tK_def, sf_D_def, sf_tD_def,
+    sf_k_def, sf_f_def, sf_S_def, sf_tS_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[] >> fs[]
+QED
+
+(* aux for 3.8-c1: the induced typing of S is sf_tS *)
+Theorem fagt_3_8_c1_aux_med:
+  gmed sf_L sf_D sf_S sf_f sf_m sf_tD sf_tL = sf_tS
+Proof
+  `gcompat sf_K sf_l sf_k sf_tL sf_tD` by
+    (rw[gcompat_def, sf_K_def, sf_l_def, sf_k_def, sf_tL_def, sf_tD_def,
+        sf_D_def, sf_f_def, sf_tS_def] >> rw[]) >>
+  assume_tac fagt_3_8_c1_aux_gpo >>
+  `(!b. b IN sf_L.V ==> (gmed sf_L sf_D sf_S sf_f sf_m sf_tD sf_tL).fV (sf_m.fV b) = sf_tL.fV b) /\
+   (!c. c IN sf_D.V ==> (gmed sf_L sf_D sf_S sf_f sf_m sf_tD sf_tL).fV (sf_f.fV c) = sf_tD.fV c) /\
+   (!b. b IN sf_L.E ==> (gmed sf_L sf_D sf_S sf_f sf_m sf_tD sf_tL).fE (sf_m.fE b) = sf_tL.fE b) /\
+   (!c. c IN sf_D.E ==> (gmed sf_L sf_D sf_S sf_f sf_m sf_tD sf_tL).fE (sf_f.fE c) = sf_tD.fE c)`
+    by (drule_then (qspecl_then [`sf_tD`,`sf_tL`] mp_tac)
+          (SIMP_RULE (srw_ss()) [] (GEN_ALL gmed_gens)) >>
+        strip_tac >> first_x_assum irule >>
+        rw[gcompat_def, sf_K_def, sf_l_def, sf_k_def, sf_tL_def, sf_tD_def,
+           sf_D_def, sf_f_def, sf_tS_def] >> rw[]) >>
+  simp[gmor_component_equality, FUN_EQ_THM] >> conj_tac >> gen_tac
+  >- (Cases_on `x IN sf_S.V`
+      >- (`(?b. b IN sf_L.V /\ sf_m.fV b = x) \/
+           (?c. c IN sf_D.V /\ sf_f.fV c = x)` by
+            (fs[gpo_def, spo_def] >> metis_tac[]) >>
+          rpt BasicProvers.VAR_EQ_TAC >> res_tac >> rfs[] >>
+          fs[sf_L_def, sf_D_def, sf_m_def, sf_f_def, sf_tL_def, sf_tD_def,
+             sf_tS_def, sf_S_def] >> rw[] >> fs[])
+      >- (`(gmed sf_L sf_D sf_S sf_f sf_m sf_tD sf_tL).fV x = ARB` by
+            simp[gmed_def, po_med_def] >>
+          simp[sf_tS_def, sf_S_def] >> fs[sf_S_def] >> rw[] >> fs[]))
+  >- (Cases_on `x IN sf_S.E`
+      >- (`(?b. b IN sf_L.E /\ sf_m.fE b = x) \/
+           (?c. c IN sf_D.E /\ sf_f.fE c = x)` by
+            (fs[gpo_def, spo_def] >> metis_tac[]) >>
+          rpt BasicProvers.VAR_EQ_TAC >> res_tac >> rfs[] >>
+          fs[sf_L_def, sf_D_def, sf_m_def, sf_f_def, sf_tL_def, sf_tD_def,
+             sf_tS_def, sf_S_def] >> rw[] >> fs[])
+      >- (`(gmed sf_L sf_D sf_S sf_f sf_m sf_tD sf_tL).fE x = ARB` by
+            simp[gmed_def, po_med_def] >>
+          simp[sf_tS_def, sf_S_def] >> fs[sf_S_def] >> rw[] >> fs[]))
+QED
+
+(* aux for 3.8-c1 *)
+Theorem fagt_3_8_c1_aux_TG:
+  wf_graph sf_TG
+Proof
+  PURE_REWRITE_TAC[fagt_2_1_def, sf_TG_def] >>
+  SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+  rpt strip_tac >> rw[]
+QED
+
+(* aux for 3.8-c1: typed pushout from Fact 2.17 *)
+Theorem fagt_3_8_c1_aux_TPO:
+  !(TG : ('a,'b) graph) (A : ('a,'b) graph) B C f g D f' g' tA tB tC.
+    wf_graph TG /\ wf_graph A /\ wf_graph B /\ wf_graph C /\
+    is_gmor A B f /\ is_gmor A C g /\ gpo A B C f g D f' g' /\
+    is_typed_gmor TG A tA B tB f /\ is_typed_gmor TG A tA C tC g ==>
+    is_pushout (GraphsTG TG) ((A,tA),(B,tB),(C,tC),(D,gmed B C D f' g' tC tB))
+               (f,g) (f',g')
+Proof
+  metis_tac[fagt_2_17]
+QED
+
 (* Claim 3.8-c1 p44 l14 | deps: Def 3.7, Ex 3.6 | proof: own *)
 Theorem fagt_3_8_c1:
-  applicable sf_L sf_K sf_R sf_l sf_r sf_S sf_m
+  tapplicable sf_TG sf_L sf_tL sf_K sf_tK sf_R sf_tR sf_l sf_r sf_S sf_tS sf_m
 Proof
-  rw[fagt_3_7_def, fagt_3_10_c1_aux_7] >>
-  qexistsl_tac [`sf_D`,`sf_k`,`sf_f`] >>
-  irule fagt_3_8_c1_aux_PO >>
-  simp[fagt_3_8_c1_aux_gpo, fagt_3_8_c1_aux_G]
+  rw[fagt_3_7_tapplicable_def, fagt_3_10_c1_aux_2] >>
+  qexistsl_tac [`sf_D`,`sf_tD`,`sf_k`,`sf_f`] >>
+  once_rewrite_tac [GSYM fagt_3_8_c1_aux_med] >>
+  irule fagt_3_8_c1_aux_TPO >>
+  simp[fagt_3_8_c1_aux_gpo, fagt_3_8_c1_aux_G, fagt_3_8_c1_aux_tD,
+       fagt_3_10_c1_aux_2e, fagt_3_10_c1_aux_2a, fagt_3_10_c1_aux_2g, fagt_3_8_c1_aux_TG]
 QED
