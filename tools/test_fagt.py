@@ -295,6 +295,7 @@ def test_orphan_with_uncommitted_worktree_is_not_released(tmp_path, monkeypatch)
 def test_next_never_removes_a_worktree_with_work(tmp_path, monkeypatch):
     monkeypatch.setattr(fagt, "WORKTREES", str(tmp_path / "wts"))
     monkeypatch.setattr(fagt, "CLAIMS", str(tmp_path / "claims"))
+    monkeypatch.setattr(fagt, "load_items", lambda: {})  # the private book file is not in CI
     (tmp_path / "wts" / "2.1").mkdir(parents=True)
     gh = DirtyGh([issue(1, "2.1", ["ready"]), issue(2, "2.4", ["ready"])])
     rc, out = fagt.cmd_next(run=gh, order=["2.1", "2.4"], log=str(tmp_path / "l"),
