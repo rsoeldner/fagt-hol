@@ -6,7 +6,7 @@
     # holbuild with `holbuild mcp serve` (not yet in a release): Robert's fork,
     # branch mcp, pinned. Swap to a release tarball once the MCP server ships.
     holbuild-src = {
-      url = "github:rsoeldner/holbuild/8fb8001775cc5faef04f0b79850ef20dd5ae55a1";
+      url = "github:rsoeldner/holbuild/f049d449a9f309f2447631decbd2df3748e89004";
       flake = false;
     };
   };
