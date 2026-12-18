@@ -127,3 +127,39 @@ def test_pass_on_green_pr_merges_now(tmp_path):
                           pi=lambda p: ("ok\nPASS", {"turns": 1}))
     assert rc == 0
     assert any(c[:3] == ["gh", "pr", "merge"] and "--auto" not in c for c in calls)
+
+
+def test_docs_only_paths():
+    assert review.docs_only(["docs/MISPRINTS.md", "docs/skills/x/SKILL.md"])
+    assert not review.docs_only(["docs/MISPRINTS.md", "tools/review.py"])
+    assert not review.docs_only(["docs/ENCODING.md"])
+    assert not review.docs_only(["graph/graph2_1Script.sml"])
+
+
+def _docs_run(names, calls):
+    import json as j
+
+    def run(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[:3] == ["gh", "pr", "view"]:
+            return j.dumps({"number": 7, "body": "Closes #8\n", "headRefName": "docs/x"})
+        if cmd[:3] == ["gh", "issue", "view"]:
+            return j.dumps({"body": "x\nfagt-id: docs-misprints\n"})
+        if cmd[:4] == ["gh", "pr", "diff", "7"]:
+            return names
+        return ""
+    return run
+
+
+def test_review_docs_only_pass_merges(tmp_path):
+    calls = []
+    rc, out = review.review("7", _docs_run("docs/MISPRINTS.md\n", calls), str(tmp_path / "l.jsonl"))
+    assert rc == 0 and "PASS" in out
+    assert any(c[:3] == ["gh", "pr", "merge"] for c in calls)
+
+
+def test_review_docs_only_fail_on_tools(tmp_path):
+    calls = []
+    rc, out = review.review("7", _docs_run("docs/a.md\ntools/fagt.py\n", calls), str(tmp_path / "l.jsonl"))
+    assert rc == 1 and "tools/fagt.py" in out
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in calls)

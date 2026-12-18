@@ -79,17 +79,46 @@ def run_pi(prompt):
     return text, u
 
 
+def docs_only(paths):
+    """Paths a docs-only issue may change: docs/**, but not ENCODING.md or STYLE.md."""
+    return all(p.startswith("docs/") and p not in ("docs/ENCODING.md", "docs/STYLE.md")
+               for p in paths)
+
+
+def review_docs(pr, run, log_path, item, n):
+    """Issue fagt-id 'docs-*': no book statement; only the files changed are checked."""
+    import fagt
+    paths = [p for p in run(["gh", "pr", "diff", pr, "--name-only"]).split("\n") if p]
+    ok = bool(paths) and docs_only(paths)
+    why = "" if ok else "a docs-only PR may change only docs/** (not ENCODING.md or STYLE.md): " + ", ".join(
+        p for p in paths if not docs_only([p]))
+    fagt.log(log_path, {"event": "review", "id": item, "issue": n, "pr": int(pr),
+                        "verdict": "PASS" if ok else "FAIL", "reason": why, "model": "docs-only"})
+    if not ok:
+        run(["gh", "pr", "comment", pr, "--body", f"docs-only review: FAIL: {why}"])
+        return 1, f"review FAIL: {why}"
+    try:
+        run(["gh", "pr", "merge", pr, "--auto", "--squash", "--delete-branch"])
+    except RuntimeError as e:
+        if "clean status" not in str(e):
+            raise
+        run(["gh", "pr", "merge", pr, "--squash", "--delete-branch"])
+    return 0, f"docs-only review PASS: PR #{pr} merges when CI is green."
+
+
 def review(pr, run, log_path, state=None, pi=run_pi):
     import fagt
     info = json.loads(run(["gh", "pr", "view", pr, "--json", "number,body,headRefName"]))
     n = int(re.search(r"Closes #(\d+)", info["body"]).group(1))
     issue = json.loads(run(["gh", "issue", "view", str(n), "--json", "body"]))["body"]
+    item = re.search(r"^fagt-id: (\S+)$", issue, re.M).group(1)
+    if item.startswith("docs-"):
+        return review_docs(pr, run, log_path, item, n)
     diff = run(["gh", "pr", "diff", pr])
     enc = open(os.path.join(REPO, "docs", "ENCODING.md")).read()
     prompt = ("Review this pull request's statements against its book item.\n\n"
               f"=== issue #{n} ===\n{issue}\n\n=== HOL statements added ===\n"
               f"{statements_from_diff(diff)}\n\n=== docs/ENCODING.md ===\n{enc}\n")
-    item = re.search(r"^fagt-id: (\S+)$", issue, re.M).group(1)
     # Flash sometimes ends with thinking only and no text: that is no verdict, ask again
     for attempt in range(1, NO_VERDICT_TRIES + 1):
         text, u = pi(prompt)
