@@ -1405,8 +1405,7 @@ Proof
    is_gmor B TG tB /\ is_gmor C TG tC /\ is_gmor D TG tD /\
    is_gmor A TG tA` by
     fs[fagt_2_6_mor_def, fagt_2_6_def] >>
-  qpat_assum `is_typed_gmor TG C tC D tD f` (strip_assume_tac o REWRITE_RULE [fagt_2_6_mor_def, fagt_2_6_def]) >>
-  qpat_assum `is_typed_gmor TG B tB D tD g` (strip_assume_tac o REWRITE_RULE [fagt_2_6_mor_def, fagt_2_6_def]) >>
+  qpat_assum `is_typed_gmor TG C tC D tD f` (strip_assume_tac o REWRITE_RULE [fagt_2_6_mor_def, fagt_2_6_def]) >> qpat_assum `is_typed_gmor TG B tB D tD g` (strip_assume_tac o REWRITE_RULE [fagt_2_6_mor_def, fagt_2_6_def]) >>
   qpat_assum `is_typed_gmor TG A tA B tB f'` (strip_assume_tac o REWRITE_RULE [fagt_2_6_mor_def, fagt_2_6_def]) >>
   qpat_assum `is_typed_gmor TG A tA C tC g'` (strip_assume_tac o REWRITE_RULE [fagt_2_6_mor_def, fagt_2_6_def]) >>
   qpat_x_assum `is_pullback (GraphsTG TG) _ _ _`
@@ -1496,3 +1495,5 @@ Proof
   strip_tac >>
   fs[Graphs_def]
 QED
+
+
