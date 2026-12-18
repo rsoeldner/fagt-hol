@@ -233,3 +233,26 @@ Proof
              empty_graph_def, empty_gmor_def, gmor_component_equality,
              FUN_EQ_THM, pred_setTheory.NOT_IN_EMPTY]))
 QED
+
+(* Claim A.31-c5 p344 l16 | deps: Def A.30, Def A.5 | proof: book *)
+Theorem fagt_A_31_c5:
+  !(C : ('o,'m) cat) I0 X iX.
+    is_category C /\ is_initial C I0 /\
+    X IN C.obj /\ iX IN C.hom I0 X ==>
+    is_initial (slice_cat C X) (I0,iX)
+Proof
+  rpt strip_tac >>
+  qpat_assum `is_initial C I0`
+    (strip_assume_tac o REWRITE_RULE [fagt_A_30_def]) >>
+  qpat_assum `is_category C`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  rw[fagt_A_30_def, fagt_A_5_def] >>
+  `?m0. m0 IN C.hom I0 (FST A)` by metis_tac[] >>
+  pop_assum strip_assume_tac >>
+  `C.comp I0 (FST A) X (SND A) m0 IN C.hom I0 X` by metis_tac[] >>
+  `C.comp I0 (FST A) X (SND A) m0 = iX` by metis_tac[] >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >>
+  conj_tac
+  >- (qexists_tac `m0` >> fs[])
+  >- (rpt strip_tac >> fs[EXISTS_UNIQUE_THM] >> metis_tac[])
+QED
