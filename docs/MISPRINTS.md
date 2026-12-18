@@ -34,7 +34,7 @@ faithfully; `statement_public` carries the correction unless the last column say
 | #252 | A.29 | proof: i_{A_2} for i_{A_1}; h for h_1; label (1) on square (3) | corrected readings (proof text only) |
 | #253 | 5.18 | proof part 1: primes swapped on m_2 / m_2' | as in the theorem's diagram |
 | #271 | A.37 | α_a | α_A |
-| #272 | A.40-u1 | λ_i ≥ 0 in set, λ_i > 0 in normal form | λ_i > 0; kept as printed because the item is already proved against the printed text |
+| #272 | A.40-u1 | λ_i ≥ 0 in set, λ_i > 0 in normal form | λ_i > 0 (corrected in statement_public; item reopened to re-check the proof) |
 | #277 | A.46 | F(G)(v)=V, F(G)(v')=E; "amd"; F^{-1} without target; Id_{catGraphs} | v ↦ E, v' ↦ V; "and"; F^{-1}: [S,Sets] → Graphs; Id_{Graphs} |
 | #302 | A.14 | "slice category" in last bullet | "coslice category" |
 | #304 | A.23 | op : s_1 … s_2 → s; comma missing | s_1 … s_n → s; ((x_1,y_1),…,(x_n,y_n)) |
