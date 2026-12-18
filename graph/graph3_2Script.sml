@@ -565,3 +565,17 @@ End
 Definition typed_graph_language_def:
   typed_graph_language TG P S tS = {G | tgt_star TG P (S,tS) G}
 End
+
+(* Def 3.7 p44 l3 | deps: Def 3.1, Def 3.2, Def 2.16 | proof: book *)
+Definition fagt_3_7_def:
+  applicable L K R l r G m <=>
+    is_prod L K R l r /\
+    ?D k f. is_pushout Graphs (K,L,D,G) (l,k) (f,m)
+End
+
+Definition tapplicable_def:
+  tapplicable TG L tL K tK R tR l r G tG m <=>
+    is_tprod TG L tL K tK R tR l r /\
+    ?D tD k f. is_pushout (GraphsTG TG)
+      ((K,tK),(L,tL),(D,tD),(G,tG)) (l,k) (f,m)
+End
