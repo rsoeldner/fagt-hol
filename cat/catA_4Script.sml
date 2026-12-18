@@ -91,3 +91,13 @@ Definition fagt_A_33_def:
     (!A. A IN C.obj ==>
        Fun.fmor A A (C.id A) = D.id (Fun.fobj A))
 End
+
+(* Def A.35 p345 l7 | deps: Def A.33, Def A.1 | proof: book *)
+Definition fagt_A_35_def:
+  is_nat_trans C D Fun1 Fun2 eta <=>
+    (!A. A IN C.obj ==> eta A IN D.hom (Fun1.fobj A) (Fun2.fobj A)) /\
+    (!A. A NOTIN C.obj ==> eta A = ARB) /\
+    (!A B f. A IN C.obj /\ B IN C.obj /\ f IN C.hom A B ==>
+       D.comp (Fun1.fobj A) (Fun1.fobj B) (Fun2.fobj B) (eta B) (Fun1.fmor A B f) =
+       D.comp (Fun1.fobj A) (Fun2.fobj A) (Fun2.fobj B) (Fun2.fmor A B f) (eta A))
+End
