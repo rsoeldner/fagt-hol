@@ -9,6 +9,27 @@ Definition fagt_A_30_def:
     (!A. A IN C.obj ==> ?!f. f IN C.hom I A)
 End
 
+(* Claim A.32-c3 p344 l26 | deps: Def A.30 | proof: book *)
+Theorem fagt_A_32_c3:
+  !(C : ('o,'m) cat) I0 I1 i.
+    is_category C /\ is_initial C I0 /\ is_initial C I1 /\
+    i IN C.hom I0 I1 ==>
+    iso C I0 I1 i
+Proof
+  rpt strip_tac >>
+  qpat_assum `is_category C`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  qpat_assum `is_initial C I0`
+    (strip_assume_tac o REWRITE_RULE [fagt_A_30_def]) >>
+  qpat_assum `is_initial C I1`
+    (strip_assume_tac o REWRITE_RULE [fagt_A_30_def]) >>
+  `?j. j IN C.hom I1 I0` by metis_tac[] >>
+  pop_assum strip_assume_tac >>
+  `C.comp I1 I0 I1 i j = C.id I1` by metis_tac[] >>
+  `C.comp I0 I1 I0 j i = C.id I0` by metis_tac[] >>
+  rw[fagt_A_9_def] >> metis_tac[]
+QED
+
 (* Claim A.31-c4 p344 l14 | deps: Def A.30, Def A.4 | proof: book *)
 Theorem fagt_A_31_c4:
   !(C : ('o1,'m1) cat) (D : ('o2,'m2) cat) I1 I2.
