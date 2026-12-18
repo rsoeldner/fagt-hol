@@ -6,7 +6,7 @@
     # holbuild with `holbuild mcp serve` (not yet in a release): Robert's fork,
     # branch mcp, pinned. Swap to a release tarball once the MCP server ships.
     holbuild-src = {
-      url = "github:rsoeldner/holbuild/eadcd1b0f324bcc9def6a2e7fae9cb11e8dd10cb";
+      url = "github:rsoeldner/holbuild/8fb8001775cc5faef04f0b79850ef20dd5ae55a1";
       flake = false;
     };
   };
@@ -26,11 +26,6 @@
         # The Makefile's install target installs bin, share/holbuild runtime
         # sources and completions under PREFIX.
         installTargets = [ "install" ];
-        # Fixes to the pinned fork's MCP server, ours until they are upstream:
-        # worker files installed and found after the build; theory names from
-        # `Theory X` headers and *Script.sml files; hol_build in a worktree
-        # (`directory`); the build log's tail in the job reply.
-        patches = [ ./tools/holbuild-mcp.patch ];
         doCheck = false;
       };
 
@@ -49,6 +44,7 @@
           buildInputs = [
             pkgs.polyml pkgs.gmp (mkHolbuild pkgs)
             pkgs.python3 pkgs.python3Packages.pytest pkgs.gh pkgs.jq
+            pkgs.eprover pkgs.vampire pkgs.z3
             (tex pkgs)
           ];
         };
