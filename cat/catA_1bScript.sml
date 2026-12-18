@@ -503,3 +503,35 @@ Proof
   >- (rpt strip_tac >> metis_tac[fagt_2_27])
   >- (rpt strip_tac >> metis_tac[fagt_2_27])
 QED
+
+(* Claim A.28-c1 p341 l28 | deps: Def A.26, Ex A.3 | proof: book *)
+Theorem fagt_A_28_c1:
+  !(A : 'a set) B.
+    is_coproduct Sets
+      (IMAGE INL A, IMAGE INR B, IMAGE INL A UNION IMAGE INR B)
+      ((\x. if x IN IMAGE INL A then x else ARB),
+       (\x. if x IN IMAGE INR B then x else ARB))
+Proof
+  rpt gen_tac >> rw[fagt_A_26_def, Sets_def] >>
+  rw[] >>
+  SIMP_TAC bool_ss [EXISTS_UNIQUE_THM] >>
+  conj_tac >>
+  ((qexists_tac `\x. if (?a. x = INL a /\ a IN A) then f x
+                     else if (?b. x = INR b /\ b IN B) then g x else ARB`) ORELSE ALL_TAC) >>
+  ((rpt conj_tac) ORELSE ALL_TAC) >>
+  ((rpt strip_tac >> Cases_on `?a. x = INL a /\ a IN A`
+     >- (Cases_on `?b. x = INR b /\ b IN B`
+         >- (fs[] >> metis_tac[])
+         >- (fs[] >> metis_tac[]))
+     >- (Cases_on `?b. x = INR b /\ b IN B`
+         >- (fs[] >> metis_tac[])
+         >- (fs[] >> metis_tac[]))) ORELSE ALL_TAC) >>
+  BETA_TAC >>
+  fs[] >>
+  rw[FUN_EQ_THM] >>
+  (Cases_on `?x'. x = INR x' /\ x' IN B`
+   >- (Cases_on `?a. x = INL a /\ a IN A`
+       >- (fs[] >> metis_tac[sumTheory.INR_neq_INL])
+       >- (fs[]))
+   >- (fs[] >> metis_tac[]))
+QED
