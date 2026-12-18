@@ -533,3 +533,35 @@ Definition tgt_star_def:
     RTC (\G1 H1. tgt_direct TG P G1 H1 \/
                  ?i. iso (GraphsTG TG) G1 H1 i) GG HH
 End
+
+(* aux for 3.4 *)
+Definition is_gts_def:
+  is_gts P <=>
+    !L K R l r. (L,K,R,l,r) IN P ==> is_prod L K R l r
+End
+
+Definition is_tgts_def:
+  is_tgts TG P <=>
+    wf_graph TG /\
+    !L tL K tK R tR l r. ((L,tL),(K,tK),(R,tR),l,r) IN P ==>
+      is_tprod TG L tL K tK R tR l r
+End
+
+Definition is_graph_grammar_def:
+  is_graph_grammar (P,S) <=> is_gts P /\ wf_graph S /\ gt_star P S S
+End
+
+Definition is_typed_graph_grammar_def:
+  is_typed_graph_grammar (TG,P,S,tS) <=>
+    is_tgts TG P /\ wf_graph S /\ is_typed_graph TG S tS /\
+    tgt_star TG P (S,tS) (S,tS)
+End
+
+(* Def 3.4 p38 l45 | deps: Def 3.1, Def 3.2, Def 2.6 | proof: book *)
+Definition fagt_3_4_def:
+  graph_language P S = {G | gt_star P S G}
+End
+
+Definition typed_graph_language_def:
+  typed_graph_language TG P S tS = {G | tgt_star TG P (S,tS) G}
+End
