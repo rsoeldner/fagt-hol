@@ -895,3 +895,222 @@ Proof
   >- (rpt strip_tac >> rw[tacon_sat_def] >> metis_tac[])
   >- (rw[fagt_3_47_def] >> metis_tac[])
 QED
+
+(* aux for 3.49-c3 *)
+Definition g349_D1_def:
+  g349_D1 = <| V := {1n}; E := ({} : num set); s := (\e. e); t := (\e. e) |>
+End
+Definition g349_Xto_def:
+  g349_Xto = <| V := {1n; 2n}; E := {1n};
+                 s := (\e. 1n); t := (\e. 2n) |>
+End
+Definition g349_Xfrom_def:
+  g349_Xfrom = <| V := {1n; 2n}; E := {1n};
+                   s := (\e. 2n); t := (\e. 1n) |>
+End
+Definition g349_xto_def:
+  g349_xto = <| fV := restrict {1n} (\v. v);
+                fE := restrict {} (\e:num. e) |>
+End
+Definition g349_xfrom_def:
+  g349_xfrom = <| fV := restrict {1n} (\v. v);
+                 fE := restrict {} (\e:num. e) |>
+End
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_0:
+  g349_D1.V = {1n} /\ g349_D1.E = {} /\
+  g349_Xto.V = {1n;2n} /\ g349_Xto.E = {1n} /\
+  g349_Xto.s 1n = 1n /\ g349_Xto.t 1n = 2n /\
+  g349_Xfrom.V = {1n;2n} /\ g349_Xfrom.E = {1n} /\
+  g349_Xfrom.s 1n = 2n /\ g349_Xfrom.t 1n = 1n
+Proof
+  EVAL_TAC
+QED
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_1:
+  wf_graph g349_D1 /\ wf_graph g349_Xto /\ wf_graph g349_Xfrom /\
+  is_gmor g349_D1 g349_Xto g349_xto /\
+  is_gmor g349_D1 g349_Xfrom g349_xfrom
+Proof
+  rw[fagt_2_1_def, fagt_2_4_def, g349_D1_def, g349_Xto_def,
+     g349_Xfrom_def, g349_xto_def, g349_xfrom_def, restrict_def] >> rw[]
+QED
+
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_2:
+  !(G : (num,num) graph) (m : (num,num,num,num) gmor)
+   (p : (num,num,num,num) gmor).
+    gmor_inj g349_Xto G p /\
+    gmor_comp g349_D1 p g349_xto = m ==>
+    ?e w. e IN G.E /\ w IN G.V /\ w <> m.fV 1 /\
+          ((G.s e = m.fV 1 /\ G.t e = w) \/
+           (G.s e = w /\ G.t e = m.fV 1))
+Proof
+  rpt strip_tac >>
+  strip_assume_tac fagt_3_49_c3_aux_0 >>
+  qpat_x_assum `gmor_inj g349_Xto G p`
+    (strip_assume_tac o REWRITE_RULE[fagt_2_4_inj_def, fagt_2_4_def]) >>
+  qpat_x_assum `gmor_comp g349_D1 p g349_xto = m` (fn th =>
+    mp_tac (AP_TERM ``\r:(num,num,num,num) gmor. r.fV 1n`` th)) >>
+  REWRITE_TAC[gmor_comp_def, restrict_def, g349_D1_def, g349_xto_def] >>
+  SIMP_TAC (srw_ss()) [] >>
+  strip_tac >>
+  `p.fV 2 <> p.fV 1` by
+    (strip_tac >>
+     `2n IN g349_Xto.V /\ 1n IN g349_Xto.V` by EVAL_TAC >>
+     `2n <> 1n` by EVAL_TAC >>
+     metis_tac[]) >>
+  qexistsl_tac [`p.fE 1`, `p.fV 2`] >>
+  `1n IN g349_Xto.E` by metis_tac[pred_setTheory.IN_SING] >>
+  `p.fE 1 IN G.E` by metis_tac[] >>
+  `2n IN g349_Xto.V` by EVAL_TAC >>
+  `p.fV 2 IN G.V` by metis_tac[] >>
+  `p.fV (g349_Xto.s 1) = G.s (p.fE 1)` by metis_tac[] >>
+  `p.fV (g349_Xto.t 1) = G.t (p.fE 1)` by metis_tac[] >>
+  `G.s (p.fE 1) = m.fV 1` by metis_tac[] >>
+  `G.t (p.fE 1) = p.fV 2` by metis_tac[] >>
+  metis_tac[]
+QED
+
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_3:
+  !(G : (num,num) graph) (m : (num,num,num,num) gmor)
+   (p : (num,num,num,num) gmor).
+    gmor_inj g349_Xfrom G p /\
+    gmor_comp g349_D1 p g349_xfrom = m ==>
+    ?e w. e IN G.E /\ w IN G.V /\ w <> m.fV 1 /\
+          ((G.s e = m.fV 1 /\ G.t e = w) \/
+           (G.s e = w /\ G.t e = m.fV 1))
+Proof
+  rpt strip_tac >>
+  strip_assume_tac fagt_3_49_c3_aux_0 >>
+  qpat_x_assum `gmor_inj g349_Xfrom G p`
+    (strip_assume_tac o REWRITE_RULE[fagt_2_4_inj_def, fagt_2_4_def]) >>
+  qpat_x_assum `gmor_comp g349_D1 p g349_xfrom = m` (fn th =>
+    mp_tac (AP_TERM ``\r:(num,num,num,num) gmor. r.fV 1n`` th)) >>
+  REWRITE_TAC[gmor_comp_def, restrict_def, g349_D1_def, g349_xfrom_def] >>
+  SIMP_TAC (srw_ss()) [] >>
+  strip_tac >>
+  `p.fV 2 <> p.fV 1` by
+    (strip_tac >>
+     `2n IN g349_Xfrom.V /\ 1n IN g349_Xfrom.V` by EVAL_TAC >>
+     `2n <> 1n` by EVAL_TAC >>
+     metis_tac[]) >>
+  qexistsl_tac [`p.fE 1`, `p.fV 2`] >>
+  `1n IN g349_Xfrom.E` by metis_tac[pred_setTheory.IN_SING] >>
+  `p.fE 1 IN G.E` by metis_tac[] >>
+  `2n IN g349_Xfrom.V` by EVAL_TAC >>
+  `p.fV 2 IN G.V` by metis_tac[] >>
+  `p.fV (g349_Xfrom.s 1) = G.s (p.fE 1)` by metis_tac[] >>
+  `p.fV (g349_Xfrom.t 1) = G.t (p.fE 1)` by metis_tac[] >>
+  `G.s (p.fE 1) = p.fV 2` by metis_tac[] >>
+  `G.t (p.fE 1) = m.fV 1` by metis_tac[] >>
+  metis_tac[]
+QED
+
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_4:
+  !(G : (num,num) graph) (m : (num,num,num,num) gmor) e w.
+    wf_graph G /\ is_gmor g349_D1 G m /\
+    e IN G.E /\ w IN G.V /\ w <> m.fV 1 /\
+    G.s e = m.fV 1 /\ G.t e = w ==>
+    gmor_inj g349_Xto G
+      <| fV := restrict {1n;2n} (\v. if v = 1n then m.fV 1 else w);
+         fE := restrict {1n} (\x. e) |>
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_gmor g349_D1 G m`
+    (strip_assume_tac o REWRITE_RULE[fagt_2_4_def]) >>
+  strip_assume_tac fagt_3_49_c3_aux_0 >>
+  PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >>
+  SIMP_TAC (srw_ss()) [restrict_def] >>
+  rpt conj_tac >> fs[] >> rw[]
+QED
+
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_5:
+  !(G : (num,num) graph) (m : (num,num,num,num) gmor) e w.
+    wf_graph G /\ is_gmor g349_D1 G m /\
+    e IN G.E /\ w IN G.V /\ w <> m.fV 1 /\
+    G.s e = w /\ G.t e = m.fV 1 ==>
+    gmor_inj g349_Xfrom G
+      <| fV := restrict {1n;2n} (\v. if v = 1n then m.fV 1 else w);
+         fE := restrict {1n} (\x. e) |>
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_gmor g349_D1 G m`
+    (strip_assume_tac o REWRITE_RULE[fagt_2_4_def]) >>
+  strip_assume_tac fagt_3_49_c3_aux_0 >>
+  PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >>
+  SIMP_TAC (srw_ss()) [restrict_def] >>
+  rpt conj_tac >> fs[] >> rw[]
+QED
+
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_6:
+  !(G : (num,num) graph) (m : (num,num,num,num) gmor) e w.
+    is_gmor g349_D1 G m ==>
+    gmor_comp g349_D1
+      <| fV := restrict {1n;2n} (\v. if v = 1n then m.fV 1 else w);
+         fE := restrict {1n} (\x. e) |> g349_xto = m
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_gmor g349_D1 G m`
+    (strip_assume_tac o REWRITE_RULE[fagt_2_4_def]) >>
+  strip_assume_tac fagt_3_49_c3_aux_0 >>
+  REWRITE_TAC[gmor_comp_def, gmor_component_equality] >>
+  conj_tac >> CONV_TAC FUN_EQ_CONV >> gen_tac >>
+  ASM_SIMP_TAC (srw_ss()) [restrict_def, g349_xto_def, g349_D1_def,
+    pred_setTheory.IN_INSERT, pred_setTheory.IN_SING,
+    pred_setTheory.NOT_IN_EMPTY] >>
+  rw[]
+QED
+
+(* aux for 3.49-c3 *)
+Theorem fagt_3_49_c3_aux_7:
+  g349_xto = g349_xfrom
+Proof
+  rw[g349_xto_def, g349_xfrom_def]
+QED
+
+(* Claim 3.49-c3 p69 l22 | deps: Def 3.45, Def 3.47, Rem 3.48 | proof: book *)
+Theorem fagt_3_49_c3:
+  !(G : (num,num) graph) (m : (num,num,num,num) gmor).
+    wf_graph G /\ is_gmor g349_D1 G m ==>
+    ((fagt_3_48_u1 g349_D1 G m g349_Xto g349_xto \/
+      fagt_3_48_u1 g349_D1 G m g349_Xfrom g349_xfrom) <=>
+     ?e w. e IN G.E /\ w IN G.V /\ w <> m.fV 1 /\
+           ((G.s e = m.fV 1 /\ G.t e = w) \/
+            (G.s e = w /\ G.t e = m.fV 1)))
+Proof
+  rpt strip_tac >>
+  strip_assume_tac fagt_3_49_c3_aux_0 >>
+  strip_assume_tac fagt_3_49_c3_aux_1 >>
+  `fagt_3_48_u1 g349_D1 G m g349_Xto g349_xto <=>
+     ?p. gmor_inj g349_Xto G p /\
+         gmor_comp g349_D1 p g349_xto = m` by
+    (fs[fagt_3_48_u1_def]) >>
+  `fagt_3_48_u1 g349_D1 G m g349_Xfrom g349_xfrom <=>
+     ?p. gmor_inj g349_Xfrom G p /\
+         gmor_comp g349_D1 p g349_xfrom = m` by
+    (fs[fagt_3_48_u1_def]) >>
+  qpat_x_assum `fagt_3_48_u1 g349_D1 G m g349_Xto g349_xto <=> _`
+    (fn th => REWRITE_TAC[th]) >>
+  qpat_x_assum `fagt_3_48_u1 g349_D1 G m g349_Xfrom g349_xfrom <=> _`
+    (fn th => REWRITE_TAC[th]) >>
+  eq_tac
+  >- metis_tac[fagt_3_49_c3_aux_2, fagt_3_49_c3_aux_3]
+  >- (rpt strip_tac
+      >- (disj1_tac >>
+          qexists_tac `<| fV := restrict {1n;2n} (\v. if v = 1n then m.fV 1 else w);
+                         fE := restrict {1n} (\x. e) |>` >>
+          conj_tac
+          >- metis_tac[fagt_3_49_c3_aux_4]
+          >- metis_tac[fagt_3_49_c3_aux_6])
+      >- (disj2_tac >>
+          qexists_tac `<| fV := restrict {1n;2n} (\v. if v = 1n then m.fV 1 else w);
+                         fE := restrict {1n} (\x. e) |>` >>
+          conj_tac
+          >- metis_tac[fagt_3_49_c3_aux_5]
+          >- metis_tac[fagt_3_49_c3_aux_6, fagt_3_49_c3_aux_7]))
+QED
