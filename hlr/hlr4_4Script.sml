@@ -241,3 +241,21 @@ Proof
   metis_tac[ex44_po_bot, ex44_po_top, ex44_comms, ex44_pb_left, ex44_pb_right,
             ex44_not_pb_left, ex44_not_pb_right, ex44_not_vk]
 QED
+
+(* Def 4.5 p84 l33 | deps: Def 4.1, Def A.12, Def A.17, Def A.22 | proof: book *)
+Definition fagt_4_5_def:
+  is_adhesive_category C <=>
+    (!A B Cc m f.
+       A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\
+       m IN C.hom A B /\ f IN C.hom A Cc /\
+       (mono C A B m \/ mono C A Cc f) ==>
+       ?D f' g'. is_pushout C (A,B,Cc,D) (m,f) (f',g')) /\
+    (!B Cc D f g.
+       B IN C.obj /\ Cc IN C.obj /\ D IN C.obj /\
+       f IN C.hom Cc D /\ g IN C.hom B D ==>
+       ?A f' g'. is_pullback C (A,B,Cc,D) (f,g) (f',g')) /\
+    (!A B Cc D m f g n.
+       is_pushout C (A,B,Cc,D) (m,f) (n,g) /\
+       (mono C A B m \/ mono C A Cc f) ==>
+       is_van_kampen_square C A B Cc D m f g n)
+End
