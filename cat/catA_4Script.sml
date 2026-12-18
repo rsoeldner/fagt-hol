@@ -102,7 +102,7 @@ Definition fagt_A_35_def:
        D.comp (Fun1.fobj A) (Fun2.fobj A) (Fun2.fobj B) (Fun2.fmor A B f) (eta A))
 End
 
-(* finite multisets over A: finitely supported functions A -> num *)
+(* aux for A.40-u1: finite multisets over A as finitely supported functions *)
 Definition fcm_multiset_def:
   fcm_multiset A w <=>
     (!x. x NOTIN A ==> w x = 0) /\
