@@ -25,6 +25,16 @@ Definition fagt_B_2_u1_def:
   is_const_sym SIG op <=> (?s. op IN SIG.ops ([], s))
 End
 
+(* Def B.4 p354 l34 | deps: Def B.1, Def B.2-u1 | proof: book *)
+Definition fagt_B_4_def:
+  is_sig_morph SIG1 SIG2 hS hOP <=>
+    (!s. s IN SIG1.sorts ==> hS s IN SIG2.sorts) /\
+    (!s. s NOTIN SIG1.sorts ==> hS s = ARB) /\
+    (!w s op. op IN SIG1.ops (w, s) ==>
+       hOP op IN SIG2.ops (MAP hS w, hS s)) /\
+    (!op. op NOTIN sig_ops SIG1 ==> hOP op = ARB)
+End
+
 Datatype:
   nat_sort = NAT_sort_nat
 End
