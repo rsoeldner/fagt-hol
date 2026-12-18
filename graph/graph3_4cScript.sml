@@ -199,3 +199,94 @@ Proof
   metis_tac[fagt_3_42_c1_aux_1, fagt_3_42_c1_aux_2,
             fagt_3_42_c1_aux_3, fagt_3_42_c1_aux_4]
 QED
+
+(* aux for 3.41-c9 *)
+Definition g49_tP_def:
+  g49_tP (TG : ('te,'tv) graph) (t : 'tv) =
+    (<| fV := (\v : num. if v = 0n \/ v = 1n then t else ARB);
+        fE := (\e : num. (ARB : 'te)) |> : (num,'te,num,'tv) gmor)
+End
+
+Definition g49_tC_def:
+  g49_tC (TG : ('te,'tv) graph) (t : 'tv) =
+    (<| fV := (\v : num. if v = 0n then t else ARB);
+        fE := (\e : num. (ARB : 'te)) |> : (num,'te,num,'tv) gmor)
+End
+
+(* Claim 3.41-c9 p66 l44 | deps: Def 3.39, 3.41-c2 | proof: book *)
+Theorem fagt_3_41_c9:
+  !(TG : ('te,'tv) graph) (t : 'tv).
+    wf_graph TG /\ t IN TG.V ==>
+    wf_graph g42_P /\ wf_graph g42_C /\ is_gmor g42_P g42_C g42_a /\
+    is_typed_graph TG g42_P (g49_tP TG t) /\
+    is_typed_graph TG g42_C (g49_tC TG t) /\
+    is_typed_gmor TG g42_P (g49_tP TG t) g42_C (g49_tC TG t) g42_a /\
+    !(G : (num,num) graph) tG.
+      wf_graph G /\ is_typed_graph TG G tG ==>
+      (tcon_sat TG G tG
+         (tcon_atom g42_P (g49_tP TG t) g42_C (g49_tC TG t) g42_a) <=>
+       !v1 v2. v1 IN G.V /\ v2 IN G.V /\ tG.fV v1 = t /\ tG.fV v2 = t ==> v1 = v2)
+Proof
+  strip_tac >> strip_tac >> strip_tac >>
+  strip_assume_tac fagt_3_41_c2_aux_1 >>
+  `is_typed_graph TG g42_P (g49_tP TG t)` by
+    rw[fagt_2_6_def, fagt_2_4_def, g42_P_def, g49_tP_def] >>
+  `is_typed_graph TG g42_C (g49_tC TG t)` by
+    rw[fagt_2_6_def, fagt_2_4_def, g42_C_def, g49_tC_def] >>
+  `is_typed_gmor TG g42_P (g49_tP TG t) g42_C (g49_tC TG t) g42_a` by
+    rw[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, g42_P_def, g42_C_def,
+       g42_a_def, g49_tP_def, g49_tC_def] >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  rpt strip_tac >> simp[tcon_sat_def] >>
+  eq_tac
+  >- (rpt strip_tac >> CCONTR_TAC >>
+      qabbrev_tac `p = (<| fV := (\n : num. if n = 0n then v1 else if n = 1n then v2 else ARB);
+                          fE := (\e : num. ARB) |> : (num,num,num,num) gmor)` >>
+      `is_typed_gmor TG g42_P (g49_tP TG t) G tG p` by
+        (rw[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, g42_P_def,
+            g49_tP_def, Abbr `p`] >> fs[] >> metis_tac[]) >>
+      `gmor_inj g42_P G p` by
+        (rw[fagt_2_4_inj_def, fagt_2_4_def, g42_P_def, Abbr `p`] >> fs[] >> metis_tac[]) >>
+      qpat_assum `∀p. is_typed_gmor TG g42_P (g49_tP TG t) G tG p ∧ gmor_inj g42_P G p ⇒ _`
+        (fn th => qspec_then `p` mp_tac th) >>
+      impl_tac >- (conj_tac >- first_assum ACCEPT_TAC >- first_assum ACCEPT_TAC) >>
+      strip_tac >>
+      `q.fV 0 = v1 ∧ q.fV 0 = v2` by
+        (qunabbrev_tac `p` >>
+         qpat_assum `gmor_comp g42_P q g42_a = _`
+           (fn th =>
+              assume_tac (SIMP_RULE (srw_ss())
+                [gmor_comp_def, restrict_def, g42_P_def, g42_a_def]
+                (AP_TERM ``\r:(num,num,num,num) gmor. (r.fV 0n, r.fV 1n)`` th))) >>
+         fs[]) >>
+      fs[])
+  >- (rpt strip_tac >>
+      qpat_x_assum `is_typed_gmor TG g42_P (g49_tP TG t) G tG p`
+        (strip_assume_tac o REWRITE_RULE [fagt_2_6_mor_def, fagt_2_6_def]) >>
+      qpat_x_assum `gmor_inj g42_P G p`
+        (strip_assume_tac o REWRITE_RULE [fagt_2_4_inj_def, fagt_2_4_def]) >>
+      `0n IN g42_P.V ∧ 1n IN g42_P.V` by EVAL_TAC >>
+      `p.fV 0 IN G.V` by
+        (qpat_assum `∀v. v ∈ g42_P.V ⇒ p.fV v ∈ G.V`
+           (fn th => qspec_then `0n` mp_tac th) >>
+         impl_tac >- EVAL_TAC >> disch_then ACCEPT_TAC) >>
+      `p.fV 1 IN G.V` by
+        (qpat_assum `∀v. v ∈ g42_P.V ⇒ p.fV v ∈ G.V`
+           (fn th => qspec_then `1n` mp_tac th) >>
+         impl_tac >- EVAL_TAC >> disch_then ACCEPT_TAC) >>
+      `tG.fV (p.fV 0) = t` by
+        (qpat_assum `∀v. v ∈ g42_P.V ⇒ tG.fV (p.fV v) = (g49_tP TG t).fV v`
+           (fn th => qspec_then `0n` mp_tac th) >>
+         impl_tac >- EVAL_TAC >>
+         disch_then (fn thv =>
+           ACCEPT_TAC (SIMP_RULE (srw_ss()) [g49_tP_def] thv))) >>
+      `tG.fV (p.fV 1) = t` by
+        (qpat_assum `∀v. v ∈ g42_P.V ⇒ tG.fV (p.fV v) = (g49_tP TG t).fV v`
+           (fn th => qspec_then `1n` mp_tac th) >>
+         impl_tac >- EVAL_TAC >>
+         disch_then (fn thv =>
+           ACCEPT_TAC (SIMP_RULE (srw_ss()) [g49_tP_def] thv))) >>
+      `p.fV 0 = p.fV 1` by metis_tac[] >>
+      `0n = 1n` by metis_tac[] >>
+      fs[])
+QED
