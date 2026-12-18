@@ -20,3 +20,10 @@ members = ["cat", "graph", "hlr", "alg", "agraph"]
 max_workers = 2
 max_heap_mb = 4096
 max_wall_ms = 300000
+tools = ["file", "search", "build", "session", "background", "slow"]
+
+[mcp.background]
+enabled = true
+when = "open"
+holyhammer = true
+# background.provers (eprover, vampire, z3) are store paths: .mcp.json adds them with --set

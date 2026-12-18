@@ -5,6 +5,6 @@ cd "$(dirname "$(readlink -f "$0")")/.."
 export FAGT_PROVER=1
 exec pi --model baudwell/deepseek-v4.1-flash-1214 --approve \
   --tools 'read,edit,write,fagt_*,holbuild_*' \
-  --skill docs/skills/fagt-prove \
+  --skill docs/skills/fagt-prove --skill docs/skills/fagt-mcp \
   --mcp-project-servers allow \
   --name fagt-prover "$@"

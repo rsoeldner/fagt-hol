@@ -15,3 +15,5 @@ Step 12: Chapter 13. Done when fagt_status shows no ready or in-progress issue l
 Step 13: Appendices A, B, C. Done when fagt_status shows no ready or in-progress issue of these appendices.
 
 A step whose remaining issues are all needs-human or blocked-deps counts as done once each has a fagt_giveup line. When fagt_next exits with code 2 (nothing ready), stop: the goal is complete for now.
+
+Prove with the holbuild MCP as `docs/skills/fagt-mcp` says (read `hol_file_status` first; background results count only after `hol_build` says proved).

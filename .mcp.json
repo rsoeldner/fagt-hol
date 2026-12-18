@@ -2,7 +2,13 @@
   "mcpServers": {
     "holbuild": {
       "command": "nix",
-      "args": ["develop", "-c", "holbuild", "mcp", "serve"],
+      "args": [
+        "develop",
+        "-c",
+        "bash",
+        "-c",
+        "exec holbuild mcp serve --set \"background.provers=eprover=$(command -v eprover),vampire=$(command -v vampire),z3=$(command -v z3)\""
+      ],
       "directTools": true,
       "lifecycle": "eager"
     }

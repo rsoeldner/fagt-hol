@@ -12,3 +12,4 @@ Transformation*. One GitHub issue per book item; work in `docs/ORDER.md` order.
 - Never copy the book's proof text into the repository; issues carry our own
   outlines only.
 - Problems go to Robert by agent-mail (`fagt_giveup`), never as GitHub prose.
+- Proving with the holbuild MCP (background search, `hol_check`): skill `docs/skills/fagt-mcp`.
