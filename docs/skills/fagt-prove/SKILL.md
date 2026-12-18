@@ -42,6 +42,11 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
      wrong. Build first (step 5), the session starts from the checkpoint.
    - When you make progress of your own, release the background job for
      that gap.
+   - Retry the background after real changes: after about every three
+     edits to the proof, after a new helper lemma, or when the goals have
+     changed shape, call `hol_search_gaps` again (a job is keyed to the
+     file's text, so a changed file gets a fresh attempt), then read
+     `hol_file_status`.
 5. `hol_build` with `directory` = the worktree (without it the build runs in
    the main checkout and cannot see your files), then `hol_wait`. The reply's
    `tail` holds the build's own error. It must be `proved`, and
