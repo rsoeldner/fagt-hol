@@ -1,6 +1,6 @@
 Theory catA_4
 
-Ancestors catA_1 pred_set
+Ancestors catA_1 pred_set graph2_2
 
 (* Def A.30 p344 l7 | deps: Def A.1 | proof: book *)
 Definition fagt_A_30_def:
@@ -8,6 +8,15 @@ Definition fagt_A_30_def:
     I IN C.obj /\
     (!A. A IN C.obj ==> ?!f. f IN C.hom I A)
 End
+
+(* Claim A.31-c1 p344 l11 | deps: Def A.30 | proof: book *)
+Theorem fagt_A_31_c1:
+  is_initial Sets (EMPTY : 'a set)
+Proof
+  rw[fagt_A_30_def, Sets_def, EXISTS_UNIQUE_THM]
+  >- (qexists_tac `\x : 'a. ARB` >> rw[])
+  >- (rpt strip_tac >> rw[FUN_EQ_THM])
+QED
 
 (* Claim A.32-c1 p344 l23 | deps: Rem A.32 | proof: book *)
 Theorem fagt_A_32_c1:
