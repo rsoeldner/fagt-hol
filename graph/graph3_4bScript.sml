@@ -304,6 +304,27 @@ Proof
       >- metis_tac[fagt_3_49_c1_aux_2])
 QED
 
+(* Claim 3.49-c2 p69 l19 | deps: Def 3.45, Def 3.47 | proof: own *)
+Theorem fagt_3_49_c2:
+  !(G : (num,num) graph) (m : (num,num,num,num) gmor).
+    wf_graph G /\ gmor_inj g349_D2 G m ==>
+    (fagt_3_47_nac g349_D2 G m g349_E12 g349_x <=>
+     ~(?e. e IN G.E /\ G.s e = m.fV 1 /\ G.t e = m.fV 2))
+Proof
+  rpt strip_tac >>
+  strip_assume_tac fagt_3_49_c5_aux_1 >>
+  `is_gmor g349_D2 G m` by metis_tac[fagt_2_4_inj_def] >>
+  `fagt_3_47_nac g349_D2 G m g349_E12 g349_x <=>
+     ~fagt_3_48_u1 g349_D2 G m g349_E12 g349_x` by
+    (rw[fagt_3_47_nac_def, fagt_3_48_u1_def] >> metis_tac[]) >>
+  `fagt_3_48_u1 g349_D2 G m g349_E12 g349_x <=>
+     ?e. e IN G.E /\ G.s e = m.fV 1 /\ G.t e = m.fV 2` by
+    (qspecl_then [`G`,`m`] mp_tac fagt_3_49_c1 >>
+     impl_tac >- metis_tac[] >>
+     strip_tac >> first_assum ACCEPT_TAC) >>
+  metis_tac[]
+QED
+
 (* Claim 3.49-c5 p69 l28 | deps: Def 3.45 | proof: own *)
 Theorem fagt_3_49_c5:
   !G m. wf_graph (G : (num,num) graph) /\ gmor_inj g349_D2 G m ==>
