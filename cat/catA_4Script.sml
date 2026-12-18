@@ -263,3 +263,37 @@ Definition fagt_A_32_u1_def:
     Z IN C.obj /\
     (!A. A IN C.obj ==> ?!f. f IN C.hom A Z)
 End
+
+(* Claim A.42-c1 p350 l22 | deps: Def A.41, Def A.4, Def A.44 | proof: book *)
+Theorem fagt_A_42_c1:
+  !(A : ('mA,'oA) cat) (B : ('mB,'oB) cat) (C : ('mC,'oC) cat)
+   (F : ('mA,'mC,'oA,'oC) functor)
+   (G : ('mB,'mC,'oB,'oC) functor).
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C F /\ is_functor B C G ==>
+    fagt_A_44 (fagt_A_41 A B C F G ({} : 'i set)) (prod_cat A B)
+Proof
+rpt strip_tac >>
+rw[fagt_A_44_def] >>
+qexists_tac `<| fobj := \X. if X IN (fagt_A_41 A B C F' G ({} : 'i set)).obj then (FST X, FST (SND X)) else (ARB : 'oA # 'oB);
+  fmor := \X Y M. if X IN (fagt_A_41 A B C F' G ({} : 'i set)).obj /\ Y IN (fagt_A_41 A B C F' G ({} : 'i set)).obj /\ M IN (fagt_A_41 A B C F' G ({} : 'i set)).hom X Y then M else (ARB : 'mA # 'mB) |>` >>
+qexists_tac `<| fobj := \U. if U IN (prod_cat A B).obj then (FST U, (SND U, \(i:'i). (ARB : 'mC))) else (ARB : 'oA # 'oB # ('i -> 'mC));
+  fmor := \U V M. if U IN (prod_cat A B).obj /\ V IN (prod_cat A B).obj /\ M IN (prod_cat A B).hom U V then M else (ARB : 'mA # 'mB) |>` >>
+conj_tac >>
+rw[fagt_A_33_def, fagt_A_41_def, fagt_A_4_def] >>
+rw[] >>
+rw[fagt_2_10_def] >>
+fs[] >>
+fs[fagt_2_10_def] >>
+fs[FUN_EQ_THM] >>
+rfs[] >>
+rw[] >>
+(TRY (Cases_on `f` >> fs[])) >>
+fs[] >>
+rw[fun_comp_def, id_functor_def, FUN_EQ_THM, fagt_A_41_def, fagt_A_4_def] >>
+rw[] >>
+rw[FUN_EQ_THM, pairTheory.FST, pairTheory.SND, pairTheory.PAIR] >>
+fs[] >>
+`?op : 'i -> 'mC. !i. op i = ARB` by (qexists_tac `\i. ARB` >> rw[]) >>
+metis_tac[pairTheory.PAIR]
+QED
