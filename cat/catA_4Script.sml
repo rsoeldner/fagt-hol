@@ -147,3 +147,33 @@ Definition fagt_A_41_def:
           B.comp (FST (SND X)) (FST (SND Y)) (FST (SND Z))
                  (SND M2) (SND M1)) |>
 End
+
+(* composition and identity functors, used in Def A.44 *)
+Definition fun_comp_def:
+  fun_comp (C : ('m1,'o1) cat)
+           (Fun1 : ('m1,'m2,'o1,'o2) functor)
+           (Fun2 : ('m2,'m3,'o2,'o3) functor) =
+    <| fobj := \A. if A IN C.obj then Fun2.fobj (Fun1.fobj A) else ARB;
+       fmor := \A B f.
+                 if A IN C.obj /\ B IN C.obj /\ f IN C.hom A B then
+                   Fun2.fmor (Fun1.fobj A) (Fun1.fobj B) (Fun1.fmor A B f)
+                 else ARB |>
+End
+
+Definition id_functor_def:
+  id_functor (C : ('m,'o) cat) =
+    <| fobj := \A. if A IN C.obj then A else ARB;
+       fmor := \A B f.
+                 if A IN C.obj /\ B IN C.obj /\ f IN C.hom A B then f
+                 else ARB |>
+End
+
+(* Def A.44 p351 l3 | deps: Def A.33, Def A.1 | proof: book *)
+Definition fagt_A_44_def:
+  fagt_A_44 (C : ('m1,'o1) cat) (D : ('m2,'o2) cat) <=>
+    ?(Fun1 : ('m1,'m2,'o1,'o2) functor)
+     (Fun2 : ('m2,'m1,'o2,'o1) functor).
+      is_functor C D Fun1 /\ is_functor D C Fun2 /\
+      fun_comp C Fun1 Fun2 = id_functor C /\
+      fun_comp D Fun2 Fun1 = id_functor D
+End
