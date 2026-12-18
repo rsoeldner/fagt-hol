@@ -1,6 +1,6 @@
 Theory catA_1b
 
-Ancestors graph2_2 catA_1 graph2_1 algB_1 list
+Ancestors graph2_2 graph2_2b catA_1 graph2_1 algB_1 list
 
 (* Def A.22 p336 l40 | deps: Def A.1 | proof: book *)
 Theorem fagt_A_22_def:
@@ -480,4 +480,26 @@ Proof
       rw[fagt_A_9_def, fagt_A_7_def] >>
       eq_tac >> fs[fagt_A_7_def] >>
       metis_tac[pairTheory.FST, pairTheory.SND])
+QED
+
+(* Lem A.25 p340 l32 | deps: Def A.22, Fact 2.27, Fact 2.20, Lem A.21, Def A.8, A.8-u1 | proof: elsewhere *)
+Theorem fagt_A_25:
+  (!(C : ('o,'m) cat) A B Cc D E F f g f' g' h k e.
+      is_category C /\
+      is_pullback C (A,B,Cc,D) (f,g) (f',g') /\
+      is_pullback C (B,E,D,F) (h,k) (e,g) ==>
+      is_pullback C (A,E,Cc,F)
+        (C.comp Cc D F h f, k) (C.comp A B E e f', g')) /\
+  (!(C : ('o,'m) cat) A B Cc D E F f g f' g' h k e.
+      is_category C /\
+      f IN C.hom Cc D /\ f' IN C.hom A B /\ g' IN C.hom A Cc /\
+      C.comp A B D g f' = C.comp A Cc D f g' /\
+      is_pullback C (B,E,D,F) (h,k) (e,g) /\
+      is_pullback C (A,E,Cc,F)
+        (C.comp Cc D F h f, k) (C.comp A B E e f', g') ==>
+      is_pullback C (A,B,Cc,D) (f,g) (f',g'))
+Proof
+  conj_tac
+  >- (rpt strip_tac >> metis_tac[fagt_2_27])
+  >- (rpt strip_tac >> metis_tac[fagt_2_27])
 QED
