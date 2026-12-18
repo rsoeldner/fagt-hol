@@ -43,7 +43,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          nix develop -c holbuild --json build -j"$(nproc)" | python3 tools/stamp.py | tee build.jsonl
+          nix develop -c holbuild --json build --tactic-timeout 12.5 -j"$(nproc)" | python3 tools/stamp.py | tee build.jsonl
 
       - name: No cheats, oracles or axioms
         run: |
