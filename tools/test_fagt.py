@@ -237,3 +237,37 @@ def test_giveup_closes_the_items_open_pr(tmp_path, monkeypatch):
     fagt.save_state(str(tmp_path / "st.json"), {"id": "2.10", "issue": 10, "worktree": str(tmp_path)})
     fagt.cmd_giveup("reviewer broken", run=run, log=str(tmp_path / "l"), state_path=str(tmp_path / "st.json"))
     assert any(c[:4] == ["gh", "pr", "close", "502"] for c in calls)
+
+
+def test_next_keeps_item_held_by_another_sessions_state(tmp_path):
+    # 2.1 is in-progress, no PR, but another session's state file holds it: not an orphan
+    other = tmp_path / "current-b.json"
+    wt = tmp_path / "wt"
+    wt.mkdir()
+    fagt.save_state(str(other), {"id": "2.1", "issue": 1, "worktree": str(wt), "attempt": 1})
+    mine = tmp_path / "current-a.json"
+
+    class G(Gh):
+        def __call__(self, cmd, cwd=None):
+            out = super().__call__(cmd, cwd)
+            if cmd[:3] == ["gh", "pr", "list"]:
+                return "[]"
+            return out
+
+    gh = G([issue(1, "2.1", ["ready", "in-progress"]), issue(2, "2.2", ["ready"])])
+    rc, out = fagt.cmd_next(run=gh, order=["2.1", "2.2"], log=str(tmp_path / "l"), dry=True,
+                            state_path=str(mine), sleep=lambda s: None, max_wait_s=0)
+    assert ["gh", "issue", "edit", "1", "--remove-label", "in-progress"] not in gh.calls
+    assert rc == 0 and out.splitlines()[0].startswith("item 2.2")
+
+
+def test_state_file_is_per_session(monkeypatch):
+    import importlib
+    monkeypatch.delenv("FAGT_STATE", raising=False)
+    monkeypatch.setenv("AGENTDECK_INSTANCE_ID", "abc-1")
+    monkeypatch.delenv("FAGT_SESSION", raising=False)
+    importlib.reload(fagt)
+    assert fagt.STATE.endswith("current-abc-1.json")
+    monkeypatch.delenv("AGENTDECK_INSTANCE_ID")
+    importlib.reload(fagt)
+    assert fagt.STATE.endswith("current.json")
