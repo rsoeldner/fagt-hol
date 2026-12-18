@@ -19,7 +19,7 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
 2. Read `docs/STYLE.md` and `docs/ENCODING.md` once per session. Read the
    theories that hold the item's dependencies (`hol_search`, `hol_lookup`).
 3. Write the item into its own new script, named after the item (for
-   example `cat/catA_36Script.sml` with `Theory catA_36`; STYLE.md). Do
+   example `cat/catA_36Script.sml` with `Theory catA_36`). Do
    not append to a section's shared script: parallel items then collide.
    Append to an existing script only to extend that same item. Start it
    with `Theory <name>` and an `Ancestors` line listing the theories whose

@@ -16,11 +16,6 @@ Theory names: `<dir><section>`, e.g. `graph2_3` for section 2.3 (file
 `graph/graph2_3Script.sml`). An Appendix A item used in chapter 2 goes in
 `cat/`, not next to its first use.
 
-One script per item: a new item gets its own script named after it
-(`cat/catA_36Script.sml`, theory `catA_36`), so parallel PRs touch disjoint
-files. A helper shared by several items lives in its own small theory.
-The "theory per" column above names the grouping for existing scripts.
-
 Limits (CI): a script ≤ 1500 lines; a theory builds in ≤ 60 s. Over either,
 split the section into `<name>a`, `<name>b`.
 
