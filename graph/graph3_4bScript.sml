@@ -90,6 +90,23 @@ Proof
               `p.fE n = ARB` by metis_tac[] >> pop_assum (fn h => pop_assum (fn h2 => rpt (pop_assum kall_tac) >> simp[h, h2])))))
 QED
 
+(* Claim 3.41-c6 p66 l34 | deps: Def 3.39, 3.41-c4 | proof: book *)
+Theorem fagt_3_41_c6:
+  wf_graph g44_P /\ wf_graph g44_C /\ is_gmor g44_P g44_C g44_a /\
+  !(G : (num,num) graph).
+    wf_graph G ==>
+    (gcon_sat G (gcon_neg (gcon_atom g44_P g44_C g44_a)) <=>
+     ?v. v IN G.V /\ ~(?e. e IN G.E /\ G.s e = v /\ G.t e = v))
+Proof
+  strip_assume_tac fagt_3_41_c4 >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  rpt strip_tac >>
+  `gcon_sat G (gcon_atom g44_P g44_C g44_a) <=>
+   !v. v IN G.V ==> ?e. e IN G.E /\ G.s e = v /\ G.t e = v` by
+    (qpat_assum `∀G. _` (fn th => qspec_then `G` mp_tac th) >> simp[]) >>
+  simp[fagt_3_39_def] >> metis_tac[]
+QED
+
 (* Def 3.42-u1 p66 l51 | deps: Def 3.39 | proof: book *)
 Definition fagt_3_42_u1_def:
   fagt_3_42_u1 (G : ('v,'e) graph) (P : ('v,'e) graph) (C : ('v,'e) graph)
