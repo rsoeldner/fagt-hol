@@ -18,10 +18,16 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
    a file).
 2. Read `docs/STYLE.md` and `docs/ENCODING.md` once per session. Read the
    theories that hold the item's dependencies (`hol_search`, `hol_lookup`).
-3. Write the item into the theory its section belongs to (STYLE.md table;
-   create the script with `Theory <name>` and `Ancestors` if missing, and
-   add the directory to `holproject.toml` members if new). Above it, the
-   one comment line from STYLE.md.
+3. Write the item into its own new script, named after the item (for
+   example `cat/catA_36Script.sml` with `Theory catA_36`; STYLE.md). Do
+   not append to a section's shared script: parallel items then collide.
+   Append to an existing script only to extend that same item. Start it
+   with `Theory <name>` and an `Ancestors` line listing the theories whose
+   lemmas it uses, and add the directory to `holproject.toml` members if
+   new. Keep the item's theorem name (`fagt_<id>`) unchanged. A helper
+   that more than one item needs goes first into its own small theory
+   file; never define it in two items. Above the item, the one comment
+   line from STYLE.md.
    - Definition / construction / assumption: a HOL `Definition` (or
      `Datatype`) that states exactly the book's notion, plus the
      well-formedness lemmas the issue's "Done when" needs. Name per STYLE.
