@@ -1,6 +1,6 @@
 """fagt: the prover's only way to touch git and GitHub.
 
-    fagt next | submit | giveup <reason> | status | refresh | review <pr>
+    fagt next | claim <id> | submit | giveup <reason> | status | refresh | review <pr>
 
 Exit codes: 0 ok, 2 nothing to do, 1 error. Every attempt is logged to
 $FAGT_LOG (default ~/fagt-logs/attempts.jsonl): start, submit, review, giveup,
@@ -27,6 +27,8 @@ SESSION = os.environ.get("FAGT_SESSION") or os.environ.get("AGENTDECK_INSTANCE_I
 STATE_DIR = os.path.expanduser("~/fagt-logs")
 STATE = os.environ.get("FAGT_STATE", os.path.join(
     STATE_DIR, f"current-{SESSION}.json" if SESSION else "current.json"))
+CLAIMS = os.environ.get("FAGT_CLAIMS", os.path.join(STATE_DIR, "claims"))
+LIVE_S = 2 * 3600  # a worktree touched within this long is somebody's work
 MAIL_TO = os.environ.get("FAGT_MAIL_TO", "rsoeldner")
 MAIL_FROM = os.environ.get("FAGT_MAIL_FROM", "fagt-prover")
 MARK = re.compile(r"^fagt-id: (\S+)$", re.M)
@@ -137,6 +139,69 @@ def check_pending(run):
     return failed
 
 
+def _worktree_live(run, wt):
+    """A worktree with uncommitted or untracked files, or edited in the last 2 hours,
+    holds somebody's work: never remove it, never release its item."""
+    if not os.path.isdir(wt):
+        return False
+    try:
+        if run(["git", "status", "--porcelain"], cwd=wt).strip():
+            return True
+    except RuntimeError:
+        return True  # cannot tell: do not touch it
+    newest = 0
+    for root, dirs, files in os.walk(wt):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for f in files:
+            if f.endswith((".sml", ".json", ".toml")):
+                try:
+                    newest = max(newest, os.path.getmtime(os.path.join(root, f)))
+                except OSError:
+                    pass
+    return time.time() - newest < LIVE_S
+
+
+def claim(item, issue, run, dry=False, claims=None):
+    """Mark an item as taken: label in-progress and a claims/<id> file naming the session.
+    Both fagt_next and manual starts (`fagt claim <id>`) use it. False: held by another session."""
+    claims = claims or CLAIMS
+    path = os.path.join(claims, item)
+    me = SESSION or "unknown"
+    try:
+        owner = open(path).read().strip()
+    except OSError:
+        owner = ""
+    wt = os.path.join(WORKTREES, item)
+    if owner and owner != me and _worktree_live(run, wt):
+        return False
+    if not dry:
+        os.makedirs(claims, exist_ok=True)
+        with open(path, "w") as f:
+            f.write(me)
+        run(["gh", "issue", "edit", str(issue), "--add-label", "in-progress"])
+    return True
+
+
+def _claim_held(item, claims=None):
+    return os.path.exists(os.path.join(claims or CLAIMS, item))
+
+
+def _unclaim(item, claims=None):
+    try:
+        os.remove(os.path.join(claims or CLAIMS, item))
+    except OSError:
+        pass
+
+
+def cmd_claim(item, run=run):
+    it = gh_items(run).get(item)
+    if not it:
+        return 1, f"no issue for item {item}"
+    if not claim(item, it["number"], run):
+        return 1, f"{item} is held by another session whose worktree is in use"
+    return 0, f"{item} claimed (issue #{it['number']}, in-progress)"
+
+
 def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
              sleep=time.sleep, max_wait_s=3600):
     order = order or default_order()
@@ -148,7 +213,8 @@ def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
     while True:
         items = gh_items(run)
         pick = next((k for k in order if k in items and "ready" in items[k]["labels"]
-                     and not items[k]["labels"] & {"in-progress", "needs-human"}), None)
+                     and not items[k]["labels"] & {"in-progress", "needs-human"}
+                     and not _worktree_live(run, os.path.join(WORKTREES, k))), None)
         pending = [k for k, it in items.items() if "in-progress" in it["labels"]]
         if pick is not None or not pending:
             break
@@ -167,9 +233,12 @@ def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
     if os.path.exists(log):
         attempt += sum(1 for l in open(log) if f'"id": "{pick}"' in l and '"event": "start"' in l)
     if not dry:
-        run(["gh", "issue", "edit", str(it["number"]), "--add-label", "in-progress"])
+        if not claim(pick, it["number"], run):
+            return 2, f"{pick} is held by another session; try again"
         run(["git", "fetch", "-q", "origin", "main"])
         if os.path.exists(wt):
+            if _worktree_live(run, wt):  # never wipe uncommitted work
+                return 2, f"{pick}: its worktree {wt} has uncommitted or recent work; not touching it"
             run(["git", "worktree", "remove", "--force", wt])
         run(["git", "worktree", "add", "-B", f"item/{pick}", wt, "origin/main"])
     sess = os.environ.get("PI_SESSION_FILE")
@@ -223,7 +292,10 @@ def _release_orphans(run, state_path):
         if k in other:
             continue
         if "in-progress" in it["labels"] and not _open_pr(run, k):
+            if _worktree_live(run, os.path.join(WORKTREES, k)):
+                continue  # uncommitted or recently edited work: not an orphan
             run(["gh", "issue", "edit", str(it["number"]), "--remove-label", "in-progress"])
+            _unclaim(k)
 
 
 def _open_pr(run, pick):
@@ -312,6 +384,7 @@ def cmd_giveup(reason, run=run, log=LOG, state_path=STATE):
         run(["gh", "pr", "close", str(pr["number"]), "--comment", f"given up: {reason}"])
     run(["gh", "issue", "edit", str(st["issue"]), "--add-label", "needs-human",
          "--remove-label", "in-progress"])
+    _unclaim(st["id"])
     __import__("fagt").log(log, {"event": "giveup", "id": st["id"], "issue": st["issue"], "reason": reason,
                                 **usage_since(st.get("session_file"), st.get("start_entries", 0))})
     mail(f"fagt {st['id']} needs human",
@@ -340,6 +413,8 @@ def main(argv):
     try:
         if cmd == "next":
             rc, out = cmd_next(log=LOG)
+        elif cmd == "claim":
+            rc, out = cmd_claim(argv[2])
         elif cmd == "submit":
             rc, out = cmd_submit()
         elif cmd == "giveup":

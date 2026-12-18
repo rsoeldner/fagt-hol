@@ -271,3 +271,48 @@ def test_state_file_is_per_session(monkeypatch):
     monkeypatch.delenv("AGENTDECK_INSTANCE_ID")
     importlib.reload(fagt)
     assert fagt.STATE.endswith("current.json")
+
+
+class DirtyGh(Gh):
+    """gh fake whose `git status --porcelain` reports uncommitted files."""
+    def __call__(self, cmd, cwd=None):
+        out = super().__call__(cmd, cwd)
+        if cmd[:3] == ["git", "status", "--porcelain"]:
+            return " M x\n?? y\n"
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return "[]"
+        return out
+
+
+def test_orphan_with_uncommitted_worktree_is_not_released(tmp_path, monkeypatch):
+    monkeypatch.setattr(fagt, "WORKTREES", str(tmp_path / "wts"))
+    (tmp_path / "wts" / "2.1").mkdir(parents=True)
+    gh = DirtyGh([issue(1, "2.1", ["ready", "in-progress"])])
+    fagt._release_orphans(gh, str(tmp_path / "me.json"))
+    assert ["gh", "issue", "edit", "1", "--remove-label", "in-progress"] not in gh.calls
+
+
+def test_next_never_removes_a_worktree_with_work(tmp_path, monkeypatch):
+    monkeypatch.setattr(fagt, "WORKTREES", str(tmp_path / "wts"))
+    monkeypatch.setattr(fagt, "CLAIMS", str(tmp_path / "claims"))
+    (tmp_path / "wts" / "2.1").mkdir(parents=True)
+    gh = DirtyGh([issue(1, "2.1", ["ready"]), issue(2, "2.4", ["ready"])])
+    rc, out = fagt.cmd_next(run=gh, order=["2.1", "2.4"], log=str(tmp_path / "l"),
+                            state_path=str(tmp_path / "me.json"), sleep=lambda s: None, max_wait_s=0)
+    assert not any(c[:3] == ["git", "worktree", "remove"] for c in gh.calls)
+    assert "2.1" not in out.splitlines()[0]  # the item with the live worktree is skipped
+
+
+def test_claim_writes_label_and_file_and_refuses_a_live_foreign_claim(tmp_path, monkeypatch):
+    monkeypatch.setattr(fagt, "WORKTREES", str(tmp_path / "wts"))
+    monkeypatch.setattr(fagt, "SESSION", "me")
+    claims = tmp_path / "claims"
+    gh = Gh([])
+    assert fagt.claim("A.1", 7, gh, claims=str(claims))
+    assert (claims / "A.1").read_text() == "me"
+    assert ["gh", "issue", "edit", "7", "--add-label", "in-progress"] in gh.calls
+    (claims / "A.2").parent.mkdir(exist_ok=True)
+    (claims / "A.2").write_text("other")
+    (tmp_path / "wts" / "A.2").mkdir(parents=True)
+    assert not fagt.claim("A.2", 8, DirtyGh([]), claims=str(claims))
+    assert (claims / "A.2").read_text() == "other"
