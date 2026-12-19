@@ -4,7 +4,9 @@
 export PATH=/nix/var/nix/profiles/default/bin:$PATH
 cd "$(dirname "$(readlink -f "$0")")/.."
 export FAGT_PROVER=1
-exec pi --model baudwell/deepseek-v4.1-flash-1214 --approve \
+# --thinking low: at medium, 26 turns in one session ended at the 16384-token output cap
+# with only thinking and no tool call, which pauses the goal ('no tool call in 4 turns').
+exec pi --model baudwell/deepseek-v4.1-flash-1214 --thinking "${FAGT_THINKING:-low}" --approve \
   --tools 'read,edit,write,fagt_*,holbuild_*' \
   --skill docs/skills/fagt-prove --skill docs/skills/fagt-mcp \
   --mcp-project-servers allow \

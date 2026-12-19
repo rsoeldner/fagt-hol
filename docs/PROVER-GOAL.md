@@ -17,3 +17,5 @@ Step 13: Appendices A, B, C. Done when fagt_status shows no ready or in-progress
 A step whose remaining issues are all needs-human or blocked-deps counts as done once each has a fagt_giveup line. When fagt_next exits with code 2 (nothing ready), stop: the goal is complete for now.
 
 Prove with the holbuild MCP as `docs/skills/fagt-mcp` says (read `hol_file_status` first; background results count only after `hol_build` says proved).
+
+Every turn ends with a tool call. Keep your reasoning short: decide the next step in a few lines, then call the tool. If a turn was cut off ("truncated") or had no tool call, do not think the problem through again: call `hol_file_status`, `hol_check` or `read` at once and work from its answer. A hard step you cannot split into a short next action after two such turns is a reason for `fagt_giveup` (or splitting it into `<item>_aux_<n>` lemmas), not for more thinking.
