@@ -17,7 +17,7 @@ Inductive fagt_6_9:
   (!C M ts G0 D' Gn d0 d1 p Dn Gn1 m k n f g D d2 d3.
      derived_span C M ts G0 D' Gn d0 d1 /\
      is_direct_trans C M p (Gn,Dn,Gn1) (m,k,n,f,g) /\
-     is_pullback C (D,D',Dn,Gn) (f,d1) (d2,d3) ==>
+     is_pullback C (D,Dn,D',Gn) (d1,f) (d3,d2) ==>
      derived_span C M (SNOC (p,(Gn,Dn,Gn1),(m,k,n,f,g)) ts) G0 D Gn1
        (C.comp D D' G0 d0 d2) (C.comp D Dn Gn1 g d3))
 End
