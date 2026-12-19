@@ -317,3 +317,21 @@ def test_claim_writes_label_and_file_and_refuses_a_live_foreign_claim(tmp_path, 
     (tmp_path / "wts" / "A.2").mkdir(parents=True)
     assert not fagt.claim("A.2", 8, DirtyGh([]), claims=str(claims))
     assert (claims / "A.2").read_text() == "other"
+
+
+def test_giveup_removes_worktree_and_keeps_its_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(fagt, "mail", lambda subj, body: None)
+    wt = tmp_path / "wt"
+    wt.mkdir()
+    (wt / "a.sml").write_text("cheat")
+    calls = []
+
+    def run(cmd, cwd=None):
+        calls.append(cmd)
+        return "?? a.sml\n" if cmd[:2] == ["git", "status"] else ""
+
+    fagt.save_state(str(tmp_path / "st.json"), {"id": "2.10", "issue": 10, "worktree": str(wt)})
+    fagt.cmd_giveup("x", run=run, log=str(tmp_path / "l"), state_path=str(tmp_path / "st.json"))
+    assert ["git", "worktree", "remove", "--force", str(wt)] in calls
+    assert ["git", "branch", "-D", "item/2.10"] in calls
+    assert (tmp_path / "giveups" / "2.10" / "a.sml").read_text() == "cheat"

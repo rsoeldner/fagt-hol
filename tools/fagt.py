@@ -9,6 +9,7 @@ with turns and tokens read from the pi session file ($PI_SESSION_FILE).
 import glob
 import json
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -377,6 +378,29 @@ def cmd_review(pr, run=run, log_path=LOG, state=None):
     return review.review(str(pr), run=run, log_path=log_path, state=state)
 
 
+def _drop_worktree(run, st, log):
+    """A given-up item leaves nothing behind: its changed files are copied next to the
+    log, then worktree and branch go, so a reopened item never blocks itself."""
+    wt = st.get("worktree", "")
+    if not os.path.isdir(wt):
+        return
+    try:
+        changed = [l[3:] for l in run(["git", "status", "--porcelain"], cwd=wt).splitlines()]
+    except RuntimeError:
+        changed = []
+    keep = os.path.join(os.path.dirname(os.path.abspath(log)), "giveups", st["id"])
+    for f in changed:
+        src = os.path.join(wt, f.strip('"'))
+        if os.path.isfile(src):
+            os.makedirs(os.path.join(keep, os.path.dirname(f)), exist_ok=True)
+            shutil.copy2(src, os.path.join(keep, f))
+    try:
+        run(["git", "worktree", "remove", "--force", wt])
+        run(["git", "branch", "-D", f"item/{st['id']}"])
+    except RuntimeError:
+        pass
+
+
 def cmd_giveup(reason, run=run, log=LOG, state_path=STATE):
     st = load_state(state_path)
     pr = _open_pr(run, st["id"])
@@ -385,6 +409,7 @@ def cmd_giveup(reason, run=run, log=LOG, state_path=STATE):
     run(["gh", "issue", "edit", str(st["issue"]), "--add-label", "needs-human",
          "--remove-label", "in-progress"])
     _unclaim(st["id"])
+    _drop_worktree(run, st, log)
     __import__("fagt").log(log, {"event": "giveup", "id": st["id"], "issue": st["issue"], "reason": reason,
                                 **usage_since(st.get("session_file"), st.get("start_entries", 0))})
     mail(f"fagt {st['id']} needs human",
