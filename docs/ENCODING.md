@@ -106,3 +106,5 @@ conclusion, a different object) goes to `needs-human`.
 Added before each chapter starts: ch 4 (morphism classes `M`, adhesive and
 adhesive HLR categories, van Kampen squares), ch 8/11 and Appendix B
 (signatures, algebras, attributed graphs, AGSIG).
+
+Every deliberate deviation from the book gets a row in `docs/DECISIONS.md`, and the PR must name it.

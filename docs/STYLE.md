@@ -57,3 +57,5 @@ Helper lemmas get `(* aux for <id> *)`.
 
 See [ENCODING.md](ENCODING.md). Its "allowed differences" list is the only
 licence to differ from the book's statement.
+
+Every deliberate deviation from the book gets a row in `docs/DECISIONS.md`, and the PR must name it.
