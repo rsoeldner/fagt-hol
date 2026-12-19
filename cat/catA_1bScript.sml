@@ -535,3 +535,52 @@ Proof
        >- (fs[]))
    >- (fs[] >> metis_tac[]))
 QED
+
+(* Claim A.28-c4 p341 l35 | deps: Def A.26, Def A.7, Def A.17 | proof: book *)
+Theorem fagt_A_28_c4:
+  !(C : ('o,'m) cat) X A B D f g f' g'.
+    is_category C /\
+    is_pushout C (X,A,B,D) (f,g) (f',g') ==>
+    is_coproduct (coslice_cat C X)
+      ((A,f), (B,g), (D, C.comp X A D g' f))
+      (((A,f),(g',(D, C.comp X A D g' f))),
+       ((B,g),(f',(D, C.comp X A D g' f))))
+Proof
+  rpt strip_tac >>
+  qpat_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  qpat_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  `!Y y. Y IN C.obj /\ y IN C.hom D Y ==>
+         C.comp X D Y y (C.comp X A D g' f) =
+         C.comp X A Y (C.comp A D Y y g') f` by
+    (rpt strip_tac >>
+     first_assum (qspecl_then [`X`,`A`,`D`,`Y`,`f`,`g'`,`y`] mp_tac) >>
+     simp[]) >>
+  `C.comp X A D g' f IN C.hom X D` by metis_tac[] >>
+  rw[fagt_A_26_def, fagt_A_7_def] >>
+  TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  TRY (simp[] >> NO_TAC) >>
+  first_assum (qspecl_then [`FST X'`, `m`, `m'`] mp_tac) >>
+  impl_tac >- (rw[] >> metis_tac[]) >>
+  strip_tac >>
+  `?x. x IN C.hom D (FST X') /\ C.comp A D (FST X') x g' = m /\ C.comp B D (FST X') x f' = m'` by
+    (pop_assum (strip_assume_tac o REWRITE_RULE [EXISTS_UNIQUE_THM]) >> metis_tac[]) >>
+  `!y y'. (y IN C.hom D (FST X') /\ C.comp A D (FST X') y g' = m /\ C.comp B D (FST X') y f' = m') /\
+          (y' IN C.hom D (FST X') /\ C.comp A D (FST X') y' g' = m /\ C.comp B D (FST X') y' f' = m') ==> y = y'` by
+    (qpat_x_assum `$?! _` (strip_assume_tac o REWRITE_RULE [EXISTS_UNIQUE_THM]) >> metis_tac[]) >>
+  `C.comp X D (FST X') x (C.comp X A D g' f) = SND X'` by
+    (`C.comp X A (FST X') (C.comp A D (FST X') x g') f =
+      C.comp X D (FST X') x (C.comp X A D g' f)` by
+       (first_assum (qspecl_then [`X`,`A`,`D`,`FST X'`,`f`,`g'`,`x`] mp_tac) >>
+        impl_tac >- simp[] >> simp[]) >>
+     metis_tac[]) >>
+  CONV_TAC (HO_REWR_CONV EXISTS_UNIQUE_THM) >> BETA_TAC >> conj_tac
+  >- (qexists_tac `((D,C.comp X A D g' f),(x,X'))` >>
+      REWRITE_TAC [pairTheory.FST, pairTheory.SND] >> conj_tac
+      >- (qexists_tac `x` >> ASM_REWRITE_TAC [])
+      >- ASM_REWRITE_TAC [])
+  >- (rpt strip_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+      RULE_ASSUM_TAC (PURE_REWRITE_RULE [pairTheory.FST, pairTheory.SND]) >>
+      `m'' = x` by (first_x_assum irule >> metis_tac[]) >>
+      `m''' = x` by (first_x_assum irule >> metis_tac[]) >>
+      ASM_REWRITE_TAC [])
+QED
