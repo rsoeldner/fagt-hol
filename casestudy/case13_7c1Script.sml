@@ -89,7 +89,7 @@ Proof
       TRY (qexistsl_tac [`4`, `9`] >> simp[] >> NO_TAC))
 QED
 
-(* Claim 13.7-c1 p264 l1 | deps: Def 13.4, Def 13.1, Ex 13.3 | proof: own *)
+(* Claim 13.7-c1 p264 l50 | deps: Def 13.4, Def 13.1, Ex 13.3 | proof: own *)
 Theorem fagt_13_7_c1:
   clan c137_I 1 = {1;2;3;4} /\
   (!x. x IN {0;2;3;4} ==> clan c137_I x = {x}) /\
