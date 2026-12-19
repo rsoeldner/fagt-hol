@@ -10,7 +10,7 @@ Definition fagt_8_10_def:
     INJ (FST f).fEG (FST P).EG (FST Q).EG /\
     INJ (FST f).fENA (FST P).ENA (FST Q).ENA /\
     INJ (FST f).fEEA (FST P).EEA (FST Q).EEA /\
-    (!s. s IN Sd ==> BIJ ((SND f) s) ((SND P).carrier s) ((SND Q).carrier s))
+    (!s. s IN SIG.sorts ==> BIJ ((SND f) s) ((SND P).carrier s) ((SND Q).carrier s))
 End
 
 (* Def 8.10 p177 l17 | deps: Def 8.10, Def 8.7 | proof: book *)
