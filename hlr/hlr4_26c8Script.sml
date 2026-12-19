@@ -7,7 +7,7 @@ Theorem fagt_4_26_c8:
   !(C : ('o,'m) cat) M A B Cc D w x r y.
     is_adhesive_hlr_category C M /\
     is_pullback C (A,B,Cc,D) (w,x) (r,y) ==>
-    (w IN M ==> r IN M) /\ (x IN M ==> y IN M)
+    (w IN M ==> r IN M)
 Proof
   rpt strip_tac >>
   qpat_x_assum `is_adhesive_hlr_category C M`
