@@ -10,7 +10,7 @@ Definition fagt_5_16_def:
     is_coproduct C (L1,L2,L) (iL1,iL2) /\
     is_coproduct C (K1,K2,K) (iK1,iK2) /\
     is_coproduct C (R1,R2,R) (iR1,iR2) /\
-    l IN C.hom K L /\ r IN C.hom K R /\
+    is_production C M L K R l r /\
     C.comp K1 K L l iK1 = C.comp K1 L1 L iL1 l1 /\
     C.comp K2 K L l iK2 = C.comp K2 L2 L iL2 l2 /\
     C.comp K1 K R r iK1 = C.comp K1 R1 R iR1 r1 /\
