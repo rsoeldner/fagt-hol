@@ -12,6 +12,7 @@ import subprocess
 import time
 
 NO_VERDICT_TRIES = 8
+THINKING = os.environ.get("FAGT_REVIEW_THINKING", "minimal")  # low and up sometimes spend all 16384 output tokens thinking and write no text
 BACKOFF_S = 20  # after a try that hit a 429: wait this long, doubling, at most 5 minutes
 MODEL = os.environ.get("FAGT_MODEL", "baudwell/deepseek-v4.1-flash-1214")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,7 +55,7 @@ def pi_argv(prompt):
     # --no-tools: a --skill would be a name the reviewer cannot open, so pass its body
     body = open(os.path.join(REPO, "docs", "skills", "fagt-review", "SKILL.md")).read()
     body = body.split("---", 2)[2].strip() if body.startswith("---") else body
-    return ["pi", "-p", "--mode", "json", "--no-session", "--model", MODEL, "--no-tools",
+    return ["pi", "-p", "--mode", "json", "--no-session", "--model", MODEL, "--thinking", THINKING, "--no-tools",
             "--no-extensions", "--no-context-files", "--append-system-prompt", body, prompt]
 
 
@@ -110,6 +111,18 @@ def review_docs(pr, run, log_path, item, n):
     return 0, f"docs-only review PASS: PR #{pr} merges when CI is green."
 
 
+def _save_raw(item, pr, attempt, text):
+    """Keep what the reviewer said when it gave no verdict (for diagnosis)."""
+    d = os.path.join(os.path.dirname(os.path.abspath(os.environ.get("FAGT_LOG", os.path.expanduser(
+        "~/fagt-logs/attempts.jsonl")))), "review-raw")
+    try:
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, f"{item}-pr{pr}-try{attempt}.txt"), "w") as f:
+            f.write(str(text))
+    except OSError:
+        pass
+
+
 def review(pr, run, log_path, state=None, pi=run_pi, sleep=time.sleep):
     import fagt
     info = json.loads(run(["gh", "pr", "view", pr, "--json", "number,body,headRefName"]))
@@ -122,12 +135,17 @@ def review(pr, run, log_path, state=None, pi=run_pi, sleep=time.sleep):
     enc = open(os.path.join(REPO, "docs", "ENCODING.md")).read()
     prompt = ("Review this pull request's statements against its book item.\n\n"
               f"=== issue #{n} ===\n{issue}\n\n=== HOL statements added ===\n"
-              f"{statements_from_diff(diff)}\n\n=== docs/ENCODING.md ===\n{enc}\n")
+              f"{statements_from_diff(diff)}\n\n=== docs/ENCODING.md ===\n{enc}\n"
+              "=== how to answer ===\nYou have NO tools and cannot open files: everything you need is above. "
+              "Do not plan to inspect anything; judge now. Keep the reasoning short. "
+              "Write the findings, then the last line exactly PASS or FAIL: <reason>.\n")
     # Flash sometimes ends with thinking only and no text: that is no verdict, ask again
     for attempt in range(1, NO_VERDICT_TRIES + 1):
         text, u = pi(prompt)
         v, why = verdict(text)
         none = v == "FAIL" and why.startswith("no verdict")
+        if none:
+            _save_raw(item, pr, attempt, text)
         # "NONE": the reviewer gave no answer; it is not a FAIL of the statement
         fagt.log(log_path, {"event": "review", "id": item, "issue": n, "pr": int(pr),
                             "verdict": "NONE" if none else v,

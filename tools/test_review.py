@@ -182,3 +182,22 @@ def test_no_verdict_is_logged_as_none_and_backs_off_on_429(tmp_path):
     assert rc == 1 and all(r["verdict"] == "NONE" for r in rows)
     assert len(rows) == review.NO_VERDICT_TRIES
     assert waits[:3] == [20, 40, 80] and len(waits) == review.NO_VERDICT_TRIES - 1
+
+
+def test_reviewer_runs_with_low_thinking_and_says_it_has_no_tools():
+    argv = review.pi_argv("p")
+    assert argv[argv.index("--thinking") + 1] == review.THINKING == "minimal"
+
+
+def test_no_verdict_raw_answer_is_kept(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAGT_LOG", str(tmp_path / "attempts.jsonl"))
+    review.review("5", run=_fake_run([]), log_path=str(tmp_path / "l"),
+                  pi=lambda p: ("only thinking", {"turns": 1}), sleep=lambda s: None)
+    saved = sorted((tmp_path / "review-raw").iterdir())
+    assert len(saved) == review.NO_VERDICT_TRIES and saved[0].read_text() == "only thinking"
+
+
+def test_prompt_tells_the_reviewer_it_has_no_tools():
+    prompts = []
+    review.review("5", run=_fake_run([]), log_path="/dev/null", pi=lambda p: (prompts.append(p) or "PASS", {}))
+    assert "NO tools" in prompts[0]
