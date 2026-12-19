@@ -11,10 +11,8 @@ End
 
 (* Def 11.1 p222 l28 | deps: Def B.9 | proof: book *)
 Definition fagt_11_1_attr_def:
-  is_attr_graph_sig GSIG DSIG SD' <=>
+  is_attr_graph_sig GSIG DSIG <=>
     is_graph_sig GSIG /\ wf_sig DSIG /\
-    SD' SUBSET DSIG.sorts /\
-    SD' = DSIG.sorts INTER GSIG.sorts /\
     DISJOINT (sig_ops DSIG) (sig_ops GSIG)
 End
 
