@@ -37,15 +37,16 @@ QED
 (* Claim 3.41-c11 p66 l1 | deps: Def 3.39, Claim 3.40-c1 | proof: own *)
 Theorem fagt_3_41_c11:
   !TG k (G : (num,num) graph) tG.
-    wf_graph TG /\ (!i. k i IN TG.V) /\ (!t. t IN TG.V ==> ?i. k i = t) /\
+    wf_graph TG /\ (!t. t IN TG.V ==> ?i. k i = t) /\
     wf_graph G /\ is_typed_graph TG G tG ==>
     (tcon_sat TG G tG
-       (tcon_conj (\i. tcon_pc node_graph (node_type (k i)))) <=>
+       (tcon_conj (\i. if k i IN TG.V then tcon_pc node_graph (node_type (k i))
+                       else tcon_true)) <=>
      !t. t IN TG.V ==> ?v. v IN G.V /\ tG.fV v = t)
 Proof
   rpt strip_tac >> simp[tcon_sat_def] >> eq_tac >> rpt strip_tac
   >- (`?i. k i = t` by metis_tac[] >>
       first_x_assum (qspec_then `i` mp_tac) >>
       simp[fagt_3_41_c11_aux_1] >> metis_tac[])
-  >- (simp[fagt_3_41_c11_aux_1] >> first_x_assum irule >> simp[])
+  >- (rw[tcon_sat_def, fagt_3_41_c11_aux_1] >> first_x_assum irule >> simp[])
 QED
