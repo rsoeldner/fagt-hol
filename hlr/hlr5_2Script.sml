@@ -22,8 +22,8 @@ End
 
 (* Def 5.2 p102 l24 | deps: Def 5.1, Def A.17, Def 3.2, Def 4.9, Def 4.13 | proof: book *)
 Inductive is_transformation:
-  (!C M P G G'. G IN C.obj /\ objs_iso C G G' ==> is_transformation C M P G G') /\
-  (!C M P G H H' p D d.
-     p IN P /\ is_direct_trans C M p (G,D,H) d /\
-     is_transformation C M P H H' ==> is_transformation C M P G H')
+  (!C M G G'. G IN C.obj /\ G' IN C.obj /\ objs_iso C G G' ==> is_transformation C M G G') /\
+  (!C M G H H' p D d.
+     is_direct_trans C M p (G,D,H) d /\
+     is_transformation C M H H' ==> is_transformation C M G H')
 End
