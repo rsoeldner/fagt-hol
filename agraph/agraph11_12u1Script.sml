@@ -11,12 +11,13 @@ End
 
 Definition fagt_11_12_u1_V2_def:
   V2_functor Sd =
-    <| fobj := (\(D : ('a,'o,'s) algB_7$alg). BIGUNION (IMAGE D.carrier Sd));
-       fmor := (\(D1 : ('a,'o,'s) algB_7$alg) (D2 : ('a,'o,'s) algB_7$alg) (h : 's -> 'a -> 'a). \x.
-         if x IN BIGUNION (IMAGE D1.carrier Sd)
-         then h (@s. s IN Sd /\ x IN D1.carrier s) x else ARB) |>
+    <| fobj := (\(D : ('a,'o,'s) algB_7$alg). {(s,x) | s IN Sd /\ x IN D.carrier s});
+       fmor := (\(D1 : ('a,'o,'s) algB_7$alg) (D2 : ('a,'o,'s) algB_7$alg) (h : 's -> 'a -> 'a).
+         \p. if FST p IN Sd /\ SND p IN D1.carrier (FST p)
+             then (FST p, h (FST p) (SND p)) else ARB) |>
 End
 
+(* aux for 11.12-u1 *)
 Definition fagt_11_12_u1_comma_def:
   V_comma SIG Sd =
     fagt_A_41 EGraphs (Alg SIG) Sets V1_functor (V2_functor Sd) {1}
@@ -25,7 +26,7 @@ End
 Definition fagt_11_12_u1_obj_def:
   ComCat_Id_obj SIG Sd X <=>
     X IN (V_comma SIG Sd).obj /\
-    (FST X).VD = BIGUNION (IMAGE (FST (SND X)).carrier Sd) /\
+    (FST X).VD = {(s,x) | s IN Sd /\ x IN (FST (SND X)).carrier s} /\
     (SND (SND X)) 1 = (\x. if x IN (FST X).VD then x else ARB)
 End
 
