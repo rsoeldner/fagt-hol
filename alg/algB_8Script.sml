@@ -7,6 +7,7 @@ Definition fagt_B_8_def:
   is_hom SIG A B h <=>
     is_alg SIG A /\ is_alg SIG B /\
     (!s x. x IN A.carrier s ==> h s x IN B.carrier s) /\
+    (!s x. x NOTIN A.carrier s ==> h s x = ARB) /\
     (!w s op args.
        op IN SIG.ops (w, s) /\ LENGTH args = LENGTH w /\
        (!i. i < LENGTH w ==> EL i args IN A.carrier (EL i w)) ==>
