@@ -57,10 +57,10 @@ def test_comment_regex():
 def test_slow_theory_rejected():
     events = [
         {"event": "node_started", "target": "graph2_1Theory", "_t": 0.0},
-        {"event": "node_finished", "target": "graph2_1Theory", "outcome": "built", "_t": 61.0},
+        {"event": "node_finished", "target": "graph2_1Theory", "outcome": "built", "_t": 121.0},
     ]
     errs = check_timings(events)
-    assert any("graph2_1Theory" in e and "61" in e for e in errs)
+    assert any("graph2_1Theory" in e and "121" in e for e in errs)
 
 
 def test_cached_theory_not_timed():
