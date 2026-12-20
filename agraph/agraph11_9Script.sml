@@ -426,7 +426,7 @@ Proof
   fs[EXISTS_UNIQUE_THM] >> metis_tac[]
 QED
 
-(* Lem 11.9 p226 l14 | deps: Fact 2.23, Fact 2.27, Def 11.5, Def 11.2, Def A.22 | proof: book *)
+(* Lem 11.9 p228 l16 | deps: Fact 2.23, Fact 2.27, Def 11.5, Def 11.2, Def A.22 | proof: book *)
 Theorem fagt_11_9:
   (INFINITE univ(:'a) ==>
    !GSIG DSIG (B : ('a,'o,'s) alg) Cc D g n.
