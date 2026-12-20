@@ -24,11 +24,15 @@ Theorem fagt_4_26_c17:
     is_pullback Cat (A',B',Cc',D') (n',g') (m',f') /\
     is_pushout Cat (Cc',D',Cc,D) (n',c) (n,d) /\
     is_pushout Cat (B',D',B,D) (g',b) (g,d) /\
-    is_pullback Cat (A,B,Cc,D) (n,g) (m,f) /\
-    is_pushout Cat (A',Cc',A,Cc) (f',a) (f,c) ==>
+    is_pullback Cat (A,B,Cc,D) (n,g) (m,f)  ==>
     is_pushout Cat (A',B',A,B) (m',a) (m,b)
 Proof
   rpt gen_tac >> strip_tac >>
+  `is_pushout Cat (A',Cc',A,Cc) (f',a) (f,c)` by
+    (mp_tac (Q.SPECL [`Cat`,`M`,`A`,`B`,`Cc`,`D`,`A'`,`B'`,`Cc'`,`D'`,
+       `m`,`f`,`n`,`g`,`m'`,`f'`,`n'`,`g'`,`a`,`b`,`c`,`d`] fagt_4_26_c16) >>
+     impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+     simp[]) >>
   mp_tac (Q.SPECL [`Cat`,`M`,`A`,`B`,`Cc`,`D`,`A'`,`B'`,`Cc'`,`D'`,
      `m`,`f`,`n`,`g`,`m'`,`f'`,`n'`,`g'`,`a`,`b`,`c`,`d`] fagt_4_26_c14) >>
   impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
