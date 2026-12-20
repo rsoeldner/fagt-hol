@@ -296,6 +296,7 @@ def test_next_never_removes_a_worktree_with_work(tmp_path, monkeypatch):
     monkeypatch.setattr(fagt, "WORKTREES", str(tmp_path / "wts"))
     monkeypatch.setattr(fagt, "CLAIMS", str(tmp_path / "claims"))
     monkeypatch.setattr(fagt, "load_items", lambda: {})  # the private book file is not in CI
+    monkeypatch.setattr(fagt, "refresh", lambda: [])
     (tmp_path / "wts" / "2.1").mkdir(parents=True)
     gh = DirtyGh([issue(1, "2.1", ["ready"]), issue(2, "2.4", ["ready"])])
     rc, out = fagt.cmd_next(run=gh, order=["2.1", "2.4"], log=str(tmp_path / "l"),
@@ -335,3 +336,17 @@ def test_giveup_removes_worktree_and_keeps_its_files(tmp_path, monkeypatch):
     assert ["git", "worktree", "remove", "--force", str(wt)] in calls
     assert ["git", "branch", "-D", "item/2.10"] in calls
     assert (tmp_path / "giveups" / "2.10" / "a.sml").read_text() == "cheat"
+
+
+def test_next_refreshes_labels_first(tmp_path, monkeypatch):
+    gh = Gh([issue(1, "2.1", ["ready"])])
+    calls = []
+    monkeypatch.setattr(fagt, "refresh", lambda: calls.append(1) or [])
+    monkeypatch.setattr(fagt, "check_pending", lambda run: [])
+    monkeypatch.setattr(fagt, "_resumable", lambda run, sp: None)
+    monkeypatch.setattr(fagt, "_release_orphans", lambda run, sp: None)
+    monkeypatch.setattr(fagt, "_item_text", lambda *a, **k: "x")
+    monkeypatch.setattr(fagt, "claim", lambda *a, **k: True)
+    fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), sleep=lambda s: None,
+                  state_path=str(tmp_path / "s"))
+    assert calls
