@@ -298,7 +298,9 @@ QED
 (* Thm 6.4 p127 l16 | deps: Def 6.3, Def 6.1, Thm 4.26, Lem A.21, Def 5.1, Def 5.4, Def 4.9, Def 4.13, Def A.17, Def A.20 | proof: book *)
 Theorem fagt_6_4:
   !(C : ('o,'m) cat) M P L K R l r G m.
-    is_category C /\ is_ahs C M P /\ (L,K,R,l,r) IN P /\
+    is_category C /\ is_ahs C M P /\
+    (is_adhesive_hlr_category C M \/ is_weak_adhesive_hlr_category C M) /\
+    (L,K,R,l,r) IN P /\
     (!A A' f.
        A IN C.obj /\ A' IN C.obj /\ f IN C.hom A A' ==>
        ?B Cc b u c. is_initial_pushout C M A A' f B Cc b u c) ==>
@@ -311,13 +313,15 @@ Theorem fagt_6_4:
            C.comp K D D' i k = k' /\
            C.comp D D' G f' i = f)
 Proof
-  rpt gen_tac >> disch_tac >> pop_assum strip_assume_tac >>
-  `is_production C M L K' R l r` by metis_tac[fagt_5_4_ahs_def] >>
-  `is_weak_adhesive_hlr_category C M` by
-    metis_tac[fagt_5_4_ahs_def, fagt_6_4_aux_adh_weak] >>
+  rpt gen_tac >> disch_tac >>
   conj_tac
   >- (eq_tac
-      >- (strip_tac >> metis_tac[fagt_6_4_aux_to_context])
-      >- (strip_tac >> metis_tac[fagt_6_4_aux_from_context]))
-  >- (rpt strip_tac >> metis_tac[fagt_6_4_aux_unique_context])
+      >- (strip_tac >>
+          metis_tac[fagt_6_4_aux_to_context, fagt_5_4_ahs_def,
+                    fagt_6_4_aux_adh_weak])
+      >- (strip_tac >>
+          metis_tac[fagt_6_4_aux_from_context, fagt_5_4_ahs_def]))
+  >- (rpt strip_tac >>
+      metis_tac[fagt_6_4_aux_unique_context, fagt_5_4_ahs_def,
+                fagt_6_4_aux_adh_weak])
 QED
