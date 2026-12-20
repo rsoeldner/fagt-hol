@@ -210,6 +210,8 @@ def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
     if resumed:
         return 0, _item_text(resumed, run, dry, resumed=True)
     _release_orphans(run, state_path)
+    if not dry:
+        refresh()  # a merge may have unblocked items since the last look
     waited = 0
     while True:
         items = gh_items(run)
