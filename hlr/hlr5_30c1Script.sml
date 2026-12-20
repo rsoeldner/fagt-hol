@@ -372,7 +372,7 @@ Proof
       metis_tac[e530_dep_po2])
 QED
 
-(* Claim 5.30-c1 p126 l1 | deps: Ex 5.22, Def 5.25, Def 5.20, Def 5.21, Def 5.1, Def 5.2, Def 5.11, Def 5.12 | proof: book *)
+(* Claim 5.30-c1 p124 l50 | deps: Fact 5.29, Def 5.21, Def 5.25, Def 5.27 | proof: book *)
 Theorem fagt_5_30_c1:
   is_pullback Graphs (e530_C1, e512_D, e530_E, e57_S)
     (e530_h, e57_incl e512_D)
