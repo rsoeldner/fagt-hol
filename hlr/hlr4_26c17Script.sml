@@ -21,10 +21,12 @@ Theorem fagt_4_26_c17:
     Cat.comp B' B D g b = Cat.comp B' D' D d g' /\
     m IN M /\ f IN M /\ n IN M /\ g IN M /\
     m' IN M /\ f' IN M /\ n' IN M /\ g' IN M /\
+    (* cube (3) of Claim 4.26-c14: top pullback, front faces pushouts *)
     is_pullback Cat (A',B',Cc',D') (n',g') (m',f') /\
     is_pushout Cat (Cc',D',Cc,D) (n',c) (n,d) /\
     is_pushout Cat (B',D',B,D) (g',b) (g,d) /\
-    is_pullback Cat (A,B,Cc,D) (n,g) (m,f)  ==>
+    (* bottom of cube (3) a pullback *)
+    is_pullback Cat (A,B,Cc,D) (n,g) (m,f) ==>
     is_pushout Cat (A',B',A,B) (m',a) (m,b)
 Proof
   rpt gen_tac >> strip_tac >>
