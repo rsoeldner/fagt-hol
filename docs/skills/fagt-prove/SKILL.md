@@ -12,6 +12,11 @@ worktree `fagt_next` names. Nothing else exists for you: no shell, no git.
 
 ## The loop
 
+Call `fagt_status` at most once per item, never in a loop: it does not change
+and 59% of one long session's calls were wasted on it. A `worker_lost` error
+from a `hol_*` check is a dying worker, not your proof: run it once more, then
+use `holbuild_hol_build` on the file.
+
 1. `fagt_next`. Exit code 2 means nothing is ready: stop and report.
    Otherwise it prints the worktree path, the issue (statement, outline,
    deps, notes) and the book's own proof text (private: never copy it into
