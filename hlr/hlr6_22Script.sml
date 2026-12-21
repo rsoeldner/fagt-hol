@@ -130,17 +130,17 @@ Theorem fagt_6_22:
     G D1 H1 D2 H2 m1 k1 n1 f1 g1 m2 k2 n2 f2 g2.
     is_category C /\
     is_ahs C M P /\
-    mprime_closed_along_M C M M' /\
     has_pair_factorization C E' M' /\
     has_M_Mprime_po_pb_decomp C M M' /\
     is_parallel_dependent C M
       (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
       (G,D1,H1) (m1,k1,n1,f1,g1) (D2,H2) (m2,k2,n2,f2,g2) ==>
     ?K0 o1 o2 m N1 P1 N2 P2 t1 u1 v1 w1 z1 t2 u2 v2 w2 z2.
-      is_critical_pair C M P E' M'
+      is_parallel_dependent C M
         (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
         (K0,N1,P1) (o1,t1,u1,v1,w1)
         (N2,P2) (o2,t2,u2,v2,w2) /\
+      (o1,o2) IN E' /\
       m IN C.hom K0 G /\ m IN M' /\
       C.comp L1 K0 G m o1 = m1 /\
       C.comp L2 K0 G m o2 = m2 /\
@@ -222,5 +222,5 @@ Proof
     (rw[fagt_5_10_u1_par_def] >> fs[]) >>
   qexistsl_tac [`K0`,`o1`,`o2`,`m`,`N1`,`P1`,`N2`,`P2`,
                 `t1`,`u1`,`v1`,`w1`,`z1`,`t2`,`u2`,`v2`,`w2`,`z2`] >>
-  fs[fagt_6_20_def]
+  fs[]
 QED
