@@ -706,12 +706,17 @@ Theorem fagt_3_35_c4:
     c45_D1 c45_tD1 c45_k1 c45_f1 c45_P1 c45_tP1 c45_n1 c45_g1
     st1_L st1_tL st1_K st1_tK st1_R st1_tR st1_l st1_r c45_o2
     c45_D2 c45_tD2 c45_k2 c45_f2 c45_P2 c45_tP2 c45_n2 c45_g2 /\
-  gmor_inj st1_L c45_G c45_o2
+  gmor_inj sf_L c45_G c45_o1 /\ gmor_inj st1_L c45_G c45_o2
 Proof
   conj_tac
   >- (simp[fagt_3_16_u1_tparallel_def, fagt_3_35_c4_aux_step1,
            fagt_3_35_c4_aux_step2, fagt_3_15_tparallel_def] >>
-      DISJ2_TAC >> DISJ1_TAC >> FIRST [simp[fagt_3_35_c4_aux_notindep], metis_tac[fagt_3_35_c4_aux_notindep], (mp_tac fagt_3_35_c4_aux_notindep >> simp[])])
+      DISJ2_TAC >> DISJ1_TAC >> FIRST [simp[fagt_3_35_c4_aux_notindep], metis_tac[fagt_3_35_c4_aux_notindep], (mp_tac fagt_3_35_c4_aux_notindep >> simp[])]) >>
+  conj_tac
+  >- (PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def, fagt_2_1_def,
+        sf_L_def, c45_G_def, c45_o1_def] >>
+      SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
+      rpt strip_tac >> rw[] >> fs[])
   >- (PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def, fagt_2_1_def,
         st1_L_def, c45_G_def, c45_o2_def] >>
       SIMP_TAC (srw_ss()) [pred_setTheory.IN_INSERT, pred_setTheory.NOT_IN_EMPTY] >>
