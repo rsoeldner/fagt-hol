@@ -28,7 +28,9 @@ End
 (* Constr A.28-u3 p341 l43 | deps: Def B.1, Def B.7, Def B.14, Def B.15 | proof: own *)
 Definition fagt_A_28_u3_def:
   fagt_A_28_u3 SIG E =
-    <| carrier := (\s. IMAGE (tclass SIG E s) ((gterm_alg SIG).carrier s)) ;
+    <| carrier := (\s. if s IN SIG.sorts
+                        then IMAGE (tclass SIG E s) ((gterm_alg SIG).carrier s)
+                        else EMPTY) ;
        opfn := (\op args.
          if ?w s. op IN SIG.ops (w,s) /\ LENGTH args = LENGTH w /\
                   (!i. i < LENGTH w ==>
@@ -132,13 +134,19 @@ Proof
      simp[fagt_B_7_def] >> rpt conj_tac
      >- (rpt strip_tac >> simp[fagt_A_28_u3_def] >> fs[fagt_B_7_def])
      >- (rpt strip_tac >>
+         `set w SUBSET SIG.sorts /\ s IN SIG.sorts` by
+           (fs[fagt_B_1_def] >> metis_tac[NOT_IN_EMPTY]) >>
+         `!i. i < LENGTH w ==> EL i w IN SIG.sorts` by
+           (fs[SUBSET_DEF] >> metis_tac[MEM_EL]) >>
          `(@s'. ?w'. op IN SIG.ops (w',s')) = s` by
            (match_mp_tac SELECT_UNIQUE >> rw[] >> eq_tac >> rw[]
             >- metis_tac[fagt_B_16_aux_prof]
             >- metis_tac[]) >>
          `!i. i < LENGTH w ==>
               CHOICE (EL i args) IN (gterm_alg SIG).carrier (EL i w)` by
-           (rpt strip_tac >> first_x_assum drule >>
+           (rpt strip_tac >> `EL i w IN SIG.sorts` by metis_tac[] >>
+            qpat_x_assum `!j. j < LENGTH w ==> EL j args IN (fagt_A_28_u3 SIG E).carrier _`
+              (qspec_then `i` mp_tac) >>
             simp[fagt_A_28_u3_def] >> strip_tac >> gvs[] >>
             metis_tac[fagt_A_28_u3_aux_choice, fagt_A_28_u3_aux_in]) >>
          `(gterm_alg SIG).opfn op (MAP CHOICE args) IN
@@ -151,14 +159,22 @@ Proof
                        EL i args IN IMAGE (tclass SIG E (EL i w1))
                                       ((gterm_alg SIG).carrier (EL i w1)))` by
            (qexistsl_tac [`w`,`s`] >> simp[] >> rpt strip_tac >>
-            first_x_assum drule >> first_x_assum drule >>
+            qpat_x_assum `!j. j < LENGTH w ==> EL j args IN (fagt_A_28_u3 SIG E).carrier _`
+              (qspec_then `i` mp_tac) >>
+            `EL i w IN SIG.sorts` by metis_tac[] >>
             simp[fagt_A_28_u3_def]) >>
          `(fagt_A_28_u3 SIG E).opfn op args =
             tclass SIG E s ((gterm_alg SIG).opfn op (MAP CHOICE args))` by
            (simp[fagt_A_28_u3_def] >> rw[] >> fs[IN_IMAGE] >> metis_tac[]) >>
          pop_assum SUBST1_TAC >> simp[fagt_A_28_u3_def])
      >- (rpt strip_tac >> simp[fagt_A_28_u3_def] >> rw[] >>
-         fs[fagt_A_28_u3_def] >> metis_tac[])
+         first_x_assum (qspecl_then [`w`,`s`] mp_tac) >> simp[] >>
+         strip_tac >>
+         `set w SUBSET SIG.sorts` by
+           (fs[fagt_B_1_def] >> metis_tac[NOT_IN_EMPTY]) >>
+         `EL i w IN SIG.sorts` by (fs[SUBSET_DEF] >> metis_tac[MEM_EL]) >>
+         qpat_x_assum `_ NOTIN _` mp_tac >>
+         simp[fagt_A_28_u3_def] >> metis_tac[IN_IMAGE])
 QED
 
 (* Constr A.28-u3 p341 l43 | deps: Def B.1, Def B.7, Def B.14, Def B.15 | proof: own *)
