@@ -441,7 +441,7 @@ Proof
   fs[pred_setTheory.SUBSET_DEF] >> metis_tac[]
 QED
 
-(* Claim 6.21-c1 p143 l1 | deps: Def 6.20, Ex 5.5, Def 5.25, Def 5.9 | proof: own *)
+(* Claim 6.21-c1 p141 l9 | deps: Def 6.20, Ex 5.5, Def 5.25, Def 5.9 | proof: own *)
 Theorem fagt_6_21_c1:
   critical_pair
     e57_L2 e57_L2 e57_R2 (e57_incl e57_L2) (e57_incl e57_L2)
