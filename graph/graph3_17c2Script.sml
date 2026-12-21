@@ -2,7 +2,7 @@ Theory graph3_17c2
 
 Ancestors graph3_6c6 graph3_6c5 graph3_6c4 graph3_6c3 graph3_8c1 graph3_6u1 graph3_2 graph2_3 graph2_2 graph2_1 graph3_1
 
-(* Claim 3.17-c2 p48 l1 | deps: Def 3.15, Constr 3.6-u1, Claim 3.6-c5, Claim 3.6-c6 | proof: own *)
+(* Claim 3.17-c2 p48 l43 | deps: Def 3.15, Constr 3.6-u1, Claim 3.6-c5, Claim 3.6-c6 | proof: own *)
 Theorem fagt_3_17_c2:
   tsequential_independent ME_TG
     en_L en_tL en_K en_tK en_R en_tR en_l en_r t1_H t1_tH e5_m e5_D e5_tD e5_k e5_f t1_H e5_tH e5_n e5_g
