@@ -240,6 +240,43 @@ def _rank(order):
     return [k for k in first + [k for k in order if k not in first] if k not in skip]
 
 
+def _rank_by_dependants(order, items):
+    """Stable sort: items that hold up the most open items come first (roots before leaves)."""
+    try:
+        g, _ = dep_graph(load_items())
+    except Exception:
+        return order
+    users = {}
+    for k, ds in g.items():
+        for d in ds:
+            users.setdefault(d, []).append(k)
+
+    def count(k):
+        seen, stack = set(), [k]
+        while stack:
+            for u in users.get(stack.pop(), []):
+                if u not in seen and u in items:
+                    seen.add(u)
+                    stack.append(u)
+        return len(seen)
+    cnt = {k: count(k) for k in order if k in items}
+    return sorted(order, key=lambda k: -cnt.get(k, 0))
+
+
+def _rank_by_dependants_keep_first(order, items):
+    """Opus mode: the explicit rank list keeps its place, the rest is ranked by dependants."""
+    first = [k for k in order if k in set(_rank_ids())]
+    rest = [k for k in order if k not in set(first)]
+    return first + _rank_by_dependants(rest, items)
+
+
+def _rank_ids():
+    try:
+        return open(_mode_path("rank")).read().replace(",", " ").split()
+    except OSError:
+        return []
+
+
 def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
              sleep=time.sleep, max_wait_s=3600):
     order = order or default_order()
@@ -255,6 +292,8 @@ def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
     waited = 0
     while True:
         items = gh_items(run)
+        if os.environ.get("FAGT_NO_DEP_RANK") != "1":
+            order = _rank_by_dependants(order, items) if not _human_mode() else _rank_by_dependants_keep_first(order, items)
         pick = next((k for k in order if k in items and "ready" in items[k]["labels"]
                      and not items[k]["labels"] & block
                      and not _worktree_live(run, os.path.join(WORKTREES, k))), None)
