@@ -180,6 +180,10 @@ def claim(item, issue, run, dry=False, claims=None):
         with open(path, "w") as f:
             f.write(me)
         run(["gh", "issue", "edit", str(issue), "--add-label", "in-progress"])
+        if _human_mode():
+            run(["gh", "issue", "edit", str(issue), "--remove-label", "needs-human"])
+            with open(_tried_path(), "a") as f:  # a later giveup is not offered again
+                f.write(item + "\n")
     return True
 
 
@@ -203,9 +207,35 @@ def cmd_claim(item, run=run):
     return 0, f"{item} claimed (issue #{it['number']}, in-progress)"
 
 
+def _human_mode():
+    """Opus mode: FAGT_OFFER_NEEDS_HUMAN=1 offers needs-human items too, in FAGT_RANK order
+    (comma-separated ids first, rest in book order), never those in FAGT_SKIP."""
+    return os.environ.get("FAGT_OFFER_NEEDS_HUMAN") == "1"
+
+
+def _tried_path():
+    return os.path.join(STATE_DIR, f"human-tried-{SESSION or 'unknown'}")
+
+
+def _tried():
+    try:
+        return set(open(_tried_path()).read().split())
+    except OSError:
+        return set()
+
+
+def _rank(order):
+    first = [k for k in os.environ.get("FAGT_RANK", "").split(",") if k]
+    skip = set(k for k in os.environ.get("FAGT_SKIP", "").split(",") if k) | _tried()
+    return [k for k in first + [k for k in order if k not in first] if k not in skip]
+
+
 def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
              sleep=time.sleep, max_wait_s=3600):
     order = order or default_order()
+    block = {"in-progress"} if _human_mode() else {"in-progress", "needs-human"}
+    if _human_mode():
+        order = _rank(order)
     resumed = _resumable(run, state_path)
     if resumed:
         return 0, _item_text(resumed, run, dry, resumed=True)
@@ -216,7 +246,7 @@ def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
     while True:
         items = gh_items(run)
         pick = next((k for k in order if k in items and "ready" in items[k]["labels"]
-                     and not items[k]["labels"] & {"in-progress", "needs-human"}
+                     and not items[k]["labels"] & block
                      and not _worktree_live(run, os.path.join(WORKTREES, k))), None)
         pending = [k for k, it in items.items() if "in-progress" in it["labels"]]
         if pick is not None or not pending:
@@ -263,7 +293,7 @@ def _resumable(run, state_path):
     if not st.get("id") or not os.path.isdir(st.get("worktree", "")):
         return None
     it = gh_items(run).get(st["id"])
-    if not it or "in-progress" not in it["labels"] or "needs-human" in it["labels"]:
+    if not it or "in-progress" not in it["labels"] or ("needs-human" in it["labels"] and not _human_mode()):
         return None
     if _open_pr(run, st["id"]):
         return None
