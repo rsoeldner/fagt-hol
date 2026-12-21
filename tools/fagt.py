@@ -243,7 +243,7 @@ def _rank(order):
 def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
              sleep=time.sleep, max_wait_s=3600):
     order = order or default_order()
-    block = {"in-progress"} if _human_mode() else {"in-progress", "needs-human"}
+    block = {"in-progress", "blocked-deps"} | (set() if _human_mode() else {"needs-human"})
     if _human_mode():
         order = _rank(order)
     resumed = _resumable(run, state_path)
