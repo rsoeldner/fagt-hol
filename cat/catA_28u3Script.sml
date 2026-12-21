@@ -25,7 +25,8 @@ Definition tclass_def:
   tclass SIG E s t = {u | tcong SIG E s t u}
 End
 
-(* Constr A.28-u3 p341 l43 | deps: Def B.1, Def B.7, Def B.14, Def B.15 | proof: own *)
+(* padding as is_alg (Def B.7) demands: carrier EMPTY off the sorts, opfn ARB off well-typed arguments *)
+(* Constr A.28-u3 p341 l43 | deps: Def B.1, Def B.7, Def B.8, Def B.14, Def B.15 | proof: own *)
 Definition fagt_A_28_u3_def:
   fagt_A_28_u3 SIG E =
     <| carrier := (\s. if s IN SIG.sorts
@@ -177,7 +178,7 @@ Proof
          simp[fagt_A_28_u3_def] >> metis_tac[IN_IMAGE])
 QED
 
-(* Constr A.28-u3 p341 l43 | deps: Def B.1, Def B.7, Def B.14, Def B.15 | proof: own *)
+(* Constr A.28-u3 p341 l43 | deps: Def B.1, Def B.7, Def B.8, Def B.14, Def B.15 | proof: own *)
 Theorem fagt_A_28_u3:
   (!SIG E. wf_sig SIG ==> is_alg SIG (fagt_A_28_u3 SIG E)) /\
   (!SIG SIG' E.
