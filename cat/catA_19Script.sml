@@ -306,7 +306,7 @@ Proof
   metis_tac[fagt_2_17]
 QED
 
-(* Fact A.19 p335 l26 | deps: Def A.17, Fact 2.17, Def A.4, Def A.5, Def A.7 | proof: own *)
+(* Fact A.19 p335 l8 | deps: Def A.17, Fact 2.17, Def A.4, Def A.5, Def A.7 | proof: own *)
 Theorem fagt_A_19:
   ((!(A : ('a,'b) graph) B C f g D f' g'.
        wf_graph A /\ wf_graph B /\ wf_graph C /\ is_gmor A B f /\ is_gmor A C g /\
