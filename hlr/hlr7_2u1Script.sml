@@ -63,7 +63,8 @@ QED
 (* Claim 7.2-u1 p153 l24 | deps: Def 7.2, Def A.30, Assum 6.29-u1 | proof: book *)
 Theorem fagt_7_2_u1:
   !C Mp Obj0.
-    is_category C /\ is_initial C Obj0 ==>
+    is_category C /\ is_initial C Obj0 /\
+    (!G. G IN C.obj ==> initial_mor C Obj0 G IN Mp) ==>
     (!G Cc. G IN C.obj /\ Cc IN C.obj /\
           initial_mor C Obj0 G IN Mp ==>
        (con_sat C Mp G (pc_con C Obj0 Cc) <=>
