@@ -45,25 +45,35 @@ QED
 
 (* Claim 6.27-c3 p146 l14 | deps: Def 6.26, Ex 6.21, Claim 6.21-c1 | proof: book *)
 Theorem fagt_6_27_c3:
-  is_pullback Graphs (e511_K3,e511_K3,e511_K3,e511_L3)
-    (e57_incl e511_K3,e57_incl e511_K3)
-    (e57_incl e511_K3,e57_incl e511_K3) /\
-  derived_span Graphs e57_M [] e511_K3 e511_K3 e511_K3
-    (e57_incl e511_K3) (e57_incl e511_K3) /\
-  derived_span Graphs e57_M [] e511_K3 e511_K3 e511_K3
-    (e57_incl e511_K3) (e57_incl e511_K3) /\
-  e57_incl e511_K3 IN Graphs.hom e511_K3 e511_K3 /\
-  e57_incl e511_K3 IN Graphs.hom e511_K3 e511_K3 /\
-  Graphs.comp e511_K3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3) =
-    Graphs.comp e511_K3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3) /\
-  Graphs.comp e511_K3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3) =
-    Graphs.comp e511_K3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3) /\
-  Graphs.comp e511_K3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3) =
-    Graphs.comp e511_K3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3)
+  critical_pair
+    e511_L3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3)
+    e511_L3 e511_K3 e511_K3 (e57_incl e511_K3) (e57_incl e511_K3)
+    e511_L3
+    (e57_incl e511_L3) e511_K3 (e57_incl e511_K3) (e57_incl e511_K3)
+    e511_K3 (e57_incl e511_K3) (e57_incl e511_K3)
+    (e57_incl e511_L3) e511_K3 (e57_incl e511_K3) (e57_incl e511_K3)
+    e511_K3 (e57_incl e511_K3) (e57_incl e511_K3) /\
+  ?K' N3 N4 v3 w3 v4 w4 N z1 z2 z3 z4.
+    K' IN Graphs.obj /\
+    derived_span Graphs e57_M [] e511_K3 N3 K' v3 w3 /\
+    derived_span Graphs e57_M [] e511_K3 N4 K' v4 w4 /\
+    is_pullback Graphs (N,e511_K3,e511_K3,e511_L3)
+      (e57_incl e511_K3,e57_incl e511_K3) (z1,z2) /\
+    z3 IN Graphs.hom N N3 /\ z4 IN Graphs.hom N N4 /\
+    Graphs.comp N e511_K3 e511_K3 (e57_incl e511_K3) z1 =
+      Graphs.comp N N3 e511_K3 v3 z3 /\
+    Graphs.comp N e511_K3 e511_K3 (e57_incl e511_K3) z2 =
+      Graphs.comp N N4 e511_K3 v4 z4 /\
+    Graphs.comp N N3 K' w3 z3 =
+      Graphs.comp N N4 K' w4 z4
 Proof
-  rw[e627_empty_pb, e627_dspan_empty] >>
-  TRY (simp[Graphs_def, fagt_2_4_def, fagt_2_1_def, e57_incl_def,
-            e511_K3_def] >> NO_TAC) >>
-  simp[Graphs_def, gmor_comp_def, restrict_def, e57_incl_def,
+  rw[e6_cp3] >>
+  qexistsl_tac [`e511_K3`,`e511_K3`,`e511_K3`,
+    `e57_incl e511_K3`,`e57_incl e511_K3`,
+    `e57_incl e511_K3`,`e57_incl e511_K3`,
+    `e511_K3`,`e57_incl e511_K3`,`e57_incl e511_K3`,
+    `e57_incl e511_K3`,`e57_incl e511_K3`] >>
+  simp[e627_empty_pb, e627_dspan_empty, Graphs_def, fagt_2_1_def,
+       fagt_2_4_def, gmor_comp_def, restrict_def, e57_incl_def,
        e511_K3_def, FUN_EQ_THM, gmor_component_equality]
 QED
