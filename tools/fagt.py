@@ -302,6 +302,8 @@ def _resumable(run, state_path):
         return None
     if not st.get("id") or not os.path.isdir(st.get("worktree", "")):
         return None
+    if _human_mode() and st["id"] in _tried() and "in-progress" not in gh_items(run).get(st["id"], {}).get("labels", set()):
+        return None
     it = gh_items(run).get(st["id"])
     if not it or "in-progress" not in it["labels"] or ("needs-human" in it["labels"] and not _human_mode()):
         return None
@@ -452,6 +454,10 @@ def cmd_giveup(reason, run=run, log=LOG, state_path=STATE):
          "--remove-label", "in-progress"])
     _unclaim(st["id"])
     _drop_worktree(run, st, log)
+    try:
+        os.remove(state_path)  # a given-up item is never "resumed"
+    except OSError:
+        pass
     __import__("fagt").log(log, {"event": "giveup", "id": st["id"], "issue": st["issue"], "reason": reason,
                                 **usage_since(st.get("session_file"), st.get("start_entries", 0))})
     mail(f"fagt {st['id']} needs human",
