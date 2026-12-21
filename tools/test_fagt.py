@@ -350,3 +350,12 @@ def test_next_refreshes_labels_first(tmp_path, monkeypatch):
     fagt.cmd_next(run=gh, order=ORDER, log=str(tmp_path / "l"), sleep=lambda s: None,
                   state_path=str(tmp_path / "s"))
     assert calls
+
+
+def test_human_mode_ranks_and_skips(monkeypatch):
+    monkeypatch.setenv("FAGT_OFFER_NEEDS_HUMAN", "1")
+    monkeypatch.setenv("FAGT_RANK", "B,C")
+    monkeypatch.setenv("FAGT_SKIP", "C")
+    monkeypatch.setattr(fagt, "_tried", lambda: set())
+    assert fagt._human_mode()
+    assert fagt._rank(["A", "B", "C", "D"]) == ["B", "A", "D"]
