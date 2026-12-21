@@ -38,6 +38,11 @@ Definition dsig_def:
          else EMPTY |>
 End
 
+(* the data sorts S'_D of DSIG: all sorts except char *)
+Definition dsig_SD_def:
+  dsig_SD = {DS_string; DS_nat; DS_pDK}
+End
+
 Definition dsig_carrier_def:
   dsig_carrier = (\s. case s of
                          DS_char => {V_char n | n < 62n}
@@ -104,9 +109,10 @@ QED
 
 (* Constr 8.5-c2 p174 l8 | deps: Def B.1, Def B.7 | proof: own *)
 Theorem fagt_8_5_c2:
-  wf_sig dsig /\ is_alg dsig fagt_8_5_c2
+  wf_sig dsig /\ dsig_SD = {DS_string; DS_nat; DS_pDK} /\
+  dsig_SD SUBSET dsig.sorts /\ is_alg dsig fagt_8_5_c2
 Proof
-  conj_tac
+  rpt conj_tac
   >- (simp[fagt_B_1_def] >> conj_tac
       >- (rpt gen_tac >> strip_tac >> simp[dsig_def] >> rw[] >>
           fs[pred_setTheory.SUBSET_DEF, dsig_def] >> rw[] >> fs[] >>
@@ -114,6 +120,8 @@ Proof
           rpt (qpat_x_assum `_ = _` mp_tac) >> rw[] >>
           fs[] >> metis_tac[])
       >- (rpt gen_tac >> strip_tac >> simp[dsig_def] >> rw[] >> fs[]))
+  >- (simp[dsig_SD_def])
+  >- (simp[dsig_SD_def, dsig_def, pred_setTheory.SUBSET_DEF])
   >- (simp[fagt_B_7_def] >> rpt conj_tac
       >- (Cases >> simp[dsig_def])
       >- (rpt gen_tac >> strip_tac >>
