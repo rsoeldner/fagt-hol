@@ -7,8 +7,8 @@ Datatype:
       con_true
     | con_atom 'a 'a 'b
     | con_neg constraint
-    | con_conj (num -> constraint)
-    | con_disj (num -> constraint)
+    | con_conj ('i -> constraint)
+    | con_disj ('i -> constraint)
 End
 
 (* aux for 7.2 *)
@@ -43,7 +43,7 @@ QED
 
 (* Def 7.2 p152 l41 | deps: Assum 6.29-u1, Def 3.39, Def 4.9, Def 4.13 | proof: book *)
 Definition fagt_7_2_def:
-  (con_sat (C : ('b,'a) cat) Mp (G : 'a) con_true <=> G IN C.obj) /\
+  (con_sat C Mp G con_true <=> G IN C.obj) /\
   (con_sat C Mp G (con_atom P Cc a) <=>
      G IN C.obj /\ P IN C.obj /\ Cc IN C.obj /\ a IN C.hom P Cc /\
      (!p. p IN C.hom P G /\ p IN Mp ==>
@@ -62,7 +62,7 @@ End
 
 (* aux for 7.2 *)
 Definition con_equiv_def:
-  con_equiv (C : ('b,'a) cat) Mp c c' <=>
+  con_equiv C Mp c c' <=>
     !G. G IN C.obj ==> (con_sat C Mp G c <=> con_sat C Mp G c')
 End
 
