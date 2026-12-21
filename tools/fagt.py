@@ -445,8 +445,17 @@ def _drop_worktree(run, st, log):
         pass
 
 
+MIN_GIVEUP_TURNS = 12
+
+
 def cmd_giveup(reason, run=run, log=LOG, state_path=STATE):
     st = load_state(state_path)
+    if _human_mode() and not reason.startswith("SPLIT:"):
+        turns = usage_since(st.get("session_file"), st.get("start_entries", 0))["turns"]
+        if turns < MIN_GIVEUP_TURNS:
+            return 1, (f"giveup refused: only {turns} turns on {st['id']}. Make a real attempt first: write the "
+                       f"first lemma and run hol_build. If the item is too large, give up with a reason that "
+                       f"starts with 'SPLIT:' and names the parts; the supervisor splits it.")
     pr = _open_pr(run, st["id"])
     if pr:
         run(["gh", "pr", "close", str(pr["number"]), "--comment", f"given up: {reason}"])

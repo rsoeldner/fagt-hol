@@ -359,3 +359,14 @@ def test_human_mode_ranks_and_skips(monkeypatch):
     monkeypatch.setattr(fagt, "_tried", lambda: set())
     assert fagt._human_mode()
     assert fagt._rank(["A", "B", "C", "D"]) == ["B", "A", "D"]
+
+
+def test_giveup_in_human_mode_needs_a_real_attempt(tmp_path, monkeypatch):
+    monkeypatch.setattr(fagt, "mail", lambda subj, body: None)
+    monkeypatch.setattr(fagt, "_human_mode", lambda: True)
+    monkeypatch.setattr(fagt, "usage_since", lambda p, s: {"turns": 2})
+    fagt.save_state(str(tmp_path / "st.json"), {"id": "2.4", "issue": 4, "worktree": str(tmp_path)})
+    rc, out = fagt.cmd_giveup("too large", run=Gh([]), log=str(tmp_path / "l"), state_path=str(tmp_path / "st.json"))
+    assert rc == 1 and "SPLIT:" in out
+    rc, _ = fagt.cmd_giveup("SPLIT: parts a, b", run=Gh([]), log=str(tmp_path / "l"), state_path=str(tmp_path / "st.json"))
+    assert rc == 0
