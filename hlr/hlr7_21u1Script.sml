@@ -20,9 +20,11 @@ Definition acon_over_def:
   (acon_over C L (acon_atom I X x Cf xif) <=>
      L IN C.obj /\ X IN C.obj /\ x IN C.hom L X /\
      (!i. i IN I ==> Cf i IN C.obj /\ xif i IN C.hom X (Cf i))) /\
-  (acon_over C L (acon_neg c) <=> acon_over C L c) /\
-  (acon_over C L (acon_conj I k) <=> !i. i IN I ==> acon_over C L (k i)) /\
-  (acon_over C L (acon_disj I k) <=> !i. i IN I ==> acon_over C L (k i))
+  (acon_over C L (acon_neg c) <=> L IN C.obj /\ ~acon_over C L c) /\
+  (acon_over C L (acon_conj I k) <=>
+     L IN C.obj /\ (!i. i IN I ==> acon_over C L (k i))) /\
+  (acon_over C L (acon_disj I k) <=>
+     L IN C.obj /\ (?i. i IN I /\ acon_over C L (k i)))
 Termination
   WF_REL_TAC `acon_over_rel` >>
   rw[acon_over_rel_wf, acon_over_rel_def, relationTheory.inv_image_thm,
