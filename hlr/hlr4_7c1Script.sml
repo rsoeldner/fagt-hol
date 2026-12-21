@@ -197,6 +197,21 @@ Proof
   rpt disj2_tac >> qexistsl_tac [`0`,`2`] >> simp[]
 QED
 
+(* aux for 4.7-c1: inclusions are monomorphisms of Posets *)
+Theorem n47_aux_mono:
+  SS SUBSET TT ==> mono Posets (n47_sub SS) (n47_sub TT) (n47_inc SS)
+Proof
+  strip_tac >> rw[fagt_A_12_def]
+  >- simp[Posets_def, n47_aux_poset]
+  >- simp[Posets_def, n47_aux_poset]
+  >- (irule n47_aux_inc_hom >> simp[])
+  >> fs[Posets_def, n47_sub_def, n47_inc_def, pred_setTheory.SUBSET_DEF]
+  >> fs[boolTheory.FUN_EQ_THM]
+  >> qx_gen_tac `a`
+  >> first_assum (qspec_then `a` mp_tac) >> Cases_on `a IN FST A` >> simp[] >>
+  metis_tac[]
+QED
+
 (* aux for 4.7-c1: instances of the pullback lemma *)
 Theorem n47_aux_faces:
   is_pullback Posets (n47_sub {3n}, n47_sub {0n;3}, n47_sub {1n;3}, n47_sub {0n;1;3})
@@ -215,6 +230,8 @@ QED
 
 (* Claim 4.7-c1 p85 l12 | deps: Def 4.1, Def 4.5, Ex A.3 | proof: book *)
 Theorem fagt_4_7_c1:
+  mono Posets (n47_sub {1n;3}) (n47_sub {1n;2;3}) (n47_inc {1n;3}) /\
+  mono Posets (n47_sub {1n;3}) (n47_sub {0n;1;3}) (n47_inc {1n;3}) /\
   is_pushout Posets (n47_sub {1n;3}, n47_sub {1n;2;3}, n47_sub {0n;1;3},
                      n47_sub {0n;1;2;3})
     (n47_inc {1n;3}, n47_inc {1n;3}) (n47_inc {0n;1;3}, n47_inc {1n;2;3}) /\
@@ -230,5 +247,5 @@ Theorem fagt_4_7_c1:
     (n47_inc {3n}, n47_inc {3n}) (n47_inc {0n;3}, n47_inc {2n;3})
 Proof
   strip_assume_tac n47_aux_faces >> rpt conj_tac >>
-  FIRST [ACCEPT_TAC n47_aux_bottom, ACCEPT_TAC n47_aux_top, first_assum ACCEPT_TAC]
+  FIRST [irule n47_aux_mono >> simp[pred_setTheory.SUBSET_DEF] >> NO_TAC, ACCEPT_TAC n47_aux_bottom, ACCEPT_TAC n47_aux_top, first_assum ACCEPT_TAC]
 QED
