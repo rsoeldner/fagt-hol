@@ -18,6 +18,7 @@ Proof
   pop_assum (fn th => REWRITE_TAC [th]) >> simp[]
 QED
 
+(* ENCODING allowance 5: (?p q. p <> q) is the weaker size condition, needed for Rem 2.25 *)
 (* Claim 4.3-c3 p83 l60 | deps: Def 4.1, Fact 2.23, Fact 2.27, Rem 2.25, Def 2.22 | proof: own *)
 Theorem fagt_4_3_c3:
   !(A : 'a set) B C D A' B' C' D'
