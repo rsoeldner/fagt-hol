@@ -370,3 +370,10 @@ def test_giveup_in_human_mode_needs_a_real_attempt(tmp_path, monkeypatch):
     assert rc == 1 and "SPLIT:" in out
     rc, _ = fagt.cmd_giveup("SPLIT: parts a, b", run=Gh([]), log=str(tmp_path / "l"), state_path=str(tmp_path / "st.json"))
     assert rc == 0
+
+
+def test_next_prefers_the_item_with_most_dependants(tmp_path, monkeypatch):
+    monkeypatch.setattr(fagt, "load_items", lambda: {})
+    monkeypatch.setattr(fagt, "dep_graph", lambda its: ({"a": [], "b": [], "c": ["b"], "d": ["c"]}, []))
+    items = {k: {} for k in "abcd"}
+    assert fagt._rank_by_dependants(["a", "b", "c", "d"], items)[0] == "b"
