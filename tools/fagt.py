@@ -210,7 +210,11 @@ def cmd_claim(item, run=run):
 def _human_mode():
     """Opus mode: FAGT_OFFER_NEEDS_HUMAN=1 offers needs-human items too, in FAGT_RANK order
     (comma-separated ids first, rest in book order), never those in FAGT_SKIP."""
-    return os.environ.get("FAGT_OFFER_NEEDS_HUMAN") == "1"
+    return os.environ.get("FAGT_OFFER_NEEDS_HUMAN") == "1" or os.path.exists(_mode_path("human"))
+
+
+def _mode_path(name):
+    return os.path.join(STATE_DIR, f"{name}-mode-{SESSION or 'unknown'}")
 
 
 def _tried_path():
@@ -225,8 +229,14 @@ def _tried():
 
 
 def _rank(order):
-    first = [k for k in os.environ.get("FAGT_RANK", "").split(",") if k]
-    skip = set(k for k in os.environ.get("FAGT_SKIP", "").split(",") if k) | _tried()
+    def ids(env, name):  # env var, or a file `<name>-mode-<session>` with ids on whitespace
+        try:
+            txt = open(_mode_path(name)).read().replace(",", " ")
+        except OSError:
+            txt = ""
+        return [k for k in os.environ.get(env, "").replace(",", " ").split() + txt.split() if k]
+    first = ids("FAGT_RANK", "rank")
+    skip = set(ids("FAGT_SKIP", "skip")) | _tried()
     return [k for k in first + [k for k in order if k not in first] if k not in skip]
 
 
