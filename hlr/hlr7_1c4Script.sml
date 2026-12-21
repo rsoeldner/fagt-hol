@@ -1186,7 +1186,7 @@ Proof
   metis_tac[e71_aux_not_left]
 QED
 
-(* Claim 7.1-c4 p152 l27 | deps: Def 4.9, Def 5.27 | proof: own *)
+(* Claim 7.1-c4 p152 l30 | deps: Def 4.9, Def 5.27 | proof: own *)
 Theorem fagt_7_1_c4:
   ?(C : ((num set # num set # (num -> num)), num set) cat) M.
     is_category C /\
