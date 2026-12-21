@@ -279,6 +279,7 @@ def _rank_ids():
 
 def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
              sleep=time.sleep, max_wait_s=3600):
+    fixed_order = order
     order = order or default_order()
     block = {"in-progress", "blocked-deps"} | (set() if _human_mode() else {"needs-human"})
     if _human_mode():
@@ -292,6 +293,10 @@ def cmd_next(run=run, order=None, log=LOG, dry=False, state_path=STATE,
     waited = 0
     while True:
         items = gh_items(run)
+        if fixed_order is None and waited:  # items added while we waited must be seen
+            order = default_order()
+            if _human_mode():
+                order = _rank(order)
         if os.environ.get("FAGT_NO_DEP_RANK") != "1":
             order = _rank_by_dependants(order, items) if not _human_mode() else _rank_by_dependants_keep_first(order, items)
         pick = next((k for k in order if k in items and "ready" in items[k]["labels"]
