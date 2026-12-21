@@ -246,390 +246,394 @@ moved only where a dependency comes later in the book.
 | 239 | 6.22 | #199 | Lemma | completeness of critical pairs | 5.25, 5.27, 6.20, 6.19-u1, 5.9, 5.10-u1, 5.2, 5.4, 6.7, A.21, A.17, A.22, 4.9 |
 | 240 | 6.23-c1 | #200 | Claim | Let $S=(\{a,b,c,d\},\{e_1,e_2:a\to b\})$, $m:L_2\to S$, $1\m | 6.22, 6.18, 6.7, 6.21-c1 |
 | 241 | 6.24 | #201 | Definition | confluence | 5.2, 5.4 |
-| 242 | 6.26 | #202 | Definition | strict confluence of critical pairs | 6.20, 6.24, 6.9, 5.2, A.22, 4.9 |
-| 243 | 6.27-c2 | #203 | Claim | Critical pair (i) of Ex. 6.21: $K=(\{1,2\},\emptyset)$, $P_1 | 6.26, 6.21-c1 |
-| 244 | 6.27-c3 | #204 | Claim | Critical pair (iii) of Ex. 6.21: $K=(\{u\},\emptyset)$, both | 6.26, 6.21-c1 |
-| 245 | 6.27-c4 | #205 | Claim | Critical pair (iv) of Ex. 6.21: $K=(\{x,y\},\{e,e':x\to y\}) | 6.26, 6.21-c1 |
-| 246 | 6.27-c5 | #206 | Claim | Critical pair (v) of Ex. 6.21: $K=(\{x,y\},\{e,e':x\to y\})$ | 6.26, 6.21-c1 |
-| 247 | 6.27-c1 | #207 | Claim | In $ExAHS$ each of the five critical pairs (i)--(v) of Examp | 6.26, 6.27-c2, 6.27-c3, 6.27-c4, 6.27-c5 |
-| 248 | 6.28 | #208 | Theorem | Local Confluence Theorem and Critical Pair Lemma | 5.12, 6.22, 6.26, 6.20, 6.24, 6.5, 6.1, 6.12, 6.14, 6.16, 6.7, 6.9, 5.9, 5.10-u1, 5.25, 5.27, 6.19-u1, 6.6-u1, 5.4, 4.9, 4.13, A.22 |
-| 249 | 6.29-c1 | #209 | Claim | The adhesive HLR system $ExAHS=(\mathbf{Graphs},\mathcal{M}, | 6.28, 6.24 |
-| 250 | 7.1-c2 | #210 | Claim | Let $(\mathbf{C},\mathcal{M})$ be a (weak) adhesive HLR cate | 4.9, 4.13, 4.26, 5.27 |
-| 251 | 7.1-c4 | #211 | Claim | There is an adhesive HLR category $(\mathbf{C},\mathcal{M})$ | 5.27 |
-| 252 | A.25 | #212 | Lemma | pullback composition and decomposition | A.22, 2.27, 2.20, A.21, A.8, A.8-u1 |
-| 253 | A.26 | #213 | Definition | binary coproduct | A.1 |
-| 254 | 5.14 | #214 | Definition | coproduct compatible with M | 4.9, 4.13, A.26 |
-| 255 | 5.16 | #215 | Definition | parallel production and transformation | 5.1, 5.2, 5.4, 5.14, A.26 |
-| 256 | 3.22 | #216 | Definition | parallel graph production and transformation | 3.1, 3.2, 5.16 |
-| 257 | 3.23-c1 | #217 | Claim | parallel direct transformation | 3.22, 3.6-u1, 3.21-u1, 3.6-c5, 3.6-c6 |
-| 258 | 5.17-c2 | #911 | Claim | Graphs: the componentwise coproduct of the two productions | 5.16 |
-| 259 | 5.17-c1 | #218 | Claim | effect of addVertex + addEdge | 5.16, 5.17-c2 |
-| 260 | 5.26-u1 | #219 | Construction | pair factorization via coproducts | 5.25, A.16, A.15, A.26 |
-| 261 | 6.29-u1 | #220 | Assumption | General Assumptions for Chapter 7 | 4.9, 4.13, 5.4, A.26, A.15, 5.27, 6.6-u1, A.17, A.22 |
-| 262 | 7.1-c3 | #222 | Claim | Let $(\mathbf{C},\mathcal{M})$ be a (weak) adhesive HLR cate | A.15, 6.29-u1 |
-| 263 | 7.1-c5 | #912 | Claim | Graphs, Graphs_TG have binary coproducts | 5.27, A.26 |
-| 264 | 7.2 | #223 | Definition | constraint | 6.29-u1, 3.39, 4.9, 4.13 |
-| 265 | 7.3-c1 | #224 | Claim | Let $\mathbf{C}$ be a category and $\mathcal{M}'$ a class of | 6.29-u1, 7.2 |
-| 266 | 7.4 | #225 | Definition | negative atomic constraints | 7.2, 6.29-u1 |
-| 267 | 7.6 | #226 | Definition | application conditions | 3.45, 6.29-u1 |
-| 268 | 7.8 | #227 | Definition | negative application condition | 7.6, 6.29-u1 |
-| 269 | 7.9 | #228 | Fact | negative application condition | 7.6, 7.8, 6.29-u1 |
-| 270 | 3.48-c2 | #229 | Claim | N(x, ∧ x_i) ≡ ∧ P(x_i ∘ x, e) | 3.45, 3.47, 3.48-c1, 7.9 |
-| 271 | 7.7-c1 | #230 | Claim | Let $x:L\to X$ be a morphism and let $P(x,\vee_{i\in\varnoth | 7.6, 7.8, 7.9 |
-| 272 | 7.10 | #231 | Definition | application condition for a production | 7.6, 5.1, 5.2 |
-| 273 | 7.11 | #232 | Definition | construction of application conditions from constraints | 7.2, 7.6, 7.8, 7.9, A.16, A.12, A.17, 4.9, 4.13, 6.29-u1 |
-| 274 | 7.12-c1 | #233 | Claim | In $\mathbf{Graphs}$ (and $\mathbf{Graphs_{TG}}$) a pair of  | A.16, 7.11 |
-| 275 | 7.12-c2 | #234 | Claim | Let $(\mathbf{C},\mathcal{M})$ be a (weak) adhesive HLR cate | 7.11, 4.9, 4.13 |
-| 276 | 7.13 | #235 | Theorem | construction of application conditions from constraints | 7.11, 7.2, 7.6, 7.8, 7.9, A.15, A.16, A.17, A.26, 6.29-u1 |
-| 277 | 7.14-c1 | #236 | Claim | In $\mathbf{Graphs}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.11, 7.6 |
-| 278 | 7.14-c2 | #237 | Claim | With $a:P\to C$, $R$ and $\mathrm{Acc}$ as in Ex 7.14 ($P$ o | 7.13, 7.2, 7.11 |
-| 279 | 7.16 | #238 | Definition | construction of left from right application conditions | 7.6, 7.8, 7.9, 7.10, 5.1, A.17, A.20, 4.26, 4.9, 4.13, 6.29-u1 |
-| 280 | 7.17-c1 | #1000 | Claim | case: no pushout complement | 7.16, 7.6, 5.27, 6.18, 4.26 |
-| 281 | 7.17-c2 | #1001 | Claim | case: NAC | 7.16, 7.6, 5.27, 6.18, 4.26 |
-| 282 | 7.17-c3 | #1002 | Claim | case: forward direction | 7.16, 7.6, 5.27, 6.18, 4.26, 7.17-c2 |
-| 283 | 7.17-c4 | #1003 | Claim | case: backward direction | 7.16, 7.6, 5.27, 6.18, 4.26, 7.17-c3 |
-| 284 | 7.17-c5 | #1004 | Claim | L_p commutes with the connectives; arbitrary conditions | 7.16, 7.6, 5.27, 6.18, 4.26, 7.17-c1, 7.17-c2, 7.17-c3, 7.17-c4 |
-| 285 | 7.17 | #239 | Theorem | construction of left from right application conditions | 7.16, 6.18, 5.27, 4.26, 5.1, 5.2, 7.6, 7.8, 7.9, 7.10, A.17, A.20, A.22, 6.29-u1, 7.17-c5 |
-| 286 | 7.18-c1 | #240 | Claim | In $\mathbf{Graphs}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.16, 7.17, 7.9, 7.8 |
-| 287 | 7.19-c1 | #241 | Claim | In $\mathbf{PTNets}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.16, 7.17, 6.3 |
-| 288 | 7.20-c1 | #242 | Claim | Under properties 3--5 of the Chapter 7 assumptions, let $p=( | 7.17, 7.16, 6.29-u1 |
-| 289 | 7.21-u1 | #243 | Definition | extended production | 5.1, 5.2, 7.10 |
-| 290 | 7.21-c1 | #244 | Claim | Under properties 3--5 of the Chapter 7 assumptions, let $p=( | 7.17, 7.16, 7.6 |
-| 291 | 7.22 | #245 | Definition | guaranteeing and preservation of constraints | 7.21-u1, 7.2, 7.10, 5.2 |
-| 292 | 7.23 | #246 | Theorem | guaranteeing and preservation of constraints | 7.13, 7.17, 7.11, 7.16, 7.22, 7.21-u1, 7.10, 7.6, 7.2, 6.29-u1 |
-| 293 | A.27-c1 | #247 | Claim | coproduct morphism | A.26 |
-| 294 | A.28-c1 | #248 | Claim | coproducts in Sets | A.26 |
-| 295 | A.28-c2 | #249 | Claim | coproducts in Graphs and GraphsTG | A.26, 2.1, 2.4, 2.6 |
-| 296 | A.28-c3 | #250 | Claim | coproducts in product and slice categories | A.26, A.4, A.5 |
-| 297 | A.28-c4 | #251 | Claim | coproducts in coslice categories | A.26, A.7, A.17 |
-| 298 | A.29 | #252 | Lemma | Butterfly Lemma | A.17, A.26, A.27-c1, A.1 |
-| 299 | 5.18 | #253 | Theorem | Parallelism Theorem | 5.1, 5.2, 5.4, 5.9, 5.14, 5.16, 5.12, 5.8, A.29, A.21, 4.26, A.26, 4.9, 4.13 |
-| 300 | 5.19-c1 | #254 | Claim | parallel transformation G′ ⇒ G | 5.18, 5.16 |
-| 301 | A.30 | #255 | Definition | initial object | A.1 |
-| 302 | 7.2-u1 | #256 | Definition | abbreviation PC(C) for initial object | 7.2, A.30, 6.29-u1 |
-| 303 | 7.3-c2 | #257 | Claim | Let $\mathbf{C}$ have an initial object $O$, let $\mathcal{M | 6.29-u1, 7.2, 7.2-u1, A.30 |
-| 304 | 7.5 | #258 | Fact | negative atomic constraints | 7.2, 7.2-u1, 7.4, A.30, 6.29-u1 |
-| 305 | 3.43-c1 | #259 | Claim | NC(a) equivalences | 3.42-u1, 3.39, 3.40-u1, 7.5 |
-| 306 | A.31-c1 | #260 | Claim | In $\mathbf{Sets}$ the empty set $\varnothing$ is an initial | A.30 |
-| 307 | A.31-c2 | #261 | Claim | The empty graph $\varnothing=(V=\varnothing,E=\varnothing,s, | A.30, 2.1, 2.4, 2.6 |
-| 308 | A.31-c4 | #262 | Claim | Let $\mathbf{A}$, $\mathbf{B}$ be categories with initial ob | A.30, A.4 |
-| 309 | A.31-c5 | #263 | Claim | Let $\mathbf{C}$ be a category with initial object $I$ and l | A.30, A.5 |
-| 310 | A.32-u1 | #264 | Definition | final object | A.30, A.8, A.8-u1 |
-| 311 | A.32-c1 | #265 | Claim | Every set $Z$ with $\|Z\|=1$ is a final object of $\mathbf{Set |  |
-| 312 | A.32-c3 | #266 | Claim | Let $I$ and $I'$ be initial objects of a category $\mathbf{C | A.30 |
-| 313 | A.33 | #267 | Definition | functor | A.1 |
-| 314 | A.35 | #268 | Definition | natural transformation | A.33, A.1 |
-| 315 | A.36 | #269 | Definition | functor category | A.33, A.35, A.1 |
-| 316 | 4.17-u2 | #270 | Definition | triple graphs and the category TripleGraphs | 2.1, 2.4, 2.6, 4.17-u1, A.36 |
-| 317 | A.37 | #271 | Fact | constructions in functor categories | A.36, A.35, A.33, A.12, A.9, A.17, A.22, A.8-u1 |
-| 318 | A.37-c1 | #877 | Claim | pointwise pushouts in functor categories | A.36, A.35, A.33, A.17, A.8-u1 |
-| 319 | A.37-c2 | #878 | Claim | pointwise pullbacks in functor categories | A.36, A.35, A.33, A.22, A.8-u1, A.37-c1 |
-| 320 | A.40-u1 | #272 | Definition | free commutative monoid functor | A.33 |
-| 321 | A.41 | #273 | Definition | comma category | A.33, A.1 |
-| 322 | A.43 | #274 | Fact | constructions in comma categories | A.41, A.33, A.12, A.9, A.17, A.22 |
-| 323 | A.43-c1 | #879 | Claim | pushouts in comma categories | A.41, A.33, A.17 |
-| 324 | A.43-c2 | #880 | Claim | pullbacks in comma categories | A.41, A.33, A.22 |
-| 325 | A.44 | #275 | Definition | isomorphism of categories | A.33, A.1 |
-| 326 | A.42-c1 | #276 | Claim | For functors $F:\mathbf{A}\to\mathbf{C}$, $G:\mathbf{B}\to\m | A.41, A.4, A.44 |
-| 327 | A.46 | #277 | Fact | isomorphic categories | A.44, A.36, A.33, A.35, 2.1, 2.4, 2.5 |
-| 328 | A.47 | #278 | Definition | equivalence of categories | A.33, A.35, A.9 |
-| 329 | A.48-c2 | #279 | Claim | Let $F:\mathbf{C}\to\mathbf{D}$, $G:\mathbf{D}\to\mathbf{C}$ | A.44, A.33 |
-| 330 | A.48-c3 | #280 | Claim | Let $F:\mathbf{C}\to\mathbf{D}$, $G:\mathbf{D}\to\mathbf{C}$ | A.47, A.33 |
-| 331 | A.48-c4 | #281 | Claim | Let $M_n=\{0,\dots,n-1\}$ for $n\in\mathbb{N}$, and let $\ma | A.44, A.47 |
-| 332 | B.1 | #282 | Definition | algebraic signature |  |
-| 333 | 4.19-u1 | #283 | Definition | algebraic signature and signature morphism | B.1 |
-| 334 | B.2-u1 | #284 | Definition | constant symbol | B.1 |
-| 335 | B.3-u1 | #285 | Definition | signature NAT | B.1, B.2-u1 |
-| 336 | B.3-u2 | #286 | Definition | signature CHAR | B.1, B.2-u1 |
-| 337 | B.3-u3 | #287 | Definition | signature STRING | B.1, B.2-u1, B.3-u2 |
-| 338 | B.4 | #288 | Definition | signature morphism | B.1, B.2-u1 |
-| 339 | B.5-c1 | #289 | Claim | Let $NAT=(\{nat\},\{zero:\to nat,\ succ:nat\to nat,\ add,mul | B.1, B.4 |
-| 340 | B.6 | #290 | Definition | category Sig | B.1, B.4, A.1 |
-| 341 | B.7 | #291 | Definition | $\Sigma$-algebra | B.1, B.2-u1 |
-| 342 | B.8 | #292 | Definition | homomorphism | B.7, B.1 |
-| 343 | B.9 | #293 | Definition | category $\mathbf{Alg(\Sigma)}$ | B.7, B.8, A.1 |
-| 344 | 8.4 | #294 | Definition | attributed graph and attributed graph morphism | 8.1, B.9 |
-| 345 | 8.5-c1 | #295 | Claim | Let $DSIG=CHAR+STRING+NAT+(\text{sort } pDK;\ in,out,inout,r | 8.1, 8.4 |
-| 346 | 8.6 | #296 | Definition | category AGraphs | 8.4, 8.3, B.9 |
-| 347 | 11.1 | #297 | Definition | attributed graph structure signature | B.9 |
-| 348 | 11.2 | #298 | Definition | category AGSIG-Alg | 11.1, B.9 |
-| 349 | 11.12-u1 | #299 | Construction | forgetful functors V_1, V_2 and ComCat(V_1,V_2;Id) | A.41, 8.1, 8.3, B.9, 8.4 |
-| 350 | 13.1-u1 | #300 | Definition | E-graph signature and attributed graph (recap of Chapter 8) | 8.1, 8.4 |
-| 351 | A.3-c6 | #301 | Claim | category Alg(Sigma) | A.1, B.1, B.7, B.8, B.9 |
-| 352 | A.14 | #302 | Fact | monomorphisms and epimorphisms | A.12, 2.15, 2.13, A.4, A.5, A.7, B.8, B.9 |
-| 353 | 7.1-c6 | #913 | Claim | Graphs, Graphs_TG have an epi-M' factorization | A.15, A.14 |
-| 354 | A.14-c1 | #881 | Claim | Alg(Sigma): monomorphisms are the injective homomorphisms | A.12, 2.15, 2.13, B.8, B.9 |
-| 355 | A.14-c2 | #882 | Claim | Alg(Sigma): epimorphisms are the surjective homomorphisms | A.12, 2.15, 2.13, B.8, B.9 |
-| 356 | A.19 | #303 | Fact | pushout constructions | A.17, 2.17, 2.16, A.4, A.5, A.7, B.9 |
-| 357 | A.19-c2 | #869 | Claim | Alg(Sigma) pushouts exist | A.17, B.9 |
-| 358 | A.19-c3 | #870 | Claim | Alg(Sigma) pushouts are not componentwise in general | A.17, B.9 |
-| 359 | A.23 | #304 | Fact | pullback constructions | A.22, 2.23, A.19, 2.22, A.8, A.8-u1, A.4, A.5, A.7, B.7, B.8, B.9, A.19-c1, A.19-c2 |
-| 360 | 4.15 | #305 | Theorem | construction of (weak) adhesive HLR categories | 4.1, 4.9, 4.10-u1, 4.13, A.14, A.19, A.23, A.37, A.43, A.4, A.5, A.7, A.36, A.41, A.33, A.35, A.17, A.22, A.19-c1, A.19-c2, A.14-c1, A.14-c2, A.37-c1, A.37-c2, A.43-c1, A.43-c2 |
-| 361 | 4.6 | #306 | Theorem | Sets, Graphs, and GraphsTG as adhesive categories | 4.5, 2.17, 2.23, 4.2, 4.15 |
-| 362 | 3.26 | #307 | Theorem | Concurrency Theorem for GT systems | 3.25-u1, 3.1, 3.2, 4.6, 5.20, 5.21, 5.23 |
-| 363 | 3.26-c1 | #308 | Claim | iterated E-concurrent productions | 3.26, 3.25-u1, 5.23, 5.29 |
-| 364 | 3.27-c1 | #309 | Claim | E-relatedness and E-concurrent step | 3.26, 3.25-u1, 3.6-u1 |
-| 365 | 3.28 | #310 | Theorem | Embedding Theorem | 3.27-u1, 3.2, 4.6, 6.1, 6.7, 6.9, 6.12, 6.14 |
-| 366 | 3.29 | #311 | Theorem | Extension Theorem | 3.27-u1, 3.1, 3.2, 4.6, 6.1, 6.7, 6.9, 6.12, 6.16 |
-| 367 | 3.30-c1 | #312 | Claim | extension over k_0 | 3.28, 3.29, 3.27-u1, 3.9, 3.6-u1 |
-| 368 | 3.30-c2 | #313 | Claim | no extension over k_0' | 3.29, 3.27-u1, 3.9, 3.6-u1 |
-| 369 | 3.33 | #314 | Lemma | completeness of critical pairs | 3.32-u1, 3.2, 3.15, 4.6, 5.25, 5.27, 6.7, 6.20, 6.22 |
-| 370 | 4.16 | #315 | Fact | Graphs and GraphsTG are adhesive categories | 4.5, 4.9, 2.15, A.46, 4.6, 4.15, 4.11-c1, A.23, A.5, A.36, A.6-c1 |
-| 371 | 3.11 | #316 | Fact | existence and uniqueness of context graph | 3.1, 3.2, 3.7, 3.9, 3.12-u1, 2.16, 2.17, 4.26, 4.16 |
-| 372 | 3.13 | #317 | Fact | construction of direct (typed) graph transformations | 3.1, 3.2, 3.7, 3.11, 2.17, 2.20, 3.12-u1 |
-| 373 | 3.20 | #318 | Theorem | Local Church–Rosser Theorem for GT systems | 5.12, 3.15, 3.18, 3.2, 5.9, 4.16, 4.9, 5.1, 5.2 |
-| 374 | 3.21-c1 | #319 | Claim | Church–Rosser diamond for setFlag | 3.20, 3.6-u1, 3.21-u1 |
-| 375 | 3.21-c2 | #320 | Claim | reversing enter and setFlag | 3.20, 3.6-u1, 3.21-u1 |
-| 376 | 3.24 | #321 | Theorem | Parallelism Theorem for GT systems | 3.1, 3.2, 3.4, 3.15, 3.22, 3.20, 4.6, 5.14, 5.16, 5.18 |
-| 377 | 3.25-c1 | #322 | Claim | synthesis/analysis for enter and setFlag | 3.24, 3.22, 3.6-u1 |
-| 378 | 3.30-u1 | #323 | Definition | confluence and local confluence of a GTS | 3.2, 3.4, 3.20 |
-| 379 | 3.31 | #324 | Lemma | global determinism of a GTS | 3.30-u1, 3.30-u2, 3.2 |
-| 380 | 3.33-u1 | #325 | Definition | (strict) confluence of a critical pair (informal) | 3.30-u1, 3.32-u1, 3.33, 6.26 |
-| 381 | 3.34 | #326 | Theorem | Local Confluence Theorem and Critical Pair Lemma | 3.30-u1, 3.32-u1, 3.33-u1, 3.33, 4.6, 6.20, 6.26, 6.22, 6.28 |
-| 382 | 3.35-c2 | #327 | Claim | local confluence, nontermination, confluence of MutualExclusion | 3.34, 3.30-u1, 3.31-u1, 3.33-u1, 3.6-u1 |
-| 383 | 5.15-c1 | #328 | Claim | coproducts in Sets, Graphs, Graphs_TG | 5.14, 2.1, 2.6, 4.6 |
-| 384 | 7.1-c1 | #221 | Claim | Let $(\mathbf{C},\mathcal{M})$ be $(\mathbf{Graphs},\mathcal | 5.27, A.26, A.15, 4.26, 7.1-c2, 7.1-c5, 7.1-c6, 4.16 |
-| 385 | A.38 | #329 | Lemma | $\square^*$ preserves pullbacks | A.22, A.23, A.33 |
-| 386 | 4.17 | #330 | Fact | HyperGraphs is an adhesive HLR category | 4.17-u1, 4.9, 4.15, A.38, A.41, 4.6, 4.11-c1, A.44 |
-| 387 | 4.11-c2 | #331 | Claim | Let $\mathbf{HyperGraphs}$ be the category of hypergraphs $G | 4.9, 4.17 |
-| 388 | 4.18 | #332 | Fact | TripleGraphs is an adhesive HLR category | 4.17-u2, 4.16, 4.17, 4.15, 4.9, 4.11-c1, A.36 |
-| 389 | 4.19 | #333 | Fact | algebraic signatures are an adhesive HLR category | 4.19-u1, 4.9, 4.17, 4.15, A.38, A.41, 4.6, 4.11-c1 |
-| 390 | 4.11-c3 | #334 | Claim | Let $\mathbf{Sig}$ be the category of algebraic signatures $ | 4.9, 4.19 |
-| 391 | 4.24-u1 | #335 | Definition | algebraic specification, specification morphism, strict morphism | 4.19-u1, 4.19, B.1 |
-| 392 | 4.24 | #336 | Fact | algebraic specifications are a weak adhesive HLR category | 4.24-u1, 4.19-u1, 4.19, 4.13, 4.10-u1, 4.26, A.17, A.22 |
-| 393 | 4.12-c1 | #337 | Claim | Let $\mathbf{PTNets}$ be the category of place/transition ne | 4.9, 4.24 |
-| 394 | 4.14-c2 | #338 | Claim | Let $\mathbf{Spec}$ be the category of algebraic specificati | 4.13, 4.24, 4.19 |
-| 395 | 5.8-u1 | #339 | Construction | hypergraph grammar HGG | 5.1, 5.4, 4.17, 4.15 |
-| 396 | A.39 | #340 | Lemma | $\mathcal{P}$ preserves pullbacks | A.22, A.23, A.33 |
-| 397 | 4.20 | #341 | Fact | elementary Petri nets are an adhesive HLR category | 4.20-u1, 4.9, 4.15, A.39, A.41, 4.6, 4.11-c1 |
-| 398 | 4.11-c4 | #342 | Claim | Let $\mathbf{ElemNets}$ be the category of elementary Petri  | 4.9, 4.20 |
-| 399 | A.40 | #343 | Lemma | $\square^\oplus$ preserves pullbacks along injective morphisms | A.40-u1, A.22, A.23, A.33 |
-| 400 | 4.21-u1 | #344 | Definition | place/transition net and morphism | A.40 |
-| 401 | 4.21 | #345 | Fact | place/transition nets are a weak adhesive HLR category | 4.21-u1, 4.9, 4.13, 4.1, 4.15, A.40, A.41, 4.6 |
-| 402 | 4.14-c1 | #346 | Claim | Let $\mathbf{PTNets}$ be the category of place/transition ne | 4.13, 4.21 |
-| 403 | 4.22-c1 | #347 | Claim | pullbacks in comma categories are pullbacks in the B-component | A.43, 4.21, A.43-c1, A.43-c2 |
-| 404 | 4.23-c1 | #348 | Claim | pullback in PTNets whose transition component is not a pullback in Sets | 4.21 |
-| 405 | 4.22-c2 | #349 | Claim | pullbacks in PTNets are pullbacks in the P-component | 4.22-c1, 4.21, 4.23-c1 |
-| 406 | 4.23-c2 | #350 | Claim | cube violating the VK property in PTNets | 4.1, 4.9, 4.21, 4.23-c1 |
-| 407 | 5.8-u2 | #351 | Construction | grammars ENGG (elementary nets) and PTGG (place/transition nets) | 5.1, 5.4, 4.20, 4.21 |
-| 408 | 7.15-c1 | #352 | Claim | In $\mathbf{PTNets}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.11, 7.13, 4.13, 4.21 |
-| 409 | A.24 | #353 | Fact | pullbacks in PTNets | A.22, A.23, 4.21-u1, 4.21 |
-| 410 | B.10-u1 | #354 | Definition | NAT-algebra A | B.3-u1, B.7 |
-| 411 | B.10-u2 | #355 | Definition | NAT-algebra B | B.3-u1, B.7 |
-| 412 | B.10-u3 | #356 | Definition | CHAR-algebra C | B.3-u2, B.7 |
-| 413 | B.10-u4 | #357 | Definition | STRING-algebra D | B.3-u3, B.7, B.10-u3 |
-| 414 | B.10-c1 | #358 | Claim | Let $A$ be the $NAT$-algebra $A_{nat}=\mathbb{N}$, $zero_A=0 | B.7, B.8 |
-| 415 | B.10-c2 | #359 | Claim | With the $NAT$-algebras $A$ ($A_{nat}=\mathbb{N}$, $0$, $x+1 | B.7, B.8 |
-| 416 | B.11 | #360 | Definition | final algebra | B.1, B.7, B.2-u1 |
-| 417 | 8.7 | #361 | Definition | typed attributed graph and typed attributed graph morphism | 8.4, B.11, 8.6 |
-| 418 | 8.8 | #362 | Definition | category AGraphs_ATG | 8.7, 8.6, A.5 |
-| 419 | 8.9-u1 | #363 | Definition | compact notation for typed attributed graphs | 8.7 |
-| 420 | 8.9-c1 | #364 | Claim | Let $DSIG=(S_D,OP_D)$ be the data signature of Example 8.5 a | B.11 |
-| 421 | 8.9-c2 | #365 | Claim | Let $ATG=(TG,Z)$ with $V_G^{TG}=\{Method,Parameter,Class\}$, | 8.4, 8.7, B.11 |
-| 422 | 8.10 | #366 | Definition | class M | 8.4, 8.7, 8.1, B.9 |
-| 423 | 8.11-c1 | #367 | Claim | Let $\mathcal{M}$ be the class of attributed graph morphisms | 8.4, 8.6, 8.8, 8.10 |
-| 424 | 8.11-c2 | #368 | Claim | Let $f=(f_G,f_D)\in\mathcal{M}$ (Def. 8.10) be a morphism in | 8.4, 8.7, 8.10 |
-| 425 | 4.11-c8 | #898 | Claim | AGraphs_ATG: M is a class of monomorphisms with closure properties | 4.9, 8.4, 8.7, 8.8, 8.10, 8.11-c1, 8.11-c2 |
-| 426 | 8.12 | #369 | Fact | pushouts along M-morphisms in AGraphs and AGraphs_ATG | 8.10, 8.4, 8.1, 8.6, 8.7, 8.8, 2.17, A.19, A.17, A.5, B.9, A.19-c1, A.19-c2 |
-| 427 | 8.13-c1 | #370 | Claim | In $\mathbf{AGraphs_{ATG}}$ ($ATG$, $D$ as in Ex. 8.9/8.5; a | 8.12, 8.10 |
-| 428 | 8.13-c2 | #371 | Claim | In the span $AG^1\xleftarrow{f}AG^0\xrightarrow{g}AG^2$ of F | 8.10, 8.12 |
-| 429 | 8.14 | #372 | Fact | pullbacks along M-morphisms in AGraphs and AGraphs_ATG | 8.10, 8.4, 8.1, 8.6, 8.7, 8.8, 2.23, A.23, A.5, B.9 |
-| 430 | 4.11-c9 | #899 | Claim | AGraphs_ATG: pushouts and pullbacks along M, closure of M | 4.9, 8.10, 8.12, 8.14, 4.11-c8 |
-| 431 | 9.19-u1 | #373 | Assumption | M′ closed under pushouts and pullbacks along M | 8.10, A.17, A.22, 5.25 |
-| 432 | 9.20 | #374 | Definition | E′–M′ pair factorization in AGraphs_ATG | 9.19-u1, 5.25, 8.7 |
-| 433 | 9.21-u1 | #375 | Construction | E′–M′ pair factorization from coproducts and E_0–M_0 factorization | 9.20, A.16, A.15, A.26, 5.25 |
-| 434 | 9.21-c1 | #376 | Claim | Let $\mathcal{E}_0$ be the class of morphisms of $\mathbf{AG | 8.7, 8.8, A.15 |
-| 435 | 9.22-c3 | #377 | Claim | In $\mathbf{AGraphs_{ATG}}$ fix a data algebra $D$, a value  | 5.27, 9.20, 8.10, 8.12, 8.14 |
-| 436 | 10.3-c1 | #378 | Claim | The category $\mathbf{AGraphs_{ATG}}$ has pullbacks, and the | 2.23, 8.10 |
-| 437 | 10.5 | #379 | Definition | boundary and context for typed attributed graph morphisms | 8.4, 8.6, 8.7, 8.8, 8.10, 6.1 |
-| 438 | 10.6-c2 | #380 | Claim | For $f:G\to H$ in $\mathbf{AGraphs}$ with boundary graph $B$ | 10.5, 8.1 |
-| 439 | 10.8-c1 | #381 | Claim | Let $L=\{1{:}Method,\,2{:}Class,\ noOfPars(1)=n\}$ (left-han | 10.5 |
-| 440 | 11.3-c0 | #894 | Claim | the signature AGSIG(ATG) | 8.1, 8.7, 11.1, 11.2, B.11 |
-| 441 | 11.3-c1 | #888 | Claim | F on objects | 8.1, 8.4, 8.7, 11.1, 11.2, B.9, B.11, 11.3-c0 |
-| 442 | 11.3-c2 | #889 | Claim | F on morphisms; F is a functor | 8.8, B.9, 11.3-c1 |
-| 443 | 11.3-c3 | #890 | Claim | F^{-1} on objects | 8.1, 8.4, 8.7, 11.1, 11.2, B.9, 11.3-c0 |
-| 444 | 11.3-c4 | #891 | Claim | F^{-1} on morphisms; F^{-1} is a functor | 8.8, B.9, 11.3-c3 |
-| 445 | 11.3-c5 | #892 | Claim | G after F is the identity | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
-| 446 | 11.3-c6 | #893 | Claim | F after G is the identity | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
-| 447 | 11.3 | #382 | Theorem | isomorphism AGraphs_ATG ≅ AGSIG(ATG)-Alg | 11.1, 11.2, 8.1, 8.4, 8.7, 8.8, B.9, B.11, 11.3-c5, 11.3-c6 |
-| 448 | 8.15-c1 | #383 | Claim | The categories $\mathbf{AGraphs}$ and $\mathbf{AGraphs_{ATG} | A.23, 11.3, 8.6, 8.8 |
-| 449 | 11.3-u1 | #384 | Construction | attributed graph structure signature AGSIG(ATG) | 11.3, 11.1, 8.1, 8.7, B.11 |
-| 450 | 11.5 | #385 | Definition | class M in AGSIG-Alg and AGraphs_ATG | 11.1, 11.2, 8.10, 8.8 |
-| 451 | 11.6-c1 | #386 | Claim | M-classes correspond under F, F^{-1} | 11.3, 11.5, 8.10, 11.1, 11.2 |
-| 452 | 11.7 | #387 | Lemma | properties of M | 11.5, 11.2, A.14, 2.15, 4.9, A.14-c1, A.14-c2 |
-| 453 | 11.8 | #388 | Lemma | POs in AGSIG-Alg along M-morphisms | 11.5, 11.1, 11.2, 2.17, 2.20, 11.7, A.17 |
-| 454 | 11.9 | #389 | Lemma | PBs in AGSIG-Alg | 2.23, 2.27, 11.5, 11.2, A.22 |
-| 455 | 11.10 | #390 | Lemma | VK property of POs along M-morphisms | 11.8, 11.9, 4.1, 4.2, 11.5 |
-| 456 | 11.11 | #391 | Theorem | AGSIG-Alg and AGraphs_ATG are adhesive HLR categories | 11.5, 11.7, 11.8, 11.9, 11.10, 11.3, 4.9, A.14, 8.10, A.14-c1, A.14-c2 |
-| 457 | 8.16 | #392 | Fact | pushouts along M-morphisms are pullbacks | 8.10, 8.12, 8.14, 2.17, 2.23, A.19, A.23, 4.26, 11.11, 8.6, 8.8, A.19-c1, A.19-c2 |
-| 458 | 4.11-c10 | #900 | Claim | AGraphs_ATG: pushouts along M are VK squares | 4.9, 4.1, 8.10, 8.12, 8.14, 8.16, 4.11-c9 |
-| 459 | 4.11-c5 | #133 | Claim | For every attributed type graph $ATG$, let $\mathbf{AGraphs_ | 4.9, 4.11-c8, 4.11-c9, 4.11-c10 |
-| 460 | 8.17-c1 | #393 | Claim | The commutative square $g'\circ f=f'\circ g$ of Fig. 8.1 (Ex | 8.16 |
-| 461 | 11.12 | #394 | Fact | comma category construction for AGraphs | 8.4, 8.6, 8.10, 8.1, 4.15, A.41, A.43, 11.12-u1, 4.6, 4.9, A.23, A.43-c1, A.43-c2 |
-| 462 | 11.13 | #395 | Fact | slice category construction for AGraphs_ATG | 8.10, 4.15, 11.12, 8.8, A.5, 4.9 |
-| 463 | 11.15 | #396 | Lemma | binary coproducts compatible with M | 11.3, 11.1, 11.5, 5.14, A.26, 11.2, 11.11 |
-| 464 | 9.22-c1 | #397 | Claim | In $\mathbf{AGraphs_{ATG}}$ let $AG^i=(G^i,T_{DSIG}(X_i),t^i | 9.20, 11.15, A.15, A.16 |
-| 465 | 11.17 | #398 | Lemma | initial POs in AGSIG-Alg | 11.3, 10.5, 6.5, 6.1, 11.1, 11.5, 11.11 |
-| 466 | 12.1-u1 | #399 | Assumption | General Assumptions for Section 12.1 | 6.29-u1, 11.11, 8.10, 11.5 |
-| 467 | 12.1 | #400 | Definition | graph constraint for AGraphs_ATG | 12.1-u1, 8.7, 3.39, 7.2 |
-| 468 | 12.2-c1 | #401 | Claim | Let $a_1:P_1\to C_1$, $a_2:P_2\to C_2$ in $\mathbf{AGraphs_{ | 12.1 |
-| 469 | 12.2-c2 | #402 | Claim | Let $a:\varnothing\to C$, where $\varnothing$ has data part  | 12.1 |
-| 470 | 12.2-c3 | #403 | Claim | With $a:\varnothing\to C$ as in 12.2-c2 and $\mathcal{M}'=\m | 12.1, 12.2-c2 |
-| 471 | 12.2-c4 | #404 | Claim | With $a:\varnothing\to C$ as in 12.2-c2 and $\mathcal{M}'$ t | 12.1, 12.2-c2 |
-| 472 | 12.2-c5 | #405 | Claim | With $a:\varnothing\to C$ as in 12.2-c2 and $\mathcal{M}'=\m | 12.1, 8.10, 12.2-c2 |
-| 473 | 12.3-u1 | #406 | Definition | negative atomic constraint NC(a) | 12.1-u1, 12.1, 7.2 |
-| 474 | 12.3-c1 | #407 | Claim | Let $\mathcal{M}'=\mathcal{M}'_2$ or the class of all morphi | 7.5, 12.1 |
-| 475 | 13.1 | #408 | Definition | attributed type graph with inheritance | 8.7, 8.1, 8.4, 13.1-u1, B.11, 2.1 |
-| 476 | 13.2-c1 | #409 | Claim | transitivity of inheritance clans | 13.1 |
-| 477 | 13.4 | #410 | Definition | closure of attributed type graphs with inheritance | 13.1, 8.7, 8.1, 13.1-u1 |
-| 478 | 13.5-c1 | #411 | Claim | canonical inclusion TG ⊆ abstract closure | 13.4, 13.1, 8.7 |
-| 479 | 13.6 | #412 | Definition | instance of ATGI | 13.4, 13.1, 8.7, 8.4 |
-| 480 | 13.7-c1 | #413 | Claim | abstract closure of the running example | 13.4, 13.1 |
-| 481 | 13.7-c2 | #414 | Claim | concrete closure of the running example | 13.4 |
-| 482 | 13.8 | #415 | Definition | ATGI-clan morphism | 13.1, 8.1, 8.4, 13.1-u1, B.11, 8.7 |
-| 483 | 13.9 | #416 | Definition | universal ATGI-clan morphism | 13.4, 13.1, 13.8 |
-| 484 | 13.10 | #417 | Fact | universal ATGI-clan morphism | 13.8, 13.9, 13.4, 13.1 |
-| 485 | 13.11 | #418 | Fact | composition | 13.8, 8.4, 8.1, 8.6, 13.1 |
-| 486 | 13.12-u1 | #419 | Construction | construction of the AG-morphism \overline{type} : AG → \overline{ATG} | 13.8, 13.4, 13.9, 13.10, 13.11, 8.4, 13.1 |
-| 487 | 13.12 | #420 | Theorem | universal ATGI-clan property | 13.12-u1, 13.8, 13.9, 13.4, 13.10, 13.11, 8.4, 8.6, 13.1 |
-| 488 | 13.13 | #421 | Lemma | PO property of ATGI-clan morphisms | 13.12, 13.11, 13.10, 13.9, 13.8, 13.4, 13.1, 8.6 |
-| 489 | 13.14 | #422 | Definition | ATGI-type refinement | 13.8, 13.1, 8.4 |
-| 490 | 13.15-c1 | #423 | Claim | refinement stable under precomposition | 13.14, 13.8, 13.11, 13.1 |
-| 491 | A.32-c2 | #424 | Claim | Let $\Sigma=(S,OP)$ be a signature and $Z$ a $\Sigma$-algebr | B.8, B.9, B.11 |
-| 492 | B.11-c1 | #425 | Claim | Let $\Sigma=(S,OP)$ be a signature and $Z$ the $\Sigma$-alge | B.11, B.8, B.9 |
-| 493 | B.12-u1 | #426 | Definition | final $STRING$-algebra $Z$ | B.11, B.3-u3 |
-| 494 | B.13 | #427 | Definition | variables and terms | B.1, B.2-u1 |
-| 495 | 9.22-c2 | #428 | Claim | Let $A$ be the standard $NAT$-algebra ($A_{nat}=\mathbb{N}$, | 9.20, 8.4, B.13 |
-| 496 | B.14 | #429 | Definition | evaluation of terms | B.13, B.1, B.7 |
-| 497 | B.15 | #430 | Definition | term algebra $T_\Sigma(X)$ | B.13, B.7, B.1 |
-| 498 | 4.25-u1 | #431 | Definition | AHL net and AHL net morphism | 4.24-u1, 4.21-u1, B.15 |
-| 499 | 4.25 | #432 | Fact | AHL nets are a weak adhesive HLR category | 4.25-u1, 4.24-u1, 4.13, 4.21, A.40, 4.15, A.41, B.15 |
-| 500 | 4.14-c3 | #433 | Claim | Fix an algebraic specification $SP=(SIG,E,X)$ with $SIG=(S,O | 4.13, 4.25 |
-| 501 | 9.1 | #434 | Definition | typed attributed graph production | 8.7, 8.8, 8.10, B.15, 3.1 |
-| 502 | 9.2 | #435 | Definition | typed attributed graph transformation | 9.1, 8.7, 8.8, 8.10, 8.12, 3.2, A.17 |
-| 503 | 9.3-c1 | #436 | Claim | Let $p=(L\leftarrow K\rightarrow R)$ be a typed attributed g | 8.4, 9.1, 9.2 |
-| 504 | 9.3-c2 | #437 | Claim | Let $G\overset{p,m}{\Longrightarrow}H$ be a direct typed att | 9.1, 9.2, 8.10, 8.12 |
-| 505 | 9.3-c3 | #438 | Claim | Let $p=(L\xleftarrow{l}K\xrightarrow{r}R)$ be a typed attrib | 9.1, 9.2, 8.1 |
-| 506 | 9.4 | #439 | Definition | typed AGT system, grammar and language | 9.1, 9.2, 8.7, 3.4 |
-| 507 | 9.2-u1 | #440 | Definition | Notation: (typed) AGT system | 9.2, 9.4 |
-| 508 | 9.5-c1 | #441 | Claim | Let $GTS=(DSIG,ATG,P)$ be a typed attributed graph transform | 5.4, 8.10, 9.1, 9.4, 11.11 |
-| 509 | 9.6-u1 | #442 | Definition | typed attributed graph grammar MethodModeling | 9.1, 9.4, B.15, 8.7, 8.9-u1 |
-| 510 | 9.6-c1 | #443 | Claim | In the grammar $MethodModeling=(DSIG,ATG,S,P)$ of Ex. 9.6 ($ | 9.1, 9.2, 9.4, 8.12 |
-| 511 | 9.7 | #444 | Definition | applicability of a production for typed AGTs | 9.1, 8.7, 3.7, A.17 |
-| 512 | 9.8 | #445 | Definition | gluing condition in AGraphs and AGraphs_ATG | 8.1, 8.4, 8.7, 9.1, 3.9 |
-| 513 | 9.9 | #446 | Fact | existence and uniqueness of typed attributed context graphs | 9.1, 9.7, 9.8, 8.10, 8.12, 3.11, 11.11, 4.26 |
-| 514 | 9.11 | #447 | Fact | construction of direct typed attributed graph transformation | 9.1, 9.2, 9.7, 9.9, 8.12, 8.10, 11.11, 4.26, A.17 |
-| 515 | 9.12 | #448 | Definition | parallel and sequential independence | 9.1, 9.2, 5.9, 3.18 |
-| 516 | 9.13-c1 | #449 | Claim | Let $l_i:K_i\to L_i$ ($i=1,2$) be morphisms in $\mathcal{M}$ | 8.10, 9.1, 9.12 |
-| 517 | 9.13-c2 | #450 | Claim | In $\mathbf{AGraphs_{ATG}}$, for every component $j\in\{V_G, | 9.12, 9.2, 8.10, 9.9 |
-| 518 | 9.15-c2 | #451 | Claim | In $MethodModeling$ (Ex. 9.6) with $AG_1,AG_2$ as in Ex. 9.6 | 9.12, 9.2 |
-| 519 | 9.24 | #452 | Definition | E-dependency relation | 9.1, 9.20, 5.20, A.17, 4.26 |
-| 520 | 9.25 | #453 | Definition | E-concurrent production and E-related transformation | 9.24, 9.1, 9.2, 5.21, A.17, A.22, 8.12, 8.14 |
-| 521 | 9.28-c1 | #454 | Claim | In $\mathbf{AGraphs_{ATG}}$ (ATG of Ex. 8.9) let $addClass=( | 9.24, 9.20, 5.29 |
-| 522 | 10.1 | #455 | Definition | extension diagram for typed AGT system | 6.7, 9.1, 9.2, 8.7, 8.8 |
-| 523 | 10.2 | #456 | Definition | derived span | 9.2, 8.14, 8.10, 6.9, A.22 |
-| 524 | 10.3-c2 | #457 | Claim | Let $(P)$ be the pullback $D'\xleftarrow{d_2}D\xrightarrow{d | 10.2, 8.10, 2.23 |
-| 525 | 10.4-c1 | #458 | Claim | In the grammar $MethodModeling$ (Ex. 9.6) let $S=\emptyset$  | 10.2 |
-| 526 | 10.4-c2 | #459 | Claim | With $S=\emptyset$, $AG_1$ as in Ex. 10.4 and $AG_2=AG_1\cup | 10.2 |
-| 527 | 10.4-c3 | #460 | Claim | Let $AG_1=\{v{:}Method,\ mname(v)=add,\ noOfPars(v)=0\}$, $A | 10.2 |
-| 528 | 10.4-c4 | #461 | Claim | For the complete transformation $t:S\overset{*}{\Rightarrow} | 10.2 |
-| 529 | 10.5-u1 | #462 | Construction | boundary–context diagram (1) | 10.5, 8.1, 8.4, 8.6, 8.10, 9.8, 11.17 |
-| 530 | 10.6-c1 | #463 | Claim | For an attributed graph morphism $f:G\to H$ let $V_G^*,E_G^* | 10.5, 8.1, 9.8 |
-| 531 | 10.7 | #464 | Fact | initial pushouts in AGraphs and AGraphsATG | 10.5, 10.5-u1, 6.1, 11.17, 11.3, 11.1, 11.2, 11.5, 8.10 |
-| 532 | 9.10-c1 | #465 | Claim | In $(\mathbf{AGraphs_{ATG}},\mathcal{M})$ let $p=(L\xleftarr | 6.4, 10.5, 10.7, 9.9, 9.8 |
-| 533 | 10.6-c3 | #466 | Claim | For every morphism $f:G\to H$ in $\mathbf{AGraphs_{ATG}}$ th | 10.5, 6.1, 10.7 |
-| 534 | 10.9 | #467 | Definition | consistency | 10.2, 6.1, 10.7, 10.5, 8.10, 6.12 |
-| 535 | 10.13 | #468 | Definition | critical pair | 9.20, 9.12, 9.2, 6.20 |
-| 536 | 10.14 | #469 | Lemma | completeness of critical pairs in AGraphsATG | 11.11, 6.22, 5.27, 9.20, 10.13, 10.1, 9.12, 6.20, 6.7 |
-| 537 | 10.15-c1 | #470 | Claim | For the $\mathcal{E}'_1$--$\mathcal{M}'_1$ and the $\mathcal | 9.20, 5.27, 10.14 |
-| 538 | 10.16-c2 | #471 | Claim | In $MethodModeling$ (Ex. 9.6) with the $\mathcal{E}'_2$--$\m | 10.13, 9.20 |
-| 539 | 10.16-c3 | #472 | Claim | Let $L=\{1{:}Method,\,2{:}Class,\ noOfPars(1)=n\}$ be the le | 10.13, 9.20, 9.12 |
-| 540 | 10.17 | #473 | Definition | strict confluence of critical pairs | 10.13, 10.2, 8.14, 6.26 |
-| 541 | 10.20-c1 | #474 | Claim | For each of the 22 critical pairs $P_1\overset{p_1,m_1}{\Lon | 10.13 |
-| 542 | 11.17-u1 | #475 | Construction | initial pushout over f in AGSIG-Alg | 11.3, 10.5, 10.7, 11.1, 11.5, 6.1 |
-| 543 | 12.4 | #476 | Definition | application condition for AGraphs_ATG | 12.1-u1, 8.7, 9.1, 9.2, 3.50, 7.6 |
-| 544 | 12.5 | #477 | Definition | negative application condition NAC for AGraphs_ATG | 12.1-u1, 12.4, 7.8 |
-| 545 | 12.6-c1 | #478 | Claim | Let $L=\varnothing$ (data part $T_{DSIG}(X)$, no graph items | 12.5 |
-| 546 | 12.6-c2 | #479 | Claim | For $addParameter$ let $L$ = $Method$ node 1 with $noOfPars= | 12.5 |
-| 547 | 12.7-u1 | #480 | Definition | negative atomic application condition N(x, ∧x_i) | 12.1-u1, 12.4, 7.8 |
-| 548 | 12.7-c1 | #481 | Claim | In $\mathbf{AGraphs_{ATG}}$, for $x:L\to X$ and $x_i:X\to C_ | 7.9, 7.8, 12.4, 12.5 |
-| 549 | 12.14-u1 | #482 | Assumption | General Assumptions for Section 12.3 | 11.11, 8.10, 9.4, 12.5 |
-| 550 | 12.15 | #483 | Definition | layered typed attributed graph grammar | 12.14-u1, 9.4, 9.1, 8.7, 12.5 |
-| 551 | 12.16-u1 | #484 | Definition | notation 'p deletes (creates) t' and 'x ∈ L' | 12.15, 9.1 |
-| 552 | 12.16-c1 | #485 | Claim | Let $GG$ be a layered typed attributed graph grammar and $k$ | 12.15 |
-| 553 | 12.16-c2 | #486 | Claim | (i) If $X$ is finite and $A_s$ is finite for every sort $s$  | 12.15 |
-| 554 | 12.17-c1 | #487 | Claim | GG of Example 12.17 is almost layered but not finitary and non-terminating | 12.15, 12.5 |
-| 555 | 12.18 | #488 | Definition | layer assignments | 12.15, 12.16-u1, 12.14-u1 |
-| 556 | 12.19 | #489 | Lemma | reduced conditions for layer assignment | 12.18, 12.15, 12.16-u1, 12.14-u1 |
-| 557 | 12.20-c1 | #490 | Claim | finitary implies finitely many matches in nondeletion layers | 12.15 |
-| 558 | 12.21 | #491 | Definition | termination of layered typed attributed graph grammars | 12.15, 9.4, 12.14-u1 |
-| 559 | 12.22 | #492 | Lemma | termination of layered typed attributed graph grammars with deletion | 12.15, 12.16-u1, 12.21, 12.14-u1 |
-| 560 | 12.23 | #493 | Definition | tracking morphism and essential match | 12.14-u1, 12.15, 9.4, 8.10, A.17, 12.5 |
-| 561 | 12.23-c1 | #494 | Claim | uniqueness of essential match | 12.23 |
-| 562 | 12.24 | #495 | Lemma | essential match | 12.23, 12.15, 12.14-u1, 12.5, 12.16-u1, A.17 |
-| 563 | 12.25 | #496 | Lemma | termination of nondeleting layered typed attributed graph grammars | 12.24, 12.23, 12.15, 12.16-u1, 12.21, 12.14-u1, 12.5 |
-| 564 | 12.26 | #497 | Theorem | termination of layered typed attributed graph grammars | 12.22, 12.25, 12.15, 12.21, 12.14-u1, 12.24, 12.23 |
-| 565 | 3.36-u1 | #498 | Definition | layered typed graph grammar (informal); finite typed graph grammar | 3.4, 3.47, 12.15, 12.26 |
-| 566 | 3.37 | #499 | Theorem | termination of layered typed graph grammars | 3.36-u1, 3.4, 3.47, 12.15, 12.26 |
-| 567 | 3.38-c1 | #500 | Claim | no layering for MutualExclusion | 3.37, 3.6-u1 |
-| 568 | 13.16 | #918 | Definition | abstract and concrete productions | 13.14, 13.8, 13.1, 13.11, 8.4, 8.6, 12.5 |
-| 569 | 13.17 | #919 | Definition | application of concrete production | 13.16, 9.8, 13.13, 12.1-u1, 12.5, 13.8, 8.6 |
-| 570 | 13.18 | #920 | Definition | application of abstract production | 13.16, 13.14, 13.17, 9.8, 12.1-u1, 8.6 |
-| 571 | 13.19-c2 | #921 | Claim | third match condition redundant for injective r | 13.18, 13.16 |
-| 572 | 13.20 | #922 | Lemma | construction of concrete and abstract transformations | 13.16, 13.17, 13.18, 13.14, 13.11, 13.8, 13.13, 13.1, 9.8 |
-| 573 | 13.19-c1 | #923 | Claim | type_H well defined | 13.18, 13.20, 13.13, 13.16, 13.17, 13.14, 13.11, 13.8 |
-| 574 | 13.21-c1 | #924 | Claim | no createFigure rule | 13.16, 13.1, 13.8 |
-| 575 | 13.22 | #925 | Theorem | equivalence of transformations | 13.20, 13.16, 13.17, 13.18, 13.14, 13.11, 9.8 |
-| 576 | 13.21-c2 | #926 | Claim | abstract production applies to concrete instance | 13.18, 13.16, 13.14, 13.20, 13.22 |
-| 577 | 13.23 | #927 | Definition | ATGI graph grammar and language | 13.1, 13.8, 13.16, 13.17, 13.18, 13.20 |
-| 578 | 13.24-u1 | #928 | Construction | construction of ĜG and ḠG | 13.12, 13.16, 13.9, 13.4, 13.23, 9.4, 12.5 |
-| 579 | 13.24 | #929 | Theorem | equivalence of attributed graph grammars | 13.24-u1, 13.22, 13.12, 13.23, 13.16, 13.17, 13.18, 13.4, 13.9, 9.4, 12.5, 8.8, 13.20 |
-| 580 | 13.25-c1 | #930 | Claim | only concrete typing generated | 13.24, 13.23, 13.20, 13.12, 13.9, 13.4, 13.8, 13.6 |
-| 581 | 13.25-c2 | #931 | Claim | equivalent grammar over concrete closure | 13.24, 13.4, 13.6, 13.23, 13.12, 13.16 |
-| 582 | A.28-u1 | #932 | Construction | binary coproducts in Alg(Sigma) | A.26, B.1, B.7, B.8, B.9, B.13, B.14, B.15 |
-| 583 | B.16 | #933 | Fact | freeness of $T_\Sigma(X)$ | B.14, B.15, B.13, B.7, B.8, A.30 |
-| 584 | 9.17-u1 | #934 | Construction | coproduct L_1 + L_2 in AGraphs and AGraphs_ATG | 8.1, 8.4, 8.7, 9.1, A.26, B.15, B.16, 11.15 |
-| 585 | 9.16 | #935 | Definition | parallel production and transformation | 9.1, 9.17-u1, A.26, 11.15, 5.14 |
-| 586 | 9.17-c1 | #936 | Claim | In $\mathbf{AGraphs}$ (and $\mathbf{AGraphs_{ATG}}$) let $\m | 8.10, 9.16, 9.1 |
-| 587 | 9.22-u1 | #937 | Construction | E′_1–M′_1 pair factorization | 9.21-u1, 9.20, A.15, A.26, 11.15, B.16, 8.7, 9.19-u1 |
-| 588 | 9.22-u3 | #938 | Construction | E′_3–M′_3 pair factorization | 9.22-u1, 9.20, 8.1, B.15 |
-| 589 | 9.23 | #939 | Fact | E′_2–M′_2 pair factorization | 9.20, 9.19-u1, 8.1, 8.4, 8.7, B.15, B.16 |
-| 590 | 9.22-u2 | #940 | Construction | E′_2–M′_2 pair factorization | 9.23, 9.22-u1, 9.21-u1, 9.20, B.15, 8.7 |
-| 591 | 11.16 | #941 | Lemma | closure properties of M–M′ and PO–PB decompositions | 9.22-u1, 9.22-u2, 11.8, 11.9, 4.26, 5.27, 2.20, 11.5, 11.3, 11.11, 4.6, 2.17, 2.23 |
-| 592 | 9.22-u4 | #942 | Assumption | requirements on M′ for critical pairs and Local Confluence | 9.19-u1, 5.27, 11.16, 9.22-u1, 9.22-u2, 8.10, 11.3 |
-| 593 | 9.22-c4 | #943 | Claim | In $(\mathbf{AGraphs_{ATG}},\mathcal{M})$ let $\mathcal{M}_1 | 5.27, 11.16, 8.10 |
-| 594 | 9.22-c5 | #944 | Claim | In $(\mathbf{AGraphs_{ATG}},\mathcal{M})$ let $\mathcal{M}_2 | 11.16, 5.27, 8.10 |
-| 595 | 11.14 | #945 | Theorem | main results for typed AGT systems | 10.14, 5.12, 5.18, 5.23, 5.29, 6.14, 6.16, 6.22, 6.28, 11.11, 11.15, 11.16, 11.17, 11.3, 9.20, 9.23, 5.27 |
-| 596 | 9.14 | #946 | Theorem | Local Church–Rosser Theorem for typed AGT systems | 9.2, 9.12, 11.14, 5.12, 11.11 |
-| 597 | 9.15-c1 | #947 | Claim | In the grammar $MethodModeling$ (Ex. 9.6), with all graphs c | 9.14, 9.12, 9.2 |
-| 598 | 9.18 | #948 | Theorem | Parallelism Theorem for typed AGT systems | 9.2, 9.12, 9.16, 9.17-u1, 11.14, 5.18, 11.11, 11.15, 3.24 |
-| 599 | 9.26 | #949 | Theorem | Concurrency Theorem for typed AGT systems | 11.14, 11.11, 5.23, 5.20, 5.21, 9.24, 9.25, 9.1, 9.2, 9.4, A.16 |
-| 600 | 9.27 | #950 | Fact | construction of E–related transformations | 11.14, 11.11, 5.29, 11.16, 5.25, 5.27, 9.20, 9.24, 9.25, 9.2 |
-| 601 | 9.28-c2 | #951 | Claim | With $E, C_1, C_2, e_1, e_2$ as in the $E$-dependency relati | 9.24, 9.25, 9.26, 5.29 |
-| 602 | 10.10 | #952 | Theorem | Embedding Theorem for typed AGT systems | 11.14, 11.11, 6.14, 6.7, 6.9, 6.12, 10.1, 10.2, 10.9, 10.7 |
-| 603 | 10.11 | #953 | Theorem | Extension Theorem for typed AGT systems | 11.14, 11.11, 6.16, 11.17, 10.7, 6.1, 6.7, 6.9, 6.12, 10.1, 10.2, 10.9, 8.10 |
-| 604 | 10.12-c1 | #954 | Claim | Let $t:S\overset{*}{\Rightarrow}AG_3$ be the transformation  | 10.10, 10.11, 10.9, 10.5 |
-| 605 | 10.18 | #955 | Theorem | Local Confluence Theorem for typed AGT systems | 11.14, 11.11, 6.28, 11.17, 10.7, 5.27, 9.20, 9.4, 10.13, 10.17, 10.14, 10.11 |
-| 606 | 10.19-c1 | #956 | Claim | Let $GTS$ be as in Thm. 10.18 with start graph $S$ and langu | 10.18, 10.14, 10.17, 10.13 |
-| 607 | 10.19-c2 | #957 | Claim | For $\mathcal{M}'\in\{\mathcal{M}'_1,\mathcal{M}'_2\}$ in $\ | 10.18, 9.20, 5.27 |
-| 608 | 10.20-c2 | #958 | Claim | Each of the 22 critical pairs of $MethodModeling$ listed in  | 10.18, 10.17 |
-| 609 | 12.7-u2 | #959 | Assumption | General Assumptions for Section 12.2 (incl. general assumptions for Chapter 7) | 12.1-u1, 6.29-u1, 11.11, 11.3, 11.15, A.15, 5.27, 11.16, 7.13, 9.4 |
-| 610 | 12.8 | #960 | Definition | construction of application conditions from graph constraints in AGraphs_ATG | 12.7-u2, 12.1, 12.4, 12.5, 7.11 |
-| 611 | 12.9 | #961 | Theorem | construction of application conditions from graph constraints in AGraphs_ATG | 12.7-u2, 6.29-u1, 11.11, 12.1, 12.4, 12.8, 7.11, 7.13 |
-| 612 | 12.10-c1 | #962 | Claim | Let $R$ be the right-hand side of $addParameter$ (graph part | 12.8 |
-| 613 | 12.10-c2 | #963 | Claim | For $c=\neg\mathrm{PC}(a:P\to C)$ ($C$ = $Method$ 1 with $pa | 12.8, 12.9, 12.10-c1 |
-| 614 | 12.10-c3 | #964 | Claim | In Example 12.10 with $\mathcal{M}'=\mathcal{M}'_1$ (injecti | 12.8, 12.10-c2 |
-| 615 | 12.11 | #965 | Definition | construction of left from right application condition in AGraphs_ATG | 12.7-u2, 9.1, 12.4, 7.16, 4.26 |
-| 616 | 12.12 | #966 | Theorem | construction of left from right application conditions in AGraphs_ATG | 12.7-u2, 6.29-u1, 11.11, 11.16, 9.1, 9.2, 12.4, 12.11, 7.17 |
-| 617 | 12.13-c1 | #967 | Claim | For $p=addParameter=(L\leftarrow K\xrightarrow{r}R)$ and $s: | 12.11, 4.26 |
-| 618 | 12.13-c2 | #968 | Claim | In Example 12.13, for $i=4,5$ the pair $(Z\xrightarrow{r^*}S | 12.11, 12.13-c1, 12.10-c2 |
-| 619 | 12.14-c1 | #969 | Claim | For every constraint $c$ in $\mathbf{AGraphs_{ATG}}$ built f | 7.22, 7.23, 12.9, 12.12 |
-| 620 | A.31-c3 | #970 | Claim | Let $\Sigma=(S,OP)$ be a signature. The algebra $T_\Sigma$ o | A.30, B.9, B.13, B.15, B.16 |
-| 621 | C.1-u1 | #971 | Definition | terminating relation |  |
-| 622 | C.1 | #972 | Lemma | Noether's induction | C.1-u1 |
-| 623 | 6.25 | #973 | Lemma | termination and local confluence imply confluence | 6.24, C.1, C.1-u1, 5.2, 5.4 |
-| 624 | 3.32 | #974 | Lemma | termination and local confluence imply confluence | 3.30-u1, 3.31-u1, 6.24, 6.25 |
-| 625 | 3.36 | #975 | Theorem | functional behavior of GT systems | 3.32, 3.31, 3.30-u1, 3.30-u2, 3.31-u1, 3.2, 3.4 |
+| 242 | 6.25-c1 | #1026 | Claim | transformations compose | 5.2, 5.4 |
+| 243 | 6.25-c2 | #1027 | Claim | direct transformations transport along isomorphisms | 5.2, 5.4, 6.25-c1 |
+| 244 | 6.26 | #202 | Definition | strict confluence of critical pairs | 6.20, 6.24, 6.9, 5.2, A.22, 4.9 |
+| 245 | 6.27-c2 | #203 | Claim | Critical pair (i) of Ex. 6.21: $K=(\{1,2\},\emptyset)$, $P_1 | 6.26, 6.21-c1 |
+| 246 | 6.27-c3 | #204 | Claim | Critical pair (iii) of Ex. 6.21: $K=(\{u\},\emptyset)$, both | 6.26, 6.21-c1 |
+| 247 | 6.27-c4 | #205 | Claim | Critical pair (iv) of Ex. 6.21: $K=(\{x,y\},\{e,e':x\to y\}) | 6.26, 6.21-c1 |
+| 248 | 6.27-c5 | #206 | Claim | Critical pair (v) of Ex. 6.21: $K=(\{x,y\},\{e,e':x\to y\})$ | 6.26, 6.21-c1 |
+| 249 | 6.27-c1 | #207 | Claim | In $ExAHS$ each of the five critical pairs (i)--(v) of Examp | 6.26, 6.27-c2, 6.27-c3, 6.27-c4, 6.27-c5 |
+| 250 | 6.28 | #208 | Theorem | Local Confluence Theorem and Critical Pair Lemma | 5.12, 6.22, 6.26, 6.20, 6.24, 6.5, 6.1, 6.12, 6.14, 6.16, 6.7, 6.9, 5.9, 5.10-u1, 5.25, 5.27, 6.19-u1, 6.6-u1, 5.4, 4.9, 4.13, A.22 |
+| 251 | 6.29-c1 | #209 | Claim | The adhesive HLR system $ExAHS=(\mathbf{Graphs},\mathcal{M}, | 6.28, 6.24 |
+| 252 | 7.1-c2 | #210 | Claim | Let $(\mathbf{C},\mathcal{M})$ be a (weak) adhesive HLR cate | 4.9, 4.13, 4.26, 5.27 |
+| 253 | 7.1-c4 | #211 | Claim | There is an adhesive HLR category $(\mathbf{C},\mathcal{M})$ | 5.27 |
+| 254 | A.25 | #212 | Lemma | pullback composition and decomposition | A.22, 2.27, 2.20, A.21, A.8, A.8-u1 |
+| 255 | A.26 | #213 | Definition | binary coproduct | A.1 |
+| 256 | 5.14 | #214 | Definition | coproduct compatible with M | 4.9, 4.13, A.26 |
+| 257 | 5.16 | #215 | Definition | parallel production and transformation | 5.1, 5.2, 5.4, 5.14, A.26 |
+| 258 | 3.22 | #216 | Definition | parallel graph production and transformation | 3.1, 3.2, 5.16 |
+| 259 | 3.23-c1 | #217 | Claim | parallel direct transformation | 3.22, 3.6-u1, 3.21-u1, 3.6-c5, 3.6-c6 |
+| 260 | 5.17-c2 | #911 | Claim | Graphs: the componentwise coproduct of the two productions | 5.16 |
+| 261 | 5.17-c1 | #218 | Claim | effect of addVertex + addEdge | 5.16, 5.17-c2 |
+| 262 | 5.26-u1 | #219 | Construction | pair factorization via coproducts | 5.25, A.16, A.15, A.26 |
+| 263 | 6.29-u1 | #220 | Assumption | General Assumptions for Chapter 7 | 4.9, 4.13, 5.4, A.26, A.15, 5.27, 6.6-u1, A.17, A.22 |
+| 264 | 7.1-c3 | #222 | Claim | Let $(\mathbf{C},\mathcal{M})$ be a (weak) adhesive HLR cate | A.15, 6.29-u1 |
+| 265 | 7.1-c5 | #912 | Claim | Graphs, Graphs_TG have binary coproducts | 5.27, A.26 |
+| 266 | 7.2 | #223 | Definition | constraint | 6.29-u1, 3.39, 4.9, 4.13 |
+| 267 | 7.3-c1 | #224 | Claim | Let $\mathbf{C}$ be a category and $\mathcal{M}'$ a class of | 6.29-u1, 7.2 |
+| 268 | 7.4 | #225 | Definition | negative atomic constraints | 7.2, 6.29-u1 |
+| 269 | 7.6 | #226 | Definition | application conditions | 3.45, 6.29-u1 |
+| 270 | 7.8 | #227 | Definition | negative application condition | 7.6, 6.29-u1 |
+| 271 | 7.9 | #228 | Fact | negative application condition | 7.6, 7.8, 6.29-u1 |
+| 272 | 3.48-c2 | #229 | Claim | N(x, ∧ x_i) ≡ ∧ P(x_i ∘ x, e) | 3.45, 3.47, 3.48-c1, 7.9 |
+| 273 | 7.7-c1 | #230 | Claim | Let $x:L\to X$ be a morphism and let $P(x,\vee_{i\in\varnoth | 7.6, 7.8, 7.9 |
+| 274 | 7.10 | #231 | Definition | application condition for a production | 7.6, 5.1, 5.2 |
+| 275 | 7.11 | #232 | Definition | construction of application conditions from constraints | 7.2, 7.6, 7.8, 7.9, A.16, A.12, A.17, 4.9, 4.13, 6.29-u1 |
+| 276 | 7.12-c1 | #233 | Claim | In $\mathbf{Graphs}$ (and $\mathbf{Graphs_{TG}}$) a pair of  | A.16, 7.11 |
+| 277 | 7.12-c2 | #234 | Claim | Let $(\mathbf{C},\mathcal{M})$ be a (weak) adhesive HLR cate | 7.11, 4.9, 4.13 |
+| 278 | 7.13 | #235 | Theorem | construction of application conditions from constraints | 7.11, 7.2, 7.6, 7.8, 7.9, A.15, A.16, A.17, A.26, 6.29-u1 |
+| 279 | 7.14-c1 | #236 | Claim | In $\mathbf{Graphs}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.11, 7.6 |
+| 280 | 7.14-c2 | #237 | Claim | With $a:P\to C$, $R$ and $\mathrm{Acc}$ as in Ex 7.14 ($P$ o | 7.13, 7.2, 7.11 |
+| 281 | 7.16 | #238 | Definition | construction of left from right application conditions | 7.6, 7.8, 7.9, 7.10, 5.1, A.17, A.20, 4.26, 4.9, 4.13, 6.29-u1 |
+| 282 | 7.17-c1 | #1000 | Claim | case: no pushout complement | 7.16, 7.6, 5.27, 6.18, 4.26 |
+| 283 | 7.17-c2 | #1001 | Claim | case: NAC | 7.16, 7.6, 5.27, 6.18, 4.26 |
+| 284 | 7.17-c3 | #1002 | Claim | case: forward direction | 7.16, 7.6, 5.27, 6.18, 4.26, 7.17-c2 |
+| 285 | 7.17-c4 | #1003 | Claim | case: backward direction | 7.16, 7.6, 5.27, 6.18, 4.26, 7.17-c3 |
+| 286 | 7.17-c5 | #1004 | Claim | L_p commutes with the connectives; arbitrary conditions | 7.16, 7.6, 5.27, 6.18, 4.26, 7.17-c1, 7.17-c2, 7.17-c3, 7.17-c4 |
+| 287 | 7.17 | #239 | Theorem | construction of left from right application conditions | 7.16, 6.18, 5.27, 4.26, 5.1, 5.2, 7.6, 7.8, 7.9, 7.10, A.17, A.20, A.22, 6.29-u1, 7.17-c5 |
+| 288 | 7.18-c1 | #240 | Claim | In $\mathbf{Graphs}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.16, 7.17, 7.9, 7.8 |
+| 289 | 7.19-c1 | #241 | Claim | In $\mathbf{PTNets}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.16, 7.17, 6.3 |
+| 290 | 7.20-c1 | #242 | Claim | Under properties 3--5 of the Chapter 7 assumptions, let $p=( | 7.17, 7.16, 6.29-u1 |
+| 291 | 7.21-u1 | #243 | Definition | extended production | 5.1, 5.2, 7.10 |
+| 292 | 7.21-c1 | #244 | Claim | Under properties 3--5 of the Chapter 7 assumptions, let $p=( | 7.17, 7.16, 7.6 |
+| 293 | 7.22 | #245 | Definition | guaranteeing and preservation of constraints | 7.21-u1, 7.2, 7.10, 5.2 |
+| 294 | 7.23 | #246 | Theorem | guaranteeing and preservation of constraints | 7.13, 7.17, 7.11, 7.16, 7.22, 7.21-u1, 7.10, 7.6, 7.2, 6.29-u1 |
+| 295 | A.27-c1 | #247 | Claim | coproduct morphism | A.26 |
+| 296 | A.28-c1 | #248 | Claim | coproducts in Sets | A.26 |
+| 297 | A.28-c2 | #249 | Claim | coproducts in Graphs and GraphsTG | A.26, 2.1, 2.4, 2.6 |
+| 298 | A.28-c3 | #250 | Claim | coproducts in product and slice categories | A.26, A.4, A.5 |
+| 299 | A.28-c4 | #251 | Claim | coproducts in coslice categories | A.26, A.7, A.17 |
+| 300 | A.29 | #252 | Lemma | Butterfly Lemma | A.17, A.26, A.27-c1, A.1 |
+| 301 | 5.18 | #253 | Theorem | Parallelism Theorem | 5.1, 5.2, 5.4, 5.9, 5.14, 5.16, 5.12, 5.8, A.29, A.21, 4.26, A.26, 4.9, 4.13 |
+| 302 | 5.19-c1 | #254 | Claim | parallel transformation G′ ⇒ G | 5.18, 5.16 |
+| 303 | A.30 | #255 | Definition | initial object | A.1 |
+| 304 | 7.2-u1 | #256 | Definition | abbreviation PC(C) for initial object | 7.2, A.30, 6.29-u1 |
+| 305 | 7.3-c2 | #257 | Claim | Let $\mathbf{C}$ have an initial object $O$, let $\mathcal{M | 6.29-u1, 7.2, 7.2-u1, A.30 |
+| 306 | 7.5 | #258 | Fact | negative atomic constraints | 7.2, 7.2-u1, 7.4, A.30, 6.29-u1 |
+| 307 | 3.43-c1 | #259 | Claim | NC(a) equivalences | 3.42-u1, 3.39, 3.40-u1, 7.5 |
+| 308 | A.31-c1 | #260 | Claim | In $\mathbf{Sets}$ the empty set $\varnothing$ is an initial | A.30 |
+| 309 | A.31-c2 | #261 | Claim | The empty graph $\varnothing=(V=\varnothing,E=\varnothing,s, | A.30, 2.1, 2.4, 2.6 |
+| 310 | A.31-c4 | #262 | Claim | Let $\mathbf{A}$, $\mathbf{B}$ be categories with initial ob | A.30, A.4 |
+| 311 | A.31-c5 | #263 | Claim | Let $\mathbf{C}$ be a category with initial object $I$ and l | A.30, A.5 |
+| 312 | A.32-u1 | #264 | Definition | final object | A.30, A.8, A.8-u1 |
+| 313 | A.32-c1 | #265 | Claim | Every set $Z$ with $\|Z\|=1$ is a final object of $\mathbf{Set |  |
+| 314 | A.32-c3 | #266 | Claim | Let $I$ and $I'$ be initial objects of a category $\mathbf{C | A.30 |
+| 315 | A.33 | #267 | Definition | functor | A.1 |
+| 316 | A.35 | #268 | Definition | natural transformation | A.33, A.1 |
+| 317 | A.36 | #269 | Definition | functor category | A.33, A.35, A.1 |
+| 318 | 4.17-u2 | #270 | Definition | triple graphs and the category TripleGraphs | 2.1, 2.4, 2.6, 4.17-u1, A.36 |
+| 319 | A.37 | #271 | Fact | constructions in functor categories | A.36, A.35, A.33, A.12, A.9, A.17, A.22, A.8-u1 |
+| 320 | A.37-c1 | #877 | Claim | pointwise pushouts in functor categories | A.36, A.35, A.33, A.17, A.8-u1 |
+| 321 | A.37-c2 | #878 | Claim | pointwise pullbacks in functor categories | A.36, A.35, A.33, A.22, A.8-u1, A.37-c1 |
+| 322 | A.40-u1 | #272 | Definition | free commutative monoid functor | A.33 |
+| 323 | A.41 | #273 | Definition | comma category | A.33, A.1 |
+| 324 | A.43 | #274 | Fact | constructions in comma categories | A.41, A.33, A.12, A.9, A.17, A.22 |
+| 325 | A.43-c1 | #879 | Claim | pushouts in comma categories | A.41, A.33, A.17 |
+| 326 | A.43-c2 | #880 | Claim | pullbacks in comma categories | A.41, A.33, A.22 |
+| 327 | A.44 | #275 | Definition | isomorphism of categories | A.33, A.1 |
+| 328 | A.42-c1 | #276 | Claim | For functors $F:\mathbf{A}\to\mathbf{C}$, $G:\mathbf{B}\to\m | A.41, A.4, A.44 |
+| 329 | A.46 | #277 | Fact | isomorphic categories | A.44, A.36, A.33, A.35, 2.1, 2.4, 2.5 |
+| 330 | A.47 | #278 | Definition | equivalence of categories | A.33, A.35, A.9 |
+| 331 | A.48-c2 | #279 | Claim | Let $F:\mathbf{C}\to\mathbf{D}$, $G:\mathbf{D}\to\mathbf{C}$ | A.44, A.33 |
+| 332 | A.48-c3 | #280 | Claim | Let $F:\mathbf{C}\to\mathbf{D}$, $G:\mathbf{D}\to\mathbf{C}$ | A.47, A.33 |
+| 333 | A.48-c4 | #281 | Claim | Let $M_n=\{0,\dots,n-1\}$ for $n\in\mathbb{N}$, and let $\ma | A.44, A.47 |
+| 334 | B.1 | #282 | Definition | algebraic signature |  |
+| 335 | 4.19-u1 | #283 | Definition | algebraic signature and signature morphism | B.1 |
+| 336 | B.2-u1 | #284 | Definition | constant symbol | B.1 |
+| 337 | B.3-u1 | #285 | Definition | signature NAT | B.1, B.2-u1 |
+| 338 | B.3-u2 | #286 | Definition | signature CHAR | B.1, B.2-u1 |
+| 339 | B.3-u3 | #287 | Definition | signature STRING | B.1, B.2-u1, B.3-u2 |
+| 340 | B.4 | #288 | Definition | signature morphism | B.1, B.2-u1 |
+| 341 | B.5-c1 | #289 | Claim | Let $NAT=(\{nat\},\{zero:\to nat,\ succ:nat\to nat,\ add,mul | B.1, B.4 |
+| 342 | B.6 | #290 | Definition | category Sig | B.1, B.4, A.1 |
+| 343 | B.7 | #291 | Definition | $\Sigma$-algebra | B.1, B.2-u1 |
+| 344 | B.8 | #292 | Definition | homomorphism | B.7, B.1 |
+| 345 | B.9 | #293 | Definition | category $\mathbf{Alg(\Sigma)}$ | B.7, B.8, A.1 |
+| 346 | 8.4 | #294 | Definition | attributed graph and attributed graph morphism | 8.1, B.9 |
+| 347 | 8.5-c1 | #295 | Claim | Let $DSIG=CHAR+STRING+NAT+(\text{sort } pDK;\ in,out,inout,r | 8.1, 8.4 |
+| 348 | 8.6 | #296 | Definition | category AGraphs | 8.4, 8.3, B.9 |
+| 349 | 11.1 | #297 | Definition | attributed graph structure signature | B.9 |
+| 350 | 11.2 | #298 | Definition | category AGSIG-Alg | 11.1, B.9 |
+| 351 | 11.12-u1 | #299 | Construction | forgetful functors V_1, V_2 and ComCat(V_1,V_2;Id) | A.41, 8.1, 8.3, B.9, 8.4 |
+| 352 | 13.1-u1 | #300 | Definition | E-graph signature and attributed graph (recap of Chapter 8) | 8.1, 8.4 |
+| 353 | A.3-c6 | #301 | Claim | category Alg(Sigma) | A.1, B.1, B.7, B.8, B.9 |
+| 354 | A.14 | #302 | Fact | monomorphisms and epimorphisms | A.12, 2.15, 2.13, A.4, A.5, A.7, B.8, B.9 |
+| 355 | 7.1-c6 | #913 | Claim | Graphs, Graphs_TG have an epi-M' factorization | A.15, A.14 |
+| 356 | A.14-c1 | #881 | Claim | Alg(Sigma): monomorphisms are the injective homomorphisms | A.12, 2.15, 2.13, B.8, B.9 |
+| 357 | A.14-c2 | #882 | Claim | Alg(Sigma): epimorphisms are the surjective homomorphisms | A.12, 2.15, 2.13, B.8, B.9 |
+| 358 | A.19 | #303 | Fact | pushout constructions | A.17, 2.17, 2.16, A.4, A.5, A.7, B.9 |
+| 359 | A.19-c2 | #869 | Claim | Alg(Sigma) pushouts exist | A.17, B.9 |
+| 360 | A.19-c3 | #870 | Claim | Alg(Sigma) pushouts are not componentwise in general | A.17, B.9 |
+| 361 | A.23 | #304 | Fact | pullback constructions | A.22, 2.23, A.19, 2.22, A.8, A.8-u1, A.4, A.5, A.7, B.7, B.8, B.9, A.19-c1, A.19-c2 |
+| 362 | 4.15 | #305 | Theorem | construction of (weak) adhesive HLR categories | 4.1, 4.9, 4.10-u1, 4.13, A.14, A.19, A.23, A.37, A.43, A.4, A.5, A.7, A.36, A.41, A.33, A.35, A.17, A.22, A.19-c1, A.19-c2, A.14-c1, A.14-c2, A.37-c1, A.37-c2, A.43-c1, A.43-c2 |
+| 363 | 4.6 | #306 | Theorem | Sets, Graphs, and GraphsTG as adhesive categories | 4.5, 2.17, 2.23, 4.2, 4.15 |
+| 364 | 3.26 | #307 | Theorem | Concurrency Theorem for GT systems | 3.25-u1, 3.1, 3.2, 4.6, 5.20, 5.21, 5.23 |
+| 365 | 3.26-c1 | #308 | Claim | iterated E-concurrent productions | 3.26, 3.25-u1, 5.23, 5.29 |
+| 366 | 3.27-c1 | #309 | Claim | E-relatedness and E-concurrent step | 3.26, 3.25-u1, 3.6-u1 |
+| 367 | 3.28 | #310 | Theorem | Embedding Theorem | 3.27-u1, 3.2, 4.6, 6.1, 6.7, 6.9, 6.12, 6.14 |
+| 368 | 3.29 | #311 | Theorem | Extension Theorem | 3.27-u1, 3.1, 3.2, 4.6, 6.1, 6.7, 6.9, 6.12, 6.16 |
+| 369 | 3.30-c1 | #312 | Claim | extension over k_0 | 3.28, 3.29, 3.27-u1, 3.9, 3.6-u1 |
+| 370 | 3.30-c2 | #313 | Claim | no extension over k_0' | 3.29, 3.27-u1, 3.9, 3.6-u1 |
+| 371 | 3.33 | #314 | Lemma | completeness of critical pairs | 3.32-u1, 3.2, 3.15, 4.6, 5.25, 5.27, 6.7, 6.20, 6.22 |
+| 372 | 4.16 | #315 | Fact | Graphs and GraphsTG are adhesive categories | 4.5, 4.9, 2.15, A.46, 4.6, 4.15, 4.11-c1, A.23, A.5, A.36, A.6-c1 |
+| 373 | 3.11 | #316 | Fact | existence and uniqueness of context graph | 3.1, 3.2, 3.7, 3.9, 3.12-u1, 2.16, 2.17, 4.26, 4.16 |
+| 374 | 3.13 | #317 | Fact | construction of direct (typed) graph transformations | 3.1, 3.2, 3.7, 3.11, 2.17, 2.20, 3.12-u1 |
+| 375 | 3.20 | #318 | Theorem | Local Church–Rosser Theorem for GT systems | 5.12, 3.15, 3.18, 3.2, 5.9, 4.16, 4.9, 5.1, 5.2 |
+| 376 | 3.21-c1 | #319 | Claim | Church–Rosser diamond for setFlag | 3.20, 3.6-u1, 3.21-u1 |
+| 377 | 3.21-c2 | #320 | Claim | reversing enter and setFlag | 3.20, 3.6-u1, 3.21-u1 |
+| 378 | 3.24 | #321 | Theorem | Parallelism Theorem for GT systems | 3.1, 3.2, 3.4, 3.15, 3.22, 3.20, 4.6, 5.14, 5.16, 5.18 |
+| 379 | 3.25-c1 | #322 | Claim | synthesis/analysis for enter and setFlag | 3.24, 3.22, 3.6-u1 |
+| 380 | 3.30-u1 | #323 | Definition | confluence and local confluence of a GTS | 3.2, 3.4, 3.20 |
+| 381 | 3.31 | #324 | Lemma | global determinism of a GTS | 3.30-u1, 3.30-u2, 3.2 |
+| 382 | 3.33-u1 | #325 | Definition | (strict) confluence of a critical pair (informal) | 3.30-u1, 3.32-u1, 3.33, 6.26 |
+| 383 | 3.34 | #326 | Theorem | Local Confluence Theorem and Critical Pair Lemma | 3.30-u1, 3.32-u1, 3.33-u1, 3.33, 4.6, 6.20, 6.26, 6.22, 6.28 |
+| 384 | 3.35-c2 | #327 | Claim | local confluence, nontermination, confluence of MutualExclusion | 3.34, 3.30-u1, 3.31-u1, 3.33-u1, 3.6-u1 |
+| 385 | 5.15-c1 | #328 | Claim | coproducts in Sets, Graphs, Graphs_TG | 5.14, 2.1, 2.6, 4.6 |
+| 386 | 7.1-c1 | #221 | Claim | Let $(\mathbf{C},\mathcal{M})$ be $(\mathbf{Graphs},\mathcal | 5.27, A.26, A.15, 4.26, 7.1-c2, 7.1-c5, 7.1-c6, 4.16 |
+| 387 | A.38 | #329 | Lemma | $\square^*$ preserves pullbacks | A.22, A.23, A.33 |
+| 388 | 4.17 | #330 | Fact | HyperGraphs is an adhesive HLR category | 4.17-u1, 4.9, 4.15, A.38, A.41, 4.6, 4.11-c1, A.44 |
+| 389 | 4.11-c2 | #331 | Claim | Let $\mathbf{HyperGraphs}$ be the category of hypergraphs $G | 4.9, 4.17 |
+| 390 | 4.18 | #332 | Fact | TripleGraphs is an adhesive HLR category | 4.17-u2, 4.16, 4.17, 4.15, 4.9, 4.11-c1, A.36 |
+| 391 | 4.19 | #333 | Fact | algebraic signatures are an adhesive HLR category | 4.19-u1, 4.9, 4.17, 4.15, A.38, A.41, 4.6, 4.11-c1 |
+| 392 | 4.11-c3 | #334 | Claim | Let $\mathbf{Sig}$ be the category of algebraic signatures $ | 4.9, 4.19 |
+| 393 | 4.24-u1 | #335 | Definition | algebraic specification, specification morphism, strict morphism | 4.19-u1, 4.19, B.1 |
+| 394 | 4.24 | #336 | Fact | algebraic specifications are a weak adhesive HLR category | 4.24-u1, 4.19-u1, 4.19, 4.13, 4.10-u1, 4.26, A.17, A.22 |
+| 395 | 4.12-c1 | #337 | Claim | Let $\mathbf{PTNets}$ be the category of place/transition ne | 4.9, 4.24 |
+| 396 | 4.14-c2 | #338 | Claim | Let $\mathbf{Spec}$ be the category of algebraic specificati | 4.13, 4.24, 4.19 |
+| 397 | 5.8-u1 | #339 | Construction | hypergraph grammar HGG | 5.1, 5.4, 4.17, 4.15 |
+| 398 | A.39 | #340 | Lemma | $\mathcal{P}$ preserves pullbacks | A.22, A.23, A.33 |
+| 399 | 4.20 | #341 | Fact | elementary Petri nets are an adhesive HLR category | 4.20-u1, 4.9, 4.15, A.39, A.41, 4.6, 4.11-c1 |
+| 400 | 4.11-c4 | #342 | Claim | Let $\mathbf{ElemNets}$ be the category of elementary Petri  | 4.9, 4.20 |
+| 401 | A.40 | #343 | Lemma | $\square^\oplus$ preserves pullbacks along injective morphisms | A.40-u1, A.22, A.23, A.33 |
+| 402 | 4.21-u1 | #344 | Definition | place/transition net and morphism | A.40 |
+| 403 | 4.21 | #345 | Fact | place/transition nets are a weak adhesive HLR category | 4.21-u1, 4.9, 4.13, 4.1, 4.15, A.40, A.41, 4.6 |
+| 404 | 4.14-c1 | #346 | Claim | Let $\mathbf{PTNets}$ be the category of place/transition ne | 4.13, 4.21 |
+| 405 | 4.22-c1 | #347 | Claim | pullbacks in comma categories are pullbacks in the B-component | A.43, 4.21, A.43-c1, A.43-c2 |
+| 406 | 4.23-c1 | #348 | Claim | pullback in PTNets whose transition component is not a pullback in Sets | 4.21 |
+| 407 | 4.22-c2 | #349 | Claim | pullbacks in PTNets are pullbacks in the P-component | 4.22-c1, 4.21, 4.23-c1 |
+| 408 | 4.23-c2 | #350 | Claim | cube violating the VK property in PTNets | 4.1, 4.9, 4.21, 4.23-c1 |
+| 409 | 5.8-u2 | #351 | Construction | grammars ENGG (elementary nets) and PTGG (place/transition nets) | 5.1, 5.4, 4.20, 4.21 |
+| 410 | 7.15-c1 | #352 | Claim | In $\mathbf{PTNets}$, $\mathcal{M}=\mathcal{M}'=$ injective  | 7.11, 7.13, 4.13, 4.21 |
+| 411 | A.24 | #353 | Fact | pullbacks in PTNets | A.22, A.23, 4.21-u1, 4.21 |
+| 412 | B.10-u1 | #354 | Definition | NAT-algebra A | B.3-u1, B.7 |
+| 413 | B.10-u2 | #355 | Definition | NAT-algebra B | B.3-u1, B.7 |
+| 414 | B.10-u3 | #356 | Definition | CHAR-algebra C | B.3-u2, B.7 |
+| 415 | B.10-u4 | #357 | Definition | STRING-algebra D | B.3-u3, B.7, B.10-u3 |
+| 416 | B.10-c1 | #358 | Claim | Let $A$ be the $NAT$-algebra $A_{nat}=\mathbb{N}$, $zero_A=0 | B.7, B.8 |
+| 417 | B.10-c2 | #359 | Claim | With the $NAT$-algebras $A$ ($A_{nat}=\mathbb{N}$, $0$, $x+1 | B.7, B.8 |
+| 418 | B.11 | #360 | Definition | final algebra | B.1, B.7, B.2-u1 |
+| 419 | 8.7 | #361 | Definition | typed attributed graph and typed attributed graph morphism | 8.4, B.11, 8.6 |
+| 420 | 8.8 | #362 | Definition | category AGraphs_ATG | 8.7, 8.6, A.5 |
+| 421 | 8.9-u1 | #363 | Definition | compact notation for typed attributed graphs | 8.7 |
+| 422 | 8.9-c1 | #364 | Claim | Let $DSIG=(S_D,OP_D)$ be the data signature of Example 8.5 a | B.11 |
+| 423 | 8.9-c2 | #365 | Claim | Let $ATG=(TG,Z)$ with $V_G^{TG}=\{Method,Parameter,Class\}$, | 8.4, 8.7, B.11 |
+| 424 | 8.10 | #366 | Definition | class M | 8.4, 8.7, 8.1, B.9 |
+| 425 | 8.11-c1 | #367 | Claim | Let $\mathcal{M}$ be the class of attributed graph morphisms | 8.4, 8.6, 8.8, 8.10 |
+| 426 | 8.11-c2 | #368 | Claim | Let $f=(f_G,f_D)\in\mathcal{M}$ (Def. 8.10) be a morphism in | 8.4, 8.7, 8.10 |
+| 427 | 4.11-c8 | #898 | Claim | AGraphs_ATG: M is a class of monomorphisms with closure properties | 4.9, 8.4, 8.7, 8.8, 8.10, 8.11-c1, 8.11-c2 |
+| 428 | 8.12 | #369 | Fact | pushouts along M-morphisms in AGraphs and AGraphs_ATG | 8.10, 8.4, 8.1, 8.6, 8.7, 8.8, 2.17, A.19, A.17, A.5, B.9, A.19-c1, A.19-c2 |
+| 429 | 8.13-c1 | #370 | Claim | In $\mathbf{AGraphs_{ATG}}$ ($ATG$, $D$ as in Ex. 8.9/8.5; a | 8.12, 8.10 |
+| 430 | 8.13-c2 | #371 | Claim | In the span $AG^1\xleftarrow{f}AG^0\xrightarrow{g}AG^2$ of F | 8.10, 8.12 |
+| 431 | 8.14 | #372 | Fact | pullbacks along M-morphisms in AGraphs and AGraphs_ATG | 8.10, 8.4, 8.1, 8.6, 8.7, 8.8, 2.23, A.23, A.5, B.9 |
+| 432 | 4.11-c9 | #899 | Claim | AGraphs_ATG: pushouts and pullbacks along M, closure of M | 4.9, 8.10, 8.12, 8.14, 4.11-c8 |
+| 433 | 9.19-u1 | #373 | Assumption | M′ closed under pushouts and pullbacks along M | 8.10, A.17, A.22, 5.25 |
+| 434 | 9.20 | #374 | Definition | E′–M′ pair factorization in AGraphs_ATG | 9.19-u1, 5.25, 8.7 |
+| 435 | 9.21-u1 | #375 | Construction | E′–M′ pair factorization from coproducts and E_0–M_0 factorization | 9.20, A.16, A.15, A.26, 5.25 |
+| 436 | 9.21-c1 | #376 | Claim | Let $\mathcal{E}_0$ be the class of morphisms of $\mathbf{AG | 8.7, 8.8, A.15 |
+| 437 | 9.22-c3 | #377 | Claim | In $\mathbf{AGraphs_{ATG}}$ fix a data algebra $D$, a value  | 5.27, 9.20, 8.10, 8.12, 8.14 |
+| 438 | 10.3-c1 | #378 | Claim | The category $\mathbf{AGraphs_{ATG}}$ has pullbacks, and the | 2.23, 8.10 |
+| 439 | 10.5 | #379 | Definition | boundary and context for typed attributed graph morphisms | 8.4, 8.6, 8.7, 8.8, 8.10, 6.1 |
+| 440 | 10.6-c2 | #380 | Claim | For $f:G\to H$ in $\mathbf{AGraphs}$ with boundary graph $B$ | 10.5, 8.1 |
+| 441 | 10.8-c1 | #381 | Claim | Let $L=\{1{:}Method,\,2{:}Class,\ noOfPars(1)=n\}$ (left-han | 10.5 |
+| 442 | 11.3-c0 | #894 | Claim | the signature AGSIG(ATG) | 8.1, 8.7, 11.1, 11.2, B.11 |
+| 443 | 11.3-c1 | #888 | Claim | F on objects | 8.1, 8.4, 8.7, 11.1, 11.2, B.9, B.11, 11.3-c0 |
+| 444 | 11.3-c2 | #889 | Claim | F on morphisms; F is a functor | 8.8, B.9, 11.3-c1 |
+| 445 | 11.3-c3 | #890 | Claim | F^{-1} on objects | 8.1, 8.4, 8.7, 11.1, 11.2, B.9, 11.3-c0 |
+| 446 | 11.3-c4 | #891 | Claim | F^{-1} on morphisms; F^{-1} is a functor | 8.8, B.9, 11.3-c3 |
+| 447 | 11.3-c5 | #892 | Claim | G after F is the identity | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
+| 448 | 11.3-c6 | #893 | Claim | F after G is the identity | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
+| 449 | 11.3 | #382 | Theorem | isomorphism AGraphs_ATG ≅ AGSIG(ATG)-Alg | 11.1, 11.2, 8.1, 8.4, 8.7, 8.8, B.9, B.11, 11.3-c5, 11.3-c6 |
+| 450 | 8.15-c1 | #383 | Claim | The categories $\mathbf{AGraphs}$ and $\mathbf{AGraphs_{ATG} | A.23, 11.3, 8.6, 8.8 |
+| 451 | 11.3-u1 | #384 | Construction | attributed graph structure signature AGSIG(ATG) | 11.3, 11.1, 8.1, 8.7, B.11 |
+| 452 | 11.5 | #385 | Definition | class M in AGSIG-Alg and AGraphs_ATG | 11.1, 11.2, 8.10, 8.8 |
+| 453 | 11.6-c1 | #386 | Claim | M-classes correspond under F, F^{-1} | 11.3, 11.5, 8.10, 11.1, 11.2 |
+| 454 | 11.7 | #387 | Lemma | properties of M | 11.5, 11.2, A.14, 2.15, 4.9, A.14-c1, A.14-c2 |
+| 455 | 11.8 | #388 | Lemma | POs in AGSIG-Alg along M-morphisms | 11.5, 11.1, 11.2, 2.17, 2.20, 11.7, A.17 |
+| 456 | 11.9 | #389 | Lemma | PBs in AGSIG-Alg | 2.23, 2.27, 11.5, 11.2, A.22 |
+| 457 | 11.10 | #390 | Lemma | VK property of POs along M-morphisms | 11.8, 11.9, 4.1, 4.2, 11.5 |
+| 458 | 11.11 | #391 | Theorem | AGSIG-Alg and AGraphs_ATG are adhesive HLR categories | 11.5, 11.7, 11.8, 11.9, 11.10, 11.3, 4.9, A.14, 8.10, A.14-c1, A.14-c2 |
+| 459 | 8.16 | #392 | Fact | pushouts along M-morphisms are pullbacks | 8.10, 8.12, 8.14, 2.17, 2.23, A.19, A.23, 4.26, 11.11, 8.6, 8.8, A.19-c1, A.19-c2 |
+| 460 | 4.11-c10 | #900 | Claim | AGraphs_ATG: pushouts along M are VK squares | 4.9, 4.1, 8.10, 8.12, 8.14, 8.16, 4.11-c9 |
+| 461 | 4.11-c5 | #133 | Claim | For every attributed type graph $ATG$, let $\mathbf{AGraphs_ | 4.9, 4.11-c8, 4.11-c9, 4.11-c10 |
+| 462 | 8.17-c1 | #393 | Claim | The commutative square $g'\circ f=f'\circ g$ of Fig. 8.1 (Ex | 8.16 |
+| 463 | 11.12 | #394 | Fact | comma category construction for AGraphs | 8.4, 8.6, 8.10, 8.1, 4.15, A.41, A.43, 11.12-u1, 4.6, 4.9, A.23, A.43-c1, A.43-c2 |
+| 464 | 11.13 | #395 | Fact | slice category construction for AGraphs_ATG | 8.10, 4.15, 11.12, 8.8, A.5, 4.9 |
+| 465 | 11.15 | #396 | Lemma | binary coproducts compatible with M | 11.3, 11.1, 11.5, 5.14, A.26, 11.2, 11.11 |
+| 466 | 9.22-c1 | #397 | Claim | In $\mathbf{AGraphs_{ATG}}$ let $AG^i=(G^i,T_{DSIG}(X_i),t^i | 9.20, 11.15, A.15, A.16 |
+| 467 | 11.17 | #398 | Lemma | initial POs in AGSIG-Alg | 11.3, 10.5, 6.5, 6.1, 11.1, 11.5, 11.11 |
+| 468 | 12.1-u1 | #399 | Assumption | General Assumptions for Section 12.1 | 6.29-u1, 11.11, 8.10, 11.5 |
+| 469 | 12.1 | #400 | Definition | graph constraint for AGraphs_ATG | 12.1-u1, 8.7, 3.39, 7.2 |
+| 470 | 12.2-c1 | #401 | Claim | Let $a_1:P_1\to C_1$, $a_2:P_2\to C_2$ in $\mathbf{AGraphs_{ | 12.1 |
+| 471 | 12.2-c2 | #402 | Claim | Let $a:\varnothing\to C$, where $\varnothing$ has data part  | 12.1 |
+| 472 | 12.2-c3 | #403 | Claim | With $a:\varnothing\to C$ as in 12.2-c2 and $\mathcal{M}'=\m | 12.1, 12.2-c2 |
+| 473 | 12.2-c4 | #404 | Claim | With $a:\varnothing\to C$ as in 12.2-c2 and $\mathcal{M}'$ t | 12.1, 12.2-c2 |
+| 474 | 12.2-c5 | #405 | Claim | With $a:\varnothing\to C$ as in 12.2-c2 and $\mathcal{M}'=\m | 12.1, 8.10, 12.2-c2 |
+| 475 | 12.3-u1 | #406 | Definition | negative atomic constraint NC(a) | 12.1-u1, 12.1, 7.2 |
+| 476 | 12.3-c1 | #407 | Claim | Let $\mathcal{M}'=\mathcal{M}'_2$ or the class of all morphi | 7.5, 12.1 |
+| 477 | 13.1 | #408 | Definition | attributed type graph with inheritance | 8.7, 8.1, 8.4, 13.1-u1, B.11, 2.1 |
+| 478 | 13.2-c1 | #409 | Claim | transitivity of inheritance clans | 13.1 |
+| 479 | 13.4 | #410 | Definition | closure of attributed type graphs with inheritance | 13.1, 8.7, 8.1, 13.1-u1 |
+| 480 | 13.5-c1 | #411 | Claim | canonical inclusion TG ⊆ abstract closure | 13.4, 13.1, 8.7 |
+| 481 | 13.6 | #412 | Definition | instance of ATGI | 13.4, 13.1, 8.7, 8.4 |
+| 482 | 13.7-c1 | #413 | Claim | abstract closure of the running example | 13.4, 13.1 |
+| 483 | 13.7-c2 | #414 | Claim | concrete closure of the running example | 13.4 |
+| 484 | 13.8 | #415 | Definition | ATGI-clan morphism | 13.1, 8.1, 8.4, 13.1-u1, B.11, 8.7 |
+| 485 | 13.9 | #416 | Definition | universal ATGI-clan morphism | 13.4, 13.1, 13.8 |
+| 486 | 13.10 | #417 | Fact | universal ATGI-clan morphism | 13.8, 13.9, 13.4, 13.1 |
+| 487 | 13.11 | #418 | Fact | composition | 13.8, 8.4, 8.1, 8.6, 13.1 |
+| 488 | 13.12-u1 | #419 | Construction | construction of the AG-morphism \overline{type} : AG → \overline{ATG} | 13.8, 13.4, 13.9, 13.10, 13.11, 8.4, 13.1 |
+| 489 | 13.12 | #420 | Theorem | universal ATGI-clan property | 13.12-u1, 13.8, 13.9, 13.4, 13.10, 13.11, 8.4, 8.6, 13.1 |
+| 490 | 13.13 | #421 | Lemma | PO property of ATGI-clan morphisms | 13.12, 13.11, 13.10, 13.9, 13.8, 13.4, 13.1, 8.6 |
+| 491 | 13.14 | #422 | Definition | ATGI-type refinement | 13.8, 13.1, 8.4 |
+| 492 | 13.15-c1 | #423 | Claim | refinement stable under precomposition | 13.14, 13.8, 13.11, 13.1 |
+| 493 | A.32-c2 | #424 | Claim | Let $\Sigma=(S,OP)$ be a signature and $Z$ a $\Sigma$-algebr | B.8, B.9, B.11 |
+| 494 | B.11-c1 | #425 | Claim | Let $\Sigma=(S,OP)$ be a signature and $Z$ the $\Sigma$-alge | B.11, B.8, B.9 |
+| 495 | B.12-u1 | #426 | Definition | final $STRING$-algebra $Z$ | B.11, B.3-u3 |
+| 496 | B.13 | #427 | Definition | variables and terms | B.1, B.2-u1 |
+| 497 | 9.22-c2 | #428 | Claim | Let $A$ be the standard $NAT$-algebra ($A_{nat}=\mathbb{N}$, | 9.20, 8.4, B.13 |
+| 498 | B.14 | #429 | Definition | evaluation of terms | B.13, B.1, B.7 |
+| 499 | B.15 | #430 | Definition | term algebra $T_\Sigma(X)$ | B.13, B.7, B.1 |
+| 500 | 4.25-u1 | #431 | Definition | AHL net and AHL net morphism | 4.24-u1, 4.21-u1, B.15 |
+| 501 | 4.25 | #432 | Fact | AHL nets are a weak adhesive HLR category | 4.25-u1, 4.24-u1, 4.13, 4.21, A.40, 4.15, A.41, B.15 |
+| 502 | 4.14-c3 | #433 | Claim | Fix an algebraic specification $SP=(SIG,E,X)$ with $SIG=(S,O | 4.13, 4.25 |
+| 503 | 9.1 | #434 | Definition | typed attributed graph production | 8.7, 8.8, 8.10, B.15, 3.1 |
+| 504 | 9.2 | #435 | Definition | typed attributed graph transformation | 9.1, 8.7, 8.8, 8.10, 8.12, 3.2, A.17 |
+| 505 | 9.3-c1 | #436 | Claim | Let $p=(L\leftarrow K\rightarrow R)$ be a typed attributed g | 8.4, 9.1, 9.2 |
+| 506 | 9.3-c2 | #437 | Claim | Let $G\overset{p,m}{\Longrightarrow}H$ be a direct typed att | 9.1, 9.2, 8.10, 8.12 |
+| 507 | 9.3-c3 | #438 | Claim | Let $p=(L\xleftarrow{l}K\xrightarrow{r}R)$ be a typed attrib | 9.1, 9.2, 8.1 |
+| 508 | 9.4 | #439 | Definition | typed AGT system, grammar and language | 9.1, 9.2, 8.7, 3.4 |
+| 509 | 9.2-u1 | #440 | Definition | Notation: (typed) AGT system | 9.2, 9.4 |
+| 510 | 9.5-c1 | #441 | Claim | Let $GTS=(DSIG,ATG,P)$ be a typed attributed graph transform | 5.4, 8.10, 9.1, 9.4, 11.11 |
+| 511 | 9.6-u1 | #442 | Definition | typed attributed graph grammar MethodModeling | 9.1, 9.4, B.15, 8.7, 8.9-u1 |
+| 512 | 9.6-c1 | #443 | Claim | In the grammar $MethodModeling=(DSIG,ATG,S,P)$ of Ex. 9.6 ($ | 9.1, 9.2, 9.4, 8.12 |
+| 513 | 9.7 | #444 | Definition | applicability of a production for typed AGTs | 9.1, 8.7, 3.7, A.17 |
+| 514 | 9.8 | #445 | Definition | gluing condition in AGraphs and AGraphs_ATG | 8.1, 8.4, 8.7, 9.1, 3.9 |
+| 515 | 9.9 | #446 | Fact | existence and uniqueness of typed attributed context graphs | 9.1, 9.7, 9.8, 8.10, 8.12, 3.11, 11.11, 4.26 |
+| 516 | 9.11 | #447 | Fact | construction of direct typed attributed graph transformation | 9.1, 9.2, 9.7, 9.9, 8.12, 8.10, 11.11, 4.26, A.17 |
+| 517 | 9.12 | #448 | Definition | parallel and sequential independence | 9.1, 9.2, 5.9, 3.18 |
+| 518 | 9.13-c1 | #449 | Claim | Let $l_i:K_i\to L_i$ ($i=1,2$) be morphisms in $\mathcal{M}$ | 8.10, 9.1, 9.12 |
+| 519 | 9.13-c2 | #450 | Claim | In $\mathbf{AGraphs_{ATG}}$, for every component $j\in\{V_G, | 9.12, 9.2, 8.10, 9.9 |
+| 520 | 9.15-c2 | #451 | Claim | In $MethodModeling$ (Ex. 9.6) with $AG_1,AG_2$ as in Ex. 9.6 | 9.12, 9.2 |
+| 521 | 9.24 | #452 | Definition | E-dependency relation | 9.1, 9.20, 5.20, A.17, 4.26 |
+| 522 | 9.25 | #453 | Definition | E-concurrent production and E-related transformation | 9.24, 9.1, 9.2, 5.21, A.17, A.22, 8.12, 8.14 |
+| 523 | 9.28-c1 | #454 | Claim | In $\mathbf{AGraphs_{ATG}}$ (ATG of Ex. 8.9) let $addClass=( | 9.24, 9.20, 5.29 |
+| 524 | 10.1 | #455 | Definition | extension diagram for typed AGT system | 6.7, 9.1, 9.2, 8.7, 8.8 |
+| 525 | 10.2 | #456 | Definition | derived span | 9.2, 8.14, 8.10, 6.9, A.22 |
+| 526 | 10.3-c2 | #457 | Claim | Let $(P)$ be the pullback $D'\xleftarrow{d_2}D\xrightarrow{d | 10.2, 8.10, 2.23 |
+| 527 | 10.4-c1 | #458 | Claim | In the grammar $MethodModeling$ (Ex. 9.6) let $S=\emptyset$  | 10.2 |
+| 528 | 10.4-c2 | #459 | Claim | With $S=\emptyset$, $AG_1$ as in Ex. 10.4 and $AG_2=AG_1\cup | 10.2 |
+| 529 | 10.4-c3 | #460 | Claim | Let $AG_1=\{v{:}Method,\ mname(v)=add,\ noOfPars(v)=0\}$, $A | 10.2 |
+| 530 | 10.4-c4 | #461 | Claim | For the complete transformation $t:S\overset{*}{\Rightarrow} | 10.2 |
+| 531 | 10.5-u1 | #462 | Construction | boundary–context diagram (1) | 10.5, 8.1, 8.4, 8.6, 8.10, 9.8, 11.17 |
+| 532 | 10.6-c1 | #463 | Claim | For an attributed graph morphism $f:G\to H$ let $V_G^*,E_G^* | 10.5, 8.1, 9.8 |
+| 533 | 10.7 | #464 | Fact | initial pushouts in AGraphs and AGraphsATG | 10.5, 10.5-u1, 6.1, 11.17, 11.3, 11.1, 11.2, 11.5, 8.10 |
+| 534 | 9.10-c1 | #465 | Claim | In $(\mathbf{AGraphs_{ATG}},\mathcal{M})$ let $p=(L\xleftarr | 6.4, 10.5, 10.7, 9.9, 9.8 |
+| 535 | 10.6-c3 | #466 | Claim | For every morphism $f:G\to H$ in $\mathbf{AGraphs_{ATG}}$ th | 10.5, 6.1, 10.7 |
+| 536 | 10.9 | #467 | Definition | consistency | 10.2, 6.1, 10.7, 10.5, 8.10, 6.12 |
+| 537 | 10.13 | #468 | Definition | critical pair | 9.20, 9.12, 9.2, 6.20 |
+| 538 | 10.14 | #469 | Lemma | completeness of critical pairs in AGraphsATG | 11.11, 6.22, 5.27, 9.20, 10.13, 10.1, 9.12, 6.20, 6.7 |
+| 539 | 10.15-c1 | #470 | Claim | For the $\mathcal{E}'_1$--$\mathcal{M}'_1$ and the $\mathcal | 9.20, 5.27, 10.14 |
+| 540 | 10.16-c2 | #471 | Claim | In $MethodModeling$ (Ex. 9.6) with the $\mathcal{E}'_2$--$\m | 10.13, 9.20 |
+| 541 | 10.16-c3 | #472 | Claim | Let $L=\{1{:}Method,\,2{:}Class,\ noOfPars(1)=n\}$ be the le | 10.13, 9.20, 9.12 |
+| 542 | 10.17 | #473 | Definition | strict confluence of critical pairs | 10.13, 10.2, 8.14, 6.26 |
+| 543 | 10.20-c1 | #474 | Claim | For each of the 22 critical pairs $P_1\overset{p_1,m_1}{\Lon | 10.13 |
+| 544 | 11.17-u1 | #475 | Construction | initial pushout over f in AGSIG-Alg | 11.3, 10.5, 10.7, 11.1, 11.5, 6.1 |
+| 545 | 12.4 | #476 | Definition | application condition for AGraphs_ATG | 12.1-u1, 8.7, 9.1, 9.2, 3.50, 7.6 |
+| 546 | 12.5 | #477 | Definition | negative application condition NAC for AGraphs_ATG | 12.1-u1, 12.4, 7.8 |
+| 547 | 12.6-c1 | #478 | Claim | Let $L=\varnothing$ (data part $T_{DSIG}(X)$, no graph items | 12.5 |
+| 548 | 12.6-c2 | #479 | Claim | For $addParameter$ let $L$ = $Method$ node 1 with $noOfPars= | 12.5 |
+| 549 | 12.7-u1 | #480 | Definition | negative atomic application condition N(x, ∧x_i) | 12.1-u1, 12.4, 7.8 |
+| 550 | 12.7-c1 | #481 | Claim | In $\mathbf{AGraphs_{ATG}}$, for $x:L\to X$ and $x_i:X\to C_ | 7.9, 7.8, 12.4, 12.5 |
+| 551 | 12.14-u1 | #482 | Assumption | General Assumptions for Section 12.3 | 11.11, 8.10, 9.4, 12.5 |
+| 552 | 12.15 | #483 | Definition | layered typed attributed graph grammar | 12.14-u1, 9.4, 9.1, 8.7, 12.5 |
+| 553 | 12.16-u1 | #484 | Definition | notation 'p deletes (creates) t' and 'x ∈ L' | 12.15, 9.1 |
+| 554 | 12.16-c1 | #485 | Claim | Let $GG$ be a layered typed attributed graph grammar and $k$ | 12.15 |
+| 555 | 12.16-c2 | #486 | Claim | (i) If $X$ is finite and $A_s$ is finite for every sort $s$  | 12.15 |
+| 556 | 12.17-c1 | #487 | Claim | GG of Example 12.17 is almost layered but not finitary and non-terminating | 12.15, 12.5 |
+| 557 | 12.18 | #488 | Definition | layer assignments | 12.15, 12.16-u1, 12.14-u1 |
+| 558 | 12.19 | #489 | Lemma | reduced conditions for layer assignment | 12.18, 12.15, 12.16-u1, 12.14-u1 |
+| 559 | 12.20-c1 | #490 | Claim | finitary implies finitely many matches in nondeletion layers | 12.15 |
+| 560 | 12.21 | #491 | Definition | termination of layered typed attributed graph grammars | 12.15, 9.4, 12.14-u1 |
+| 561 | 12.22 | #492 | Lemma | termination of layered typed attributed graph grammars with deletion | 12.15, 12.16-u1, 12.21, 12.14-u1 |
+| 562 | 12.23 | #493 | Definition | tracking morphism and essential match | 12.14-u1, 12.15, 9.4, 8.10, A.17, 12.5 |
+| 563 | 12.23-c1 | #494 | Claim | uniqueness of essential match | 12.23 |
+| 564 | 12.24 | #495 | Lemma | essential match | 12.23, 12.15, 12.14-u1, 12.5, 12.16-u1, A.17 |
+| 565 | 12.25 | #496 | Lemma | termination of nondeleting layered typed attributed graph grammars | 12.24, 12.23, 12.15, 12.16-u1, 12.21, 12.14-u1, 12.5 |
+| 566 | 12.26 | #497 | Theorem | termination of layered typed attributed graph grammars | 12.22, 12.25, 12.15, 12.21, 12.14-u1, 12.24, 12.23 |
+| 567 | 3.36-u1 | #498 | Definition | layered typed graph grammar (informal); finite typed graph grammar | 3.4, 3.47, 12.15, 12.26 |
+| 568 | 3.37 | #499 | Theorem | termination of layered typed graph grammars | 3.36-u1, 3.4, 3.47, 12.15, 12.26 |
+| 569 | 3.38-c1 | #500 | Claim | no layering for MutualExclusion | 3.37, 3.6-u1 |
+| 570 | 13.16 | #918 | Definition | abstract and concrete productions | 13.14, 13.8, 13.1, 13.11, 8.4, 8.6, 12.5 |
+| 571 | 13.17 | #919 | Definition | application of concrete production | 13.16, 9.8, 13.13, 12.1-u1, 12.5, 13.8, 8.6 |
+| 572 | 13.18 | #920 | Definition | application of abstract production | 13.16, 13.14, 13.17, 9.8, 12.1-u1, 8.6 |
+| 573 | 13.19-c2 | #921 | Claim | third match condition redundant for injective r | 13.18, 13.16 |
+| 574 | 13.20 | #922 | Lemma | construction of concrete and abstract transformations | 13.16, 13.17, 13.18, 13.14, 13.11, 13.8, 13.13, 13.1, 9.8 |
+| 575 | 13.19-c1 | #923 | Claim | type_H well defined | 13.18, 13.20, 13.13, 13.16, 13.17, 13.14, 13.11, 13.8 |
+| 576 | 13.21-c1 | #924 | Claim | no createFigure rule | 13.16, 13.1, 13.8 |
+| 577 | 13.22 | #925 | Theorem | equivalence of transformations | 13.20, 13.16, 13.17, 13.18, 13.14, 13.11, 9.8 |
+| 578 | 13.21-c2 | #926 | Claim | abstract production applies to concrete instance | 13.18, 13.16, 13.14, 13.20, 13.22 |
+| 579 | 13.23 | #927 | Definition | ATGI graph grammar and language | 13.1, 13.8, 13.16, 13.17, 13.18, 13.20 |
+| 580 | 13.24-u1 | #928 | Construction | construction of ĜG and ḠG | 13.12, 13.16, 13.9, 13.4, 13.23, 9.4, 12.5 |
+| 581 | 13.24 | #929 | Theorem | equivalence of attributed graph grammars | 13.24-u1, 13.22, 13.12, 13.23, 13.16, 13.17, 13.18, 13.4, 13.9, 9.4, 12.5, 8.8, 13.20 |
+| 582 | 13.25-c1 | #930 | Claim | only concrete typing generated | 13.24, 13.23, 13.20, 13.12, 13.9, 13.4, 13.8, 13.6 |
+| 583 | 13.25-c2 | #931 | Claim | equivalent grammar over concrete closure | 13.24, 13.4, 13.6, 13.23, 13.12, 13.16 |
+| 584 | A.28-u2 | #1028 | Construction | signature and equations of the coproduct | B.1, B.7, B.14, B.15 |
+| 585 | A.28-u3 | #1029 | Construction | quotient term algebra of a specification | B.1, B.7, B.8, B.15, B.14 |
+| 586 | A.28-u1 | #932 | Construction | binary coproducts in Alg(Sigma) | A.26, B.1, B.7, B.8, B.9, B.13, B.14, B.15, A.28-u2, A.28-u3 |
+| 587 | B.16 | #933 | Fact | freeness of $T_\Sigma(X)$ | B.14, B.15, B.13, B.7, B.8, A.30 |
+| 588 | 9.17-u1 | #934 | Construction | coproduct L_1 + L_2 in AGraphs and AGraphs_ATG | 8.1, 8.4, 8.7, 9.1, A.26, B.15, B.16, 11.15 |
+| 589 | 9.16 | #935 | Definition | parallel production and transformation | 9.1, 9.17-u1, A.26, 11.15, 5.14 |
+| 590 | 9.17-c1 | #936 | Claim | In $\mathbf{AGraphs}$ (and $\mathbf{AGraphs_{ATG}}$) let $\m | 8.10, 9.16, 9.1 |
+| 591 | 9.22-u1 | #937 | Construction | E′_1–M′_1 pair factorization | 9.21-u1, 9.20, A.15, A.26, 11.15, B.16, 8.7, 9.19-u1 |
+| 592 | 9.22-u3 | #938 | Construction | E′_3–M′_3 pair factorization | 9.22-u1, 9.20, 8.1, B.15 |
+| 593 | 9.23 | #939 | Fact | E′_2–M′_2 pair factorization | 9.20, 9.19-u1, 8.1, 8.4, 8.7, B.15, B.16 |
+| 594 | 9.22-u2 | #940 | Construction | E′_2–M′_2 pair factorization | 9.23, 9.22-u1, 9.21-u1, 9.20, B.15, 8.7 |
+| 595 | 11.16 | #941 | Lemma | closure properties of M–M′ and PO–PB decompositions | 9.22-u1, 9.22-u2, 11.8, 11.9, 4.26, 5.27, 2.20, 11.5, 11.3, 11.11, 4.6, 2.17, 2.23 |
+| 596 | 9.22-u4 | #942 | Assumption | requirements on M′ for critical pairs and Local Confluence | 9.19-u1, 5.27, 11.16, 9.22-u1, 9.22-u2, 8.10, 11.3 |
+| 597 | 9.22-c4 | #943 | Claim | In $(\mathbf{AGraphs_{ATG}},\mathcal{M})$ let $\mathcal{M}_1 | 5.27, 11.16, 8.10 |
+| 598 | 9.22-c5 | #944 | Claim | In $(\mathbf{AGraphs_{ATG}},\mathcal{M})$ let $\mathcal{M}_2 | 11.16, 5.27, 8.10 |
+| 599 | 11.14 | #945 | Theorem | main results for typed AGT systems | 10.14, 5.12, 5.18, 5.23, 5.29, 6.14, 6.16, 6.22, 6.28, 11.11, 11.15, 11.16, 11.17, 11.3, 9.20, 9.23, 5.27 |
+| 600 | 9.14 | #946 | Theorem | Local Church–Rosser Theorem for typed AGT systems | 9.2, 9.12, 11.14, 5.12, 11.11 |
+| 601 | 9.15-c1 | #947 | Claim | In the grammar $MethodModeling$ (Ex. 9.6), with all graphs c | 9.14, 9.12, 9.2 |
+| 602 | 9.18 | #948 | Theorem | Parallelism Theorem for typed AGT systems | 9.2, 9.12, 9.16, 9.17-u1, 11.14, 5.18, 11.11, 11.15, 3.24 |
+| 603 | 9.26 | #949 | Theorem | Concurrency Theorem for typed AGT systems | 11.14, 11.11, 5.23, 5.20, 5.21, 9.24, 9.25, 9.1, 9.2, 9.4, A.16 |
+| 604 | 9.27 | #950 | Fact | construction of E–related transformations | 11.14, 11.11, 5.29, 11.16, 5.25, 5.27, 9.20, 9.24, 9.25, 9.2 |
+| 605 | 9.28-c2 | #951 | Claim | With $E, C_1, C_2, e_1, e_2$ as in the $E$-dependency relati | 9.24, 9.25, 9.26, 5.29 |
+| 606 | 10.10 | #952 | Theorem | Embedding Theorem for typed AGT systems | 11.14, 11.11, 6.14, 6.7, 6.9, 6.12, 10.1, 10.2, 10.9, 10.7 |
+| 607 | 10.11 | #953 | Theorem | Extension Theorem for typed AGT systems | 11.14, 11.11, 6.16, 11.17, 10.7, 6.1, 6.7, 6.9, 6.12, 10.1, 10.2, 10.9, 8.10 |
+| 608 | 10.12-c1 | #954 | Claim | Let $t:S\overset{*}{\Rightarrow}AG_3$ be the transformation  | 10.10, 10.11, 10.9, 10.5 |
+| 609 | 10.18 | #955 | Theorem | Local Confluence Theorem for typed AGT systems | 11.14, 11.11, 6.28, 11.17, 10.7, 5.27, 9.20, 9.4, 10.13, 10.17, 10.14, 10.11 |
+| 610 | 10.19-c1 | #956 | Claim | Let $GTS$ be as in Thm. 10.18 with start graph $S$ and langu | 10.18, 10.14, 10.17, 10.13 |
+| 611 | 10.19-c2 | #957 | Claim | For $\mathcal{M}'\in\{\mathcal{M}'_1,\mathcal{M}'_2\}$ in $\ | 10.18, 9.20, 5.27 |
+| 612 | 10.20-c2 | #958 | Claim | Each of the 22 critical pairs of $MethodModeling$ listed in  | 10.18, 10.17 |
+| 613 | 12.7-u2 | #959 | Assumption | General Assumptions for Section 12.2 (incl. general assumptions for Chapter 7) | 12.1-u1, 6.29-u1, 11.11, 11.3, 11.15, A.15, 5.27, 11.16, 7.13, 9.4 |
+| 614 | 12.8 | #960 | Definition | construction of application conditions from graph constraints in AGraphs_ATG | 12.7-u2, 12.1, 12.4, 12.5, 7.11 |
+| 615 | 12.9 | #961 | Theorem | construction of application conditions from graph constraints in AGraphs_ATG | 12.7-u2, 6.29-u1, 11.11, 12.1, 12.4, 12.8, 7.11, 7.13 |
+| 616 | 12.10-c1 | #962 | Claim | Let $R$ be the right-hand side of $addParameter$ (graph part | 12.8 |
+| 617 | 12.10-c2 | #963 | Claim | For $c=\neg\mathrm{PC}(a:P\to C)$ ($C$ = $Method$ 1 with $pa | 12.8, 12.9, 12.10-c1 |
+| 618 | 12.10-c3 | #964 | Claim | In Example 12.10 with $\mathcal{M}'=\mathcal{M}'_1$ (injecti | 12.8, 12.10-c2 |
+| 619 | 12.11 | #965 | Definition | construction of left from right application condition in AGraphs_ATG | 12.7-u2, 9.1, 12.4, 7.16, 4.26 |
+| 620 | 12.12 | #966 | Theorem | construction of left from right application conditions in AGraphs_ATG | 12.7-u2, 6.29-u1, 11.11, 11.16, 9.1, 9.2, 12.4, 12.11, 7.17 |
+| 621 | 12.13-c1 | #967 | Claim | For $p=addParameter=(L\leftarrow K\xrightarrow{r}R)$ and $s: | 12.11, 4.26 |
+| 622 | 12.13-c2 | #968 | Claim | In Example 12.13, for $i=4,5$ the pair $(Z\xrightarrow{r^*}S | 12.11, 12.13-c1, 12.10-c2 |
+| 623 | 12.14-c1 | #969 | Claim | For every constraint $c$ in $\mathbf{AGraphs_{ATG}}$ built f | 7.22, 7.23, 12.9, 12.12 |
+| 624 | A.31-c3 | #970 | Claim | Let $\Sigma=(S,OP)$ be a signature. The algebra $T_\Sigma$ o | A.30, B.9, B.13, B.15, B.16 |
+| 625 | C.1-u1 | #971 | Definition | terminating relation |  |
+| 626 | C.1 | #972 | Lemma | Noether's induction | C.1-u1 |
+| 627 | 6.25 | #973 | Lemma | termination and local confluence imply confluence | 6.24, C.1, C.1-u1, 5.2, 5.4, 6.25-c1, 6.25-c2 |
+| 628 | 3.32 | #974 | Lemma | termination and local confluence imply confluence | 3.30-u1, 3.31-u1, 6.24, 6.25 |
+| 629 | 3.36 | #975 | Theorem | functional behavior of GT systems | 3.32, 3.31, 3.30-u1, 3.30-u2, 3.31-u1, 3.2, 3.4 |
 
 ## Dropped dependency edges
 
