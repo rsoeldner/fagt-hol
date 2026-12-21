@@ -283,3 +283,24 @@ Proof
           `h' = c71_med iv ie A B f g` by metis_tac[] >>
           simp[]))
 QED
+
+(* Claim 7.1-c5 p152 l20 | deps: Def 5.27, Def A.26 | proof: own *)
+Theorem fagt_7_1_c5:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  has_binary_coproducts (Graphs : (('e,'e,'v,'v) gmor, ('e,'v) graph) cat) /\
+  !TG : ('e,'v) graph.
+    has_binary_coproducts
+      (GraphsTG TG : (('e,'e,'v,'v) gmor, ('e,'v) graph # ('e,'e,'v,'v) gmor) cat)
+Proof
+  strip_tac >> conj_tac >- (irule fagt_7_1_c5_aux_6 >> simp[]) >>
+  gen_tac >>
+  `?iv : 'v + 'v -> 'v. !x y. iv x = iv y ==> x = y` by metis_tac[fagt_2_17_aux_sum] >>
+  `?ie : 'e + 'e -> 'e. !x y. ie x = ie y ==> x = y` by metis_tac[fagt_2_17_aux_sum] >>
+  simp[fagt_6_29_u1_def, GraphsTG_def, pairTheory.FORALL_PROD, fagt_2_6_def] >>
+  rpt strip_tac >>
+  qexists_tac `(c71_gsum iv ie p_1 p_1', c71_med iv ie p_1 p_1' p_2 p_2')` >>
+  qexists_tac `c71_inj iv ie p_1` >> qexists_tac `c71_inj2 iv ie p_1'` >>
+  qspecl_then [`iv`,`ie`,`TG`,`p_1`,`p_2`,`p_1'`,`p_2'`] mp_tac fagt_7_1_c5_aux_8 >>
+  impl_tac >- (rw[] >> fs[]) >>
+  simp[GraphsTG_def, fagt_2_6_def]
+QED
