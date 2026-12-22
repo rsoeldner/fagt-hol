@@ -8,7 +8,6 @@ Theorem fagt_4_3_c4:
     (m : 'a -> 'a) f (n : 'a -> 'a) g
     (m' : 'a -> 'a) f' (n' : 'a -> 'a) g'
     (a : 'a -> 'a) b c d.
-    (?p q : 'a. p <> q) /\
     A' IN Sets.obj /\ B' IN Sets.obj /\ C' IN Sets.obj /\ D' IN Sets.obj /\
     A IN Sets.obj /\ B IN Sets.obj /\ C IN Sets.obj /\ D IN Sets.obj /\
     a IN Sets.hom A' A /\ b IN Sets.hom B' B /\
@@ -35,8 +34,16 @@ Theorem fagt_4_3_c4:
     is_pushout Sets (A',B',C',D') (m',f') (n',g')
 Proof
   rpt gen_tac >> strip_tac >>
-  `INJ m' A' B' /\ INJ n' C' D'` by (irule fagt_4_3_c5 >> metis_tac[]) >>
-  `is_pullback Sets (A',B',C',D') (n',g') (m',f')`
-    by (irule fagt_4_3_c3 >> metis_tac[]) >>
-  irule fagt_4_3_c6 >> metis_tac[]
+  Cases_on `?p q : 'a. p <> q`
+  >- (`INJ m' A' B' /\ INJ n' C' D'` by (irule fagt_4_3_c5 >> metis_tac[]) >>
+      `is_pullback Sets (A',B',C',D') (n',g') (m',f')`
+        by (irule fagt_4_3_c3 >> metis_tac[]) >>
+      irule fagt_4_3_c6 >> metis_tac[]) >>
+  fs[] >> `!u v : 'a. u = v` by metis_tac[] >>
+  `!h k : 'a -> 'a. h = k` by simp[FUN_EQ_THM] >>
+  simp[fagt_2_16_def] >> rpt strip_tac >> simp[EXISTS_UNIQUE_THM] >>
+  qexists_tac `h` >> qpat_x_assum `h IN _` mp_tac >>
+  qpat_x_assum `k IN _` mp_tac >>
+  qpat_x_assum `IMAGE g' B' UNION _ = _` mp_tac >>
+  simp[Sets_def, EXTENSION] >> metis_tac[]
 QED
