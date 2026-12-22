@@ -97,6 +97,9 @@ extensional on their domain as above.
    (resp. `INFINITE univ(:'a)`), or a weaker size condition such as two
    distinct elements. The hypothesis is the weakest that works, goes only on
    the theorem or direction that needs it, and the PR names it.
+   Pushouts in Alg(Sigma) (A.19-c2, and the items that use them) may also
+   assume that the declared operation symbols `sig_ops SIG` map one-to-one
+   into the carrier type `'a`: the pushout object contains a copy of them.
 
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
