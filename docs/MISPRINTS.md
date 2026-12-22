@@ -57,7 +57,7 @@ faithfully; `statement_public` carries the correction unless the last column say
 | #415 | 13.8 | type : AG → ATG | type : AG → ATGI |
 | #417 | 13.10 | V_NA component; tar_3; extra ")"; stray ".,", | u_{ATG,V_D}(n_2); tar_EA; parens and chain fixed (as printed in statement) |
 | #419 | 13.12-u1 | u_ATG ∘ type | u_ATG ∘ \overline{type} |
-| #421 | 13.13 | f : G_3 → ATG; "Thm 13.12" for pushout (2') | ATGI; item 1 of the lemma (proof text) |
+| #421 | 13.13 | f : G_3 → ATG; "Thm 13.12" for pushout (2'); item 2: type_H unique "such that (6') and (7') commute" | ATGI; item 1 of the lemma (proof text); type_H unique with (7') and type_H ∘ m' = type_R, as the proof's (8') (false with (7') alone: `fagt_13_13_aux_cex2`) |
 | #426 | B.12-u1 | ladd, first | ladd_Z, first_Z |
 | #444 | 9.7 | p = (L ← K → K) | p = (L ← K → R) |
 | #445 | 9.8 | m_{E_NA}(a), m_{E_G}(a), m_{E_EA}(a) ill-typed; unbalanced parenthesis in DP_{E_G} | m_{V_G}(a) in DP_{V_G}, m_{E_G}(a) in DP_{E_G}; parenthesis closed |
