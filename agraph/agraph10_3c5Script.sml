@@ -289,6 +289,9 @@ Theorem fagt_10_3_c5:
     is_typed_attr_gmor SIG Sd TG B tB C tC g ==>
     (FST (pb_obj SIG A B f g)).VD =
       BIGUNION (IMAGE (SND (pb_obj SIG A B f g)).carrier Sd) /\
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+       DISJOINT ((SND (pb_obj SIG A B f g)).carrier s1)
+                ((SND (pb_obj SIG A B f g)).carrier s2)) /\
     is_attr_graph SIG Sd (FST (pb_obj SIG A B f g)) (SND (pb_obj SIG A B f g)) /\
     is_attr_gmor SIG Sd (FST (pb_obj SIG A B f g)) (SND (pb_obj SIG A B f g))
       TG (final_alg SIG)
@@ -326,6 +329,7 @@ Proof
    ag_comp (pb_obj SIG A B f g) g (pb_p2 SIG A B f g)`
     by (irule fagt_10_3_c5_aux_obj >> metis_tac[]) >>
   rpt conj_tac
+  >- fs[fagt_8_4_def]
   >- fs[fagt_8_4_def]
   >- simp[]
   >- (qspecl_then [`SIG`,`Sd`,`pb_obj SIG A B f g`,`A`,`(TG, final_alg SIG)`,
