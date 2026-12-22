@@ -356,18 +356,23 @@ Theorem fagt_11_3_c2_aux_hom:
              then fmap TG fG fD s x else ARB)
 Proof
   rpt gen_tac >> strip_tac >>
+  `Sd SUBSET DSIG.sorts` by
+    (fs[fagt_8_7_def, fagt_8_7_atg_def, fagt_8_4_def]) >>
+  `DISJOINT Sd (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA)` by
+    (fs[tgdisj_def, DISJOINT_DEF, EXTENSION, SUBSET_DEF] >> metis_tac[]) >>
   `!G D t. is_typed_attr_graph DSIG Sd TG (G,D) t ==>
            is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG))
                   (falg DSIG TG G D (FST t))` by
     (rpt strip_tac >>
-     drule_at (Pos (el 2)) fagt_11_3_c1 >> fs[tgdisj_def] >>
-     simp[fagt_11_2_cat_def, fagt_B_9_def]) >>
+     irule fagt_11_3_c1 >> fs[tgdisj_def] >> metis_tac[]) >>
   `is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) (falg DSIG TG G1 D1 (FST t1)) /\
    is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) (falg DSIG TG G2 D2 (FST t2))` by
     metis_tac[] >>
   `!s x. x IN fcar TG G1 D1 (FST t1) s ==>
          fmap TG fG fD s x IN fcar TG G2 D2 (FST t2) s` by
-    (rpt strip_tac >> metis_tac[fagt_11_3_c2_aux_car]) >>
+    (rpt strip_tac >> pop_assum mp_tac >>
+     simp[fcar_def] >> rw[] >> fs[fmap_def, fagt_8_1_egmor_def] >>
+     fs[fagt_B_8_def]) >>
   simp[fagt_B_8_def] >> rpt conj_tac
   >- (simp[falg_def] >> rpt strip_tac >> simp[] >> metis_tac[])
   >- simp[falg_def]

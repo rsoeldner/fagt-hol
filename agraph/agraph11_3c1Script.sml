@@ -154,16 +154,17 @@ Theorem fagt_11_3_c1 :
   !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
    (G : ('s, 's, 's, 's, 's) egraph) (D : ('s, 'o, 's) alg) t.
     wf_sig DSIG /\ is_typed_attr_graph DSIG Sd TG (G, D) t /\
+    DISJOINT Sd (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
-    falg DSIG TG G D (FST t) IN
-      (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj
+    is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG))
+      (falg DSIG TG G D (FST t))
 Proof
   rpt gen_tac >> strip_tac >>
   `tgdisj DSIG TG` by simp[tgdisj_def] >>
   drule fagt_11_3_c1_aux_typ >> strip_tac >>
-  simp[fagt_11_2_cat_def, fagt_B_9_def, fagt_B_7_def] >> rpt conj_tac
+  simp[fagt_B_7_def] >> rpt conj_tac
   >- (rpt strip_tac >>
       fs[falg_def, fagt_11_2_def, agsig_G_def, dsig_lift_def, fcar_def] >>
       fs[fagt_B_7_def])
