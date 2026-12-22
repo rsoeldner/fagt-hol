@@ -2,37 +2,7 @@ Theory agraph11_3c1
 
 Ancestors agraph11_3c0 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_11_2 algB_11_1 algB_11 algB_9 algB_8 algB_7 algB_1 pred_set list
 
-(* aux for 11.3-c1: elements of F(AG), tagged by the part of AG they come from *)
-Datatype:
-  fel = FV 'vg | FE 'eg | FD 'vd | FNA 'ena | FEA 'eea
-End
-
-(* aux for 11.3-c1 *)
-Definition unV_def:
-  unV x = case x of FV v => v | _ => ARB
-End
-
-(* aux for 11.3-c1 *)
-Definition unE_def:
-  unE x = case x of FE v => v | _ => ARB
-End
-
-(* aux for 11.3-c1 *)
-Definition unD_def:
-  unD x = case x of FD v => v | _ => ARB
-End
-
-(* aux for 11.3-c1 *)
-Definition unNA_def:
-  unNA x = case x of FNA v => v | _ => ARB
-End
-
-(* aux for 11.3-c1 *)
-Definition unEA_def:
-  unEA x = case x of FEA v => v | _ => ARB
-End
-
-(* aux for 11.3-c1: data sorts and the node and edge types of TG are pairwise disjoint *)
+(* aux for 11.3-c1: data sorts and the node and edge sorts of TG are pairwise disjoint *)
 Definition tgdisj_def:
   tgdisj (DSIG : ('o, 's) alg_sig) (TG : ('s, 's, 's, 's, 's) egraph) <=>
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
@@ -43,31 +13,37 @@ End
 (* aux for 11.3-c1: the carrier of a sort is the fibre of the typing over it *)
 Definition fcar_def:
   fcar (TG : ('s, 's, 's, 's, 's) egraph)
-       G D fG s =
-    if s IN TG.VG then IMAGE FV {v | v IN G.VG /\ fG.fVG v = s}
-    else if s IN TG.EG then IMAGE FE {e | e IN G.EG /\ fG.fEG e = s}
-    else if s IN TG.ENA then IMAGE FNA {e | e IN G.ENA /\ fG.fENA e = s}
-    else if s IN TG.EEA then IMAGE FEA {e | e IN G.EEA /\ fG.fEEA e = s}
-    else IMAGE FD (D.carrier s)
+       (G : ('s, 's, 's, 's, 's) egraph)
+       (D : ('s, 'o, 's) alg)
+       (fG : ('s,'s,'s,'s,'s,'s,'s,'s,'s,'s) egmor) s =
+    if s IN TG.VG then {v | v IN G.VG /\ fG.fVG v = s}
+    else if s IN TG.EG then {e | e IN G.EG /\ fG.fEG e = s}
+    else if s IN TG.ENA then {e | e IN G.ENA /\ fG.fENA e = s}
+    else if s IN TG.EEA then {e | e IN G.EEA /\ fG.fEEA e = s}
+    else D.carrier s
 End
 
 (* aux for 11.3-c1: data operations of D; src_e, tar_e are source and target of G *)
 Definition fraw_def:
-  fraw G D
+  fraw (G : ('s, 's, 's, 's, 's) egraph)
+       (D : ('s, 'o, 's) alg)
        (op : 'o + 's agsig_op) args =
     case op of
-      INL d => FD (D.opfn d (MAP unD args))
-    | INR (SrcG e) => FV (G.sourceG (unE (HD args)))
-    | INR (TarG e) => FV (G.targetG (unE (HD args)))
-    | INR (SrcNA e) => FV (G.sourceNA (unNA (HD args)))
-    | INR (TarNA e) => FD (G.targetNA (unNA (HD args)))
-    | INR (SrcEA e) => FE (G.sourceEA (unEA (HD args)))
-    | INR (TarEA e) => FD (G.targetEA (unEA (HD args)))
+      INL d => D.opfn d args
+    | INR (SrcG e) => G.sourceG (HD args)
+    | INR (TarG e) => G.targetG (HD args)
+    | INR (SrcNA e) => G.sourceNA (HD args)
+    | INR (TarNA e) => G.targetNA (HD args)
+    | INR (SrcEA e) => G.sourceEA (HD args)
+    | INR (TarEA e) => G.targetEA (HD args)
 End
 
 (* aux for 11.3-c1: the AGSIG(ATG)-algebra F(AG) *)
 Definition falg_def:
-  falg (DSIG : ('o, 's) alg_sig) TG G D fG =
+  falg (DSIG : ('o, 's) alg_sig) (TG : ('s, 's, 's, 's, 's) egraph)
+       (G : ('s, 's, 's, 's, 's) egraph)
+       (D : ('s, 'o, 's) alg)
+       (fG : ('s,'s,'s,'s,'s,'s,'s,'s,'s,'s) egmor) =
     <| carrier := fcar TG G D fG ;
        opfn := \op args.
          if ?w s. op IN (agsig_union (agsig_G TG) (dsig_lift DSIG)).ops (w, s) /\
@@ -80,11 +56,11 @@ End
 Theorem fagt_11_3_c1_aux_car:
   !DSIG TG G D fG s.
     tgdisj DSIG TG ==>
-    (s IN TG.VG ==> fcar TG G D fG s = IMAGE FV {v | v IN G.VG /\ fG.fVG v = s}) /\
-    (s IN TG.EG ==> fcar TG G D fG s = IMAGE FE {e | e IN G.EG /\ fG.fEG e = s}) /\
-    (s IN TG.ENA ==> fcar TG G D fG s = IMAGE FNA {e | e IN G.ENA /\ fG.fENA e = s}) /\
-    (s IN TG.EEA ==> fcar TG G D fG s = IMAGE FEA {e | e IN G.EEA /\ fG.fEEA e = s}) /\
-    (s IN DSIG.sorts ==> fcar TG G D fG s = IMAGE FD (D.carrier s))
+    (s IN TG.VG ==> fcar TG G D fG s = {v | v IN G.VG /\ fG.fVG v = s}) /\
+    (s IN TG.EG ==> fcar TG G D fG s = {e | e IN G.EG /\ fG.fEG e = s}) /\
+    (s IN TG.ENA ==> fcar TG G D fG s = {e | e IN G.ENA /\ fG.fENA e = s}) /\
+    (s IN TG.EEA ==> fcar TG G D fG s = {e | e IN G.EEA /\ fG.fEEA e = s}) /\
+    (s IN DSIG.sorts ==> fcar TG G D fG s = D.carrier s)
 Proof
   rw[fcar_def, tgdisj_def] >> fs[DISJOINT_DEF, EXTENSION] >> metis_tac[]
 QED
@@ -93,15 +69,15 @@ QED
 Theorem fagt_11_3_c1_aux_mem:
   !DSIG.
   (!TG G D fG s x. tgdisj DSIG TG /\ s IN TG.VG ==>
-     (x IN fcar TG G D fG s <=> ?v. x = FV v /\ v IN G.VG /\ fG.fVG v = s)) /\
+     (x IN fcar TG G D fG s <=> x IN G.VG /\ fG.fVG x = s)) /\
   (!TG G D fG s x. tgdisj DSIG TG /\ s IN TG.EG ==>
-     (x IN fcar TG G D fG s <=> ?v. x = FE v /\ v IN G.EG /\ fG.fEG v = s)) /\
+     (x IN fcar TG G D fG s <=> x IN G.EG /\ fG.fEG x = s)) /\
   (!TG G D fG s x. tgdisj DSIG TG /\ s IN TG.ENA ==>
-     (x IN fcar TG G D fG s <=> ?v. x = FNA v /\ v IN G.ENA /\ fG.fENA v = s)) /\
+     (x IN fcar TG G D fG s <=> x IN G.ENA /\ fG.fENA x = s)) /\
   (!TG G D fG s x. tgdisj DSIG TG /\ s IN TG.EEA ==>
-     (x IN fcar TG G D fG s <=> ?v. x = FEA v /\ v IN G.EEA /\ fG.fEEA v = s)) /\
+     (x IN fcar TG G D fG s <=> x IN G.EEA /\ fG.fEEA x = s)) /\
   (!TG G D fG s x. tgdisj DSIG TG /\ s IN DSIG.sorts ==>
-     (x IN fcar TG G D fG s <=> ?v. x = FD v /\ v IN D.carrier s))
+     (x IN fcar TG G D fG s <=> x IN D.carrier s))
 Proof
   gen_tac >> rpt conj_tac >> rpt strip_tac >> fs[tgdisj_def, DISJOINT_DEF, EXTENSION] >>
   simp[fcar_def] >> rw[] >> metis_tac[]
@@ -151,13 +127,13 @@ Proof
       qpat_x_assum `h IN _` mp_tac >> qpat_x_assum `tgdisj _ _` mp_tac >>
       simp[tgdisj_def, DISJOINT_DEF, EXTENSION] >> rpt strip_tac >>
       pop_assum mp_tac >> simp[fcar_def] >> rw[] >>
-      gvs[fraw_def, unE_def, unNA_def, unEA_def] >> metis_tac[])
+      simp[fraw_def] >> metis_tac[])
   >> fs[dsig_lift_def] >> gvs[] >>
   `s IN DSIG.sorts /\ set w SUBSET DSIG.sorts` by
     (fs[fagt_B_1_def] >> CCONTR_TAC >> fs[] >> metis_tac[NOT_IN_EMPTY]) >>
   `!i. i < LENGTH w ==> EL i w IN DSIG.sorts` by
     (fs[SUBSET_DEF] >> metis_tac[MEM_EL]) >>
-  `!i. i < LENGTH w ==> EL i (MAP unD args) IN D.carrier (EL i w)` by
+  `!i. i < LENGTH w ==> EL i args IN D.carrier (EL i w)` by
     (rpt strip_tac >>
      `EL i w IN DSIG.sorts /\ EL i args IN fcar TG G D fG (EL i w)` by simp[] >>
      `EL i w NOTIN TG.VG /\ EL i w NOTIN TG.EG /\ EL i w NOTIN TG.ENA /\
@@ -165,9 +141,9 @@ Proof
        (fs[tgdisj_def, DISJOINT_DEF, EXTENSION] >> metis_tac[]) >>
      qpat_x_assum `EL i args IN fcar _ _ _ _ _` mp_tac >>
      qpat_x_assum `!i. i < LENGTH w ==> EL i args IN _` kall_tac >>
-     simp[fcar_def, EL_MAP, PULL_EXISTS] >> rw[] >> simp[unD_def]) >>
-  `D.opfn x (MAP unD args) IN D.carrier s` by
-    (fs[fagt_B_7_def] >> metis_tac[LENGTH_MAP]) >>
+     simp[fcar_def]) >>
+  `D.opfn x args IN D.carrier s` by
+    (fs[fagt_B_7_def] >> metis_tac[]) >>
   `s NOTIN TG.VG /\ s NOTIN TG.EG /\ s NOTIN TG.ENA /\ s NOTIN TG.EEA` by
     (fs[tgdisj_def, DISJOINT_DEF, EXTENSION] >> metis_tac[]) >>
   simp[fraw_def, fcar_def]
@@ -176,7 +152,7 @@ QED
 (* Claim 11.3-c1 p223 l3 | deps: Def 8.1, Def 8.4, Def 8.7, Def 11.1, Def 11.2, Def B.9, Def B.11, Claim 11.3-c0 | proof: book *)
 Theorem fagt_11_3_c1:
   !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
-   G D t.
+   (G : ('s, 's, 's, 's, 's) egraph) (D : ('s, 'o, 's) alg) t.
     wf_sig DSIG /\ is_typed_attr_graph DSIG Sd TG (G, D) t /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
