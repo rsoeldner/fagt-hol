@@ -159,9 +159,9 @@ QED
 
 (* Claim 11.3-c1 p223 l3 | deps: Def 8.1, Def 8.4, Def 8.7, Def 11.1, Def 11.2, Def B.9, Def B.11, Claim 11.3-c0 | proof: book *)
 Theorem fagt_11_3_c1:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
-   G D t.
-    wf_sig DSIG /\ is_typed_attr_graph DSIG Sd TG (G, D) t /\
+  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) G D t.
+    wf_sig DSIG /\
+    is_typed_attr_graph DSIG Sd TG (G, D) t /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
