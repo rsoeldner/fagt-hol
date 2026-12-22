@@ -157,38 +157,38 @@ Proof
   qexistsl_tac [`w`, `s`] >> simp[]
 QED
 
-(* Claim 11.3-c1 p223 l3 | deps: Def 8.1, Def 8.4, Def 8.7, Def 11.1, Def 11.2, Def B.9, Def B.11, Claim 11.3-c0 | proof: book *)
+(* Claim 11.3-c1 p223 l3 | deps: Claim 11.3-c0, Def 8.1, Def 8.4, Def 8.7, Def 11.1, Def 11.2, Def B.9, Def B.11 | proof: book *)
 Theorem fagt_11_3_c1:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) G D t.
-    wf_sig DSIG /\
-    is_typed_attr_graph DSIG Sd TG (G, D) t /\
-    DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
-    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
-    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
-    falg DSIG TG G D (FST t) IN
-      (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj /\
-    (!s. s IN TG.VG ==>
-       (falg DSIG TG G D (FST t)).carrier s = {v | v IN G.VG /\ (FST t).fVG v = s}) /\
-    (!s. s IN TG.EG ==>
-       (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.EG /\ (FST t).fEG e = s}) /\
-    (!s. s IN TG.ENA ==>
-       (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.ENA /\ (FST t).fENA e = s}) /\
-    (!s. s IN TG.EEA ==>
-       (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.EEA /\ (FST t).fEEA e = s}) /\
-    (!s. s IN DSIG.sorts ==> (falg DSIG TG G D (FST t)).carrier s = D.carrier s) /\
-    (!op w s args.
-       op IN DSIG.ops (w, s) /\ LENGTH args = LENGTH w /\
-       (!i. i < LENGTH w ==> EL i args IN D.carrier (EL i w)) ==>
-       (falg DSIG TG G D (FST t)).opfn (INL op) args = D.opfn op args) /\
-    (!e x. e IN TG.EG /\ x IN G.EG /\ (FST t).fEG x = e ==>
-       (falg DSIG TG G D (FST t)).opfn (INR (SrcG e)) [x] = G.sourceG x /\
-       (falg DSIG TG G D (FST t)).opfn (INR (TarG e)) [x] = G.targetG x) /\
-    (!e x. e IN TG.ENA /\ x IN G.ENA /\ (FST t).fENA x = e ==>
-       (falg DSIG TG G D (FST t)).opfn (INR (SrcNA e)) [x] = G.sourceNA x /\
-       (falg DSIG TG G D (FST t)).opfn (INR (TarNA e)) [x] = G.targetNA x) /\
-    (!e x. e IN TG.EEA /\ x IN G.EEA /\ (FST t).fEEA x = e ==>
-       (falg DSIG TG G D (FST t)).opfn (INR (SrcEA e)) [x] = G.sourceEA x /\
-       (falg DSIG TG G D (FST t)).opfn (INR (TarEA e)) [x] = G.targetEA x)
+    !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) G D t.
+      wf_sig DSIG /\
+      is_typed_attr_graph DSIG Sd TG (G, D) t /\
+      DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+      DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+      DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
+      falg DSIG TG G D (FST t) IN
+        (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj /\
+      (!s. s IN TG.VG ==>
+         (falg DSIG TG G D (FST t)).carrier s = {v | v IN G.VG /\ (FST t).fVG v = s}) /\
+      (!s. s IN TG.EG ==>
+         (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.EG /\ (FST t).fEG e = s}) /\
+      (!s. s IN TG.ENA ==>
+         (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.ENA /\ (FST t).fENA e = s}) /\
+      (!s. s IN TG.EEA ==>
+         (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.EEA /\ (FST t).fEEA e = s}) /\
+      (!s. s IN DSIG.sorts ==> (falg DSIG TG G D (FST t)).carrier s = D.carrier s) /\
+      (!op w s args.
+         op IN DSIG.ops (w, s) /\ LENGTH args = LENGTH w /\
+         (!i. i < LENGTH w ==> EL i args IN D.carrier (EL i w)) ==>
+         (falg DSIG TG G D (FST t)).opfn (INL op) args = D.opfn op args) /\
+      (!e x. e IN TG.EG /\ x IN G.EG /\ (FST t).fEG x = e ==>
+         (falg DSIG TG G D (FST t)).opfn (INR (SrcG e)) [x] = G.sourceG x /\
+         (falg DSIG TG G D (FST t)).opfn (INR (TarG e)) [x] = G.targetG x) /\
+      (!e x. e IN TG.ENA /\ x IN G.ENA /\ (FST t).fENA x = e ==>
+         (falg DSIG TG G D (FST t)).opfn (INR (SrcNA e)) [x] = G.sourceNA x /\
+         (falg DSIG TG G D (FST t)).opfn (INR (TarNA e)) [x] = G.targetNA x) /\
+      (!e x. e IN TG.EEA /\ x IN G.EEA /\ (FST t).fEEA x = e ==>
+         (falg DSIG TG G D (FST t)).opfn (INR (SrcEA e)) [x] = G.sourceEA x /\
+         (falg DSIG TG G D (FST t)).opfn (INR (TarEA e)) [x] = G.targetEA x)
 Proof
   rpt gen_tac >> strip_tac >>
   `tgdisj DSIG TG` by simp[tgdisj_def] >>
