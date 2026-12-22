@@ -143,20 +143,6 @@ Proof
   simp[GENLIST_FUN_EQ] >> rpt strip_tac >> res_tac >> simp[]
 QED
 
-(* aux for 11.3-c2: the operations of F(AG) on fitting arguments *)
-Theorem fagt_11_3_c2_aux_fop:
-  !DSIG TG G D fG op w s args.
-    op IN (agsig_union (agsig_G TG) (dsig_lift DSIG)).ops (w, s) /\
-    LENGTH args = LENGTH w /\
-    (!i. i < LENGTH w ==> EL i args IN fcar TG G D fG (EL i w)) ==>
-    (falg DSIG TG G D fG).opfn op args = fraw G D op args
-Proof
-  rpt strip_tac >> simp[falg_def] >> IF_CASES_TAC >> simp[] >>
-  `F` suffices_by simp[] >>
-  qpat_x_assum `~_` mp_tac >> simp[] >>
-  qexistsl_tac [`w`, `s`] >> simp[]
-QED
-
 (* aux for 11.3-c2: F(f) is a homomorphism *)
 Theorem fagt_11_3_c2_aux_hom:
   !DSIG Sd TG G1 D1 t1 G2 D2 t2 fG fD.
@@ -195,13 +181,13 @@ Proof
     (rpt strip_tac >> metis_tac[fagt_11_3_c2_aux_car]) >>
   `(falg DSIG TG G1 D1 (FST t1)).opfn op args = fraw G1 D1 op args` by
     (qspecl_then [`DSIG`, `TG`, `G1`, `D1`, `FST t1`, `op`, `w`, `s`, `args`]
-       mp_tac fagt_11_3_c2_aux_fop >> simp[]) >>
+       mp_tac fagt_11_3_c1_aux_fop >> simp[]) >>
   `(falg DSIG TG G2 D2 (FST t2)).opfn op
      (GENLIST (\i. fmap TG fG fD (EL i w) (EL i args)) (LENGTH w)) =
    fraw G2 D2 op (GENLIST (\i. fmap TG fG fD (EL i w) (EL i args)) (LENGTH w))` by
     (qspecl_then [`DSIG`, `TG`, `G2`, `D2`, `FST t2`, `op`, `w`, `s`,
                   `GENLIST (\i. fmap TG fG fD (EL i w) (EL i args)) (LENGTH w)`]
-       mp_tac fagt_11_3_c2_aux_fop >> simp[EL_GENLIST]) >>
+       mp_tac fagt_11_3_c1_aux_fop >> simp[EL_GENLIST]) >>
   `fraw G1 D1 op args IN fcar TG G1 D1 (FST t1) s` by
     (irule fagt_11_3_c1_aux_raw >> metis_tac[]) >>
   `GENLIST (\i. if EL i args IN fcar TG G1 D1 (FST t1) (EL i w)

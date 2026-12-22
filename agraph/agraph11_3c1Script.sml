@@ -143,6 +143,20 @@ Proof
   simp[fraw_def, fcar_def]
 QED
 
+(* aux for 11.3-c1: the operations of F(AG) on fitting arguments *)
+Theorem fagt_11_3_c1_aux_fop:
+  !DSIG TG G D fG op w s args.
+    op IN (agsig_union (agsig_G TG) (dsig_lift DSIG)).ops (w, s) /\
+    LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==> EL i args IN fcar TG G D fG (EL i w)) ==>
+    (falg DSIG TG G D fG).opfn op args = fraw G D op args
+Proof
+  rpt strip_tac >> simp[falg_def] >> IF_CASES_TAC >> simp[] >>
+  `F` suffices_by simp[] >>
+  qpat_x_assum `~_` mp_tac >> simp[] >>
+  qexistsl_tac [`w`, `s`] >> simp[]
+QED
+
 (* Claim 11.3-c1 p223 l3 | deps: Def 8.1, Def 8.4, Def 8.7, Def 11.1, Def 11.2, Def B.9, Def B.11, Claim 11.3-c0 | proof: book *)
 Theorem fagt_11_3_c1:
   !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
@@ -152,17 +166,72 @@ Theorem fagt_11_3_c1:
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
     falg DSIG TG G D (FST t) IN
-      (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj
+      (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj /\
+    (!s. s IN TG.VG ==>
+       (falg DSIG TG G D (FST t)).carrier s = {v | v IN G.VG /\ (FST t).fVG v = s}) /\
+    (!s. s IN TG.EG ==>
+       (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.EG /\ (FST t).fEG e = s}) /\
+    (!s. s IN TG.ENA ==>
+       (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.ENA /\ (FST t).fENA e = s}) /\
+    (!s. s IN TG.EEA ==>
+       (falg DSIG TG G D (FST t)).carrier s = {e | e IN G.EEA /\ (FST t).fEEA e = s}) /\
+    (!s. s IN DSIG.sorts ==> (falg DSIG TG G D (FST t)).carrier s = D.carrier s) /\
+    (!op w s args.
+       op IN DSIG.ops (w, s) /\ LENGTH args = LENGTH w /\
+       (!i. i < LENGTH w ==> EL i args IN D.carrier (EL i w)) ==>
+       (falg DSIG TG G D (FST t)).opfn (INL op) args = D.opfn op args) /\
+    (!e x. e IN TG.EG /\ x IN G.EG /\ (FST t).fEG x = e ==>
+       (falg DSIG TG G D (FST t)).opfn (INR (SrcG e)) [x] = G.sourceG x /\
+       (falg DSIG TG G D (FST t)).opfn (INR (TarG e)) [x] = G.targetG x) /\
+    (!e x. e IN TG.ENA /\ x IN G.ENA /\ (FST t).fENA x = e ==>
+       (falg DSIG TG G D (FST t)).opfn (INR (SrcNA e)) [x] = G.sourceNA x /\
+       (falg DSIG TG G D (FST t)).opfn (INR (TarNA e)) [x] = G.targetNA x) /\
+    (!e x. e IN TG.EEA /\ x IN G.EEA /\ (FST t).fEEA x = e ==>
+       (falg DSIG TG G D (FST t)).opfn (INR (SrcEA e)) [x] = G.sourceEA x /\
+       (falg DSIG TG G D (FST t)).opfn (INR (TarEA e)) [x] = G.targetEA x)
 Proof
   rpt gen_tac >> strip_tac >>
   `tgdisj DSIG TG` by simp[tgdisj_def] >>
   drule fagt_11_3_c1_aux_typ >> strip_tac >>
-  simp[fagt_11_2_cat_def, fagt_B_9_def, fagt_B_7_def] >> rpt conj_tac
+  `!s x. s IN TG.EG UNION TG.ENA UNION TG.EEA \/ s IN DSIG.sorts \/ s IN TG.VG ==>
+         (x IN fcar TG G D (FST t) s <=>
+          (s IN TG.VG /\ x IN G.VG /\ (FST t).fVG x = s) \/
+          (s IN TG.EG /\ x IN G.EG /\ (FST t).fEG x = s) \/
+          (s IN TG.ENA /\ x IN G.ENA /\ (FST t).fENA x = s) \/
+          (s IN TG.EEA /\ x IN G.EEA /\ (FST t).fEEA x = s) \/
+          (s IN DSIG.sorts /\ x IN D.carrier s))` by
+    (rpt gen_tac >> strip_tac >> fs[tgdisj_def, DISJOINT_DEF, EXTENSION] >>
+     simp[fcar_def] >> rw[] >> metis_tac[]) >>
+  rpt conj_tac
+  >- (simp[fagt_11_2_cat_def, fagt_B_9_def, fagt_B_7_def] >> rpt conj_tac
+      >- (rpt strip_tac >>
+          fs[falg_def, fagt_11_2_def, agsig_G_def, dsig_lift_def, fcar_def] >>
+          fs[fagt_B_7_def])
+      >- (rpt strip_tac >> simp[falg_def] >>
+          IF_CASES_TAC >- (irule fagt_11_3_c1_aux_raw >> fs[falg_def] >> metis_tac[]) >>
+          fs[falg_def] >> metis_tac[])
+      >> rpt strip_tac >> fs[falg_def] >> rw[] >> metis_tac[])
+  >- (rpt strip_tac >> simp[falg_def] >> metis_tac[fagt_11_3_c1_aux_car])
+  >- (rpt strip_tac >> simp[falg_def] >> metis_tac[fagt_11_3_c1_aux_car])
+  >- (rpt strip_tac >> simp[falg_def] >> metis_tac[fagt_11_3_c1_aux_car])
+  >- (rpt strip_tac >> simp[falg_def] >> metis_tac[fagt_11_3_c1_aux_car])
+  >- (rpt strip_tac >> simp[falg_def] >> metis_tac[fagt_11_3_c1_aux_car])
   >- (rpt strip_tac >>
-      fs[falg_def, fagt_11_2_def, agsig_G_def, dsig_lift_def, fcar_def] >>
-      fs[fagt_B_7_def])
-  >- (rpt strip_tac >> simp[falg_def] >>
-      IF_CASES_TAC >- (irule fagt_11_3_c1_aux_raw >> fs[falg_def] >> metis_tac[]) >>
-      fs[falg_def] >> metis_tac[])
-  >> rpt strip_tac >> fs[falg_def] >> rw[] >> metis_tac[]
+      `!i. i < LENGTH w ==> EL i w IN DSIG.sorts` by
+        (`set w SUBSET DSIG.sorts` by
+           (fs[fagt_B_1_def] >> CCONTR_TAC >> fs[] >> metis_tac[NOT_IN_EMPTY]) >>
+         fs[SUBSET_DEF] >> metis_tac[MEM_EL]) >>
+      `(falg DSIG TG G D (FST t)).opfn (INL op) args = fraw G D (INL op) args`
+        suffices_by simp[fraw_def] >>
+      irule fagt_11_3_c1_aux_fop >>
+      qexistsl_tac [`s`, `w`] >>
+      simp[fagt_11_2_def, dsig_lift_def] >> metis_tac[])
+  >> rpt gen_tac >> strip_tac >> conj_tac >>
+  (qmatch_goalsub_abbrev_tac `opfn opp [x]` >>
+   `(falg DSIG TG G D (FST t)).opfn opp [x] = fraw G D opp [x]`
+     suffices_by simp[Abbr `opp`, fraw_def] >>
+   irule fagt_11_3_c1_aux_fop >>
+   simp[Abbr `opp`, fagt_11_2_def, fagt_11_3_c0_aux_ops, PULL_EXISTS] >>
+   CONV_TAC SWAP_EXISTS_CONV >> qexists_tac `[e]` >> simp[] >>
+   fs[tgdisj_def, DISJOINT_DEF, EXTENSION, fcar_def] >> metis_tac[])
 QED
