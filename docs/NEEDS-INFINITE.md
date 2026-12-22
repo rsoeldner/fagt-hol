@@ -10,6 +10,7 @@ the PR. Check every new item for this before proving.
 |---|---|---|
 | 2.15 | epi => surjective in Graphs, GraphsTG (counterexample: unit types, empty graph -> one node) | done: INFINITE univ(:'v), INFINITE univ(:'e) on the epi parts only; epi in Sets needs two distinct elements |
 | 2.17 | pushouts in Sets/Graphs (disjoint union in one type) | suspected, unchecked |
+| 3.18 | the componentwise pushout properties (Fact 2.17) are read off the constructed pushout, which needs fresh copies | done: INFINITE univ(:'v), INFINITE univ(:'e) on all four parts |
 | 2.23 | pullbacks in Sets/Graphs (pairs in one type) | suspected, unchecked |
 | later | gluing, constructions with copies/disjoint unions (ch 2-3, 4+) | check each |
 | 9.1 | productions: the term algebra T_DSIG(X) with variables is infinite in general | decided 2026-12-20 (option A): add `INFINITE univ(:'a)` only on the direction that needs it, named in the PR |
