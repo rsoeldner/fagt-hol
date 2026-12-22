@@ -461,9 +461,9 @@ moved only where a dependency comes later in the book.
 | 454 | 11.3-c2 | #889 | Claim | F on morphisms; F is a functor | 8.8, B.9, 11.3-c1 |
 | 455 | 11.3-c3 | #890 | Claim | F^{-1} on objects | 8.1, 8.4, 8.7, 11.1, 11.2, B.9, 11.3-c0 |
 | 456 | 11.3-c4 | #891 | Claim | F^{-1} on morphisms; F^{-1} is a functor | 8.8, B.9, 11.3-c3 |
-| 457 | 11.3-c5 | #892 | Claim | G after F is the identity | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
-| 458 | 11.3-c6 | #893 | Claim | F after G is the identity | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
-| 459 | 11.3 | #382 | Theorem | isomorphism AGraphs_ATG ≅ AGSIG(ATG)-Alg | 11.1, 11.2, 8.1, 8.4, 8.7, 8.8, B.9, B.11, 11.3-c5, 11.3-c6 |
+| 457 | 11.3-c5 | #892 | Claim | G(F(P)) is naturally isomorphic to P | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
+| 458 | 11.3-c6 | #893 | Claim | F(G(A)) is naturally isomorphic to A | 11.3-c1, 11.3-c2, 11.3-c3, 11.3-c4 |
+| 459 | 11.3 | #382 | Theorem | equivalence AGraphs_ATG ≃ AGSIG(ATG)-Alg | 11.1, 11.2, 8.1, 8.4, 8.7, 8.8, B.9, B.11, 11.3-c5, 11.3-c6 |
 | 460 | 8.15-c1 | #383 | Claim | The categories $\mathbf{AGraphs}$ and $\mathbf{AGraphs_{ATG} | A.23, 11.3, 8.6, 8.8 |
 | 461 | 11.3-u1 | #384 | Construction | attributed graph structure signature AGSIG(ATG) | 11.3, 11.1, 8.1, 8.7, B.11 |
 | 462 | 11.5 | #385 | Definition | class M in AGSIG-Alg and AGraphs_ATG | 11.1, 11.2, 8.10, 8.8 |
