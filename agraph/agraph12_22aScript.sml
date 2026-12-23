@@ -207,3 +207,109 @@ Proof
   >- (qexists_tac `TyNA a` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
   >> qexists_tac `TyEA a` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def]
 QED
+
+(* aux for 12.22: two equal compositions agree on the images of items *)
+Theorem fagt_12_22_aux_7:
+  !SIG Sd P Q Q' R a b a' b' x.
+    (AGraphs SIG Sd).comp P Q R a b = (AGraphs SIG Sd).comp P Q' R a' b' /\
+    x IN f1215_items (FST P) ==>
+    f1215_img (FST a) (f1215_img (FST b) x) = f1215_img (FST a') (f1215_img (FST b') x)
+Proof
+  rpt strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`P`,`Q`,`R`,`a`,`b`,`(AGraphs SIG Sd).comp P Q' R a' b'`,`x`]
+    mp_tac fagt_12_22_aux_3 >>
+  qspecl_then [`SIG`,`Sd`,`P`,`Q'`,`R`,`a'`,`b'`,`(AGraphs SIG Sd).comp P Q' R a' b'`,`x`]
+    mp_tac fagt_12_22_aux_3 >>
+  asm_rewrite_tac[] >> metis_tac[]
+QED
+
+(* aux for 12.22: the items of a direct transformation G => H: those of D embed into G with their types, H has only items of D and items created by the production, and a deleted item of L has a match outside D *)
+Theorem fagt_12_22_aux_8:
+  !SIG Sd TG A0 (GL : ('eea,'eg,'ena,'s,'vg) egraph) tL GK tK GR tR l r G m D kk f H n g.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    attr_dpo_step (SIG : ('o,'s) alg_sig) Sd TG A0 (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H n g ==>
+    ?(ItD : ('eea,'eg,'ena,'vg) agtype set) tyD fi gi.
+      (!c. c IN ItD ==>
+           fi c IN f1215_items (FST (FST G)) /\ f1215_type (SND G) (fi c) = tyD c /\
+           gi c IN f1215_items (FST (FST H)) /\ f1215_type (SND H) (gi c) = tyD c) /\
+      (!c1 c2. c1 IN ItD /\ c2 IN ItD /\ fi c1 = fi c2 ==> c1 = c2) /\
+      (!y. y IN f1215_items (FST (FST H)) ==>
+           (?c. c IN ItD /\ gi c = y) \/
+           (?b. b IN f1215_items GR /\
+                b NOTIN IMAGE (f1215_img (FST r)) (f1215_items GK) /\
+                f1215_type tR b = f1215_type (SND H) y)) /\
+      (!x. x IN f1215_items GL /\ x NOTIN IMAGE (f1215_img (FST l)) (f1215_items GK) ==>
+           ?z. z IN f1215_items (FST (FST G)) /\
+               f1215_type (SND G) z = f1215_type tL x /\
+               !c. c IN ItD ==> fi c <> z)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `?AG tG AD tD AH tH. G = (AG,tG) /\ D = (AD,tD) /\ H = (AH,tH)` by
+    metis_tac[pairTheory.PAIR] >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  fs[fagt_9_2_def, fagt_9_1_def] >>
+  `kk IN (AGraphs_ATG SIG Sd TG).hom ((GK,A0),tK) (AD,tD) /\
+   f IN (AGraphs_ATG SIG Sd TG).hom (AD,tD) (AG,tG) /\
+   g IN (AGraphs_ATG SIG Sd TG).hom (AD,tD) (AH,tH) /\
+   (((GR,A0),tR),n,AH,tH) IN (AGraphs_ATG SIG Sd TG).hom ((GR,A0),tR) (AH,tH)` by
+    (rpt (qpat_x_assum `is_pushout _ _ _ _`
+            (strip_assume_tac o REWRITE_RULE [fagt_2_16_def])) >>
+     asm_rewrite_tac[]) >>
+  rpt (qpat_x_assum `_ IN (AGraphs_ATG _ _ _).hom _ _`
+         (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ])) >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  rename1 `is_typed_attr_gmor _ _ _ (GK,A0) tK AD tD k0` >>
+  rename1 `is_typed_attr_gmor _ _ _ AD tD AG tG f0` >>
+  rename1 `is_typed_attr_gmor _ _ _ AD tD AH tH g0` >>
+  rename1 `is_typed_attr_gmor _ _ _ (GR,A0) tR AH tH n0` >>
+  rename1 `is_typed_attr_gmor _ _ _ (GL,A0) tL AG tG m0` >>
+  `(AGraphs SIG Sd).comp (GK,A0) AD AG f0 k0 =
+   (AGraphs SIG Sd).comp (GK,A0) (GL,A0) AG m0 l /\
+   (AGraphs SIG Sd).comp (GK,A0) AD AH g0 k0 =
+   (AGraphs SIG Sd).comp (GK,A0) (GR,A0) AH n0 r` by
+    (rpt (qpat_x_assum `is_pushout _ _ _ _`
+            (strip_assume_tac o
+             REWRITE_RULE [fagt_2_16_def, fagt_4_11_c8_aux_comp, pairTheory.PAIR_EQ])) >>
+     asm_rewrite_tac[]) >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`(GK,A0)`,`tK`,`(GL,A0)`,`tL`,`AD`,`tD`,`l`,`k0`,
+               `AG`,`tG`,`f0`,`m0`] mp_tac fagt_12_22_aux_6 >>
+  impl_tac >- asm_rewrite_tac[] >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`(GK,A0)`,`tK`,`(GR,A0)`,`tR`,`AD`,`tD`,`r`,`k0`,
+               `AH`,`tH`,`g0`,`n0`] mp_tac fagt_12_22_aux_6 >>
+  impl_tac >- asm_rewrite_tac[] >>
+  rpt (qpat_x_assum `is_pushout _ _ _ _` kall_tac) >>
+  rewrite_tac[pairTheory.FST, pairTheory.SND] >> rpt strip_tac >>
+  rpt (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _`
+         (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def])) >>
+  `k0 IN (AGraphs SIG Sd).hom (GK,A0) AD /\ f0 IN (AGraphs SIG Sd).hom AD AG` by
+    asm_rewrite_tac[] >>
+  qexistsl_tac [`f1215_items (FST AD)`,`f1215_type tD`,`f1215_img (FST f0)`,
+                `f1215_img (FST g0)`] >>
+  rewrite_tac[f1215_type_def] >> rpt conj_tac
+  >- (rpt strip_tac
+      >- metis_tac[fagt_12_22_aux_5]
+      >- metis_tac[fagt_12_22_aux_3]
+      >- metis_tac[fagt_12_22_aux_5]
+      >> metis_tac[fagt_12_22_aux_3])
+  >- first_assum ACCEPT_TAC
+  >- (rpt strip_tac >> first_x_assum drule >> strip_tac
+      >- (Cases_on `b IN IMAGE (f1215_img (FST r)) (f1215_items GK)`
+          >- (disj1_tac >> fs[] >> rename1 `a IN f1215_items GK` >>
+              qexists_tac `f1215_img (FST k0) a` >>
+              `a IN f1215_items (FST (GK,A0))` by asm_rewrite_tac[pairTheory.FST] >>
+              conj_tac >- metis_tac[fagt_12_22_aux_5] >>
+              metis_tac[fagt_12_22_aux_7])
+          >> disj2_tac >> qexists_tac `b` >>
+          `b IN f1215_items (FST (GR,A0))` by fs[] >>
+          conj_tac >- fs[] >> conj_tac >- (fs[] >> metis_tac[]) >>
+          metis_tac[fagt_12_22_aux_3])
+      >> disj1_tac >> metis_tac[])
+  >> rpt strip_tac >> qexists_tac `f1215_img (FST m0) x` >>
+  `x IN f1215_items (FST (GL,A0))` by asm_rewrite_tac[pairTheory.FST] >>
+  conj_tac >- metis_tac[fagt_12_22_aux_5] >>
+  conj_tac >- metis_tac[fagt_12_22_aux_3] >>
+  rpt strip_tac >>
+  `?a. a IN f1215_items (FST (GK,A0)) /\ f1215_img (FST l) a = x` by metis_tac[] >>
+  fs[] >> metis_tac[]
+QED
