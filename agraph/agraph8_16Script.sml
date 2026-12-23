@@ -1,6 +1,6 @@
 Theory agraph8_16
 
-Ancestors agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_14Aux agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 catA_23 catA_1b catA_1 graph2_3 graph2_2b graph2_2 pred_set
+Ancestors agraph11_5 agraph9_19u1 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_14Aux agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 catA_23 catA_1b catA_1 graph2_3 graph2_2b graph2_2 pred_set pair
 
 (* aux for 8.16: a pullback stays a pullback when its corner is replaced along an isomorphism *)
 Theorem fagt_8_16_aux_1:
@@ -188,4 +188,117 @@ Proof
                     `(FST u).fEEA`,`(FST p).fEEA`,`(FST q).fEEA`] mp_tac fagt_8_16_aux_5 >>
       impl_tac >- (ASM_REWRITE_TAC [] >> rpt strip_tac >> res_tac) >>
       disch_then ACCEPT_TAC)]
+QED
+
+(* aux for 8.16: the untyped case *)
+Theorem fagt_8_16_aux_9:
+  !(SIG : ('o,'s) alg_sig) Sd (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+     B Cc D m f n g.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+    is_M_attr_mor SIG Sd A B m ==>
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (n,g) (m,f)
+Proof
+  rpt strip_tac >>
+  `f IN (AGraphs SIG Sd).hom A Cc` by
+    (qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_16_def])) >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`] mp_tac (cj 1 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choosel_then [`D0`,`n0`,`g0`] strip_assume_tac) >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`,`D0`,`n0`,`g0`] mp_tac (cj 2 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`,`D0`,`n0`,`g0`] mp_tac fagt_8_16_aux_8 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`AGraphs SIG Sd`,`A`,`B`,`Cc`,`D0`,`D`,`m`,`f`,`n0`,`g0`,`n`,`g`]
+    mp_tac fagt_8_16_aux_2 >>
+  ASM_REWRITE_TAC [fagt_8_12_aux_cat]
+QED
+
+(* aux for 8.16: the class M of Def 11.5 is the class M of 4.11-c8 *)
+Theorem fagt_8_16_aux_10:
+  !SIG Sd TG. agraphs_atg_M SIG Sd TG = atg_M SIG Sd TG
+Proof
+  simp[fagt_11_5_ag_def, ag919_M_def, atg_M_def, EXTENSION, EXISTS_PROD] >>
+  metis_tac[]
+QED
+
+(* aux for 8.16: the typed case, by the slice constructions *)
+Theorem fagt_8_16_aux_11:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc D m f n g.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_pushout (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (m,f) (n,g) /\
+    m IN atg_M SIG Sd TG ==>
+    is_pullback (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (n,g) (m,f)
+Proof
+  rpt strip_tac >>
+  `A IN (AGraphs_ATG SIG Sd TG).obj /\
+   m IN (AGraphs_ATG SIG Sd TG).hom A B /\ f IN (AGraphs_ATG SIG Sd TG).hom A Cc` by
+    (qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >> ASM_REWRITE_TAC []) >>
+  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
+  `?AG0 t0. A = (AG0,t0)` by metis_tac[pair_CASES] >>
+  `?AG1 t1. B = (AG1,t1)` by metis_tac[pair_CASES] >>
+  `?AG2 t2. Cc = (AG2,t2)` by metis_tac[pair_CASES] >> gvs[] >>
+  `?mm. m = ((AG0,t0),(mm,(AG1,t1))) /\
+        is_M_typed_mor SIG Sd TG AG0 t0 AG1 t1 mm` by
+    metis_tac[fagt_4_11_c8_aux_M] >>
+  `?ff. f = ((AG0,t0),(ff,(AG2,t2))) /\
+        is_typed_attr_gmor SIG Sd TG AG0 t0 AG2 t2 ff` by
+    metis_tac[fagt_4_11_c8_aux_hom] >>
+  gvs[] >>
+  `is_M_attr_mor SIG Sd AG0 AG1 mm /\ ff IN (AGraphs SIG Sd).hom AG0 AG2 /\
+   is_typed_attr_gmor SIG Sd TG AG0 t0 AG1 t1 mm` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def] >>
+  qspecl_then [`SIG`,`Sd`,`AG0`,`AG1`,`AG2`,`mm`,`ff`] mp_tac (cj 1 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choosel_then [`AG3`,`n0`,`g0`] strip_assume_tac) >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`AG0`,`t0`,`AG1`,`t1`,`AG2`,`t2`,`mm`,`ff`,`AG3`,`n0`,`g0`]
+    mp_tac (cj 5 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choose_then `t3` strip_assume_tac o CONJUNCT1 o
+              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`AG0`,`t0`,`AG1`,`t1`,`AG2`,`t2`,`mm`,`ff`,`AG3`,`n0`,`g0`,`t3`]
+    mp_tac (cj 6 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`AG0`,`AG1`,`AG2`,`mm`,`ff`,`AG3`,`n0`,`g0`] mp_tac fagt_8_16_aux_8 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj /\
+   t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg SIG) /\
+   t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg SIG) /\
+   (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 mm = t0` by
+    (fs[fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >> fs[fagt_8_6_def]) >>
+  qspecl_then [`AGraphs SIG Sd`,`(TG, final_alg SIG)`,`AG0`,`AG1`,`AG2`,`AG3`,
+               `n0`,`g0`,`mm`,`ff`,`t1`,`t2`,`t3`] mp_tac fagt_A_23_aux_slice >>
+  impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
+  ASM_REWRITE_TAC [GSYM fagt_8_8_def] >> strip_tac >>
+  qspecl_then [`AGraphs_ATG SIG Sd TG`,`(AG0,t0)`,`(AG1,t1)`,`(AG2,t2)`,`(AG3,t3)`,`D`,
+               `((AG0,t0),(mm,(AG1,t1)))`,`((AG0,t0),(ff,(AG2,t2)))`,
+               `((AG2,t2),(n0,(AG3,t3)))`,`((AG1,t1),(g0,(AG3,t3)))`,`n`,`g`]
+    mp_tac fagt_8_16_aux_2 >>
+  ASM_REWRITE_TAC []
+QED
+
+(* Fact 8.16 p180 l48 | deps: Def 8.10, Fact 8.12, Fact 8.14, Fact 2.17, Fact 2.23, Fact A.19, Fact A.23, Def 8.6, Def 8.8, Claim A.19-c1, Claim A.18-c1, Claim 2.14-c2, Claim 4.11-c8, Def 11.5, Def 2.16, Def 2.22 | proof: own *)
+Theorem fagt_8_16:
+  (!(SIG : ('o,'s) alg_sig) Sd (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+      B Cc D m f n g.
+     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+     is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+     is_M_attr_mor SIG Sd A B m ==>
+     is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (n,g) (m,f)) /\
+  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc D m f n g.
+     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+     is_pushout (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (m,f) (n,g) /\
+     m IN agraphs_atg_M SIG Sd TG ==>
+     is_pullback (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (n,g) (m,f))
+Proof
+  conj_tac
+  >- (rpt strip_tac >> irule fagt_8_16_aux_9 >> ASM_REWRITE_TAC [])
+  >> rpt strip_tac >> irule fagt_8_16_aux_11 >>
+  ASM_REWRITE_TAC [GSYM fagt_8_16_aux_10]
 QED
