@@ -1,6 +1,6 @@
 Theory case13_24a
 
-Ancestors case13_24 agraph8_11c1 case13_13 case13_24u1 case13_23 case13_12 case13_12u1 case13_11 case13_10 case13_9 case13_8 case13_4 case13_1 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_11 algB_8 algB_7 relation pred_set
+Ancestors case13_24 agraph8_12 catA_1 graph2_2 case13_20 case13_17 case13_16 agraph9_8 graph2_2 agraph8_11c1 case13_13 case13_24u1 case13_23 case13_12 case13_12u1 case13_11 case13_10 case13_9 case13_8 case13_4 case13_1 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_11 algB_8 algB_7 relation pred_set
 
 (* aux for 13.24: the homomorphism into the final algebra *)
 Definition fagt_13_24_aux_fin_def:
@@ -223,4 +223,145 @@ Proof
   `f1324_U SIG (FST X) (f1324_comp X lt f) = egmor_comp (FST X) (f1324_U SIG (FST Y) lt) (FST f)` by
     (irule fagt_13_24_aux_18 >> metis_tac[]) >>
   metis_tac[]
+QED
+
+(* aux for 13.24: the lift of a clan morphism cut down to the carriers *)
+Definition fagt_13_24_aux_L_def:
+  f1324_L SIG Sd TG Ig A X ty =
+    atgi_lift SIG Sd TG Ig A (FST X) (SND X)
+      (egmor_comp (FST X) ty (egmor_id (FST X)))
+End
+
+(* aux for 13.24: P-bar, the lifts of the productions of P-hat whose typings are ARB off the carriers *)
+Definition fagt_13_24_aux_Pbar_def:
+  f1324_Pbar SIG Sd TG Ig A P =
+    {q | ?L Kg R l r tys NAC tL tK tR NACbar.
+       q = ((L,Kg,R,l,r),
+            (atgi_lift SIG Sd TG Ig A (FST L) (SND L) tL,
+             atgi_lift SIG Sd TG Ig A (FST Kg) (SND Kg) tK,
+             atgi_lift SIG Sd TG Ig A (FST R) (SND R) tR),
+            {(N,DN,n,atgi_lift SIG Sd TG Ig A N DN tN) |
+               (N,DN,n,tN) IN NACbar /\ f1324_ext N tN}) /\
+       ((L,Kg,R,l,r,tys,NAC),(tL,tK,tR),NACbar) IN atgi_phat SIG Sd TG Ig A P /\
+       f1324_ext (FST L) tL /\ f1324_ext (FST Kg) tK /\ f1324_ext (FST R) tR}
+End
+
+(* aux for 13.24: a direct transformation of GG-bar, a double pushout of graphs typed over the closure, with NACs *)
+Definition fagt_13_24_aux_bstep_def:
+  atgi_bar_step SIG Sd TG Ig Mp Pbar (G,tG) (H,tH) <=>
+    ?L Kg R l r tL tK tR NACb m D k l' r' m' tD.
+      ((L,Kg,R,l,r),(tL,tK,tR),NACb) IN Pbar /\
+      gluing_condition_AGraphs SIG Sd L Kg R G l r m /\
+      is_pushout (AGraphs SIG Sd) (Kg,L,D,G) (l,k) (l',m) /\
+      is_pushout (AGraphs SIG Sd) (Kg,R,D,H) (r,k) (r',m') /\
+      f1324_bty SIG Sd TG Ig G tG /\ f1324_bty SIG Sd TG Ig H tH /\
+      f1324_comp L tG m = tL /\ f1324_comp D tG l' = tD /\
+      f1324_comp Kg tD k = tK /\ f1324_comp D tH r' = tD /\
+      f1324_comp R tH m' = tR /\
+      (!N DN n tN o'.
+         (N,DN,n,tN) IN NACb /\ o' IN Mp /\
+         o' IN (AGraphs SIG Sd).hom (N,DN) G /\
+         (AGraphs SIG Sd).comp L (N,DN) G o' n = m /\
+         f1324_comp (N,DN) tG o' = tN ==> F)
+End
+
+(* aux for 13.24: the language of GG-bar *)
+Definition fagt_13_24_aux_blang_def:
+  atgi_bar_language SIG Sd TG Ig Mp G tG Pbar =
+    {(H,tH) | RTC (atgi_bar_step SIG Sd TG Ig Mp Pbar) (G,tG) (H,tH)}
+End
+
+(* aux for 13.24: membership in P-bar *)
+Theorem fagt_13_24_aux_20:
+  !SIG Sd TG Ig A P L Kg R l r tys NAC tL tK tR NACbar.
+    ((L,Kg,R,l,r,tys,NAC),(tL,tK,tR),NACbar) IN atgi_phat SIG Sd TG Ig A P /\
+    f1324_ext (FST L) tL /\ f1324_ext (FST Kg) tK /\ f1324_ext (FST R) tR ==>
+    ((L,Kg,R,l,r),
+     (atgi_lift SIG Sd TG Ig A (FST L) (SND L) tL,
+      atgi_lift SIG Sd TG Ig A (FST Kg) (SND Kg) tK,
+      atgi_lift SIG Sd TG Ig A (FST R) (SND R) tR),
+     {(N,DN,n,atgi_lift SIG Sd TG Ig A N DN tN) |
+        (N,DN,n,tN) IN NACbar /\ f1324_ext N tN}) IN f1324_Pbar SIG Sd TG Ig A P
+Proof
+  rw[fagt_13_24_aux_Pbar_def] >> metis_tac[]
+QED
+
+(* aux for 13.24: a member of P-bar comes from P-hat *)
+Theorem fagt_13_24_aux_21:
+  !SIG Sd TG Ig A P L Kg R l r tLb tKb tRb NACb.
+    ((L,Kg,R,l,r),(tLb,tKb,tRb),NACb) IN f1324_Pbar SIG Sd TG Ig A P ==>
+    ?tys NAC tL tK tR NACbar.
+      tLb = atgi_lift SIG Sd TG Ig A (FST L) (SND L) tL /\
+      tKb = atgi_lift SIG Sd TG Ig A (FST Kg) (SND Kg) tK /\
+      tRb = atgi_lift SIG Sd TG Ig A (FST R) (SND R) tR /\
+      NACb = {(N,DN,n,atgi_lift SIG Sd TG Ig A N DN tN) |
+                (N,DN,n,tN) IN NACbar /\ f1324_ext N tN} /\
+      ((L,Kg,R,l,r,tys,NAC),(tL,tK,tR),NACbar) IN atgi_phat SIG Sd TG Ig A P /\
+      f1324_ext (FST L) tL /\ f1324_ext (FST Kg) tK /\ f1324_ext (FST R) tR
+Proof
+  rw[fagt_13_24_aux_Pbar_def] >> metis_tac[]
+QED
+
+(* aux for 13.24: the typings of a production of P-hat are concrete clan morphisms *)
+Theorem fagt_13_24_aux_22:
+  !SIG Sd TG Ig A P L Kg R l r tys NAC tL tK tR NACbar.
+    ((L,Kg,R,l,r,tys,NAC),(tL,tK,tR),NACbar) IN atgi_phat SIG Sd TG Ig A P ==>
+    is_concrete_clan_morphism SIG Sd TG Ig A (FST L) (SND L) tL /\
+    is_concrete_clan_morphism SIG Sd TG Ig A (FST Kg) (SND Kg) tK /\
+    is_concrete_clan_morphism SIG Sd TG Ig A (FST R) (SND R) tR /\
+    (!N DN n tN. (N,DN,n,tN) IN NACbar ==>
+                 is_concrete_clan_morphism SIG Sd TG Ig A N DN tN)
+Proof
+  rpt gen_tac >>
+  PairCases_on `L` >> PairCases_on `Kg` >> PairCases_on `R` >>
+  PairCases_on `l` >> PairCases_on `r` >>
+  simp[fagt_13_24_u1_def, fagt_13_16_concrete] >> strip_tac >> simp[] >>
+  rpt gen_tac >> PairCases_on `n` >> metis_tac[]
+QED
+
+(* aux for 13.24: cutting a clan morphism down to the carriers *)
+Theorem fagt_13_24_aux_23:
+  !SIG Sd TG Ig A X ty.
+    is_clan_morphism SIG Sd TG Ig A (FST X) (SND X) ty ==>
+    is_clan_morphism SIG Sd TG Ig A (FST X) (SND X)
+      (egmor_comp (FST X) ty (egmor_id (FST X))) /\
+    (f1324_ext (FST X) ty ==> egmor_comp (FST X) ty (egmor_id (FST X)) = ty)
+Proof
+  rpt gen_tac >> strip_tac >> conj_tac
+  >- (`X IN (AGraphs SIG Sd).obj` by fs[fagt_13_8_def, fagt_8_6_def] >>
+      `(AGraphs SIG Sd).id X IN (AGraphs SIG Sd).hom X X` by
+        simp[REWRITE_RULE [fagt_2_10_def] fagt_8_12_aux_cat] >>
+      qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`FST X`,`SND X`,`FST X`,`SND X`,
+                   `(AGraphs SIG Sd).id X`,`ty`] mp_tac fagt_13_11 >>
+      simp[] >> simp[fagt_8_6_def])
+  >- (rw[fagt_13_24_aux_ext_def, egmor_comp_def, egmor_id_def,
+         egmor_component_equality, FUN_EQ_THM] >> rw[])
+QED
+
+(* aux for 13.24: the cut-down lift is a typing over the closure and commutes with composition *)
+Theorem fagt_13_24_aux_24:
+  !SIG Sd TG Ig A Y ty.
+    is_clan_morphism SIG Sd TG Ig A (FST Y) (SND Y) ty ==>
+    f1324_bty SIG Sd TG Ig Y (f1324_L SIG Sd TG Ig A Y ty) /\
+    (f1324_ext (FST Y) ty ==>
+     f1324_L SIG Sd TG Ig A Y ty = atgi_lift SIG Sd TG Ig A (FST Y) (SND Y) ty) /\
+    (!X f. f IN (AGraphs SIG Sd).hom X Y ==>
+           f1324_comp X (f1324_L SIG Sd TG Ig A Y ty) f =
+           atgi_lift SIG Sd TG Ig A (FST X) (SND X) (egmor_comp (FST X) ty (FST f)))
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule fagt_13_24_aux_23 >> strip_tac >>
+  rewrite_tac[fagt_13_24_aux_L_def] >>
+  `f1324_ext (FST Y) (egmor_comp (FST Y) ty (egmor_id (FST Y)))` by
+    simp[fagt_13_24_aux_12] >>
+  rpt conj_tac
+  >- metis_tac[fagt_13_24_aux_15]
+  >- (strip_tac >> fs[])
+  >- (rpt strip_tac >>
+      drule_all fagt_13_24_aux_19 >> disch_then SUBST1_TAC >>
+      AP_TERM_TAC >>
+      `is_egmor (FST X) (FST Y) (FST f)` by fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+      pop_assum mp_tac >>
+      rw[fagt_8_1_egmor_def, egmor_comp_def, egmor_id_def,
+         egmor_component_equality, FUN_EQ_THM] >> rw[])
 QED
