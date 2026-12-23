@@ -236,14 +236,14 @@ QED
 
 (* aux for 12.25: the inclusion of the span, both morphisms into the span, and their composites *)
 Theorem fagt_12_25_aux_span2:
-  !SIG Sd B C X h k S.
+  !SIG Sd B C X h k Z0.
     h IN (AGraphs SIG Sd).hom B X /\ k IN (AGraphs SIG Sd).hom C X /\
-    S = (f1225_span (FST X) (FST h) (FST k) (FST B) (FST C), SND X) ==>
-    S IN (AGraphs SIG Sd).obj /\
-    (AGraphs SIG Sd).id S IN (AGraphs SIG Sd).hom S X /\
-    h IN (AGraphs SIG Sd).hom B S /\ k IN (AGraphs SIG Sd).hom C S /\
-    (AGraphs SIG Sd).comp B S X ((AGraphs SIG Sd).id S) h = h /\
-    (AGraphs SIG Sd).comp C S X ((AGraphs SIG Sd).id S) k = k
+    Z0 = (f1225_span (FST X) (FST h) (FST k) (FST B) (FST C), SND X) ==>
+    Z0 IN (AGraphs SIG Sd).obj /\
+    (AGraphs SIG Sd).id Z0 IN (AGraphs SIG Sd).hom Z0 X /\
+    h IN (AGraphs SIG Sd).hom B Z0 /\ k IN (AGraphs SIG Sd).hom C Z0 /\
+    (AGraphs SIG Sd).comp B Z0 X ((AGraphs SIG Sd).id Z0) h = h /\
+    (AGraphs SIG Sd).comp C Z0 X ((AGraphs SIG Sd).id Z0) k = k
 Proof
   rpt gen_tac >> strip_tac >>
   `?hG hD. h = (hG,hD)` by metis_tac[pairTheory.PAIR] >>
