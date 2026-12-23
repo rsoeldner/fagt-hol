@@ -269,3 +269,33 @@ Proof
       irule (iffRL fagt_13_24_aux_7) >> asm_rewrite_tac[] >>
       metis_tac[])
 QED
+
+(* Thm 13.24(1) p279 l36 | deps: Thm 13.22, Constr 13.24-u1, Def 13.23, Def 13.16, Def 13.17, Def 13.18, Lem 13.20 | proof: book *)
+Theorem fagt_13_24_1:
+  !SIG Sd TG Ig A Mp P
+     (G : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) tyG.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    atgi_grammar SIG Sd TG Ig A G tyG P ==>
+    atgi_language SIG Sd TG Ig A Mp G tyG (f1324_P P) =
+    atgi_hat_language SIG Sd TG Ig A Mp G tyG (atgi_phat SIG Sd TG Ig A P)
+Proof
+  rpt gen_tac >> rewrite_tac[fagt_13_23_def] >> strip_tac >>
+  (* 1 *)
+  qspecl_then [`\x. is_concrete_clan_morphism SIG Sd TG Ig A (FST (FST x)) (SND (FST x)) (SND x)`,
+               `atgi_step SIG Sd TG Ig A Mp (f1324_P P)`,
+               `atgi_hat_step SIG Sd TG Ig A Mp (atgi_phat SIG Sd TG Ig A P)`]
+    mp_tac fagt_13_24_aux_5 >>
+  impl_tac
+  >- (conj_tac
+      >- (rpt gen_tac >> PairCases_on `x` >> PairCases_on `y` >>
+          simp[] >> strip_tac >>
+          qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`Mp`,`P`,`(x0,x1)`,`x2`,`(y0,y1)`,`y2`]
+            mp_tac fagt_13_24_aux_8 >>
+          simp[])
+      >- (rpt gen_tac >> PairCases_on `x` >> PairCases_on `y` >>
+          simp[fagt_13_23_step_def, fagt_13_18_trans_def] >> rpt strip_tac >> fs[])) >>
+  (* 2 *)
+  disch_then (qspec_then `(G,tyG)` mp_tac) >> simp[] >> strip_tac >>
+  simp[fagt_13_23_lang_def, fagt_13_24_aux_hlang_def]
+QED
