@@ -239,3 +239,84 @@ Proof
   simp[fagt_13_16_concrete, fagt_13_8_concrete_def] >>
   simp[fagt_13_20_NACbar_def, fagt_13_8_concrete_def]
 QED
+
+(* aux for 13.20: t_R is ARB off the carriers of R *)
+Theorem fagt_13_20_aux_7:
+  !Kg R rG tK tyR.
+    (!v. v NOTIN R.VG ==> (fagt_13_20_tR Kg R rG tK tyR).fVG v = ARB) /\ (!v. v NOTIN R.VD ==> (fagt_13_20_tR Kg R rG tK tyR).fVD v = ARB) /\
+    (!e. e NOTIN R.EG ==> (fagt_13_20_tR Kg R rG tK tyR).fEG e = ARB) /\ (!e. e NOTIN R.ENA ==> (fagt_13_20_tR Kg R rG tK tyR).fENA e = ARB) /\
+    (!e. e NOTIN R.EEA ==> (fagt_13_20_tR Kg R rG tK tyR).fEEA e = ARB)
+Proof
+  simp[fagt_13_20_tR_def]
+QED
+
+(* aux for 13.20: item 1, p_t is the only concrete production with t_L *)
+Theorem fagt_13_20_aux_8:
+  !SIG Sd TG Ig A (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
+     (Kg : ('eea,'eg,'ena,'vd,'vg) egraph) DK R DR lG lD rG rD tyL tyK tyR NAC
+     tL tK' tR' NACbar'.
+    fagt_13_16_concrete SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+      (tyL,tyK,tyR) NAC (tL,tK',tR') NACbar' /\
+    (!v. v NOTIN R.VG ==> tR'.fVG v = ARB) /\ (!v. v NOTIN R.VD ==> tR'.fVD v = ARB) /\
+    (!e. e NOTIN R.EG ==> tR'.fEG e = ARB) /\ (!e. e NOTIN R.ENA ==> tR'.fENA e = ARB) /\
+    (!e. e NOTIN R.EEA ==> tR'.fEEA e = ARB) /\
+    (!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
+             (egmor_comp Kg tL lG).fVG x1 = (egmor_comp Kg tL lG).fVG x2) ==>
+    tK' = egmor_comp Kg tL lG /\
+    tR' = fagt_13_20_tR Kg R rG (egmor_comp Kg tL lG) tyR /\
+    NACbar' = fagt_13_20_NACbar SIG Sd TG Ig A L tL NAC
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_x_assum `fagt_13_16_concrete _ _ _ _ _ _ _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_13_16_concrete]) >>
+  conj_tac >- simp[] >>
+  reverse conj_tac
+  >- (simp[EXTENSION, fagt_13_20_NACbar_def] >> PairCases >> simp[]) >>
+  `is_egmor Kg R rG` by fs[fagt_13_16, fagt_8_4_mor_def] >>
+  `!x. x IN Kg.VG ==> rG.fVG x IN R.VG` by fs[fagt_8_1_egmor_def] >>
+  `!k. k IN Kg.VG ==> tR'.fVG (rG.fVG k) = (egmor_comp Kg tL lG).fVG k` by
+    (rpt strip_tac >>
+     qpat_x_assum `egmor_comp Kg tR' rG = tK'` mp_tac >>
+     qpat_x_assum `egmor_comp Kg tL lG = tK'` (SUBST1_TAC o SYM) >>
+     disch_then (SUBST1_TAC o SYM) >> simp[egmor_comp_def]) >>
+  `(!v. v IN R.VD ==> tR'.fVD v = tyR.fVD v) /\
+   (!e. e IN R.EG ==> tR'.fEG e = tyR.fEG e) /\
+   (!e. e IN R.ENA ==> tR'.fENA e = tyR.fENA e) /\
+   (!e. e IN R.EEA ==> tR'.fEEA e = tyR.fEEA e)` by fs[fagt_13_14_def] >>
+  simp[agraph8_1Theory.egmor_component_equality, FUN_EQ_THM] >>
+  reverse (rpt conj_tac) >> gen_tac
+  >- (Cases_on `x IN R.EEA` >> simp[fagt_13_20_tR_def])
+  >- (Cases_on `x IN R.ENA` >> simp[fagt_13_20_tR_def])
+  >- (Cases_on `x IN R.EG` >> simp[fagt_13_20_tR_def])
+  >- (Cases_on `x IN R.VD` >> simp[fagt_13_20_tR_def]) >>
+  Cases_on `x IN R.VG` >- (
+    Cases_on `x IN IMAGE rG.fVG Kg.VG`
+    >- (fs[IN_IMAGE] >> rename1 `k IN Kg.VG` >>
+        `(fagt_13_20_tR Kg R rG (egmor_comp Kg tL lG) tyR).fVG (rG.fVG k) =
+         (egmor_comp Kg tL lG).fVG k` by (irule fagt_13_20_aux_1 >> simp[]) >>
+        metis_tac[]) >>
+    `tR'.fVG x = tyR.fVG x` by metis_tac[] >>
+    simp[fagt_13_20_tR_def] >> fs[IN_IMAGE] >> metis_tac[]) >>
+  simp[fagt_13_20_tR_def]
+QED
+
+(* aux for 13.20: item 2, m is a consistent match for p_t *)
+Theorem fagt_13_20_aux_9:
+  !SIG Sd TG Ig A Mp (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
+     (Kg : ('eea,'eg,'ena,'vd,'vg) egraph) DK
+     (R : ('eea,'eg,'ena,'vd,'vg) egraph) DR l r tyL NAC
+     (G : ('eea,'eg,'ena,'vd,'vg) egraph) DG tyG m.
+    fagt_13_18 SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) l r tyL
+      (fagt_13_20_nacs NAC) (G,DG) tyG m ==>
+    fagt_13_17 SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) l r
+      (egmor_comp L tyG (FST m))
+      (fagt_13_20_nacs
+         (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG (FST m)) NAC))
+      (G,DG) tyG m
+Proof
+  rpt gen_tac >> simp[fagt_13_18_def, fagt_13_17_def] >> strip_tac >>
+  rpt gen_tac >> simp[fagt_13_20_nacs_def, fagt_13_20_NACbar_def] >>
+  spose_not_then strip_assume_tac >> gvs[] >>
+  first_x_assum (qspecl_then [`(N',DN)`,`(nG,nD)`,`tyN`,`o'`] mp_tac) >>
+  simp[fagt_13_20_nacs_def]
+QED
