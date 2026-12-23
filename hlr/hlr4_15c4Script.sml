@@ -1,0 +1,349 @@
+Theory hlr4_15c4
+
+Ancestors hlr4_8c1 hlr4_13 hlr4_4 hlr4_1 catA_43c2 catA_43c1 catA_43 catA_4 catA_1b catA_1 graph2_2b graph2_2 pred_set pair
+
+(* aux for 4.15-c4: pasting of two commuting squares *)
+Theorem fagt_4_15_c4_aux_paste:
+  !(C : ('o,'m) cat) P P1 P2 Q Q1 Q2 p p1 p2 u u1 v v1.
+    is_category C /\ P IN C.obj /\ P1 IN C.obj /\ P2 IN C.obj /\
+    Q IN C.obj /\ Q1 IN C.obj /\ Q2 IN C.obj /\
+    p IN C.hom P Q /\ p1 IN C.hom P1 Q1 /\ p2 IN C.hom P2 Q2 /\
+    u IN C.hom P P1 /\ u1 IN C.hom P1 P2 /\
+    v IN C.hom Q Q1 /\ v1 IN C.hom Q1 Q2 /\
+    C.comp P Q Q1 v p = C.comp P P1 Q1 p1 u /\
+    C.comp P1 Q1 Q2 v1 p1 = C.comp P1 P2 Q2 p2 u1 ==>
+    C.comp P Q Q2 (C.comp Q Q1 Q2 v1 v) p =
+    C.comp P P2 Q2 p2 (C.comp P P1 P2 u1 u)
+Proof
+  rpt strip_tac >>
+  qpat_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  `C.comp P Q Q2 (C.comp Q Q1 Q2 v1 v) p =
+   C.comp P Q1 Q2 v1 (C.comp P Q Q1 v p)` by metis_tac[] >>
+  `C.comp P Q1 Q2 v1 (C.comp P P1 Q1 p1 u) =
+   C.comp P P1 Q2 (C.comp P1 Q1 Q2 v1 p1) u` by metis_tac[] >>
+  `C.comp P P1 Q2 (C.comp P1 P2 Q2 p2 u1) u =
+   C.comp P P2 Q2 p2 (C.comp P P1 P2 u1 u)` by metis_tac[] >>
+  metis_tac[]
+QED
+
+(* aux for 4.15-c4: the comma category is a category *)
+Theorem fagt_4_15_c4_aux_cat:
+  !A B C Fn Gn Idx.
+  is_category A /\ is_category B /\ is_category C /\
+  is_functor A C Fn /\ is_functor B C Gn ==>
+  is_category (fagt_A_41 A B C Fn Gn Idx)
+Proof
+  rpt gen_tac >>
+  strip_tac >> PURE_ONCE_REWRITE_TAC [fagt_2_10_def] >> rpt conj_tac
+  >- (simp[FORALL_PROD, fagt_A_43_aux_id, fagt_A_43_aux_hom] >>
+      rpt gen_tac >> strip_tac >> fs[fagt_A_43_aux_obj] >>
+      `A.id p_1 IN A.hom p_1 p_1 /\ B.id p_1' IN B.hom p_1' p_1'`
+        by fs[fagt_2_10_def] >>
+      `Fn.fmor p_1 p_1 (A.id p_1) = C.id (Fn.fobj p_1) /\
+       Gn.fmor p_1' p_1' (B.id p_1') = C.id (Gn.fobj p_1') /\
+       Fn.fobj p_1 IN C.obj /\ Gn.fobj p_1' IN C.obj` by fs[fagt_A_33_def] >>
+      simp[] >> rpt strip_tac >> res_tac >>
+      qpat_x_assum `is_category C`
+        (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+      metis_tac[])
+  >- (simp[FORALL_PROD, fagt_A_43_aux_comp, fagt_A_43_aux_hom] >>
+      qx_genl_tac [`a`,`b`,`p`,`a1`,`b1`,`p1`,`a2`,`b2`,`p2`,
+                   `ga`,`gb`,`fa`,`fb`] >>
+      strip_tac >> fs[fagt_A_43_aux_obj] >>
+      conj_tac >- fs[fagt_2_10_def] >>
+      conj_tac >- fs[fagt_2_10_def] >>
+      rpt strip_tac >>
+      `Fn.fmor a a2 (A.comp a a1 a2 ga fa) =
+       C.comp (Fn.fobj a) (Fn.fobj a1) (Fn.fobj a2) (Fn.fmor a1 a2 ga)
+         (Fn.fmor a a1 fa) /\
+       Gn.fmor b b2 (B.comp b b1 b2 gb fb) =
+       C.comp (Gn.fobj b) (Gn.fobj b1) (Gn.fobj b2) (Gn.fmor b1 b2 gb)
+         (Gn.fmor b b1 fb)` by fs[fagt_A_33_def] >>
+      asm_rewrite_tac[] >>
+      qspecl_then [`C`,`Fn.fobj a`,`Fn.fobj a1`,`Fn.fobj a2`,`Gn.fobj b`,
+                   `Gn.fobj b1`,`Gn.fobj b2`,`p i`,`p1 i`,`p2 i`,
+                   `Fn.fmor a a1 fa`,`Fn.fmor a1 a2 ga`,`Gn.fmor b b1 fb`,
+                   `Gn.fmor b1 b2 gb`] mp_tac fagt_4_15_c4_aux_paste >>
+      impl_tac >- fs[fagt_A_33_def] >> simp[])
+  >- (simp[FORALL_PROD, fagt_A_43_aux_comp, fagt_A_43_aux_hom] >>
+      rpt gen_tac >> strip_tac >> fs[fagt_A_43_aux_obj] >>
+      fs[fagt_2_10_def]) >>
+  simp[FORALL_PROD, fagt_A_43_aux_comp, fagt_A_43_aux_hom, fagt_A_43_aux_id] >>
+  rpt gen_tac >> strip_tac >> fs[fagt_A_43_aux_obj] >>
+  fs[fagt_2_10_def]
+QED
+
+(* aux for 4.15-c4: projections of objects and morphisms of the comma category *)
+Theorem fagt_4_15_c4_aux_hom:
+  !A B C Fn Gn Idx X Y M.
+    M IN (fagt_A_41 A B C Fn Gn Idx).hom X Y ==>
+    X IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Y IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    FST X IN A.obj /\ FST (SND X) IN B.obj /\
+    FST Y IN A.obj /\ FST (SND Y) IN B.obj /\
+    FST M IN A.hom (FST X) (FST Y) /\
+    SND M IN B.hom (FST (SND X)) (FST (SND Y))
+Proof
+  rpt gen_tac >> simp[fagt_A_41_def] >> strip_tac >> simp[]
+QED
+
+(* aux for 4.15-c4 *)
+Theorem fagt_4_15_c4_aux_id:
+  (fagt_A_41 A B C Fn Gn Idx).id X = (A.id (FST X), B.id (FST (SND X)))
+Proof
+  simp[fagt_A_41_def]
+QED
+
+(* aux for 4.15-c4: an isomorphism of the comma category is one in each component *)
+Theorem fagt_4_15_c4_aux_iso:
+  !A B C Fn Gn Idx X Y i.
+    iso (fagt_A_41 A B C Fn Gn Idx) X Y i ==>
+    iso A (FST X) (FST Y) (FST i) /\
+    iso B (FST (SND X)) (FST (SND Y)) (SND i)
+Proof
+  rpt gen_tac >>
+  simp[fagt_A_9_def, fagt_A_43_c1_aux_compg, fagt_4_15_c4_aux_id] >>
+  strip_tac >> imp_res_tac fagt_4_15_c4_aux_hom >> asm_rewrite_tac[] >>
+  conj_tac >| [qexists_tac `FST j`, qexists_tac `SND j`] >>
+  asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: a pullback may be moved along an isomorphism *)
+Theorem fagt_4_15_c4_aux_pbiso:
+  !(C : ('o,'m) cat) A A'' B Cc D f g f' g' d.
+    is_category C /\
+    is_pullback C (A,B,Cc,D) (f,g) (f',g') /\ iso C A'' A d ==>
+    is_pullback C (A'',B,Cc,D) (f,g)
+      (C.comp A'' A B f' d, C.comp A'' A Cc g' d)
+Proof
+  rpt strip_tac >>
+  `is_category (op_cat C)` by simp[fagt_2_27_aux_1] >>
+  `iso (op_cat C) A A'' d` by simp[fagt_2_27_aux_3] >>
+  fs[fagt_2_27_aux_2] >>
+  qspecl_then [`op_cat C`,`D`,`B`,`Cc`,`A`,`A''`,`g`,`f`,`g'`,`f'`,`d`]
+    mp_tac (CONJUNCT2 fagt_A_18_c1) >>
+  impl_tac >- asm_rewrite_tac[] >>
+  simp[fagt_2_27_aux_4]
+QED
+
+(* aux for 4.15-c4: Fact A.43-c1 for one span *)
+Theorem fagt_4_15_c4_aux_po:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 ma mb fa fb ma' mb' fa' fb'.
+  is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (a0,b0,p0) IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    (a1,b1,p1) IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    (a2,b2,p2) IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    (ma,mb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a1,b1,p1) /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a2,b2,p2) /\
+    is_pushout A (a0,a1,a2,a3) (ma,fa) (ma',fa') /\
+    is_pushout B (b0,b1,b2,b3) (mb,fb) (mb',fb') /\
+    is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+      (Fn.fmor a0 a1 ma,Fn.fmor a0 a2 fa) (Fn.fmor a2 a3 ma',Fn.fmor a1 a3 fa') ==>
+    is_pushout (fagt_A_41 A B C Fn Gn Idx)
+      ((a0,b0,p0),(a1,b1,p1),(a2,b2,p2),
+       (a3,b3,comma_po_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 ma' fa' mb' fb' p1 p2))
+      ((ma,mb),(fa,fb)) ((ma',mb'),(fa',fb'))
+Proof
+  rpt gen_tac >> MATCH_ACCEPT_TAC fagt_A_43_c1_aux_po
+QED
+
+(* aux for 4.15-c4: Fact A.43-c2 for one cospan *)
+Theorem fagt_4_15_c4_aux_pb:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 fa fb ga gb fa' fb' ga' gb'.
+  is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (a0,b0,p0) IN (fagt_A_41 A B C Fn Gn Idx).obj /\ (a1,b1,p1) IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    (a2,b2,p2) IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a0,b0,p0) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a0,b0,p0) /\
+    is_pullback A (a3,a1,a2,a0) (fa,ga) (fa',ga') /\
+    is_pullback B (b3,b1,b2,b0) (fb,gb) (fb',gb') /\
+    is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+      (Gn.fmor b2 b0 fb,Gn.fmor b1 b0 gb) (Gn.fmor b3 b1 fb',Gn.fmor b3 b2 gb') ==>
+    is_pullback (fagt_A_41 A B C Fn Gn Idx)
+      ((a3,b3,comma_pb_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 fa' ga' fb' gb' p1 p2),(a1,b1,p1),(a2,b2,p2),(a0,b0,p0))
+      ((fa,fb),(ga,gb)) ((fa',fb'),(ga',gb'))
+Proof
+  rpt gen_tac >> MATCH_ACCEPT_TAC fagt_A_43_c2_aux_pb
+QED
+
+(* aux for 4.15-c4: the C-components of a pushout object are determined *)
+Theorem fagt_4_15_c4_aux_po_op:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 ma mb fa fb na nb ga gb.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (na,nb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a3,b3,p3) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a3,b3,p3) /\
+    is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+      (Fn.fmor a0 a1 ma,Fn.fmor a0 a2 fa) (Fn.fmor a2 a3 na,Fn.fmor a1 a3 ga) ==>
+    p3 = comma_po_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 na ga nb gb p1 p2
+Proof
+  rpt strip_tac >> fs[fagt_A_43_c1_aux_hom, fagt_A_43_c1_aux_obj] >>
+  simp[FUN_EQ_THM, comma_po_op_def] >> qx_gen_tac `i` >>
+  reverse (Cases_on `i IN Idx`) >- simp[] >> simp[] >>
+  CONV_TAC SYM_CONV >> irule SELECT_UNIQUE >> qx_gen_tac `y` >> simp[] >>
+  reverse eq_tac >- (strip_tac >> simp[]) >>
+  strip_tac >>
+  qspecl_then [`C`,`Fn.fobj a0`,`Fn.fobj a1`,`Fn.fobj a2`,`Fn.fobj a3`,
+               `Fn.fmor a0 a1 ma`,`Fn.fmor a0 a2 fa`,`Fn.fmor a2 a3 na`,
+               `Fn.fmor a1 a3 ga`,`Gn.fobj b3`,`y`,`p3 i`]
+    mp_tac fagt_A_43_c1_aux_uniq >>
+  impl_tac >- (simp[] >> fs[fagt_A_33_def]) >> simp[]
+QED
+
+(* aux for 4.15-c4: the C-components of a pullback object are determined *)
+Theorem fagt_4_15_c4_aux_pb_op:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 fa fb ga gb fa' fb' ga' gb'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (fa',fb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a1,b1,p1) /\
+    (ga',gb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a2,b2,p2) /\
+    is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+      (Gn.fmor b2 b0 fb,Gn.fmor b1 b0 gb) (Gn.fmor b3 b1 fb',Gn.fmor b3 b2 gb') ==>
+    p3 = comma_pb_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 fa' ga' fb' gb' p1 p2
+Proof
+  rpt strip_tac >> fs[fagt_A_43_c1_aux_hom, fagt_A_43_c1_aux_obj] >>
+  simp[FUN_EQ_THM, comma_pb_op_def] >> qx_gen_tac `i` >>
+  reverse (Cases_on `i IN Idx`) >- simp[] >> simp[] >>
+  CONV_TAC SYM_CONV >> irule SELECT_UNIQUE >> qx_gen_tac `y` >> simp[] >>
+  reverse eq_tac >- (strip_tac >> simp[]) >>
+  strip_tac >>
+  qspecl_then [`C`,`Gn.fobj b3`,`Gn.fobj b1`,`Gn.fobj b2`,`Gn.fobj b0`,
+               `Gn.fmor b2 b0 fb`,`Gn.fmor b1 b0 gb`,`Gn.fmor b3 b1 fb'`,
+               `Gn.fmor b3 b2 gb'`,`Fn.fobj a3`,`y`,`p3 i`]
+    mp_tac fagt_A_43_c2_aux_uniq >>
+  impl_tac >- (simp[] >> fs[fagt_A_33_def]) >> simp[]
+QED
+
+(* aux for 4.15-c4: componentwise pushouts give a pushout of the comma category *)
+Theorem fagt_4_15_c4_aux_po_lift:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 ma mb fa fb na nb ga gb.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (ma,mb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a1,b1,p1) /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a2,b2,p2) /\
+    (na,nb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a3,b3,p3) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a3,b3,p3) /\
+    is_pushout A (a0,a1,a2,a3) (ma,fa) (na,ga) /\
+    is_pushout B (b0,b1,b2,b3) (mb,fb) (nb,gb) /\
+    is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+      (Fn.fmor a0 a1 ma,Fn.fmor a0 a2 fa) (Fn.fmor a2 a3 na,Fn.fmor a1 a3 ga) ==>
+    is_pushout (fagt_A_41 A B C Fn Gn Idx)
+      ((a0,b0,p0),(a1,b1,p1),(a2,b2,p2),(a3,b3,p3))
+      ((ma,mb),(fa,fb)) ((na,nb),(ga,gb))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `p3 = comma_po_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 na ga nb gb p1 p2` by
+    (qspecl_then [`A`,`B`,`C`,`Fn`,`Gn`,`Idx`,`a0`,`a1`,`a2`,`a3`,`b0`,`b1`,`b2`,`b3`,`p0`,`p1`,`p2`,`p3`,`ma`,`mb`,`fa`,`fb`,`na`,`nb`,`ga`,`gb`]
+       mp_tac fagt_4_15_c4_aux_po_op >> asm_rewrite_tac[]) >>
+  pop_assum SUBST_ALL_TAC >>
+  irule fagt_4_15_c4_aux_po >> asm_rewrite_tac[] >>
+  imp_res_tac fagt_4_15_c4_aux_hom >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: componentwise pullbacks give a pullback of the comma category *)
+Theorem fagt_4_15_c4_aux_pb_lift:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 fa fb ga gb fa' fb' ga' gb'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a0,b0,p0) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a0,b0,p0) /\
+    (fa',fb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a1,b1,p1) /\
+    (ga',gb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a2,b2,p2) /\
+    is_pullback A (a3,a1,a2,a0) (fa,ga) (fa',ga') /\
+    is_pullback B (b3,b1,b2,b0) (fb,gb) (fb',gb') /\
+    is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+      (Gn.fmor b2 b0 fb,Gn.fmor b1 b0 gb) (Gn.fmor b3 b1 fb',Gn.fmor b3 b2 gb') ==>
+    is_pullback (fagt_A_41 A B C Fn Gn Idx)
+      ((a3,b3,p3),(a1,b1,p1),(a2,b2,p2),(a0,b0,p0))
+      ((fa,fb),(ga,gb)) ((fa',fb'),(ga',gb'))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `p3 = comma_pb_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 fa' ga' fb' gb' p1 p2` by
+    (qspecl_then [`A`,`B`,`C`,`Fn`,`Gn`,`Idx`,`a0`,`a1`,`a2`,`a3`,`b0`,`b1`,`b2`,`b3`,`p0`,`p1`,`p2`,`p3`,`fa`,`fb`,`ga`,`gb`,`fa'`,`fb'`,`ga'`,`gb'`]
+       mp_tac fagt_4_15_c4_aux_pb_op >> asm_rewrite_tac[]) >>
+  pop_assum SUBST_ALL_TAC >>
+  irule fagt_4_15_c4_aux_pb >> asm_rewrite_tac[] >>
+  imp_res_tac fagt_4_15_c4_aux_hom >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: a pushout of the comma category is componentwise *)
+Theorem fagt_4_15_c4_aux_po_proj:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 ma mb fa fb na nb ga gb x u v y u' v'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_pushout (fagt_A_41 A B C Fn Gn Idx)
+      ((a0,b0,p0),(a1,b1,p1),(a2,b2,p2),(a3,b3,p3))
+      ((ma,mb),(fa,fb)) ((na,nb),(ga,gb)) /\
+    is_pushout A (a0,a1,a2,x) (ma,fa) (u,v) /\
+    is_pushout B (b0,b1,b2,y) (mb,fb) (u',v') /\
+    is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj x)
+      (Fn.fmor a0 a1 ma,Fn.fmor a0 a2 fa) (Fn.fmor a2 x u,Fn.fmor a1 x v) ==>
+    is_pushout A (a0,a1,a2,a3) (ma,fa) (na,ga) /\
+    is_pushout B (b0,b1,b2,b3) (mb,fb) (nb,gb)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_category (fagt_A_41 A B C Fn Gn Idx)` by
+    (irule fagt_4_15_c4_aux_cat >> asm_rewrite_tac[]) >>
+  imp_res_tac fagt_A_43_c1_aux_potype >>
+  qabbrev_tac `q = comma_po_op C Fn Gn Idx a1 a2 x b1 b2 y u v u' v' p1 p2` >>
+  `is_pushout (fagt_A_41 A B C Fn Gn Idx)
+     ((a0,b0,p0),(a1,b1,p1),(a2,b2,p2),(x,y,q))
+     ((ma,mb),(fa,fb)) ((u,u'),(v,v'))` by
+    (qunabbrev_tac `q` >> irule fagt_4_15_c4_aux_po >> asm_rewrite_tac[]) >>
+  qspecl_then [`(fagt_A_41 A B C Fn Gn Idx)`,`(a0,b0,p0)`,`(a1,b1,p1)`,
+               `(a2,b2,p2)`,`(x,y,q)`,`(a3,b3,p3)`,`(ma,mb)`,`(fa,fb)`,
+               `(u,u')`,`(v,v')`,`(na,nb)`,`(ga,gb)`]
+    mp_tac fagt_2_20_aux_3 >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qx_choose_then `d` strip_assume_tac) >>
+  PairCases_on `d` >>
+  drule fagt_4_15_c4_aux_iso >> simp[] >> strip_tac >>
+  `na = A.comp a2 x a3 d0 u /\ ga = A.comp a1 x a3 d0 v /\
+   nb = B.comp b2 y b3 d1 u' /\ gb = B.comp b1 y b3 d1 v'` by
+    (rpt (qpat_x_assum `(fagt_A_41 A B C Fn Gn Idx).comp _ _ _ _ _ = _` mp_tac) >>
+     simp[fagt_A_43_c1_aux_comp] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  asm_rewrite_tac[] >>
+  conj_tac >> irule (CONJUNCT2 fagt_A_18_c1) >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: a pullback of the comma category is componentwise *)
+Theorem fagt_4_15_c4_aux_pb_proj:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 fa fb ga gb fa' fb' ga' gb'
+     x u v y u' v'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_pullback (fagt_A_41 A B C Fn Gn Idx)
+      ((a3,b3,p3),(a1,b1,p1),(a2,b2,p2),(a0,b0,p0))
+      ((fa,fb),(ga,gb)) ((fa',fb'),(ga',gb')) /\
+    is_pullback A (x,a1,a2,a0) (fa,ga) (u,v) /\
+    is_pullback B (y,b1,b2,b0) (fb,gb) (u',v') /\
+    is_pullback C (Gn.fobj y,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+      (Gn.fmor b2 b0 fb,Gn.fmor b1 b0 gb) (Gn.fmor y b1 u',Gn.fmor y b2 v') ==>
+    is_pullback A (a3,a1,a2,a0) (fa,ga) (fa',ga') /\
+    is_pullback B (b3,b1,b2,b0) (fb,gb) (fb',gb')
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_category (fagt_A_41 A B C Fn Gn Idx)` by
+    (irule fagt_4_15_c4_aux_cat >> asm_rewrite_tac[]) >>
+  imp_res_tac fagt_A_43_c2_aux_pbtype >>
+  qabbrev_tac `q = comma_pb_op C Fn Gn Idx a1 a2 x b1 b2 y u v u' v' p1 p2` >>
+  `is_pullback (fagt_A_41 A B C Fn Gn Idx)
+     ((x,y,q),(a1,b1,p1),(a2,b2,p2),(a0,b0,p0))
+     ((fa,fb),(ga,gb)) ((u,u'),(v,v'))` by
+    (qunabbrev_tac `q` >> irule fagt_4_15_c4_aux_pb >> asm_rewrite_tac[]) >>
+  qspecl_then [`(fagt_A_41 A B C Fn Gn Idx)`,`(x,y,q)`,`(a3,b3,p3)`,`(a1,b1,p1)`,
+               `(a2,b2,p2)`,`(a0,b0,p0)`,`(fa,fb)`,`(ga,gb)`,
+               `(u,u')`,`(v,v')`,`(fa',fb')`,`(ga',gb')`]
+    mp_tac (CONJUNCT1 fagt_2_27) >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qx_choose_then `d` strip_assume_tac) >>
+  PairCases_on `d` >>
+  drule fagt_4_15_c4_aux_iso >> simp[] >> strip_tac >>
+  `fa' = A.comp a3 x a1 u d0 /\ ga' = A.comp a3 x a2 v d0 /\
+   fb' = B.comp b3 y b1 u' d1 /\ gb' = B.comp b3 y b2 v' d1` by
+    (rpt (qpat_x_assum `(fagt_A_41 A B C Fn Gn Idx).comp _ _ _ _ _ = _` mp_tac) >>
+     simp[fagt_A_43_c1_aux_comp] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  asm_rewrite_tac[] >>
+  conj_tac >> irule fagt_4_15_c4_aux_pbiso >> asm_rewrite_tac[]
+QED
