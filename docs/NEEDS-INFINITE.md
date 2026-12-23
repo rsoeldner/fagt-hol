@@ -20,3 +20,4 @@ the PR. Check every new item for this before proving.
 | 11.15 | binary coproducts in AGSIG-Alg (quotient term algebra of A.19-c2) and, through Thm 11.3, in AGraphs_ATG | done 2026-12-23: INFINITE univ on the carrier type and an injection of the operation symbols into it, both parts |
 | 9.3-c2 | f in M (closure of M under pushouts, 4.11-c9) and the construction of H' with D's algebra (Fact 8.12) | done 2026-12-23: INFINITE univ on 'vg, 'eg, 'ena, 'eea |
 | 13.22 | uses Lem 13.20 items 2 and 3 (pushouts in AGraphs as set pushouts, Lem 13.13) | done 2026-12-23: INFINITE univ on 'vg, 'eg, 'ena, 'eea, inherited from 13.20 |
+| 12.22 | a pushout in AGraphs_ATG along M is read off the componentwise construction of Fact 8.12, which needs fresh copies; false for a one-element node type | done 2026-12-23: INFINITE univ on 'vg, 'eg, 'ena, 'eea |
