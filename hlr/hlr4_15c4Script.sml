@@ -847,3 +847,302 @@ Proof
        mp_tac) >>
   asm_rewrite_tac[]
 QED
+
+(* aux for 4.15-c4: pushouts along M1 x M2 exist *)
+Theorem fagt_4_15_c4_aux_w5:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 /\
+    (!a0 a1 a2 a3 m f n g.
+       is_pushout A (a0,a1,a2,a3) (m,f) (n,g) /\ m IN M1 ==>
+       is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+         (Fn.fmor a0 a1 m,Fn.fmor a0 a2 f) (Fn.fmor a2 a3 n,Fn.fmor a1 a3 g)) ==>
+    !X0 X1 X2 m f.
+       X0 IN (fagt_A_41 A B C Fn Gn Idx).obj /\ X1 IN (fagt_A_41 A B C Fn Gn Idx).obj /\ X2 IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+       m IN (fagt_A_41 A B C Fn Gn Idx).hom X0 X1 /\ f IN (fagt_A_41 A B C Fn Gn Idx).hom X0 X2 /\
+       (m IN (M1 CROSS M2) \/ f IN (M1 CROSS M2)) ==>
+       ?X3 f' g'. is_pushout (fagt_A_41 A B C Fn Gn Idx) (X0,X1,X2,X3) (m,f) (f',g')
+Proof
+  rpt gen_tac >> strip_tac >> rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 5 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  simp_tac std_ss [FORALL_PROD, EXISTS_PROD, IN_CROSS] >>
+  qx_genl_tac [`a0`,`b0`,`p0`,`a1`,`b1`,`p1`,`a2`,`b2`,`p2`,`ma`,`mb`,`fa`,`fb`] >> strip_tac >>
+  imp_res_tac fagt_4_15_c4_aux_hom2 >>
+  `?a3 na ga. is_pushout A (a0,a1,a2,a3) (ma,fa) (na,ga)` by
+    (first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)) >>
+  `?b3 nb gb. is_pushout B (b0,b1,b2,b3) (mb,fb) (nb,gb)` by
+    (first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)) >>
+  `is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+     (Fn.fmor a0 a1 ma,Fn.fmor a0 a2 fa) (Fn.fmor a2 a3 na,Fn.fmor a1 a3 ga)` by
+    (qpat_x_assum `!a0 a1 a2 a3 m f n g. _`
+       (irule o MATCH_MP fagt_4_15_c4_aux_fsym) >> asm_rewrite_tac[]) >>
+  qexistsl_tac [`a3`,`b3`,
+    `comma_po_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 na ga nb gb p1 p2`,
+    `na`,`nb`,`ga`,`gb`] >>
+  irule fagt_4_15_c4_aux_po >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: pullbacks along M1 x M2 exist *)
+Theorem fagt_4_15_c4_aux_w6:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 /\
+    (!b0 b1 b2 b3 f g f' g'.
+       is_pullback B (b3,b1,b2,b0) (f,g) (f',g') /\ f IN M2 ==>
+       is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 f,Gn.fmor b1 b0 g) (Gn.fmor b3 b1 f',Gn.fmor b3 b2 g')) ==>
+    !X1 X2 X0 f g.
+       X1 IN (fagt_A_41 A B C Fn Gn Idx).obj /\ X2 IN (fagt_A_41 A B C Fn Gn Idx).obj /\ X0 IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+       f IN (fagt_A_41 A B C Fn Gn Idx).hom X2 X0 /\ g IN (fagt_A_41 A B C Fn Gn Idx).hom X1 X0 /\
+       (f IN (M1 CROSS M2) \/ g IN (M1 CROSS M2)) ==>
+       ?X3 f' g'. is_pullback (fagt_A_41 A B C Fn Gn Idx) (X3,X1,X2,X0) (f,g) (f',g')
+Proof
+  rpt gen_tac >> strip_tac >> rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 6 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  simp_tac std_ss [FORALL_PROD, EXISTS_PROD, IN_CROSS] >>
+  qx_genl_tac [`a1`,`b1`,`p1`,`a2`,`b2`,`p2`,`a0`,`b0`,`p0`,`fa`,`fb`,`ga`,`gb`] >> strip_tac >>
+  imp_res_tac fagt_4_15_c4_aux_hom2 >>
+  `?a3 fa' ga'. is_pullback A (a3,a1,a2,a0) (fa,ga) (fa',ga')` by
+    (first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)) >>
+  `?b3 fb' gb'. is_pullback B (b3,b1,b2,b0) (fb,gb) (fb',gb')` by
+    (first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)) >>
+  `is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+     (Gn.fmor b2 b0 fb,Gn.fmor b1 b0 gb) (Gn.fmor b3 b1 fb',Gn.fmor b3 b2 gb')` by
+    (qpat_x_assum `!b0 b1 b2 b3 f g f' g'. _`
+       (irule o MATCH_MP fagt_4_15_c4_aux_gsym) >> asm_rewrite_tac[]) >>
+  qexistsl_tac [`a3`,`b3`,
+    `comma_pb_op C Fn Gn Idx a1 a2 a3 b1 b2 b3 fa' ga' fb' gb' p1 p2`,
+    `fa'`,`fb'`,`ga'`,`gb'`] >>
+  irule fagt_4_15_c4_aux_pb >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: M1 x M2 is closed under pushouts *)
+Theorem fagt_4_15_c4_aux_w7:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 /\
+    (!a0 a1 a2 a3 m f n g.
+       is_pushout A (a0,a1,a2,a3) (m,f) (n,g) /\ m IN M1 ==>
+       is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+         (Fn.fmor a0 a1 m,Fn.fmor a0 a2 f) (Fn.fmor a2 a3 n,Fn.fmor a1 a3 g)) ==>
+    !X0 X1 X2 X3 m f n g.
+       is_pushout (fagt_A_41 A B C Fn Gn Idx) (X0,X1,X2,X3) (m,f) (n,g) /\
+       (m IN (M1 CROSS M2) \/ f IN (M1 CROSS M2)) ==>
+       (m IN (M1 CROSS M2) ==> n IN (M1 CROSS M2)) /\ (f IN (M1 CROSS M2) ==> g IN (M1 CROSS M2))
+Proof
+  rpt gen_tac >> strip_tac >>
+  simp_tac std_ss [FORALL_PROD, IN_CROSS] >>
+  qx_genl_tac [`a0`,`b0`,`p0`,`a1`,`b1`,`p1`,`a2`,`b2`,`p2`,`a3`,`b3`,`p3`,`ma`,`mb`,`fa`,`fb`,`na`,`nb`,`ga`,`gb`] >>
+  strip_tac >>
+  drule fagt_4_15_c4_aux_po_fwd >>
+  disch_then (qspecl_then [`M1`,`M2`] mp_tac) >>
+  (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+  qpat_assum `is_weak_adhesive_hlr_category A M1`
+    (mp_tac o Q.SPECL [`a0`,`a1`,`a2`,`a3`,`ma`,`fa`,`na`,`ga`] o el 7 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  qpat_assum `is_weak_adhesive_hlr_category B M2`
+    (mp_tac o Q.SPECL [`b0`,`b1`,`b2`,`b3`,`mb`,`fb`,`nb`,`gb`] o el 7 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  asm_rewrite_tac[] >> tautLib.TAUT_TAC
+QED
+
+(* aux for 4.15-c4: M1 x M2 is closed under pullbacks *)
+Theorem fagt_4_15_c4_aux_w8:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 /\
+    (!b0 b1 b2 b3 f g f' g'.
+       is_pullback B (b3,b1,b2,b0) (f,g) (f',g') /\ f IN M2 ==>
+       is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 f,Gn.fmor b1 b0 g) (Gn.fmor b3 b1 f',Gn.fmor b3 b2 g')) ==>
+    !X3 X1 X2 X0 f g f' g'.
+       is_pullback (fagt_A_41 A B C Fn Gn Idx) (X3,X1,X2,X0) (f,g) (f',g') /\
+       (f IN (M1 CROSS M2) \/ g IN (M1 CROSS M2)) ==>
+       (f IN (M1 CROSS M2) ==> f' IN (M1 CROSS M2)) /\ (g IN (M1 CROSS M2) ==> g' IN (M1 CROSS M2))
+Proof
+  rpt gen_tac >> strip_tac >>
+  simp_tac std_ss [FORALL_PROD, IN_CROSS] >>
+  qx_genl_tac [`a3`,`b3`,`p3`,`a1`,`b1`,`p1`,`a2`,`b2`,`p2`,`a0`,`b0`,`p0`,`fa`,`fb`,`ga`,`gb`,`fa'`,`fb'`,`ga'`,`gb'`] >>
+  strip_tac >>
+  drule fagt_4_15_c4_aux_pb_fwd >>
+  disch_then (qspecl_then [`M1`,`M2`] mp_tac) >>
+  (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+  qpat_assum `is_weak_adhesive_hlr_category A M1`
+    (mp_tac o Q.SPECL [`a3`,`a1`,`a2`,`a0`,`fa`,`ga`,`fa'`,`ga'`] o el 8 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  qpat_assum `is_weak_adhesive_hlr_category B M2`
+    (mp_tac o Q.SPECL [`b3`,`b1`,`b2`,`b0`,`fb`,`gb`,`fb'`,`gb'`] o el 8 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  asm_rewrite_tac[] >> tautLib.TAUT_TAC
+QED
+
+(* aux for 4.15-c4: one cube of the weak van Kampen property *)
+Theorem fagt_4_15_c4_aux_wcube:
+  !A B C Fn Gn Idx M1 M2 a0 b0 p0 a1 b1 p1 a2 b2 p2 a3 b3 p3 ma mb fa fb ga gb na nb
+     a0' b0' q0 a1' b1' q1 a2' b2' q2 a3' b3' q3 ua ub va vb wa wb da db ma' mb' fa' fb' ga' gb' na' nb'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 /\
+    (!a0 a1 a2 a3 m f n g.
+       is_pushout A (a0,a1,a2,a3) (m,f) (n,g) /\ m IN M1 ==>
+       is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+         (Fn.fmor a0 a1 m,Fn.fmor a0 a2 f) (Fn.fmor a2 a3 n,Fn.fmor a1 a3 g)) /\
+    (!b0 b1 b2 b3 f g f' g'.
+       is_pullback B (b3,b1,b2,b0) (f,g) (f',g') /\ f IN M2 ==>
+       is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 f,Gn.fmor b1 b0 g) (Gn.fmor b3 b1 f',Gn.fmor b3 b2 g')) /\
+    (ma,mb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a1,b1,p1) /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a2,b2,p2) /\
+    (na,nb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a3,b3,p3) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a3,b3,p3) /\
+    is_pushout A (a0,a1,a2,a3) (ma,fa) (na,ga) /\
+    is_pushout B (b0,b1,b2,b3) (mb,fb) (nb,gb) /\
+    (!A' B' Cc' D' a b c d m' f' g' n'.
+       A' IN A.obj /\ B' IN A.obj /\ Cc' IN A.obj /\ D' IN A.obj /\
+       a IN A.hom A' a0 /\ b IN A.hom B' a1 /\
+       c IN A.hom Cc' a2 /\ d IN A.hom D' a3 /\
+       m' IN A.hom A' B' /\ f' IN A.hom A' Cc' /\
+       g' IN A.hom B' D' /\ n' IN A.hom Cc' D' /\
+       A.comp A' a0 a2 fa a = A.comp A' Cc' a2 c f' /\
+       A.comp A' a0 a1 ma a = A.comp A' B' a1 b m' /\
+       A.comp A' B' D' g' m' = A.comp A' Cc' D' n' f' /\
+       A.comp Cc' D' a3 d n' = A.comp Cc' a2 a3 na c /\
+       A.comp B' D' a3 d g' = A.comp B' a1 a3 ga b /\
+       A.comp a0 a1 a3 ga ma = A.comp a0 a2 a3 na fa /\
+       is_pullback A (A',Cc',a0,a2) (fa,c) (f',a) /\
+       is_pullback A (A',B',a0,a1) (ma,b) (m',a) /\
+       ma IN M1 /\ (fa IN M1 \/ (b IN M1 /\ c IN M1 /\ d IN M1)) ==>
+       (is_pushout A (A',B',Cc',D') (m',f') (n',g') <=>
+        is_pullback A (Cc',D',a2,a3) (na,d) (n',c) /\
+        is_pullback A (B',D',a1,a3) (ga,d) (g',b))) /\
+    (!A' B' Cc' D' a b c d m' f' g' n'.
+       A' IN B.obj /\ B' IN B.obj /\ Cc' IN B.obj /\ D' IN B.obj /\
+       a IN B.hom A' b0 /\ b IN B.hom B' b1 /\
+       c IN B.hom Cc' b2 /\ d IN B.hom D' b3 /\
+       m' IN B.hom A' B' /\ f' IN B.hom A' Cc' /\
+       g' IN B.hom B' D' /\ n' IN B.hom Cc' D' /\
+       B.comp A' b0 b2 fb a = B.comp A' Cc' b2 c f' /\
+       B.comp A' b0 b1 mb a = B.comp A' B' b1 b m' /\
+       B.comp A' B' D' g' m' = B.comp A' Cc' D' n' f' /\
+       B.comp Cc' D' b3 d n' = B.comp Cc' b2 b3 nb c /\
+       B.comp B' D' b3 d g' = B.comp B' b1 b3 gb b /\
+       B.comp b0 b1 b3 gb mb = B.comp b0 b2 b3 nb fb /\
+       is_pullback B (A',Cc',b0,b2) (fb,c) (f',a) /\
+       is_pullback B (A',B',b0,b1) (mb,b) (m',a) /\
+       mb IN M2 /\ (fb IN M2 \/ (b IN M2 /\ c IN M2 /\ d IN M2)) ==>
+       (is_pushout B (A',B',Cc',D') (m',f') (n',g') <=>
+        is_pullback B (Cc',D',b2,b3) (nb,d) (n',c) /\
+        is_pullback B (B',D',b1,b3) (gb,d) (g',b))) /\
+    (a0',b0',q0) IN (fagt_A_41 A B C Fn Gn Idx).obj /\ (a1',b1',q1) IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    (a2',b2',q2) IN (fagt_A_41 A B C Fn Gn Idx).obj /\ (a3',b3',q3) IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+    (ua,ub) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0',b0',q0) (a0,b0,p0) /\
+    (va,vb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1',b1',q1) (a1,b1,p1) /\
+    (wa,wb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2',b2',q2) (a2,b2,p2) /\
+    (da,db) IN (fagt_A_41 A B C Fn Gn Idx).hom (a3',b3',q3) (a3,b3,p3) /\
+    (ma',mb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a0',b0',q0) (a1',b1',q1) /\
+    (fa',fb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a0',b0',q0) (a2',b2',q2) /\
+    (ga',gb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a1',b1',q1) (a3',b3',q3) /\
+    (na',nb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a2',b2',q2) (a3',b3',q3) /\
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0',b0',q0) (a0,b0,p0) (a2,b2,p2) (fa,fb) (ua,ub) =
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0',b0',q0) (a2',b2',q2) (a2,b2,p2) (wa,wb) (fa',fb') /\
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0',b0',q0) (a0,b0,p0) (a1,b1,p1) (ma,mb) (ua,ub) =
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0',b0',q0) (a1',b1',q1) (a1,b1,p1) (va,vb) (ma',mb') /\
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0',b0',q0) (a1',b1',q1) (a3',b3',q3) (ga',gb') (ma',mb') =
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0',b0',q0) (a2',b2',q2) (a3',b3',q3) (na',nb') (fa',fb') /\
+    (fagt_A_41 A B C Fn Gn Idx).comp (a2',b2',q2) (a3',b3',q3) (a3,b3,p3) (da,db) (na',nb') =
+    (fagt_A_41 A B C Fn Gn Idx).comp (a2',b2',q2) (a2,b2,p2) (a3,b3,p3) (na,nb) (wa,wb) /\
+    (fagt_A_41 A B C Fn Gn Idx).comp (a1',b1',q1) (a3',b3',q3) (a3,b3,p3) (da,db) (ga',gb') =
+    (fagt_A_41 A B C Fn Gn Idx).comp (a1',b1',q1) (a1,b1,p1) (a3,b3,p3) (ga,gb) (va,vb) /\
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0,b0,p0) (a1,b1,p1) (a3,b3,p3) (ga,gb) (ma,mb) =
+    (fagt_A_41 A B C Fn Gn Idx).comp (a0,b0,p0) (a2,b2,p2) (a3,b3,p3) (na,nb) (fa,fb) /\
+    is_pullback (fagt_A_41 A B C Fn Gn Idx)
+      ((a0',b0',q0),(a2',b2',q2),(a0,b0,p0),(a2,b2,p2))
+      ((fa,fb),(wa,wb)) ((fa',fb'),(ua,ub)) /\
+    is_pullback (fagt_A_41 A B C Fn Gn Idx)
+      ((a0',b0',q0),(a1',b1',q1),(a0,b0,p0),(a1,b1,p1))
+      ((ma,mb),(va,vb)) ((ma',mb'),(ua,ub)) /\
+    ma IN M1 /\ mb IN M2 /\
+    (fa IN M1 /\ fb IN M2 \/
+     (va IN M1 /\ vb IN M2) /\ (wa IN M1 /\ wb IN M2) /\
+     (da IN M1 /\ db IN M2)) ==>
+    (is_pushout (fagt_A_41 A B C Fn Gn Idx)
+       ((a0',b0',q0),(a1',b1',q1),(a2',b2',q2),(a3',b3',q3))
+       ((ma',mb'),(fa',fb')) ((na',nb'),(ga',gb')) <=>
+     is_pullback (fagt_A_41 A B C Fn Gn Idx)
+       ((a2',b2',q2),(a3',b3',q3),(a2,b2,p2),(a3,b3,p3))
+       ((na,nb),(da,db)) ((na',nb'),(wa,wb)) /\
+     is_pullback (fagt_A_41 A B C Fn Gn Idx)
+       ((a1',b1',q1),(a3',b3',q3),(a1,b1,p1),(a3,b3,p3))
+       ((ga,gb),(da,db)) ((ga',gb'),(va,vb)))
+Proof
+  rpt gen_tac >> strip_tac >>
+  imp_res_tac fagt_4_15_c4_aux_hom2 >>
+  rpt (qpat_x_assum `(fagt_A_41 _ _ _ _ _ _).comp _ _ _ _ _ = _`
+    (strip_assume_tac o SIMP_RULE std_ss [fagt_A_43_c1_aux_comp, PAIR_EQ])) >>
+  qpat_x_assum `is_pullback _ ((a0',b0',q0),(a2',b2',q2),_,_) _ _`
+    (mp_tac o MATCH_MP fagt_4_15_c4_aux_pb_fwd) >>
+  disch_then (qspecl_then [`M1`,`M2`] mp_tac) >>
+  (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+  qpat_x_assum `is_pullback _ ((a0',b0',q0),(a1',b1',q1),_,_) _ _`
+    (mp_tac o MATCH_MP fagt_4_15_c4_aux_pb_fwd) >>
+  disch_then (qspecl_then [`M1`,`M2`] mp_tac) >>
+  (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+  qpat_assum `is_weak_adhesive_hlr_category A M1`
+    (mp_tac o Q.SPECL [`a0'`,`a1'`,`a0`,`a1`,`ma`,`va`,`ma'`,`ua`] o el 8 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  qpat_assum `is_weak_adhesive_hlr_category B M2`
+    (mp_tac o Q.SPECL [`b0'`,`b1'`,`b0`,`b1`,`mb`,`vb`,`mb'`,`ub`] o el 8 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  qpat_assum `is_weak_adhesive_hlr_category A M1`
+    (mp_tac o Q.SPECL [`a0'`,`a2'`,`a0`,`a2`,`fa`,`wa`,`fa'`,`ua`] o el 8 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  qpat_assum `is_weak_adhesive_hlr_category B M2`
+    (mp_tac o Q.SPECL [`b0'`,`b2'`,`b0`,`b2`,`fb`,`wb`,`fb'`,`ub`] o el 8 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  qpat_assum `is_weak_adhesive_hlr_category A M1`
+    (mp_tac o Q.SPECL [`a0`,`a1`,`a2`,`a3`,`ma`,`fa`,`na`,`ga`] o el 7 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  qpat_assum `is_weak_adhesive_hlr_category B M2`
+    (mp_tac o Q.SPECL [`b0`,`b1`,`b2`,`b3`,`mb`,`fb`,`nb`,`gb`] o el 7 o CONJUNCTS o
+     REWRITE_RULE [fagt_4_13_def]) >>
+  asm_rewrite_tac[] >> ntac 6 strip_tac >>
+  `is_pushout (fagt_A_41 A B C Fn Gn Idx)
+     ((a0',b0',q0),(a1',b1',q1),(a2',b2',q2),(a3',b3',q3))
+     ((ma',mb'),(fa',fb')) ((na',nb'),(ga',gb')) <=>
+   is_pushout A (a0',a1',a2',a3') (ma',fa') (na',ga') /\
+   is_pushout B (b0',b1',b2',b3') (mb',fb') (nb',gb')` by
+    (irule fagt_4_15_c4_aux_po_m >> asm_rewrite_tac[] >>
+     qexistsl_tac [`M1`,`M2`] >> asm_rewrite_tac[]) >>
+  `is_pullback (fagt_A_41 A B C Fn Gn Idx)
+     ((a2',b2',q2),(a3',b3',q3),(a2,b2,p2),(a3,b3,p3))
+     ((na,nb),(da,db)) ((na',nb'),(wa,wb)) <=>
+   is_pullback A (a2',a3',a2,a3) (na,da) (na',wa) /\
+   is_pullback B (b2',b3',b2,b3) (nb,db) (nb',wb)` by
+    (irule fagt_4_15_c4_aux_pb_m >> asm_rewrite_tac[] >>
+     qexistsl_tac [`M1`,`M2`] >> asm_rewrite_tac[]) >>
+  `is_pullback (fagt_A_41 A B C Fn Gn Idx)
+     ((a1',b1',q1),(a3',b3',q3),(a1,b1,p1),(a3,b3,p3))
+     ((ga,gb),(da,db)) ((ga',gb'),(va,vb)) <=>
+   is_pullback A (a1',a3',a1,a3) (ga,da) (ga',va) /\
+   is_pullback B (b1',b3',b1,b3) (gb,db) (gb',vb)` by
+    (irule fagt_4_15_c4_aux_pb_m >> asm_rewrite_tac[] >>
+     qexistsl_tac [`M1`,`M2`] >> asm_rewrite_tac[]) >>
+  asm_rewrite_tac[] >>
+  first_x_assum (qspecl_then [`a0'`,`a1'`,`a2'`,`a3'`,`ua`,`va`,`wa`,`da`,`ma'`,`fa'`,`ga'`,`na'`]
+    mp_tac) >>
+  (impl_tac >- asm_rewrite_tac[]) >>
+  first_x_assum (qspecl_then [`b0'`,`b1'`,`b2'`,`b3'`,`ub`,`vb`,`wb`,`db`,`mb'`,`fb'`,`gb'`,`nb'`]
+    mp_tac) >>
+  (impl_tac >- asm_rewrite_tac[]) >>
+  disch_then (fn t1 => disch_then (fn t2 => REWRITE_TAC [t1, t2])) >>
+  eq_tac >> strip_tac >> asm_rewrite_tac[]
+QED
