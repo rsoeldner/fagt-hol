@@ -13,7 +13,7 @@ QED
 (* aux for 13.24: the productions of P with their conditions in the shape Def 13.18 and Def 13.23 use *)
 Definition fagt_13_24_aux_P_def:
   f1324_P P =
-    {(L,K,R,l,r,tys,fagt_13_20_nacs NAC) | (L,K,R,l,r,tys,NAC) IN P}
+    {(L,Kg,R,l,r,tys,fagt_13_20_nacs NAC) | (L,Kg,R,l,r,tys,NAC) IN P}
 End
 
 (* aux for 13.24: a direct transformation of GG-hat, by a concrete production of P-hat (Def 13.17) *)
@@ -177,5 +177,95 @@ Proof
       >- (qexistsl_tac [`tK`,`tR`,`NACbar`] >> asm_rewrite_tac[]) >>
       strip_tac >>
       irule fagt_13_24_aux_3 >> qexists_tac `ty0` >> asm_rewrite_tac[] >>
+      metis_tac[])
+QED
+
+(* aux for 13.24: the same, with the objects and morphisms of AGraphs as variables *)
+Theorem fagt_13_24_aux_7:
+  !SIG Sd TG Ig A Mp
+     (L : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Kg R l r tyL tyK tyR NAC
+     G tyG m D H d l' r' m' tyH.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    fagt_13_16 SIG Sd TG Ig A L Kg R l r (tyL,tyK,tyR) NAC /\
+    is_concrete_clan_morphism SIG Sd TG Ig A (FST G) (SND G) tyG /\
+    gluing_condition_AGraphs SIG Sd L Kg R G l r m /\
+    is_pushout (AGraphs SIG Sd) (Kg,L,D,G) (l,d) (l',m) /\
+    is_pushout (AGraphs SIG Sd) (Kg,R,D,H) (r,d) (r',m') ==>
+    (fagt_13_18_trans SIG Sd TG Ig A Mp L Kg R l r tyL tyR (fagt_13_20_nacs NAC)
+       G tyG m D H d l' r' m' (egmor_comp (FST D) tyG (FST l')) tyH <=>
+     ?tK tR NACbar.
+       fagt_13_16_concrete SIG Sd TG Ig A L Kg R l r (tyL,tyK,tyR) NAC
+         (egmor_comp (FST L) tyG (FST m),tK,tR) NACbar /\
+       fagt_13_17_trans SIG Sd TG Ig A Mp L Kg R l r
+         (egmor_comp (FST L) tyG (FST m)) tK tR (fagt_13_20_nacs NACbar) G tyG m
+         D H d l' r' m' (egmor_comp (FST D) tyG (FST l')) tyH)
+Proof
+  rpt gen_tac >>
+  PairCases_on `L` >> PairCases_on `Kg` >> PairCases_on `R` >>
+  PairCases_on `l` >> PairCases_on `r` >> PairCases_on `G` >>
+  PairCases_on `m` >>
+  rewrite_tac[pairTheory.FST, pairTheory.SND] >>
+  strip_tac >> drule_all fagt_13_24_aux_6 >>
+  disch_then MATCH_ACCEPT_TAC
+QED
+
+(* aux for 13.24: from a concretely typed graph, GG and GG-hat have the same direct transformations *)
+Theorem fagt_13_24_aux_8:
+  !SIG Sd TG Ig A Mp P
+     (G : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) tyG H tyH.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    (!p. p IN P ==>
+       ?L Kg R l r tyL tyK tyR NAC.
+         p = (L,Kg,R,l,r,(tyL,tyK,tyR),NAC) /\
+         fagt_13_16 SIG Sd TG Ig A L Kg R l r (tyL,tyK,tyR) NAC) /\
+    is_concrete_clan_morphism SIG Sd TG Ig A (FST G) (SND G) tyG ==>
+    (atgi_step SIG Sd TG Ig A Mp (f1324_P P) (G,tyG) (H,tyH) <=>
+     atgi_hat_step SIG Sd TG Ig A Mp (atgi_phat SIG Sd TG Ig A P) (G,tyG) (H,tyH))
+Proof
+  rpt gen_tac >> strip_tac >>
+  rewrite_tac[fagt_13_23_step_def, fagt_13_24_aux_hstep_def] >>
+  eq_tac >> strip_tac
+  >- (rename1 `fagt_13_18_trans SIG Sd TG Ig A Mp L Kg R` >>
+      `?NAC0. NAC = fagt_13_20_nacs NAC0 /\ (L,Kg,R,l,r,(tyL,tyK,tyR),NAC0) IN P` by
+        (fs[fagt_13_24_aux_P_def] >> metis_tac[]) >>
+      `fagt_13_16 SIG Sd TG Ig A L Kg R l r (tyL,tyK,tyR) NAC0` by
+        (first_x_assum drule >> simp[]) >>
+      `gluing_condition_AGraphs SIG Sd L Kg R G l r m /\
+       is_pushout (AGraphs SIG Sd) (Kg,L,D,G) (l,k) (l',m) /\
+       is_pushout (AGraphs SIG Sd) (Kg,R,D,H) (r,k) (r',m') /\
+       tyD = egmor_comp (FST D) tyG (FST l')` by
+        fs[fagt_13_18_trans_def, fagt_13_18_def] >>
+      qpat_x_assum `NAC = _` SUBST_ALL_TAC >>
+      qpat_x_assum `tyD = _` SUBST_ALL_TAC >>
+      drule_all (iffLR fagt_13_24_aux_7) >> strip_tac >>
+      qexistsl_tac [`L`,`Kg`,`R`,`l`,`r`,`(tyL,tyK,tyR)`,`NAC0`,
+                    `egmor_comp (FST L) tyG (FST m)`,`tK`,`tR`,`NACbar`,`m`,`D`,`k`,
+                    `l'`,`r'`,`m'`,`egmor_comp (FST D) tyG (FST l')`] >>
+      asm_rewrite_tac[] >>
+      PairCases_on `L` >> PairCases_on `Kg` >> PairCases_on `R` >>
+      PairCases_on `l` >> PairCases_on `r` >>
+      simp[fagt_13_24_u1_def] >> fs[])
+  >- (rename1 `fagt_13_17_trans SIG Sd TG Ig A Mp L Kg R` >>
+      `?tyL tyK tyR. tys = (tyL,tyK,tyR) /\ (L,Kg,R,l,r,(tyL,tyK,tyR),NAC) IN P /\
+         fagt_13_16_concrete SIG Sd TG Ig A L Kg R l r (tyL,tyK,tyR) NAC (tL,tK,tR) NACbar` by
+        (PairCases_on `L` >> PairCases_on `Kg` >> PairCases_on `R` >>
+         PairCases_on `l` >> PairCases_on `r` >> PairCases_on `tys` >>
+         fs[fagt_13_24_u1_def]) >>
+      `fagt_13_16 SIG Sd TG Ig A L Kg R l r (tyL,tyK,tyR) NAC` by
+        (first_x_assum drule >> simp[]) >>
+      `gluing_condition_AGraphs SIG Sd L Kg R G l r m /\
+       is_pushout (AGraphs SIG Sd) (Kg,L,D,G) (l,k) (l',m) /\
+       is_pushout (AGraphs SIG Sd) (Kg,R,D,H) (r,k) (r',m') /\
+       egmor_comp (FST D) tyG (FST l') = tyD /\
+       egmor_comp (FST L) tyG (FST m) = tL` by
+        fs[fagt_13_17_trans_def, fagt_13_17_def] >>
+      qpat_x_assum `_ = tyD` (SUBST_ALL_TAC o SYM) >>
+      qpat_x_assum `_ = tL` (SUBST_ALL_TAC o SYM) >>
+      qexistsl_tac [`L`,`Kg`,`R`,`l`,`r`,`tyL`,`tyK`,`tyR`,`fagt_13_20_nacs NAC`,`m`,`D`,`k`,
+                    `l'`,`r'`,`m'`,`egmor_comp (FST D) tyG (FST l')`] >>
+      conj_tac >- (simp[fagt_13_24_aux_P_def] >> metis_tac[]) >>
+      irule (iffRL fagt_13_24_aux_7) >> asm_rewrite_tac[] >>
       metis_tac[])
 QED
