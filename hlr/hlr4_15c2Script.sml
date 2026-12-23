@@ -70,3 +70,40 @@ Proof
     (qpat_x_assum `C.comp A B X b f' = a` (SUBST1_TAC o SYM) >> metis_tac[]) >>
   metis_tac[]
 QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_4:
+  !(C : ('o,'m) cat) X Pa Pb Pc Pd u v u' v'.
+    is_category C /\ X IN C.obj ==>
+    (is_pullback (slice_cat C X) (Pa,Pb,Pc,Pd) (u,v) (u',v') <=>
+     u IN (slice_cat C X).hom Pc Pd /\ v IN (slice_cat C X).hom Pb Pd /\
+     u' IN (slice_cat C X).hom Pa Pb /\ v' IN (slice_cat C X).hom Pa Pc /\
+     is_pullback C (FST Pa,FST Pb,FST Pc,FST Pd)
+       (FST (SND u),FST (SND v)) (FST (SND u'),FST (SND v')))
+Proof
+  rpt gen_tac >> strip_tac >>
+  map_every PairCases_on [`Pa`,`Pb`,`Pc`,`Pd`] >>
+  eq_tac >> strip_tac
+  >- (`u IN (slice_cat C X).hom (Pc0,Pc1) (Pd0,Pd1) /\
+       v IN (slice_cat C X).hom (Pb0,Pb1) (Pd0,Pd1) /\
+       u' IN (slice_cat C X).hom (Pa0,Pa1) (Pb0,Pb1) /\
+       v' IN (slice_cat C X).hom (Pa0,Pa1) (Pc0,Pc1)` by
+        (qpat_x_assum `is_pullback _ _ _ _`
+           (strip_assume_tac o REWRITE_RULE [fagt_A_22_def]) >>
+         asm_rewrite_tac[]) >>
+      asm_rewrite_tac[] >>
+      rpt (first_x_assum (fn th => SUBST_ALL_TAC
+        (CONJUNCT1 (MATCH_MP fagt_4_15_c2_aux_2 th)))) >>
+      REWRITE_TAC [FST, SND] >>
+      irule fagt_4_15_c2_aux_3 >> asm_rewrite_tac[] >>
+      first_assum (irule_at Any) >> asm_rewrite_tac[]) >>
+  rpt (qpat_x_assum `_ IN (slice_cat C X).hom _ _` (fn th =>
+    SUBST_ALL_TAC (CONJUNCT1 (MATCH_MP fagt_4_15_c2_aux_2 th)) >>
+    strip_assume_tac (REWRITE_RULE [FST, SND]
+      (CONJUNCT2 (MATCH_MP fagt_4_15_c2_aux_2 th))))) >>
+  RULE_ASSUM_TAC (REWRITE_RULE [FST, SND]) >>
+  qspecl_then [`C`,`X`,`Pa0`,`Pb0`,`Pc0`,`Pd0`,`FST (SND u)`,`FST (SND v)`,
+    `FST (SND u')`,`FST (SND v')`,`Pb1`,`Pc1`,`Pd1`] mp_tac
+    fagt_A_23_aux_slice >>
+  asm_rewrite_tac[]
+QED
