@@ -45,6 +45,11 @@ End
 Definition fagt_9_17_u1_typed_def:
   fagt_9_17_u1_typed SIG Sd TG P1 t1 P2 t2 P3 t3 i1 i2 <=>
     is_coproduct (AGraphs SIG Sd) (P1,P2,P3) (i1,i2) /\
+    t1 IN (AGraphs SIG Sd).hom P1 (TG, final_alg SIG) /\
+    t2 IN (AGraphs SIG Sd).hom P2 (TG, final_alg SIG) /\
+    t3 IN (AGraphs SIG Sd).hom P3 (TG, final_alg SIG) /\
     (AGraphs SIG Sd).comp P1 P3 (TG, final_alg SIG) t3 i1 = t1 /\
-    (AGraphs SIG Sd).comp P2 P3 (TG, final_alg SIG) t3 i2 = t2
+    (AGraphs SIG Sd).comp P2 P3 (TG, final_alg SIG) t3 i2 = t2 /\
+    is_coproduct (AGraphs_ATG SIG Sd TG) ((P1,t1),(P2,t2),(P3,t3))
+      (((P1,t1),(i1,(P3,t3))), ((P2,t2),(i2,(P3,t3))))
 End
