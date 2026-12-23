@@ -18,8 +18,8 @@ Definition agM3_def:
          INJ (FST (FST (SND M))).fEG (FST (FST (FST M))).EG (FST (FST (SND (SND M)))).EG}
 End
 
-(* Constr 9.22-u3 p198 l27 | deps: Constr 9.22-u1, Def 9.20, Def 8.1, Def B.15 | proof: book *)
+(* Constr 9.22-u3 p198 l27 | deps: Constr 9.22-u1, Def 5.26-u1, Def 9.20, Def 8.1, Def B.15 | proof: own *)
 Definition fagt_9_22_u3_def:
   fagt_9_22_u3 SIG Sd TG A1 A2 Cc f1 f2 K e1 e2 m <=>
-    fagt_9_21_u1 SIG Sd TG (agE3 SIG Sd TG) (agM3 SIG Sd TG) A1 A2 Cc f1 f2 K e1 e2 m
+    is_coprod_pair_fact (AGraphs_ATG SIG Sd TG) (agE3 SIG Sd TG) (agM3 SIG Sd TG) A1 A2 Cc f1 f2 K e1 e2 m
 End
