@@ -1,6 +1,6 @@
 Theory catA_37
 
-Ancestors catA_37c2 catA_37c1 catA_4 catA_1b catA_1 pred_set
+Ancestors catA_4 catA_1b catA_1 pred_set
 
 (* aux for A.37 *)
 Theorem fagt_A_37_aux_1:
@@ -130,70 +130,19 @@ Proof
   fs[IN_DEF] >> simp[FUN_EQ_THM] >> rw[]
 QED
 
-(* Fact A.37 p345 l24 | deps: Def A.36, Def A.35, Def A.33, Def A.12, Def A.9, Def A.17, Def A.22, A.8-u1, Claim A.37-c1, Claim A.37-c2 | proof: book *)
+(* Fact A.37 p345 l24 | deps: Def A.36, Def A.35, Def A.33, Def A.12, Def A.9, Def A.17, Def A.22, A.8-u1 | proof: book *)
 Theorem fagt_A_37:
-  (!(C : ('m1,'o1) cat) (D : ('m2,'o2) cat) F0 G eta.
-     is_category C /\ is_category D /\
-     is_functor C D F0 /\ is_functor C D G /\
-     is_nat_trans C D F0 G eta ==>
-     ((!A. A IN C.obj ==> mono D (F0.fobj A) (G.fobj A) (eta A)) ==>
-        mono (functor_cat C D) F0 G eta) /\
-     ((!A. A IN C.obj ==> epi D (F0.fobj A) (G.fobj A) (eta A)) ==>
-        epi (functor_cat C D) F0 G eta) /\
-     ((!A. A IN C.obj ==> iso D (F0.fobj A) (G.fobj A) (eta A)) ==>
-        iso (functor_cat C D) F0 G eta)) /\
-  (!(C : ('m1,'o1) cat) (D : ('m2,'o2) cat) F0 G H alpha beta.
-     is_category C /\ is_category D /\
-     (!A B Cc f g. A IN D.obj /\ B IN D.obj /\ Cc IN D.obj /\
-        f IN D.hom A B /\ g IN D.hom A Cc ==>
-        ?P f' g'. is_pushout D (A,B,Cc,P) (f,g) (f',g')) /\
-     is_functor C D F0 /\ is_functor C D G /\ is_functor C D H /\
-     is_nat_trans C D F0 G alpha /\ is_nat_trans C D F0 H beta ==>
-     ?Kobj gamma delta.
-       !A. A IN C.obj ==>
-         is_pushout D (F0.fobj A, H.fobj A, G.fobj A, Kobj A)
-           (beta A, alpha A) (delta A, gamma A)) /\
-  (!(C : ('m1,'o1) cat) (D : ('m2,'o2) cat) F0 G H alpha beta Kobj gamma delta.
-     is_category C /\ is_category D /\
-     is_functor C D F0 /\ is_functor C D G /\ is_functor C D H /\
-     is_nat_trans C D F0 G alpha /\ is_nat_trans C D F0 H beta /\
-     (!A. A IN C.obj ==>
-        is_pushout D (F0.fobj A, H.fobj A, G.fobj A, Kobj A)
-          (beta A, alpha A) (delta A, gamma A)) ==>
-     let K = pw_po_functor C D G H Kobj gamma delta in
-     is_functor C D K /\
-     is_nat_trans C D H K (on_obj C gamma) /\
-     is_nat_trans C D G K (on_obj C delta) /\
-     is_pushout (functor_cat C D) (F0, H, G, K) (beta, alpha)
-       (on_obj C delta, on_obj C gamma)) /\
-  (!(C : ('m1,'o1) cat) (D : ('m2,'o2) cat) F0 G H alpha beta.
-     is_category C /\ is_category D /\
-     (!A B Cc f g. A IN D.obj /\ B IN D.obj /\ Cc IN D.obj /\
-        f IN D.hom Cc A /\ g IN D.hom B A ==>
-        ?P f' g'. is_pullback D (P,B,Cc,A) (f,g) (f',g')) /\
-     is_functor C D F0 /\ is_functor C D G /\ is_functor C D H /\
-     is_nat_trans C D G F0 alpha /\ is_nat_trans C D H F0 beta ==>
-     ?Kobj gamma delta.
-       !A. A IN C.obj ==>
-         is_pullback D (Kobj A, H.fobj A, G.fobj A, F0.fobj A)
-           (alpha A, beta A) (delta A, gamma A)) /\
-  (!(C : ('m1,'o1) cat) (D : ('m2,'o2) cat) F0 G H alpha beta Kobj gamma delta.
-     is_category C /\ is_category D /\
-     is_functor C D F0 /\ is_functor C D G /\ is_functor C D H /\
-     is_nat_trans C D G F0 alpha /\ is_nat_trans C D H F0 beta /\
-     (!A. A IN C.obj ==>
-        is_pullback D (Kobj A, H.fobj A, G.fobj A, F0.fobj A)
-          (alpha A, beta A) (delta A, gamma A)) ==>
-     let K = pw_pb_functor C D G H Kobj gamma delta in
-     is_functor C D K /\
-     is_nat_trans C D K H (on_obj C delta) /\
-     is_nat_trans C D K G (on_obj C gamma) /\
-     is_pullback (functor_cat C D) (K, H, G, F0) (alpha, beta)
-       (on_obj C delta, on_obj C gamma))
+  !(C : ('m1,'o1) cat) (D : ('m2,'o2) cat) F0 G eta.
+    is_category C /\ is_category D /\
+    is_functor C D F0 /\ is_functor C D G /\
+    is_nat_trans C D F0 G eta ==>
+    ((!A. A IN C.obj ==> mono D (F0.fobj A) (G.fobj A) (eta A)) ==>
+       mono (functor_cat C D) F0 G eta) /\
+    ((!A. A IN C.obj ==> epi D (F0.fobj A) (G.fobj A) (eta A)) ==>
+       epi (functor_cat C D) F0 G eta) /\
+    ((!A. A IN C.obj ==> iso D (F0.fobj A) (G.fobj A) (eta A)) ==>
+       iso (functor_cat C D) F0 G eta)
 Proof
-  conj_tac
-  >- (rpt gen_tac >> strip_tac >>
-      metis_tac[fagt_A_37_aux_1, fagt_A_37_aux_2, fagt_A_37_aux_4]) >>
-  REWRITE_TAC [GSYM CONJ_ASSOC, fagt_A_37_c1, fagt_A_37_c2] >>
-  metis_tac[fagt_A_37_c1, fagt_A_37_c2]
+  rpt gen_tac >> strip_tac >>
+  metis_tac[fagt_A_37_aux_1, fagt_A_37_aux_2, fagt_A_37_aux_4]
 QED
