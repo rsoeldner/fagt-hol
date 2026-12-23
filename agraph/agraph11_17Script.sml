@@ -1,6 +1,6 @@
 Theory agraph11_17
 
-Ancestors agraph11_11 agraph11_10 agraph11_9 agraph11_8 agraph11_7 agraph11_5 hlr6_1
+Ancestors agraph11_11 agraph11_10 agraph11_3 agraph8_14 hlr6_5c1 hlr6_4 hlr4_13 hlr4_4 agraph11_9 agraph11_8 agraph11_7 agraph11_5 hlr6_1
   graph2_3b graph2_3 graph2_2b graph2_2 catA_3 catA_1 algB_11_2 algB_11_1 algB_9 algB_8 algB_7 algB_1
   pred_set list
 
@@ -922,4 +922,112 @@ Proof
   rpt strip_tac >> irule fagt_11_17_aux_ini >> asm_rewrite_tac[] >>
   qexists_tac `f'` >> asm_rewrite_tac[] >>
   qpat_x_assum `!s x. x IN B.carrier s ==> _` mp_tac >> asm_rewrite_tac[]
+QED
+
+(* aux for 11.17: an initial pushout moved along isomorphisms of boundary and context *)
+Theorem fagt_11_17_aux_isoB:
+  !(D : ('o,'m) cat) N X X' f B0 C0 b0 u0 c0 B1 C1 i j.
+    is_category D /\ is_weak_adhesive_hlr_category D N /\
+    is_initial_pushout D N X X' f B0 C0 b0 u0 c0 /\
+    iso D B1 B0 i /\ iso D C1 C0 j ==>
+    ?b u c. is_initial_pushout D N X X' f B1 C1 b u c
+Proof
+  rpt strip_tac >>
+  qspecl_then [`D`,`B1`,`B0`,`i`] mp_tac fagt_6_5_c1_aux_inv >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qx_choose_then `pB` strip_assume_tac) >>
+  qspecl_then [`D`,`C1`,`C0`,`j`] mp_tac fagt_6_5_c1_aux_inv >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qx_choose_then `pC` strip_assume_tac) >>
+  `X IN D.obj /\ X' IN D.obj /\ B0 IN D.obj /\ C0 IN D.obj /\
+   b0 IN D.hom B0 X /\ u0 IN D.hom B0 C0 /\ c0 IN D.hom C0 X' /\
+   is_pushout D (B0,X,C0,X') (b0,u0) (c0,f)` by
+    (qpat_x_assum `is_initial_pushout _ _ _ _ _ _ _ _ _ _` mp_tac >>
+     rewrite_tac[fagt_6_1_def] >> strip_tac >> asm_rewrite_tac[]) >>
+  `B1 IN D.obj /\ i IN D.hom B1 B0` by
+    (qpat_x_assum `iso D B1 B0 i` mp_tac >> rewrite_tac[fagt_A_9_def] >>
+     strip_tac >> asm_rewrite_tac[]) >>
+  `C1 IN D.obj /\ j IN D.hom C1 C0` by
+    (qpat_x_assum `iso D C1 C0 j` mp_tac >> rewrite_tac[fagt_A_9_def] >>
+     strip_tac >> asm_rewrite_tac[]) >>
+  qabbrev_tac `u0i = D.comp B1 B0 C0 u0 i` >>
+  `u0i IN D.hom B1 C0` by
+    (qunabbrev_tac `u0i` >> irule fagt_8_14_aux_cat_comp >> asm_rewrite_tac[]) >>
+  qabbrev_tac `u1 = D.comp B1 C0 C1 pC u0i` >>
+  `u1 IN D.hom B1 C1` by
+    (qunabbrev_tac `u1` >> irule fagt_8_14_aux_cat_comp >> asm_rewrite_tac[]) >>
+  `D.comp B1 C1 C0 j u1 = u0i` by
+    (qunabbrev_tac `u1` >> irule fagt_11_11_aux_24 >> asm_rewrite_tac[]) >>
+  `is_pushout D (B1,B0,C1,C0) (i,u1) (j,u0)` by
+    (irule fagt_6_5_c1_aux_isosq >> asm_rewrite_tac[] >>
+     qunabbrev_tac `u0i` >> rewrite_tac[]) >>
+  qspecl_then [`D`,`B1`,`B0`,`C1`,`C0`,`X`,`X'`,`i`,`u1`,`j`,`u0`,`b0`,`c0`,`f`]
+    mp_tac (cj 2 fagt_2_20) >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `D.comp B0 C0 C1 pC u0 IN D.hom B0 C1` by
+    (irule fagt_8_14_aux_cat_comp >> asm_rewrite_tac[]) >>
+  `u1 = D.comp B1 B0 C1 (D.comp B0 C0 C1 pC u0) i` by
+    (qunabbrev_tac `u1` >> qunabbrev_tac `u0i` >>
+     irule (GSYM fagt_8_14_aux_cat_assoc) >> asm_rewrite_tac[]) >>
+  qexistsl_tac [`D.comp B1 B0 X b0 i`,`u1`,`D.comp C1 C0 X' c0 j`] >>
+  qspecl_then [`D`,`N`,`X`,`X'`,`f`,`B0`,`C0`,`b0`,`u0`,`c0`,`B1`,`C1`,
+               `D.comp B1 B0 X b0 i`,`u1`,`D.comp C1 C0 X' c0 j`,`pB`,`pC`]
+    mp_tac fagt_6_5_c1 >>
+  impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
+  qpat_x_assum `Abbrev _` kall_tac >> qpat_x_assum `Abbrev _` kall_tac >>
+  asm_rewrite_tac[] >> rpt conj_tac
+  >> irule fagt_6_5_c1_aux_back >> asm_rewrite_tac[]
+QED
+
+(* aux for 11.17: the conditions on the comparison pair, across an equivalence *)
+Theorem fagt_11_17_aux_cmp:
+  !C D Fo Fm (M : 'm set) (N : 'n set) A A' B Cc b u c D0 E b1 v c1 bs cs.
+    is_category C /\ is_category D /\ equiv_fun C D Fo Fm /\
+    (!P Q h. P IN C.obj /\ Q IN C.obj /\ h IN C.hom P Q ==>
+             (h IN M <=> Fm P Q h IN N)) /\
+    A IN C.obj /\ A' IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\
+    D0 IN C.obj /\ E IN C.obj /\
+    b IN C.hom B A /\ u IN C.hom B Cc /\ c IN C.hom Cc A' /\
+    b1 IN C.hom D0 A /\ v IN C.hom D0 E /\ c1 IN C.hom E A' /\
+    bs IN C.hom B D0 /\ cs IN C.hom Cc E ==>
+    (bs IN M /\ cs IN M /\ C.comp B D0 A b1 bs = b /\ C.comp Cc E A' c1 cs = c /\
+     is_pushout C (B,D0,Cc,E) (bs,u) (cs,v) <=>
+     Fm B D0 bs IN N /\ Fm Cc E cs IN N /\
+     D.comp (Fo B) (Fo D0) (Fo A) (Fm D0 A b1) (Fm B D0 bs) = Fm B A b /\
+     D.comp (Fo Cc) (Fo E) (Fo A') (Fm E A' c1) (Fm Cc E cs) = Fm Cc A' c /\
+     is_pushout D (Fo B,Fo D0,Fo Cc,Fo E) (Fm B D0 bs,Fm B Cc u)
+       (Fm Cc E cs,Fm D0 E v))
+Proof
+  rpt gen_tac >> strip_tac >> drule fagt_11_11_aux_18 >> strip_tac >>
+  `(bs IN M <=> Fm B D0 bs IN N) /\ (cs IN M <=> Fm Cc E cs IN N)` by
+    (conj_tac >> first_x_assum irule >> asm_rewrite_tac[]) >>
+  `(C.comp B D0 A b1 bs = b <=>
+    D.comp (Fo B) (Fo D0) (Fo A) (Fm D0 A b1) (Fm B D0 bs) = Fm B A b)` by
+    (eq_tac >> strip_tac
+     >- (`Fm B A (C.comp B D0 A b1 bs) =
+          D.comp (Fo B) (Fo D0) (Fo A) (Fm D0 A b1) (Fm B D0 bs)` by
+           (first_x_assum irule >> asm_rewrite_tac[]) >> metis_tac[]) >>
+     qspecl_then [`C`,`D`,`Fo`,`Fm`,`B`,`D0`,`A`,`bs`,`b1`,`b`] mp_tac
+       fagt_11_11_aux_22 >>
+     impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
+  `(C.comp Cc E A' c1 cs = c <=>
+    D.comp (Fo Cc) (Fo E) (Fo A') (Fm E A' c1) (Fm Cc E cs) = Fm Cc A' c)` by
+    (eq_tac >> strip_tac
+     >- (`Fm Cc A' (C.comp Cc E A' c1 cs) =
+          D.comp (Fo Cc) (Fo E) (Fo A') (Fm E A' c1) (Fm Cc E cs)` by
+           (first_x_assum irule >> asm_rewrite_tac[]) >> metis_tac[]) >>
+     qspecl_then [`C`,`D`,`Fo`,`Fm`,`Cc`,`E`,`A'`,`cs`,`c1`,`c`] mp_tac
+       fagt_11_11_aux_22 >>
+     impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
+  `(is_pushout C (B,D0,Cc,E) (bs,u) (cs,v) <=>
+    is_pushout D (Fo B,Fo D0,Fo Cc,Fo E) (Fm B D0 bs,Fm B Cc u)
+      (Fm Cc E cs,Fm D0 E v))` by
+    (eq_tac >> strip_tac
+     >- (qspecl_then [`C`,`D`,`Fo`,`Fm`,`B`,`D0`,`Cc`,`E`,`bs`,`u`,`cs`,`v`] mp_tac
+           fagt_11_11_aux_25 >>
+         impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
+     qspecl_then [`C`,`D`,`Fo`,`Fm`,`B`,`D0`,`Cc`,`E`,`bs`,`u`,`cs`,`v`] mp_tac
+       fagt_11_11_aux_23 >>
+     impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
+  asm_rewrite_tac[]
 QED
