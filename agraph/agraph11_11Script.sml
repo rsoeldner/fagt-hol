@@ -1,9 +1,9 @@
 Theory agraph11_11
 
-Ancestors agraph11_10 agraph11_9 agraph11_8 agraph11_7 agraph11_6c1 agraph11_5 agraph11_3 agraph11_3c6 agraph11_3c5
-  agraph11_3c4 agraph11_3c2 agraph11_3c0 agraph4_11c9 agraph4_11c8 agraph9_19u1 agraph8_14 agraph8_10 agraph8_8 agraph8_7
+Ancestors agraph11_10 agraph11_9 agraph11_8 agraph11_7 agraph11_5 agraph11_3 agraph11_3c6 agraph11_3c5
+  agraph11_3c4 agraph11_3c3 agraph11_3c2 agraph11_3c1 agraph11_3c0 agraph4_11c9 agraph4_11c8 agraph9_19u1 agraph8_14 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1
   catA_48c3 catA_14c1 catA_4 catA_3 hlr4_26c1 hlr4_4 hlr4_1 algB_11_2 algB_11_1 algB_9 algB_8 algB_7 algB_1
-  graph2_2b graph2_2 catA_1 pred_set
+  graph2_2b graph2_2 catA_1 pred_set list
 
 (* aux for 11.11: C with every morphism tagged by its domain and codomain *)
 Definition tag_cat_def:
@@ -554,4 +554,320 @@ Proof
                 (Fm Cc' D' n',Fm B' D' g')` by metis_tac[] >>
   qspecl_then [`C`,`D`,`Fo`,`Fm`,`A'`,`B'`,`Cc'`,`D'`,`m'`,`f'`,`n'`,`g'`]
     mp_tac fagt_11_11_aux_23 >> asm_rewrite_tac[]
+QED
+
+(* aux for 11.11: F(f) in M of AGSIG(ATG)-Alg iff f in M of AGraphs_ATG (Rem 11.6) *)
+Theorem fagt_11_11_aux_29:
+  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) P Q M.
+    wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\
+    M IN (AGraphs_ATG DSIG Sd TG).hom P Q ==>
+    (M IN agraphs_atg_M DSIG Sd TG <=>
+     (fobj DSIG TG P, (fmor TG M, fobj DSIG TG Q)) IN
+       agsig_M (agsig_G TG) (dsig_lift DSIG))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `tgdisj DSIG TG` by simp[tgdisj_def] >>
+  drule_all fagt_11_3_c2_aux_mor >> strip_tac >>
+  `fmor TG M IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).hom
+     (fobj DSIG TG P) (fobj DSIG TG Q)` by metis_tac[fagt_11_3_c2] >>
+  gvs[] >>
+  simp[fagt_11_7_aux_2, fagt_11_5_ag_def, ag919_M_def, fagt_8_10_typed_def,
+       fagt_8_10_def] >>
+  `is_typed_attr_gmor DSIG Sd TG (G1,D1) t1 (G2,D2) t2 (fG,fD)` by
+    metis_tac[fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ] >>
+  `(fG,fD) IN (AGraphs DSIG Sd).hom (G1,D1) (G2,D2)` by fs[fagt_8_7_mor_def] >>
+  simp[fobj_def, falg_def, fmor_def, dsig_lift_def, agsig_G_def] >>
+  `wf_egraph TG /\ is_egmor G1 TG (FST t1) /\ is_egmor G2 TG (FST t2) /\
+   (!x. x IN TG.VD ==> x IN DSIG.sorts)` by metis_tac[fagt_11_3_c1_aux_typ] >>
+  `!s x. x IN fcar TG G1 D1 (FST t1) s ==>
+         fmap TG fG fD s x IN fcar TG G2 D2 (FST t2) s` by
+    (rpt strip_tac >>
+     qspecl_then [`DSIG`,`TG`,`G1`,`D1`,`t1`,`G2`,`D2`,`t2`,`fG`,`fD`,`s`,`x`]
+       mp_tac fagt_11_3_c2_aux_car >> simp[]) >>
+  `!s. s IN DSIG.sorts ==>
+       fcar TG G1 D1 (FST t1) s = D1.carrier s /\
+       fcar TG G2 D2 (FST t2) s = D2.carrier s /\
+       (!x. fmap TG fG fD s x = fD s x)` by
+    (rpt strip_tac >> fs[tgdisj_def, DISJOINT_DEF, EXTENSION] >>
+     simp[fcar_def, fmap_def] >> metis_tac[]) >>
+  `!s. s IN DSIG.sorts ==>
+       (BIJ (\x. if x IN fcar TG G1 D1 (FST t1) s then fmap TG fG fD s x else ARB)
+          (fcar TG G1 D1 (FST t1) s) (fcar TG G2 D2 (FST t2) s) <=>
+        BIJ (fD s) (D1.carrier s) (D2.carrier s))` by
+    (rpt strip_tac >> res_tac >> simp[] >> irule BIJ_CONG >> simp[]) >>
+  `!s. s IN DSIG.sorts ==>
+       (INJ (\x. if x IN fcar TG G1 D1 (FST t1) s then fmap TG fG fD s x else ARB)
+          (fcar TG G1 D1 (FST t1) s) (fcar TG G2 D2 (FST t2) s) <=>
+        INJ (fD s) (D1.carrier s) (D2.carrier s))` by
+    (rpt strip_tac >> res_tac >> simp[] >> irule INJ_CONG >> simp[]) >>
+  simp[] >>
+  `!s x. s IN TG.VG ==>
+     (x IN fcar TG G1 D1 (FST t1) s <=> x IN G1.VG /\ (FST t1).fVG x = s) /\
+     (x IN fcar TG G2 D2 (FST t2) s <=> x IN G2.VG /\ (FST t2).fVG x = s) /\
+     fmap TG fG fD s x = fG.fVG x` by
+    (rpt gen_tac >> strip_tac >> simp[fmap_def, fcar_def]) >>
+  `!s x. s IN TG.EG ==>
+     (x IN fcar TG G1 D1 (FST t1) s <=> x IN G1.EG /\ (FST t1).fEG x = s) /\
+     (x IN fcar TG G2 D2 (FST t2) s <=> x IN G2.EG /\ (FST t2).fEG x = s) /\
+     fmap TG fG fD s x = fG.fEG x` by
+    (rpt gen_tac >> strip_tac >>
+     `s NOTIN TG.VG` by metis_tac[DISJOINT_DEF, IN_INTER, NOT_IN_EMPTY] >>
+     simp[fmap_def, fcar_def]) >>
+  `!s x. s IN TG.ENA ==>
+     (x IN fcar TG G1 D1 (FST t1) s <=> x IN G1.ENA /\ (FST t1).fENA x = s) /\
+     (x IN fcar TG G2 D2 (FST t2) s <=> x IN G2.ENA /\ (FST t2).fENA x = s) /\
+     fmap TG fG fD s x = fG.fENA x` by
+    (rpt gen_tac >> strip_tac >>
+     `s NOTIN TG.VG /\ s NOTIN TG.EG` by
+       metis_tac[DISJOINT_DEF, IN_INTER, NOT_IN_EMPTY] >>
+     simp[fmap_def, fcar_def]) >>
+  `!s x. s IN TG.EEA ==>
+     (x IN fcar TG G1 D1 (FST t1) s <=> x IN G1.EEA /\ (FST t1).fEEA x = s) /\
+     (x IN fcar TG G2 D2 (FST t2) s <=> x IN G2.EEA /\ (FST t2).fEEA x = s) /\
+     fmap TG fG fD s x = fG.fEEA x` by
+    (rpt gen_tac >> strip_tac >>
+     `s NOTIN TG.VG /\ s NOTIN TG.EG /\ s NOTIN TG.ENA` by
+       metis_tac[DISJOINT_DEF, IN_INTER, NOT_IN_EMPTY] >>
+     simp[fmap_def, fcar_def]) >>
+  `!x. x IN G1.VG ==> (FST t1).fVG x IN TG.VG` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.EG ==> (FST t1).fEG x IN TG.EG` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.ENA ==> (FST t1).fENA x IN TG.ENA` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.EEA ==> (FST t1).fEEA x IN TG.EEA` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.VG ==> fG.fVG x IN G2.VG` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.EG ==> fG.fEG x IN G2.EG` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.ENA ==> fG.fENA x IN G2.ENA` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.EEA ==> fG.fEEA x IN G2.EEA` by fs[fagt_8_1_egmor_def] >>
+  rpt (qpat_x_assum `DISJOINT _ _` kall_tac) >>
+  eq_tac >> strip_tac >> simp[] >>
+  rpt strip_tac >>
+  TRY (`s IN DSIG.sorts` by metis_tac[] >> metis_tac[BIJ_DEF] >> NO_TAC) >>
+  simp[INJ_DEF] >> rpt strip_tac >>
+  rpt (first_assum (fn th => irule (cj 2 (REWRITE_RULE[INJ_DEF] th)) >>
+         rpt conj_tac >> first_assum ACCEPT_TAC >> NO_TAC)) >>
+  TRY (
+   `(FST t1).fVG x IN TG.VG` by
+     (qpat_x_assum `!x. x IN G1.VG ==> (FST t1).fVG x IN TG.VG`
+        (fn th => irule th) >> first_assum ACCEPT_TAC) >>
+   `(FST t1).fVG y = (FST t1).fVG x` by
+     (qpat_x_assum `!v. v IN G1.VG ==> (FST t2).fVG _ = _`
+        (fn th => mp_tac (Q.SPEC `x` th) >> mp_tac (Q.SPEC `y` th)) >>
+      asm_simp_tac bool_ss []) >>
+   qpat_x_assum `!s. (((s IN TG.VG \/ _) \/ _) \/ _) \/ _ ==> _`
+     (qspec_then `(FST t1).fVG x` mp_tac) >>
+   asm_simp_tac bool_ss [INJ_DEF] >> strip_tac >> first_x_assum irule >>
+   asm_simp_tac bool_ss [] >> NO_TAC) >>
+  TRY (
+   `(FST t1).fEG x IN TG.EG` by
+     (qpat_x_assum `!x. x IN G1.EG ==> (FST t1).fEG x IN TG.EG`
+        (fn th => irule th) >> first_assum ACCEPT_TAC) >>
+   `(FST t1).fEG y = (FST t1).fEG x` by
+     (qpat_x_assum `!v. v IN G1.EG ==> (FST t2).fEG _ = _`
+        (fn th => mp_tac (Q.SPEC `x` th) >> mp_tac (Q.SPEC `y` th)) >>
+      asm_simp_tac bool_ss []) >>
+   qpat_x_assum `!s. (((s IN TG.VG \/ _) \/ _) \/ _) \/ _ ==> _`
+     (qspec_then `(FST t1).fEG x` mp_tac) >>
+   asm_simp_tac bool_ss [INJ_DEF] >> strip_tac >> first_x_assum irule >>
+   asm_simp_tac bool_ss [] >> NO_TAC) >>
+  TRY (
+   `(FST t1).fENA x IN TG.ENA` by
+     (qpat_x_assum `!x. x IN G1.ENA ==> (FST t1).fENA x IN TG.ENA`
+        (fn th => irule th) >> first_assum ACCEPT_TAC) >>
+   `(FST t1).fENA y = (FST t1).fENA x` by
+     (qpat_x_assum `!v. v IN G1.ENA ==> (FST t2).fENA _ = _`
+        (fn th => mp_tac (Q.SPEC `x` th) >> mp_tac (Q.SPEC `y` th)) >>
+      asm_simp_tac bool_ss []) >>
+   qpat_x_assum `!s. (((s IN TG.VG \/ _) \/ _) \/ _) \/ _ ==> _`
+     (qspec_then `(FST t1).fENA x` mp_tac) >>
+   asm_simp_tac bool_ss [INJ_DEF] >> strip_tac >> first_x_assum irule >>
+   asm_simp_tac bool_ss [] >> NO_TAC) >>
+  TRY (
+   `(FST t1).fEEA x IN TG.EEA` by
+     (qpat_x_assum `!x. x IN G1.EEA ==> (FST t1).fEEA x IN TG.EEA`
+        (fn th => irule th) >> first_assum ACCEPT_TAC) >>
+   `(FST t1).fEEA y = (FST t1).fEEA x` by
+     (qpat_x_assum `!v. v IN G1.EEA ==> (FST t2).fEEA _ = _`
+        (fn th => mp_tac (Q.SPEC `x` th) >> mp_tac (Q.SPEC `y` th)) >>
+      asm_simp_tac bool_ss []) >>
+   qpat_x_assum `!s. (((s IN TG.VG \/ _) \/ _) \/ _) \/ _ ==> _`
+     (qspec_then `(FST t1).fEEA x` mp_tac) >>
+   asm_simp_tac bool_ss [INJ_DEF] >> strip_tac >> first_x_assum irule >>
+   asm_simp_tac bool_ss [] >> NO_TAC)
+QED
+
+
+(* aux for 11.11: the functor F of Thm 11.3 is an equivalence, with its witnesses *)
+Theorem fagt_11_11_aux_30:
+  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
+    ?Fun2 alpha beta.
+      is_functor (AGraphs_ATG DSIG Sd TG)
+        (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+           ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat) (ffun DSIG Sd TG) /\
+      is_functor (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+           ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)
+        (AGraphs_ATG DSIG Sd TG) Fun2 /\
+      is_nat_trans (AGraphs_ATG DSIG Sd TG) (AGraphs_ATG DSIG Sd TG)
+        (fun_comp (AGraphs_ATG DSIG Sd TG) (ffun DSIG Sd TG) Fun2)
+        (id_functor (AGraphs_ATG DSIG Sd TG)) alpha /\
+      is_nat_trans (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG))
+        (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG))
+        (fun_comp (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)) Fun2 (ffun DSIG Sd TG))
+        (id_functor (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG))) beta /\
+      (!A. A IN (AGraphs_ATG DSIG Sd TG).obj ==>
+           iso (AGraphs_ATG DSIG Sd TG)
+             (Fun2.fobj ((ffun DSIG Sd TG).fobj A)) A (alpha A)) /\
+      (!B. B IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj ==>
+           iso (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG))
+             ((ffun DSIG Sd TG).fobj (Fun2.fobj B)) B (beta B))
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_3_aux_ffun >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_3_aux_gfun >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_3_c5 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_3_c6 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_3_c2 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_3_c4 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `!P. P IN (AGraphs_ATG DSIG Sd TG).obj ==>
+       fobj DSIG TG P IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj` by
+    metis_tac[fagt_11_3_aux_fobj] >>
+  `!A. A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj ==>
+       gobj DSIG TG A IN (AGraphs_ATG DSIG Sd TG).obj` by
+    metis_tac[fagt_11_3_aux_gobj] >>
+  qexistsl_tac [`gfun DSIG TG`,
+    `\P. if P IN (AGraphs_ATG DSIG Sd TG).obj then gfa DSIG TG P else ARB`,
+    `\A. if A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj
+         then fbeta DSIG TG A else ARB`] >>
+  asm_rewrite_tac[] >> rpt conj_tac
+  >- (rw[fagt_A_35_def, fun_comp_def, id_functor_def, ffun_def, gfun_def] >>
+      metis_tac[fagt_A_9_def])
+  >- (rw[fagt_A_35_def, fun_comp_def, id_functor_def, ffun_def, gfun_def] >>
+      metis_tac[fagt_A_9_def])
+  >- (rw[ffun_def, gfun_def] >> metis_tac[])
+  >> rw[ffun_def, gfun_def] >> metis_tac[]
+QED
+
+(* aux for 11.11: F as a full, faithful and essentially surjective functor (Thm 11.3) *)
+Theorem fagt_11_11_aux_31:
+  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
+    equiv_fun (AGraphs_ATG DSIG Sd TG)
+      (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)
+      (ffun DSIG Sd TG).fobj (ffun DSIG Sd TG).fmor
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_11_aux_30 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `is_category (AGraphs_ATG DSIG Sd TG)` by metis_tac[fagt_11_3_aux_cat] >>
+  `is_category (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)` by
+    simp[fagt_11_2_cat_def, fagt_A_3_c6] >>
+  qspecl_then [`AGraphs_ATG DSIG Sd TG`,
+               `AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+                  ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat`,
+               `ffun DSIG Sd TG`, `Fun2`, `alpha`, `beta`] mp_tac fagt_A_48_c3 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qpat_x_assum `is_functor _ _ (ffun DSIG Sd TG)`
+    (strip_assume_tac o REWRITE_RULE [fagt_A_33_def]) >>
+  rewrite_tac[equiv_fun_def] >> rpt conj_tac
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
+  >> metis_tac[]
+QED
+
+(* aux for 11.11: in AGraphs_ATG a pushout along an M-morphism is a VK square *)
+Theorem fagt_11_11_aux_32:
+  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) A B Cc D m f n g.
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\
+    is_pushout (AGraphs_ATG DSIG Sd TG) (A,B,Cc,D) (m,f) (n,g) /\
+    m IN agraphs_atg_M DSIG Sd TG ==>
+    is_van_kampen_square (AGraphs_ATG DSIG Sd TG) A B Cc D m f g n
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`DSIG`, `Sd`, `TG`] mp_tac fagt_11_11_aux_31 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `is_category (AGraphs_ATG DSIG Sd TG)` by metis_tac[fagt_11_3_aux_cat] >>
+  `is_category (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)` by
+    simp[fagt_11_2_cat_def, fagt_A_3_c6] >>
+  `is_attr_graph_sig (agsig_G TG : ('o + 's agsig_op, 's) alg_sig) (dsig_lift DSIG)` by
+    metis_tac[fagt_11_3_c0] >>
+  `A IN (AGraphs_ATG DSIG Sd TG).obj /\ B IN (AGraphs_ATG DSIG Sd TG).obj /\
+   m IN (AGraphs_ATG DSIG Sd TG).hom A B` by fs[fagt_2_16_def] >>
+  qspecl_then [`AGraphs_ATG DSIG Sd TG`,
+               `AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+                  ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat`,
+               `(ffun DSIG Sd TG).fobj`, `(ffun DSIG Sd TG).fmor`,
+               `A`,`B`,`Cc`,`D`,`m`,`f`,`g`,`n`] mp_tac fagt_11_11_aux_28 >>
+  asm_rewrite_tac[] >> disch_then irule >>
+  irule fagt_11_10 >> asm_rewrite_tac[] >> conj_tac
+  >- (asm_simp_tac (srw_ss()) [ffun_def] >>
+      qspecl_then [`DSIG`,`Sd`,`TG`,`A`,`B`,`m`] mp_tac fagt_11_11_aux_29 >>
+      asm_rewrite_tac[]) >>
+  qspecl_then [`AGraphs_ATG DSIG Sd TG`,
+               `AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
+                  ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat`,
+               `(ffun DSIG Sd TG).fobj`, `(ffun DSIG Sd TG).fmor`,
+               `A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`] mp_tac fagt_11_11_aux_25 >>
+  asm_rewrite_tac[]
+QED
+
+(* aux for 11.11: the two forms of the class M of AGraphs_ATG agree *)
+Theorem fagt_11_11_aux_33:
+  !SIG Sd TG. agraphs_atg_M SIG Sd TG = atg_M SIG Sd TG
+Proof
+  simp[fagt_11_5_ag_def, ag919_M_def, atg_M_def, EXTENSION,
+       pairTheory.EXISTS_PROD] >> metis_tac[]
+QED
+
+(* Thm 11.11 p230 l30 | deps: Def 11.5, Lem 11.7, Lem 11.8, Lem 11.9, Lem 11.10, Thm 11.3, Def 4.9, Fact A.14, Def 8.10 | proof: book *)
+Theorem fagt_11_11:
+  (!(GSIG : ('o,'s) alg_sig) DSIG.
+     INFINITE univ(:'a) /\ is_attr_graph_sig GSIG DSIG ==>
+     is_adhesive_hlr_category
+       (tag_cat (AGSIG_Alg GSIG DSIG : ('s -> 'a -> 'a, ('a,'o,'s) alg) cat))
+       (agsig_M GSIG DSIG)) /\
+  (!(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
+     INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
+     is_adhesive_hlr_category (AGraphs_ATG DSIG Sd TG) (agraphs_atg_M DSIG Sd TG))
+Proof
+  conj_tac >- (rpt strip_tac >> irule fagt_11_11_aux_17 >> asm_rewrite_tac[]) >>
+  rpt gen_tac >> strip_tac >>
+  rewrite_tac[fagt_4_9_def] >>
+  qspecl_then [`DSIG`,`Sd`,`TG`] strip_assume_tac
+    (REWRITE_RULE [GSYM fagt_11_11_aux_33] fagt_4_11_c8) >>
+  qspecl_then [`DSIG`,`Sd`,`TG`] mp_tac
+    (REWRITE_RULE [GSYM fagt_11_11_aux_33] fagt_4_11_c9) >>
+  asm_rewrite_tac[] >> strip_tac >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+  TRY (first_x_assum irule >> asm_rewrite_tac[] >> NO_TAC) >>
+  (* 6, 7 *)
+  rpt gen_tac >> strip_tac
+  >- (irule fagt_11_11_aux_32 >> asm_rewrite_tac[]) >>
+  irule fagt_11_11_aux_9 >>
+  conj_tac >- metis_tac[fagt_11_3_aux_cat] >>
+  irule fagt_11_11_aux_32 >> asm_rewrite_tac[] >>
+  metis_tac[fagt_2_27_aux_6]
 QED
