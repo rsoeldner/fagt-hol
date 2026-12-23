@@ -24,5 +24,7 @@ Definition fagt_13_17_trans_def:
     is_concrete_clan_morphism SIG Sd TG Ig A (FST D) (SND D) tyD /\
     is_concrete_clan_morphism SIG Sd TG Ig A (FST H) (SND H) tyH /\
     egmor_comp (FST D) tyG (FST l') = tyD /\
+    egmor_comp (FST K) tyD (FST k) = tK /\
+    egmor_comp (FST D) tyH (FST r') = tyD /\
     egmor_comp (FST R) tyH (FST m') = tR
 End
