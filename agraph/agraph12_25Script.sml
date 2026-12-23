@@ -128,8 +128,6 @@ End
 Theorem fagt_12_25_aux_14:
   !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del k G H.
-    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
-    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
     agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
     (!k. k <= k0 ==> ~del k) /\
@@ -224,8 +222,6 @@ QED
 Theorem fagt_12_25:
   !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del.
-    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
-    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
     agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
     (!k. k <= k0 ==> ~del k) /\

@@ -174,8 +174,6 @@ QED
 (* aux for 12.25: an item of H is the image of an item of D or is created by the production *)
 Theorem fagt_12_25_aux_7:
   !SIG Sd TG A0 (GL : ('eea,'eg,'ena,'s,'vg) egraph) tL GK tK GR tR l r G m AD tD kk f AH tH n g0.
-    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
-    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     attr_dpo_step (SIG : ('o,'s) alg_sig) Sd TG A0 (GL,tL) (GK,tK) (GR,tR) l r G m (AD,tD) kk f
       (AH,tH) n ((AD,tD),(g0,(AH,tH))) ==>
     !y. y IN f1215_items (FST AH) ==>
@@ -203,7 +201,7 @@ Proof
              REWRITE_RULE [fagt_2_16_def, fagt_4_11_c8_aux_comp, pairTheory.PAIR_EQ]) >>
      asm_rewrite_tac[]) >>
   qspecl_then [`SIG`,`Sd`,`TG`,`(GK,A0)`,`tK`,`(GR,A0)`,`tR`,`AD`,`tD`,`r`,`k0`,
-               `AH`,`tH`,`g0`,`n0`] mp_tac fagt_12_22_aux_6 >>
+               `AH`,`tH`,`g0`,`n0`] mp_tac fagt_12_25_aux_js >>
   impl_tac >- asm_rewrite_tac[] >>
   rpt (qpat_x_assum `is_pushout _ _ _ _` kall_tac) >>
   rewrite_tac[pairTheory.FST, pairTheory.SND] >> rpt strip_tac >>
@@ -313,8 +311,6 @@ QED
 (* aux for 12.25: a step of a nondeleting production at a match in M' has a tracking morphism in M that misses only created items, and its comatch is in M' *)
 Theorem fagt_12_25_aux_11:
   !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Mp A0 GL tL GR tR r G m D kk f H n g.
-    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
-    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     is_attr_type_graph SIG Sd TG /\ agraph_nondel_assum SIG Sd TG Mp /\
     attr_dpo_step SIG Sd TG A0 (GL,tL) (GL,tL) (GR,tR) ((AGraphs SIG Sd).id (GL,A0)) r
       G m D kk f H n g /\
