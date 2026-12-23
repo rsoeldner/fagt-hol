@@ -1,6 +1,6 @@
 Theory case13_24a
 
-Ancestors case13_24 case13_24u1 case13_23 case13_12 case13_12u1 case13_11 case13_10 case13_9 case13_8 case13_4 case13_1 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_11 algB_8 algB_7 relation pred_set
+Ancestors case13_24 agraph8_11c1 case13_13 case13_24u1 case13_23 case13_12 case13_12u1 case13_11 case13_10 case13_9 case13_8 case13_4 case13_1 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_11 algB_8 algB_7 relation pred_set
 
 (* aux for 13.24: the homomorphism into the final algebra *)
 Definition fagt_13_24_aux_fin_def:
@@ -79,4 +79,148 @@ Proof
     (rewrite_tac[fagt_13_24_u1_lift_def] >> SELECT_ELIM_TAC >> simp[] >>
      qexists_tac `f` >> simp[]) >>
   simp[] >> rpt strip_tac >> metis_tac[]
+QED
+
+(* aux for 13.24: a typing that is ARB off the carriers (ENCODING.md point 2) *)
+Definition fagt_13_24_aux_ext_def:
+  f1324_ext G ty <=>
+    (!v. v NOTIN G.VG ==> ty.fVG v = ARB) /\ (!v. v NOTIN G.VD ==> ty.fVD v = ARB) /\
+    (!e. e NOTIN G.EG ==> ty.fEG e = ARB) /\ (!e. e NOTIN G.ENA ==> ty.fENA e = ARB) /\
+    (!e. e NOTIN G.EEA ==> ty.fEEA e = ARB)
+End
+
+(* aux for 13.24: a composite typing is ARB off the carriers *)
+Theorem fagt_13_24_aux_12:
+  !G ty f. f1324_ext G (egmor_comp G ty f)
+Proof
+  simp[fagt_13_24_aux_ext_def, egmor_comp_def]
+QED
+
+(* aux for 13.24: composition of typings is associative along a morphism *)
+Theorem fagt_13_24_aux_16:
+  !X Y u g f.
+    is_egmor X Y f ==>
+    egmor_comp X u (egmor_comp X g f) = egmor_comp X (egmor_comp Y u g) f
+Proof
+  rw[fagt_8_1_egmor_def, egmor_comp_def, egmor_component_equality, FUN_EQ_THM] >> rw[]
+QED
+
+(* aux for 13.24: u_ATG after a typing over the closure *)
+Definition fagt_13_24_aux_U_def:
+  f1324_U SIG X t = egmor_comp X (FST (fagt_13_9 SIG)) (FST t)
+End
+
+(* aux for 13.24: a typing over the closure after a morphism of AGraphs *)
+Definition fagt_13_24_aux_comp_def:
+  f1324_comp X t f =
+    (egmor_comp (FST X) (FST t) (FST f),
+     (\s x. if x IN (SND X).carrier s then SND t s (SND f s x) else ARB))
+End
+
+(* aux for 13.24: a typing of an attributed graph over the closure of ATGI *)
+Definition fagt_13_24_aux_bty_def:
+  f1324_bty SIG Sd TG Ig X t <=>
+    is_attr_gmor SIG Sd (FST X) (SND X) (abstract_closure Ig TG) (final_alg SIG)
+      (FST t) (SND t)
+End
+
+(* aux for 13.24: u_ATG after a typing over the closure is a clan morphism *)
+Theorem fagt_13_24_aux_13:
+  !SIG Sd TG Ig A' X t.
+    is_atgi SIG Sd TG Ig A' /\ f1324_bty SIG Sd TG Ig X t ==>
+    is_clan_morphism SIG Sd TG Ig A' (FST X) (SND X) (f1324_U SIG (FST X) t)
+Proof
+  rw[fagt_13_24_aux_bty_def, fagt_13_24_aux_U_def] >>
+  `is_attr_graph SIG Sd (FST X) (SND X)` by fs[fagt_8_4_mor_def] >>
+  `wf_egraph (FST X)` by fs[fagt_8_4_def] >>
+  `!s d. s IN Sd /\ d IN (SND X).carrier s ==> d IN (FST X).VD` by
+    (fs[fagt_8_4_def] >> rw[IN_BIGUNION, PULL_EXISTS] >> metis_tac[]) >>
+  `!s d. s IN Sd /\ d IN (SND X).carrier s ==> (FST t).fVD d = s` by
+    (rpt strip_tac >>
+     `SND t s d IN (final_alg SIG).carrier s /\ (FST t).fVD d = SND t s d` by
+       (fs[fagt_8_4_mor_def, fagt_B_8_def] >> metis_tac[]) >>
+     `s IN SIG.sorts` by (fs[fagt_8_4_def, SUBSET_DEF] >> metis_tac[]) >>
+     gvs[fagt_B_11_def]) >>
+  fs[fagt_8_1_def] >>
+  `is_egmor (FST X) (abstract_closure Ig TG) (FST t)` by fs[fagt_8_4_mor_def] >>
+  pop_assum mp_tac >>
+  simp[fagt_8_1_egmor_def, fagt_13_4_def] >> strip_tac >>
+  simp[fagt_13_8_def, fagt_13_9_def, egmor_comp_def] >>
+  rpt conj_tac >> rpt strip_tac >> res_tac >> gvs[] >> metis_tac[]
+QED
+
+(* aux for 13.24: a typing over the closure is the lift of its clan morphism *)
+Theorem fagt_13_24_aux_14:
+  !SIG Sd TG Ig A' X t.
+    is_atgi SIG Sd TG Ig A' /\ f1324_bty SIG Sd TG Ig X t ==>
+    atgi_lift SIG Sd TG Ig A' (FST X) (SND X) (f1324_U SIG (FST X) t) = t
+Proof
+  rpt strip_tac >> drule_all fagt_13_24_aux_13 >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A'`,`FST X`,`SND X`,`f1324_U SIG (FST X) t`]
+    mp_tac fagt_13_24_aux_11 >>
+  impl_tac >- simp[fagt_13_24_aux_U_def, egmor_comp_def] >> strip_tac >>
+  first_x_assum (qspec_then `t` mp_tac) >>
+  fs[fagt_13_24_aux_bty_def, fagt_13_24_aux_U_def]
+QED
+
+(* aux for 13.24: the lift of a clan morphism is a typing over the closure, with u_ATG its inverse *)
+Theorem fagt_13_24_aux_15:
+  !SIG Sd TG Ig A' X ty.
+    is_clan_morphism SIG Sd TG Ig A' (FST X) (SND X) ty /\ f1324_ext (FST X) ty ==>
+    f1324_bty SIG Sd TG Ig X (atgi_lift SIG Sd TG Ig A' (FST X) (SND X) ty) /\
+    f1324_U SIG (FST X) (atgi_lift SIG Sd TG Ig A' (FST X) (SND X) ty) = ty
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A'`,`FST X`,`SND X`,`ty`] mp_tac fagt_13_24_aux_11 >>
+  impl_tac >- fs[fagt_13_24_aux_ext_def] >>
+  simp[fagt_13_24_aux_bty_def, fagt_13_24_aux_U_def]
+QED
+
+(* aux for 13.24: a typing over the closure after a morphism is a typing over the closure *)
+Theorem fagt_13_24_aux_17:
+  !SIG Sd TG Ig X Y f t.
+    f IN (AGraphs SIG Sd).hom X Y /\ f1324_bty SIG Sd TG Ig Y t ==>
+    f1324_bty SIG Sd TG Ig X (f1324_comp X t f)
+Proof
+  rw[fagt_13_24_aux_bty_def, fagt_13_24_aux_comp_def, fagt_8_6_def] >>
+  fs[fagt_8_4_mor_def] >>
+  `!s x. x IN (SND X).carrier s ==> SND f s x IN (SND Y).carrier s` by fs[fagt_B_8_def] >>
+  `!s d. s IN Sd /\ d IN (SND X).carrier s ==> d IN (FST X).VD` by
+    (fs[fagt_8_4_def] >> rw[IN_BIGUNION, PULL_EXISTS] >> metis_tac[]) >>
+  `wf_egraph (FST X)` by fs[fagt_8_4_def] >>
+  rpt conj_tac
+  >- (fs[fagt_8_1_def] >> fs[fagt_8_1_egmor_def, egmor_comp_def])
+  >- (irule fagt_8_11_c1_aux_hom >> metis_tac[])
+  >- (rw[egmor_comp_def] >> metis_tac[])
+QED
+
+(* aux for 13.24: u_ATG commutes with composition *)
+Theorem fagt_13_24_aux_18:
+  !SIG Sd X Y f t.
+    f IN (AGraphs SIG Sd).hom X Y ==>
+    f1324_U SIG (FST X) (f1324_comp X t f) =
+    egmor_comp (FST X) (f1324_U SIG (FST Y) t) (FST f)
+Proof
+  rw[fagt_13_24_aux_U_def, fagt_13_24_aux_comp_def, fagt_8_6_def] >>
+  irule fagt_13_24_aux_16 >> fs[fagt_8_4_mor_def]
+QED
+
+(* aux for 13.24: lifting commutes with composition, by the uniqueness of Thm 13.12 *)
+Theorem fagt_13_24_aux_19:
+  !SIG Sd TG Ig A' X Y f ty.
+    f IN (AGraphs SIG Sd).hom X Y /\
+    is_clan_morphism SIG Sd TG Ig A' (FST Y) (SND Y) ty /\ f1324_ext (FST Y) ty ==>
+    f1324_comp X (atgi_lift SIG Sd TG Ig A' (FST Y) (SND Y) ty) f =
+    atgi_lift SIG Sd TG Ig A' (FST X) (SND X) (egmor_comp (FST X) ty (FST f))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_atgi SIG Sd TG Ig A'` by fs[fagt_13_8_def] >>
+  drule_all fagt_13_24_aux_15 >> strip_tac >>
+  drule_all fagt_13_24_aux_17 >> strip_tac >>
+  qabbrev_tac `lt = atgi_lift SIG Sd TG Ig A' (FST Y) (SND Y) ty` >>
+  `atgi_lift SIG Sd TG Ig A' (FST X) (SND X) (f1324_U SIG (FST X) (f1324_comp X lt f)) =
+   f1324_comp X lt f` by (irule fagt_13_24_aux_14 >> simp[]) >>
+  `f1324_U SIG (FST X) (f1324_comp X lt f) = egmor_comp (FST X) (f1324_U SIG (FST Y) lt) (FST f)` by
+    (irule fagt_13_24_aux_18 >> metis_tac[]) >>
+  metis_tac[]
 QED
