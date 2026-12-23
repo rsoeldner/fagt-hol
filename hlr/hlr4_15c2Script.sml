@@ -165,3 +165,85 @@ Proof
     (CONJUNCT2 fagt_A_18_c1) >>
   disch_then drule >> disch_then drule >> asm_rewrite_tac[]
 QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_6:
+  !(C : ('o,'m) cat) X M A B Cc D m f g n A' B' Cc' D' a b c d m' f' g' n'.
+    is_category C /\ X IN C.obj /\ is_weak_adhesive_hlr_category C M /\
+    a IN (slice_cat C X).hom A' A /\ b IN (slice_cat C X).hom B' B /\
+    c IN (slice_cat C X).hom Cc' Cc /\ d IN (slice_cat C X).hom D' D /\
+    m' IN (slice_cat C X).hom A' B' /\ f' IN (slice_cat C X).hom A' Cc' /\
+    g' IN (slice_cat C X).hom B' D' /\ n' IN (slice_cat C X).hom Cc' D' /\
+    (slice_cat C X).comp A' A Cc f a = (slice_cat C X).comp A' Cc' Cc c f' /\
+    (slice_cat C X).comp A' A B m a = (slice_cat C X).comp A' B' B b m' /\
+    (slice_cat C X).comp A' B' D' g' m' = (slice_cat C X).comp A' Cc' D' n' f' /\
+    (slice_cat C X).comp Cc' D' D d n' = (slice_cat C X).comp Cc' Cc D n c /\
+    (slice_cat C X).comp B' D' D d g' = (slice_cat C X).comp B' B D g b /\
+    (slice_cat C X).comp A B D g m = (slice_cat C X).comp A Cc D n f /\
+    is_pullback (slice_cat C X) (A',Cc',A,Cc) (f,c) (f',a) /\
+    is_pullback (slice_cat C X) (A',B',A,B) (m,b) (m',a) /\
+    g IN (slice_cat C X).hom B D /\ n IN (slice_cat C X).hom Cc D /\
+    (FST (SND m) IN M \/ FST (SND f) IN M) ==>
+    (FST A' IN C.obj /\ FST B' IN C.obj /\ FST Cc' IN C.obj /\
+     FST D' IN C.obj /\
+     FST (SND a) IN C.hom (FST A') (FST A) /\
+     FST (SND b) IN C.hom (FST B') (FST B) /\
+     FST (SND c) IN C.hom (FST Cc') (FST Cc) /\
+     FST (SND d) IN C.hom (FST D') (FST D) /\
+     FST (SND m') IN C.hom (FST A') (FST B') /\
+     FST (SND f') IN C.hom (FST A') (FST Cc') /\
+     FST (SND g') IN C.hom (FST B') (FST D') /\
+     FST (SND n') IN C.hom (FST Cc') (FST D') /\
+     C.comp (FST A') (FST A) (FST Cc) (FST (SND f)) (FST (SND a)) =
+       C.comp (FST A') (FST Cc') (FST Cc) (FST (SND c)) (FST (SND f')) /\
+     C.comp (FST A') (FST A) (FST B) (FST (SND m)) (FST (SND a)) =
+       C.comp (FST A') (FST B') (FST B) (FST (SND b)) (FST (SND m')) /\
+     C.comp (FST A') (FST B') (FST D') (FST (SND g')) (FST (SND m')) =
+       C.comp (FST A') (FST Cc') (FST D') (FST (SND n')) (FST (SND f')) /\
+     C.comp (FST Cc') (FST D') (FST D) (FST (SND d)) (FST (SND n')) =
+       C.comp (FST Cc') (FST Cc) (FST D) (FST (SND n)) (FST (SND c)) /\
+     C.comp (FST B') (FST D') (FST D) (FST (SND d)) (FST (SND g')) =
+       C.comp (FST B') (FST B) (FST D) (FST (SND g)) (FST (SND b)) /\
+     C.comp (FST A) (FST B) (FST D) (FST (SND g)) (FST (SND m)) =
+       C.comp (FST A) (FST Cc) (FST D) (FST (SND n)) (FST (SND f)) /\
+     is_pullback C (FST A',FST Cc',FST A,FST Cc)
+       (FST (SND f),FST (SND c)) (FST (SND f'),FST (SND a)) /\
+     is_pullback C (FST A',FST B',FST A,FST B)
+       (FST (SND m),FST (SND b)) (FST (SND m'),FST (SND a))) /\
+    ((is_pushout (slice_cat C X) (A',B',Cc',D') (m',f') (n',g') <=>
+      is_pullback (slice_cat C X) (Cc',D',Cc,D) (n,d) (n',c) /\
+      is_pullback (slice_cat C X) (B',D',B,D) (g,d) (g',b)) <=>
+     (is_pushout C (FST A',FST B',FST Cc',FST D')
+        (FST (SND m'),FST (SND f')) (FST (SND n'),FST (SND g')) <=>
+      is_pullback C (FST Cc',FST D',FST Cc,FST D)
+        (FST (SND n),FST (SND d)) (FST (SND n'),FST (SND c)) /\
+      is_pullback C (FST B',FST D',FST B,FST D)
+        (FST (SND g),FST (SND d)) (FST (SND g'),FST (SND b))))
+Proof
+  rpt gen_tac >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+    strip_assume_tac)) >>
+  qpat_assum `is_category C` (fn c => qpat_assum `X IN C.obj` (fn x =>
+    RULE_ASSUM_TAC (REWRITE_RULE [fagt_A_28_c3_aux_4, PAIR_EQ,
+      MATCH_MP fagt_4_15_c2_aux_4 (CONJ c x)]) >>
+    REWRITE_TAC [MATCH_MP fagt_4_15_c2_aux_4 (CONJ c x)])) >>
+  rpt (qpat_x_assum `_ /\ _` strip_assume_tac) >>
+  map_every (fn q => qpat_assum q
+      (strip_assume_tac o CONJUNCT2 o MATCH_MP fagt_4_15_c2_aux_2))
+    [`a IN _`,`b IN _`,`c IN _`,`d IN _`,`m' IN _`,`f' IN _`,`g' IN _`,
+     `n' IN _`] >>
+  asm_rewrite_tac[] >>
+  `FST (SND m') IN M \/ FST (SND f') IN M` by
+    (qpat_x_assum `is_weak_adhesive_hlr_category C M`
+       (mp_tac o el 8 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+     metis_tac[]) >>
+  `?D0 t s. is_pushout C (FST A',FST B',FST Cc',D0)
+     (FST (SND m'),FST (SND f')) (t,s)` by
+    (qpat_x_assum `is_weak_adhesive_hlr_category C M`
+       (mp_tac o el 5 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+     disch_then irule >> asm_rewrite_tac[]) >>
+  qspecl_then [`C`,`X`,`A'`,`B'`,`Cc'`,`D'`,`m'`,`f'`,`n'`,`g'`,`D0`,`s`,`t`]
+    mp_tac fagt_4_15_c2_aux_5 >>
+  (impl_tac >- asm_rewrite_tac[]) >>
+  disch_then (fn th => REWRITE_TAC [th]) >> asm_rewrite_tac[]
+QED
