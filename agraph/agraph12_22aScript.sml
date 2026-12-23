@@ -125,3 +125,85 @@ Proof
   fs[fagt_4_11_c8_aux_comp, fagt_8_7_mor_def] >>
   fs[fagt_8_8_def, fagt_A_5_def]
 QED
+
+(* aux for 12.22: membership of items, by kind *)
+Theorem fagt_12_22_aux_items:
+  (TyV v IN f1215_items G <=> v IN G.VG) /\ (TyE e IN f1215_items G <=> e IN G.EG) /\
+  (TyNA n IN f1215_items G <=> n IN G.ENA) /\ (TyEA a IN f1215_items G <=> a IN G.EEA)
+Proof
+  simp[f1215_items_def]
+QED
+
+(* aux for 12.22: the items of a pushout object along M: covered by both legs, one leg injective, overlap only on the interface *)
+Theorem fagt_12_22_aux_6:
+  !SIG Sd TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+     t0 AG1 t1 AG2 t2 f g X tX k h.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_M_typed_mor SIG Sd TG AG0 t0 AG1 t1 f /\
+    is_pushout (AGraphs_ATG SIG Sd TG)
+      ((AG0,t0),(AG1,t1),(AG2,t2),(X,tX))
+      (((AG0,t0),(f,(AG1,t1))), ((AG0,t0),(g,(AG2,t2))))
+      (((AG2,t2),(k,(X,tX))), ((AG1,t1),(h,(X,tX)))) ==>
+    (!y. y IN f1215_items (FST X) ==>
+         (?b. b IN f1215_items (FST AG1) /\ f1215_img (FST h) b = y) \/
+         (?c. c IN f1215_items (FST AG2) /\ f1215_img (FST k) c = y)) /\
+    (!c1 c2. c1 IN f1215_items (FST AG2) /\ c2 IN f1215_items (FST AG2) /\
+             f1215_img (FST k) c1 = f1215_img (FST k) c2 ==> c1 = c2) /\
+    (!b c. b IN f1215_items (FST AG1) /\ c IN f1215_items (FST AG2) /\
+           f1215_img (FST h) b = f1215_img (FST k) c ==>
+           ?a. a IN f1215_items (FST AG0) /\ f1215_img (FST f) a = b)
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_all fagt_12_22_aux_4 >> strip_tac >>
+  `is_M_attr_mor SIG Sd AG0 AG1 f` by fs[fagt_8_10_typed_def] >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_8_10_def, INJ_DEF]) >>
+  `is_egmor (FST X) (FST AG3) (FST m')` by fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >>
+  qpat_x_assum `_.comp AG3 X AG3 m' m = _` (strip_assume_tac o MATCH_MP fagt_12_22_aux_ptid) >>
+  qpat_x_assum `_.comp X AG3 X m m' = _` (strip_assume_tac o MATCH_MP fagt_12_22_aux_ptid) >>
+  qpat_x_assum `_.comp AG1 AG3 X m g' = _` (strip_assume_tac o MATCH_MP fagt_12_22_aux_pt) >>
+  qpat_x_assum `_.comp AG2 AG3 X m f' = _` (strip_assume_tac o MATCH_MP fagt_12_22_aux_pt) >>
+  qpat_x_assum `apo _ _ _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [apo_def]) >>
+  qpat_x_assum `spo (FST AG0).VG _ _ _ _ _ _ _` (fn th =>
+    qspecl_then [`(FST X).VG`,`(FST m).fVG`,`(FST m').fVG`,`(FST k).fVG`,`(FST h).fVG`]
+      mp_tac (MATCH_MP fagt_12_22_aux_2 th)) >>
+  impl_tac >- (rpt conj_tac >> rpt strip_tac >> res_tac >> asm_rewrite_tac[]) >>
+  strip_tac >>
+  qpat_x_assum `spo (FST AG0).EG _ _ _ _ _ _ _` (fn th =>
+    qspecl_then [`(FST X).EG`,`(FST m).fEG`,`(FST m').fEG`,`(FST k).fEG`,`(FST h).fEG`]
+      mp_tac (MATCH_MP fagt_12_22_aux_2 th)) >>
+  impl_tac >- (rpt conj_tac >> rpt strip_tac >> res_tac >> asm_rewrite_tac[]) >>
+  strip_tac >>
+  qpat_x_assum `spo (FST AG0).ENA _ _ _ _ _ _ _` (fn th =>
+    qspecl_then [`(FST X).ENA`,`(FST m).fENA`,`(FST m').fENA`,`(FST k).fENA`,`(FST h).fENA`]
+      mp_tac (MATCH_MP fagt_12_22_aux_2 th)) >>
+  impl_tac >- (rpt conj_tac >> rpt strip_tac >> res_tac >> asm_rewrite_tac[]) >>
+  strip_tac >>
+  qpat_x_assum `spo (FST AG0).EEA _ _ _ _ _ _ _` (fn th =>
+    qspecl_then [`(FST X).EEA`,`(FST m).fEEA`,`(FST m').fEEA`,`(FST k).fEEA`,`(FST h).fEEA`]
+      mp_tac (MATCH_MP fagt_12_22_aux_2 th)) >>
+  impl_tac >- (rpt conj_tac >> rpt strip_tac >> res_tac >> asm_rewrite_tac[]) >>
+  strip_tac >>
+  rpt (qpat_x_assum `!v. v NOTIN _ ==> _` kall_tac) >>
+  rpt conj_tac
+  >- (Cases >> rewrite_tac[fagt_12_22_aux_items] >> strip_tac >> res_tac
+      >- (disj1_tac >> qexists_tac `TyV b` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+      >- (disj2_tac >> qexists_tac `TyV c` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+      >- (disj1_tac >> qexists_tac `TyE b` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+      >- (disj2_tac >> qexists_tac `TyE c` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+      >- (disj1_tac >> qexists_tac `TyNA b` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+      >- (disj2_tac >> qexists_tac `TyNA c` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+      >- (disj1_tac >> qexists_tac `TyEA b` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+      >> disj2_tac >> qexists_tac `TyEA c` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+  >- (Cases >> Cases >>
+      simp_tac (srw_ss()) [fagt_12_22_aux_items, f1215_img_def] >>
+      strip_tac >> res_tac)
+  >> Cases >> Cases >>
+  simp_tac (srw_ss()) [fagt_12_22_aux_items, f1215_img_def] >>
+  strip_tac >> res_tac
+  >- (qexists_tac `TyV a` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+  >- (qexists_tac `TyE a` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+  >- (qexists_tac `TyNA a` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def])
+  >> qexists_tac `TyEA a` >> asm_rewrite_tac[fagt_12_22_aux_items, f1215_img_def]
+QED
