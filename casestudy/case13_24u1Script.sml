@@ -22,3 +22,24 @@ Definition fagt_13_24_u1_lift_def:
         (!s x. x NOTIN D.carrier s ==> SND f s x = ARB) /\
         egmor_comp G (FST (fagt_13_9 SIG)) (FST f) = ty
 End
+
+(* Constr 13.24-u1 p280 l3 | deps: Constr 13.24-u1, Thm 13.12, Def 13.23 | proof: book *)
+Definition fagt_13_24_u1_tyG_def:
+  atgi_tyG_bar SIG Sd TG Ig A G DG tyG =
+    atgi_lift SIG Sd TG Ig A G DG tyG
+End
+
+(* Constr 13.24-u1 p280 l6 | deps: Constr 13.24-u1, Thm 13.12, Def 13.16 | proof: book *)
+Definition fagt_13_24_u1_pbar_def:
+  atgi_pbar SIG Sd TG Ig A P =
+    (\q. ?L Kg R l r tyL tyK tyR NAC tL tK tR NACbar.
+       (L,Kg,R,l,r,(tyL,tyK,tyR),NAC) IN P /\
+       ((L,Kg,R,l,r,(tyL,tyK,tyR),NAC),(tL,tK,tR),NACbar) IN
+         atgi_phat SIG Sd TG Ig A P /\
+       q = (L,Kg,R,l,r,
+            (atgi_lift SIG Sd TG Ig A (FST L) (SND L) tL,
+             atgi_lift SIG Sd TG Ig A (FST Kg) (SND Kg) tK,
+             atgi_lift SIG Sd TG Ig A (FST R) (SND R) tR),
+            {(N,DN,nm,atgi_lift SIG Sd TG Ig A N DN tN) |
+               (N,DN,nm,tN) IN NACbar}))
+End
