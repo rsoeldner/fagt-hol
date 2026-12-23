@@ -247,3 +247,73 @@ Proof
   (impl_tac >- asm_rewrite_tac[]) >>
   disch_then (fn th => REWRITE_TAC [th]) >> asm_rewrite_tac[]
 QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_7:
+  !(C : ('o,'m) cat) X M A B Cc D m f g n.
+    is_category C /\ X IN C.obj /\ is_weak_adhesive_hlr_category C M /\
+    is_pushout (slice_cat C X) (A,B,Cc,D) (m,f) (n,g) /\
+    (FST (SND m) IN M \/ FST (SND f) IN M) /\
+    is_van_kampen_square C (FST A) (FST B) (FST Cc) (FST D)
+      (FST (SND m)) (FST (SND f)) (FST (SND g)) (FST (SND n)) ==>
+    is_van_kampen_square (slice_cat C X) A B Cc D m f g n
+Proof
+  rpt gen_tac >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+    (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+      (CONJUNCTS_THEN2 assume_tac
+        (strip_assume_tac o REWRITE_RULE [fagt_4_1_def])))))) >>
+  PURE_REWRITE_TAC [fagt_4_1_def] >>
+  conj_tac >- first_assum ACCEPT_TAC >>
+  rpt gen_tac >> strip_tac >>
+  `g IN (slice_cat C X).hom B D /\ n IN (slice_cat C X).hom Cc D` by
+    (qpat_x_assum `is_pushout (slice_cat _ _) _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
+     asm_rewrite_tac[]) >>
+  qspecl_then [`C`,`X`,`M`,`A`,`B`,`Cc`,`D`,`m`,`f`,`g`,`n`,`A'`,`B'`,`Cc'`,
+    `D'`,`a`,`b`,`c`,`d`,`m'`,`f'`,`g'`,`n'`] mp_tac fagt_4_15_c2_aux_6 >>
+  (impl_tac >- asm_rewrite_tac[]) >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (fn th => REWRITE_TAC [th])) >>
+  first_x_assum (qspecl_then [`FST A'`,`FST B'`,`FST Cc'`,`FST D'`,
+    `FST (SND a)`,`FST (SND b)`,`FST (SND c)`,`FST (SND d)`,`FST (SND m')`,
+    `FST (SND f')`,`FST (SND g')`,`FST (SND n')`] mp_tac) >>
+  (impl_tac >- first_assum ACCEPT_TAC) >> disch_then ACCEPT_TAC
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_8:
+  !(C : ('o,'m) cat) X M A B Cc D m f g n.
+    is_category C /\ X IN C.obj /\ is_weak_adhesive_hlr_category C M /\
+    is_pushout (slice_cat C X) (A,B,Cc,D) (m,f) (n,g) /\
+    FST (SND m) IN M /\
+    is_weak_vk_square C M (FST A) (FST B) (FST Cc) (FST D)
+      (FST (SND m)) (FST (SND f)) (FST (SND g)) (FST (SND n)) ==>
+    is_weak_vk_square (slice_cat C X) {N | FST (SND N) IN M} A B Cc D m f g n
+Proof
+  rpt gen_tac >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+    (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+      (CONJUNCTS_THEN2 assume_tac
+        (strip_assume_tac o REWRITE_RULE [fagt_4_13_wvk_def])))))) >>
+  PURE_REWRITE_TAC [fagt_4_13_wvk_def] >>
+  conj_tac >- first_assum ACCEPT_TAC >>
+  rpt gen_tac >>
+  CONV_TAC (LAND_CONV (SIMP_CONV std_ss [GSPECIFICATION])) >>
+  disch_then (fn th =>
+    let val cs = CONJUNCTS th in
+      map_every assume_tac (List.take (cs, 20)) >>
+      assume_tac (REWRITE_RULE [GSYM CONJ_ASSOC]
+        (LIST_CONJ (List.drop (cs, 20)))) end) >>
+  `g IN (slice_cat C X).hom B D /\ n IN (slice_cat C X).hom Cc D` by
+    (qpat_x_assum `is_pushout (slice_cat _ _) _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
+     asm_rewrite_tac[]) >>
+  qspecl_then [`C`,`X`,`M`,`A`,`B`,`Cc`,`D`,`m`,`f`,`g`,`n`,`A'`,`B'`,`Cc'`,
+    `D'`,`a`,`b`,`c`,`d`,`m'`,`f'`,`g'`,`n'`] mp_tac fagt_4_15_c2_aux_6 >>
+  (impl_tac >- asm_rewrite_tac[]) >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (fn th => REWRITE_TAC [th])) >>
+  first_x_assum (qspecl_then [`FST A'`,`FST B'`,`FST Cc'`,`FST D'`,
+    `FST (SND a)`,`FST (SND b)`,`FST (SND c)`,`FST (SND d)`,`FST (SND m')`,
+    `FST (SND f')`,`FST (SND g')`,`FST (SND n')`] mp_tac) >>
+  (impl_tac >- asm_rewrite_tac[]) >> disch_then ACCEPT_TAC
+QED
