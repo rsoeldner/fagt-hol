@@ -317,3 +317,200 @@ Proof
     `FST (SND f')`,`FST (SND g')`,`FST (SND n')`] mp_tac) >>
   (impl_tac >- asm_rewrite_tac[]) >> disch_then ACCEPT_TAC
 QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_9:
+  !(C : ('o,'m) cat) X P Q N.
+    is_category C /\ X IN C.obj /\ iso (slice_cat C X) P Q N ==>
+    iso C (FST P) (FST Q) (FST (SND N))
+Proof
+  rpt strip_tac >>
+  `N IN (slice_cat C X).hom P Q /\ P IN (slice_cat C X).obj /\
+   Q IN (slice_cat C X).obj` by
+    (qpat_assum `iso _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_A_9_def]) >>
+     asm_rewrite_tac[]) >>
+  qspecl_then [`C`,`X`,`P`,`Q`,`FST (SND N)`] mp_tac
+    (CONJUNCT1 (CONJUNCT2 fagt_A_11_c2)) >>
+  qpat_assum `N IN _` (fn th =>
+    REWRITE_TAC [GSYM (CONJUNCT1 (MATCH_MP fagt_4_15_c2_aux_2 th))]) >>
+  asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_10:
+  !(C : ('o,'m) cat) X M A B Cc D m f n g.
+    is_category C /\ X IN C.obj /\ is_weak_adhesive_hlr_category C M /\
+    is_pushout (slice_cat C X) (A,B,Cc,D) (m,f) (n,g) /\
+    (FST (SND m) IN M \/ FST (SND f) IN M) ==>
+    is_pushout C (FST A,FST B,FST Cc,FST D)
+      (FST (SND m),FST (SND f)) (FST (SND n),FST (SND g))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `m IN (slice_cat C X).hom A B /\ f IN (slice_cat C X).hom A Cc` by
+    (qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
+     asm_rewrite_tac[]) >>
+  map_every (fn q => qpat_assum q
+      (strip_assume_tac o CONJUNCT2 o MATCH_MP fagt_4_15_c2_aux_2))
+    [`m IN _`,`f IN _`] >>
+  `?D0 t s. is_pushout C (FST A,FST B,FST Cc,D0)
+     (FST (SND m),FST (SND f)) (t,s)` by
+    (qpat_x_assum `is_weak_adhesive_hlr_category C M`
+       (mp_tac o el 5 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+     disch_then irule >> asm_rewrite_tac[]) >>
+  qspecl_then [`C`,`X`,`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`,`D0`,`s`,`t`]
+    mp_tac fagt_4_15_c2_aux_5 >>
+  (impl_tac >- asm_rewrite_tac[]) >>
+  disch_then (fn th => qpat_x_assum `is_pushout (slice_cat _ _) _ _ _`
+    (strip_assume_tac o REWRITE_RULE [th])) >>
+  first_assum ACCEPT_TAC
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_11:
+  !(M : 'm set) (N : ('o # 'm) # 'm # 'o # 'm).
+    N IN {N | FST (SND N) IN M} <=> FST (SND N) IN M
+Proof
+  simp[]
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_12:
+  !(C : ('o,'m) cat) X M.
+    is_category C /\ X IN C.obj /\ is_weak_adhesive_hlr_category C M ==>
+    is_weak_adhesive_hlr_category (slice_cat C X) {N | FST (SND N) IN M}
+Proof
+  rpt strip_tac >>
+  PURE_ONCE_REWRITE_TAC [fagt_4_13_def] >>
+  REWRITE_TAC [fagt_4_15_c2_aux_11, fagt_A_28_c3_aux_4, FST, SND] >>
+  rpt conj_tac
+  >- (rpt strip_tac >>
+      qspecl_then [`C`,`X`,`A`,`B`,`f`] mp_tac fagt_A_14_aux_6 >>
+      (impl_tac >- asm_rewrite_tac[]) >>
+      disch_then (fn th => REWRITE_TAC [CONJUNCT1 th]) >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 1 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then irule >>
+      qpat_x_assum `f IN _`
+        (strip_assume_tac o CONJUNCT2 o MATCH_MP fagt_4_15_c2_aux_2) >>
+      asm_rewrite_tac[])
+  >- (rpt strip_tac >>
+      `iso C (FST A') (FST A) (FST (SND i)) /\
+       iso C (FST B) (FST B') (FST (SND j))` by
+        metis_tac[fagt_4_15_c2_aux_9] >>
+      `FST A' IN C.obj /\ FST B' IN C.obj` by metis_tac[fagt_A_9_def] >>
+      qpat_x_assum `f IN _`
+        (strip_assume_tac o CONJUNCT2 o MATCH_MP fagt_4_15_c2_aux_2) >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 2 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then (qspecl_then [`FST A`,`FST B`,`FST A'`,`FST B'`,
+        `FST (SND f)`,`FST (SND i)`,`FST (SND j)`] mp_tac) >>
+      (impl_tac >- asm_rewrite_tac[]) >> disch_then ACCEPT_TAC)
+  >- (rpt strip_tac >>
+      map_every (fn q => qpat_x_assum q
+          (strip_assume_tac o CONJUNCT2 o MATCH_MP fagt_4_15_c2_aux_2))
+        [`f IN _`,`g IN _`] >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 3 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then (qspecl_then [`FST A`,`FST B`,`FST Cc`,
+        `FST (SND f)`,`FST (SND g)`] mp_tac) >>
+      (impl_tac >- asm_rewrite_tac[]) >> disch_then ACCEPT_TAC)
+  >- (rpt strip_tac >>
+      map_every (fn q => qpat_x_assum q
+          (strip_assume_tac o CONJUNCT2 o MATCH_MP fagt_4_15_c2_aux_2))
+        [`f IN _`,`g IN _`] >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 4 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then (qspecl_then [`FST A`,`FST B`,`FST Cc`,
+        `FST (SND f)`,`FST (SND g)`] mp_tac) >>
+      (impl_tac >- asm_rewrite_tac[]) >> disch_then ACCEPT_TAC)
+  >- (rpt gen_tac >> strip_tac >>
+      map_every PairCases_on [`A`,`B`,`Cc`] >>
+      map_every (fn q => qpat_x_assum q (fn th =>
+          SUBST_ALL_TAC (CONJUNCT1 (MATCH_MP fagt_4_15_c2_aux_2 th)) >>
+          strip_assume_tac (REWRITE_RULE [FST, SND]
+            (CONJUNCT2 (MATCH_MP fagt_4_15_c2_aux_2 th)))))
+        [`m IN _`,`f IN _`] >>
+      RULE_ASSUM_TAC (REWRITE_RULE [FST, SND]) >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 5 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then (qspecl_then [`A0`,`B0`,`Cc0`,
+        `FST (SND m)`,`FST (SND f)`] mp_tac) >>
+      (impl_tac >- asm_rewrite_tac[]) >>
+      disch_then (qx_choosel_then [`D0`,`t`,`s`] assume_tac) >>
+      qspecl_then [`C`,`X`,`A0`,`B0`,`Cc0`,`D0`,`FST (SND m)`,`FST (SND f)`,
+        `s`,`t`,`A1`,`B1`,`Cc1`] mp_tac fagt_A_19_aux_slice >>
+      (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+      first_assum (irule_at Any))
+  >- (rpt gen_tac >> strip_tac >>
+      map_every PairCases_on [`B`,`Cc`,`D`] >>
+      map_every (fn q => qpat_x_assum q (fn th =>
+          SUBST_ALL_TAC (CONJUNCT1 (MATCH_MP fagt_4_15_c2_aux_2 th)) >>
+          strip_assume_tac (REWRITE_RULE [FST, SND]
+            (CONJUNCT2 (MATCH_MP fagt_4_15_c2_aux_2 th)))))
+        [`f IN _`,`g IN _`] >>
+      RULE_ASSUM_TAC (REWRITE_RULE [FST, SND]) >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 6 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then (qspecl_then [`B0`,`Cc0`,`D0`,
+        `FST (SND f)`,`FST (SND g)`] mp_tac) >>
+      (impl_tac >- asm_rewrite_tac[]) >>
+      disch_then (qx_choosel_then [`Pa`,`p`,`q`] assume_tac) >>
+      qspecl_then [`C`,`X`,`Pa`,`B0`,`Cc0`,`D0`,`FST (SND f)`,`FST (SND g)`,
+        `p`,`q`,`B1`,`Cc1`,`D1`] mp_tac fagt_A_23_aux_slice >>
+      (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+      first_assum (irule_at Any))
+  >- (rpt gen_tac >> strip_tac >>
+      qspecl_then [`C`,`X`,`M`,`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`] mp_tac
+        fagt_4_15_c2_aux_10 >>
+      (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 7 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then (qspecl_then [`FST A`,`FST B`,`FST Cc`,`FST D`,
+        `FST (SND m)`,`FST (SND f)`,`FST (SND n)`,`FST (SND g)`] mp_tac) >>
+      (impl_tac >- asm_rewrite_tac[]) >> disch_then ACCEPT_TAC)
+  >- (rpt gen_tac >>
+      qpat_assum `is_category C` (fn c => qpat_assum `X IN C.obj` (fn x =>
+        REWRITE_TAC [MATCH_MP fagt_4_15_c2_aux_4 (CONJ c x)])) >>
+      strip_tac >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 8 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then (qspecl_then [`FST A`,`FST B`,`FST Cc`,`FST D`,
+        `FST (SND f)`,`FST (SND g)`,`FST (SND f')`,`FST (SND g')`] mp_tac) >>
+      (impl_tac >- asm_rewrite_tac[]) >> disch_then ACCEPT_TAC)
+  >- (rpt gen_tac >> strip_tac >>
+      qspecl_then [`C`,`X`,`M`,`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`] mp_tac
+        fagt_4_15_c2_aux_10 >>
+      (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+      irule fagt_4_15_c2_aux_8 >> asm_rewrite_tac[] >>
+      qpat_assum `is_weak_adhesive_hlr_category C M`
+        (mp_tac o el 9 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def]) >>
+      disch_then irule >> asm_rewrite_tac[])
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_13:
+  !(C : ('o,'m) cat) X M.
+    is_category C /\ X IN C.obj /\ is_adhesive_hlr_category C M ==>
+    is_adhesive_hlr_category (slice_cat C X) {N | FST (SND N) IN M}
+Proof
+  rpt strip_tac >>
+  `is_weak_adhesive_hlr_category C M` by
+    (irule fagt_4_8_c1_aux_13 >> first_assum ACCEPT_TAC) >>
+  `is_weak_adhesive_hlr_category (slice_cat C X) {N | FST (SND N) IN M}` by
+    (irule fagt_4_15_c2_aux_12 >> asm_rewrite_tac[]) >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_4_13_def]) >>
+  PURE_ONCE_REWRITE_TAC [fagt_4_9_def] >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+  REWRITE_TAC [fagt_4_15_c2_aux_11] >>
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`C`,`X`,`M`,`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`] mp_tac
+    fagt_4_15_c2_aux_10 >>
+  (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+  irule fagt_4_15_c2_aux_7 >> asm_rewrite_tac[] >>
+  (conj_tac >- (qexists_tac `M` >> asm_rewrite_tac[])) >>
+  qpat_x_assum `is_adhesive_hlr_category C M`
+    (mp_tac o el 9 o CONJUNCTS o REWRITE_RULE [fagt_4_9_def]) >>
+  disch_then irule >> asm_rewrite_tac[]
+QED
