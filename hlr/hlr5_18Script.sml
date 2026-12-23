@@ -232,3 +232,120 @@ Proof
   rpt strip_tac >> imp_res_tac fagt_A_29_aux_5 >>
   asm_rewrite_tac [fagt_5_2_def]
 QED
+
+fun fagt_5_18_use th args =
+  qspecl_then args mp_tac th >> impl_tac >- fagt_5_18_side_tac;
+
+(* aux for 5.18: synthesis on pushouts, steps 1-5 *)
+Theorem fagt_5_18_aux_6:
+  !(C : ('o,'m) cat) M L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 L K0 R l r
+     iL1 iL2 iK1 iK2 iR1 iR2 G D1 H1 D2 G' m1 k1 f1 g1 k2 n2 f2 g2 i j.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    is_parallel_production C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+      (L,K0,R,l,r) (iL1,iL2) (iK1,iK2) (iR1,iR2) /\
+    is_pushout C (K1,L1,D1,G) (l1,k1) (f1,m1) /\
+    is_pushout C (K1,R1,D1,H1) (r1,k1) (g1, C.comp R1 D2 H1 f2 i) /\
+    is_pushout C (K2,L2,D2,H1) (l2,k2) (f2, C.comp L2 D1 H1 g1 j) /\
+    is_pushout C (K2,R2,D2,G') (r2,k2) (g2,n2) /\
+    i IN C.hom R1 D2 /\ j IN C.hom L2 D1 ==>
+    ?D m k n d e.
+      is_pushout C (K0,L,D,G) (l,k) (d,m) /\
+      is_pushout C (K0,R,D,G') (r,k) (e,n) /\
+      C.comp L1 L G m iL1 = m1 /\
+      C.comp L2 L G m iL2 = C.comp L2 D1 G f1 j /\
+      C.comp R1 R G' n iR1 = C.comp R1 D2 G' g2 i /\
+      C.comp R2 R G' n iR2 = n2
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_parallel_production _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_5_16_def, fagt_5_1_def]) >>
+  (* 1, 2 *)
+  fagt_5_18_use fagt_5_18_aux_2
+    [`C`,`M`,`K1`,`R1`,`D1`,`K2`,`L2`,`D2`,`H1`,`r1`,`k1`,`g1`,
+     `C.comp R1 D2 H1 f2 i`,`l2`,`k2`,`f2`,`C.comp L2 D1 H1 g1 j`,`i`,`j`] >>
+  disch_then (qx_choosel_then [`D0`,`pk1`,`pk2`,`j1`,`j2`] strip_assume_tac) >>
+  qpat_x_assum `C.comp K1 D0 D1 pk1 j1 = k1` (SUBST_ALL_TAC o SYM) >>
+  qpat_x_assum `C.comp K2 D0 D2 pk2 j2 = k2` (SUBST_ALL_TAC o SYM) >>
+  fagt_5_18_use fagt_5_18_aux_1
+    [`C`,`M`,`K1`,`L1`,`D0`,`D1`,`G`,`l1`,`j1`,`pk1`,`f1`,`m1`] >>
+  disch_then (qx_choosel_then [`X1`,`b1`,`c1`,`d1`] strip_assume_tac) >>
+  fagt_5_18_use fagt_5_18_aux_1
+    [`C`,`M`,`K2`,`R2`,`D0`,`D2`,`G'`,`r2`,`j2`,`pk2`,`g2`,`n2`] >>
+  disch_then (qx_choosel_then [`Y2`,`b2`,`c2`,`d2`] strip_assume_tac) >>
+  imp_res_tac fagt_A_29_aux_5 >>
+  `C.comp L2 D1 G f1 j IN C.hom L2 G /\ C.comp R1 D2 G' g2 i IN C.hom R1 G'`
+    by (conj_tac >> irule fagt_5_12_aux_comp_hom >> asm_rewrite_tac []) >>
+  fagt_5_18_use fagt_A_29_aux_8
+    [`C`,`K1`,`K2`,`K0`,`iK1`,`iK2`,`D0`,`j1`,`j2`] >>
+  disch_then (qx_choose_then `kk` strip_assume_tac) >>
+  fagt_5_18_use fagt_A_29_aux_8
+    [`C`,`L1`,`L2`,`L`,`iL1`,`iL2`,`G`,`m1`,`C.comp L2 D1 G f1 j`] >>
+  disch_then (qx_choose_then `m` strip_assume_tac) >>
+  fagt_5_18_use fagt_A_29_aux_8
+    [`C`,`R1`,`R2`,`R`,`iR1`,`iR2`,`G'`,`C.comp R1 D2 G' g2 i`,`n2`] >>
+  disch_then (qx_choose_then `n` strip_assume_tac) >>
+  `is_pushout C (D0,D2,Y2,G') (pk2,c2) (d2,g2)`
+    by (irule fagt_5_12_aux_po_trans >> asm_rewrite_tac []) >>
+  (* 3 *)
+  fagt_5_18_use fagt_A_29_aux_21
+    [`C`,`K1`,`K2`,`L1`,`L2`,`D0`,`X1`,`D1`,`G`,`K0`,`L`,
+     `iK1`,`iK2`,`iL1`,`iL2`,`j1`,`j2`,`l1`,`l2`,`b1`,`j`,
+     `c1`,`pk1`,`d1`,`f1`,`C.comp D0 D1 G f1 pk1`,`l`,`kk`,`m`] >>
+  strip_tac >>
+  (* 4 *)
+  fagt_5_18_use fagt_A_29_aux_21
+    [`C`,`K1`,`K2`,`R1`,`R2`,`D0`,`D2`,`Y2`,`G'`,`K0`,`R`,
+     `iK1`,`iK2`,`iR1`,`iR2`,`j1`,`j2`,`r1`,`r2`,`i`,`b2`,
+     `pk2`,`c2`,`g2`,`d2`,`C.comp D0 D2 G' g2 pk2`,`r`,`kk`,`n`] >>
+  strip_tac >>
+  (* 5 *)
+  qexistsl_tac [`D0`,`m`,`kk`,`n`,`C.comp D0 D1 G f1 pk1`,
+                `C.comp D0 D2 G' g2 pk2`] >>
+  rpt conj_tac >> first_assum ACCEPT_TAC
+QED
+
+fun fagt_5_18_paste args =
+  fagt_5_18_use fagt_5_12_aux_po_paste args >> strip_tac;
+
+(* aux for 5.18: analysis on butterflies, steps 7-8 *)
+Theorem fagt_5_18_aux_7:
+  !(C : ('o,'m) cat) M K1 L1 R1 K2 L2 R2 D X1 X2 Y1 Y2 G G'
+     l1 r1 l2 r2 a1 a2 b1 b2 c1 c2 d1 d2 t1 t2 h1 h2 q1 q2.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\ r1 IN M /\
+    is_pushout C (K1,L1,D,X1) (l1,a1) (c1,b1) /\
+    is_pushout C (K2,L2,D,X2) (l2,a2) (c2,b2) /\
+    is_pushout C (D,X1,X2,G) (c1,c2) (d2,d1) /\
+    is_pushout C (K1,R1,D,Y1) (r1,a1) (h1,t1) /\
+    is_pushout C (K2,R2,D,Y2) (r2,a2) (h2,t2) /\
+    is_pushout C (D,Y1,Y2,G') (h1,h2) (q2,q1) ==>
+    ?H1 u v.
+      is_pushout C (K1,L1,X2,G) (l1, C.comp K1 D X2 c2 a1)
+        (d2, C.comp L1 X1 G d1 b1) /\
+      is_pushout C (K1,R1,X2,H1) (r1, C.comp K1 D X2 c2 a1)
+        (u, C.comp R1 Y1 H1 v t1) /\
+      is_pushout C (K2,L2,Y1,H1) (l2, C.comp K2 D Y1 h1 a2)
+        (v, C.comp L2 X2 H1 u b2) /\
+      is_pushout C (K2,R2,Y1,G') (r2, C.comp K2 D Y1 h1 a2)
+        (q1, C.comp R2 Y2 G' q2 t2)
+Proof
+  rpt strip_tac >>
+  imp_res_tac fagt_A_29_aux_5 >>
+  fagt_5_18_use fagt_5_12_aux_po_M1
+    [`C`,`M`,`K1`,`R1`,`D`,`Y1`,`r1`,`a1`,`h1`,`t1`] >> strip_tac >>
+  fagt_5_18_use fagt_5_12_aux_po_ex [`C`,`M`,`D`,`Y1`,`X2`,`h1`,`c2`] >>
+  disch_then (qx_choosel_then [`H1`,`u`,`v`] assume_tac) >>
+  `is_pushout C (D,X2,Y1,H1) (c2,h1) (v,u)`
+    by (irule fagt_5_12_aux_po_trans >> asm_rewrite_tac []) >>
+  `is_pushout C (D,Y2,Y1,G') (h2,h1) (q1,q2)`
+    by (irule fagt_5_12_aux_po_trans >> asm_rewrite_tac []) >>
+  fagt_5_18_paste [`C`,`K1`,`L1`,`D`,`X1`,`X2`,`G`,`l1`,`a1`,`c1`,`b1`,
+                   `c2`,`d2`,`d1`] >>
+  fagt_5_18_paste [`C`,`K1`,`R1`,`D`,`Y1`,`X2`,`H1`,`r1`,`a1`,`h1`,`t1`,
+                   `c2`,`u`,`v`] >>
+  fagt_5_18_paste [`C`,`K2`,`L2`,`D`,`X2`,`Y1`,`H1`,`l2`,`a2`,`c2`,`b2`,
+                   `h1`,`v`,`u`] >>
+  fagt_5_18_paste [`C`,`K2`,`R2`,`D`,`Y2`,`Y1`,`G'`,`r2`,`a2`,`h2`,`t2`,
+                   `h1`,`q1`,`q2`] >>
+  qexistsl_tac [`H1`,`u`,`v`] >>
+  rpt conj_tac >> first_assum ACCEPT_TAC
+QED
