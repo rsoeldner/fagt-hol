@@ -2,8 +2,8 @@ Theory hlr4_15
 
 Ancestors hlr4_15c1 hlr4_15c2 hlr4_15c3 hlr4_15c4
 
-(* Thm 4.15: (weak) adhesive HLR categories from product, slice, coslice,
-   functor and comma categories; parts 1-4 are fagt_4_15_c1..c4 *)
+(* parts 1-4 of Thm 4.15 are fagt_4_15_c1 .. fagt_4_15_c4 *)
+(* Thm 4.15 p88 l34 | deps: Def 4.1, Def 4.9, Def 4.13, Def A.4, Def A.7, Def A.36, Def A.41, Fact A.37, Fact A.43 | proof: book *)
 Theorem fagt_4_15:
   (!(C : ('o1,'m1) cat) (D : ('o2,'m2) cat) M1 M2.
     is_category C /\ is_category D ==>

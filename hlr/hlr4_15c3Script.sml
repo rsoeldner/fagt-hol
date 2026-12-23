@@ -3,7 +3,7 @@ Theory hlr4_15c3
 Ancestors hlr4_8c1 hlr4_13 hlr4_4 hlr4_1 catA_37 catA_37c1 catA_37c2 catA_4 catA_1b catA_1 graph2_2 graph2_2b pred_set
 
 (* aux for 4.15(3): the class of M-functor transformations *)
-Definition fagt_4_15_c3_def:
+Definition fagt_4_15_c3_aux_mft_def:
   m_fun_trans (X : ('m1,'o1) cat) (M : 'm2 set) =
     {eta : 'o1 -> 'm2 | !x. x IN X.obj ==> eta x IN M}
 End
@@ -12,7 +12,7 @@ End
 Theorem fagt_4_15_c3_aux_mem:
   eta IN m_fun_trans X M <=> !x. x IN X.obj ==> eta x IN M
 Proof
-  simp[fagt_4_15_c3_def]
+  simp[fagt_4_15_c3_aux_mft_def]
 QED
 
 (* aux for 4.15(3): the components of [X,C] *)
