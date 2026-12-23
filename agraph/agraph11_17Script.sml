@@ -843,3 +843,83 @@ Proof
   impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
   asm_rewrite_tac[] >> rpt conj_tac >> first_assum MATCH_ACCEPT_TAC
 QED
+
+(* aux for 11.17: uniqueness of a factor in the tagged category *)
+Theorem fagt_11_17_aux_tagu:
+  !(C : ('o,'m) cat) B D A m b q bs.
+    q IN (tag_cat C).hom B D /\ (tag_cat C).comp B D A (D,(m,A)) q = (B,(b,A)) /\
+    (!bs'. bs' IN C.hom B D /\ C.comp B D A m bs' = b ==> bs' = bs) ==>
+    q = (B,(bs,D))
+Proof
+  simp[fagt_11_11_aux_1] >> rpt strip_tac >> gvs[]
+QED
+
+(* aux for 11.17: an initial pushout of the tagged category from its untagged data *)
+Theorem fagt_11_17_aux_tag:
+  !(C : ('o,'m) cat) M A A' f B Cc b u c.
+    is_pushout C (B,A,Cc,A') (b,u) (c,f) /\ (B,(b,A)) IN M /\
+    (!D E m v n.
+       is_pushout C (D,A,E,A') (m,v) (n,f) /\ (D,(m,A)) IN M ==>
+       ?bs cs.
+         bs IN C.hom B D /\ cs IN C.hom Cc E /\
+         (B,(bs,D)) IN M /\ (Cc,(cs,E)) IN M /\
+         C.comp B D A m bs = b /\ C.comp Cc E A' n cs = c /\
+         is_pushout C (B,D,Cc,E) (bs,u) (cs,v) /\
+         (!bs'. bs' IN C.hom B D /\ C.comp B D A m bs' = b ==> bs' = bs) /\
+         (!cs'. cs' IN C.hom Cc E /\ C.comp Cc E A' n cs' = c ==> cs' = cs)) ==>
+    is_initial_pushout (tag_cat C) M A A' (A,(f,A')) B Cc
+      (B,(b,A)) (B,(u,Cc)) (Cc,(c,A'))
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_assum `is_pushout _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_x_assum `!X h k. _` kall_tac >>
+  `(!X. X IN (tag_cat C).obj <=> X IN C.obj) /\
+   (!X Y h. (X,(h,Y)) IN (tag_cat C).hom X Y <=> h IN C.hom X Y)` by
+    simp[fagt_11_11_aux_1] >>
+  asm_rewrite_tac[fagt_6_1_def, fagt_11_11_aux_6] >>
+  rpt gen_tac >> strip_tac >>
+  drule fagt_11_11_aux_10 >>
+  disch_then (qx_choosel_then [`m`,`v0`,`n`,`f0`] strip_assume_tac) >>
+  `f0 = f` by (qpat_x_assum `(A,(f,A')) = _` mp_tac >> simp[]) >>
+  first_x_assum (qspecl_then [`D`,`E`,`m`,`v0`,`n`] mp_tac) >>
+  impl_tac >- metis_tac[] >> strip_tac >>
+  qpat_x_assum `is_pushout (tag_cat C) _ _ _` kall_tac >>
+  qpat_x_assum `b' IN (tag_cat C).hom _ _` kall_tac >>
+  qpat_x_assum `v IN (tag_cat C).hom _ _` kall_tac >>
+  qpat_x_assum `c' IN (tag_cat C).hom _ _` kall_tac >>
+  asm_rewrite_tac[] >>
+  `!p. FST p IN (tag_cat C).hom B D /\ SND p IN (tag_cat C).hom Cc E /\
+       (tag_cat C).comp B D A (D,(m,A)) (FST p) = (B,(b,A)) /\
+       (tag_cat C).comp Cc E A' (E,(n,A')) (SND p) = (Cc,(c,A')) ==>
+       p = ((B,(bs,D)),(Cc,(cs,E)))` by
+    (Cases >> rewrite_tac[pairTheory.FST, pairTheory.SND, pairTheory.PAIR_EQ] >>
+     strip_tac >> conj_tac >> irule fagt_11_17_aux_tagu >> metis_tac[]) >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM, LET_THM] >> conj_tac
+  >- (qexists_tac `((B,(bs,D)),(Cc,(cs,E)))` >>
+      asm_rewrite_tac[pairTheory.FST, pairTheory.SND, fagt_11_11_aux_6] >>
+      rewrite_tac[fagt_11_11_aux_1, pairTheory.FST, pairTheory.SND] >>
+      asm_rewrite_tac[]) >>
+  rpt strip_tac >>
+  `p = ((B,(bs,D)),(Cc,(cs,E))) /\ p' = ((B,(bs,D)),(Cc,(cs,E)))` suffices_by
+    (strip_tac >> asm_rewrite_tac[]) >>
+  conj_tac >> first_x_assum irule >> asm_rewrite_tac[]
+QED
+
+(* aux for 11.17: the AGSIG-Alg part, without well-structuredness *)
+Theorem fagt_11_17_aux_p1:
+  !(GSIG : ('o,'s) alg_sig) DSIG (A : ('a,'o,'s) alg) A' f.
+    INFINITE univ(:'a) /\ is_attr_graph_sig GSIG DSIG /\
+    f IN (tag_cat (AGSIG_Alg GSIG DSIG)).hom A A' ==>
+    ?B Cc b u c.
+      is_initial_pushout (tag_cat (AGSIG_Alg GSIG DSIG)) (agsig_M GSIG DSIG)
+        A A' f B Cc b u c
+Proof
+  rpt gen_tac >> rewrite_tac[fagt_11_11_aux_1] >> strip_tac >>
+  drule_all fagt_11_17_aux_sq >> strip_tac >>
+  qexistsl_tac [`B`,`C`,`(B,(b,A))`,`(B,(g,C))`,`(C,(c,A'))`] >>
+  asm_rewrite_tac[] >> irule fagt_11_17_aux_tag >> asm_rewrite_tac[] >>
+  rpt strip_tac >> irule fagt_11_17_aux_ini >> asm_rewrite_tac[] >>
+  qexists_tac `f'` >> asm_rewrite_tac[] >>
+  qpat_x_assum `!s x. x IN B.carrier s ==> _` mp_tac >> asm_rewrite_tac[]
+QED
