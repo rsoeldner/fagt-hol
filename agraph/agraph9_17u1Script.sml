@@ -22,6 +22,9 @@ Definition fagt_9_17_u1_def:
       (E2 : ('eea2,'eg2,'ena2,('o,'s,'v2) sigma_term,'vg2) egraph)
       (E3 : ('eea1+'eea2,'eg1+'eg2,'ena1+'ena2,('o,'s,'v1+'v2) sigma_term,'vg1+'vg2) egraph) <=>
     wf_sig SIG /\
+    wf_egraph E1 /\ wf_egraph E2 /\ wf_egraph E3 /\
+    E1.VD = BIGUNION (IMAGE (term_alg SIG X1).carrier Sd) /\
+    E2.VD = BIGUNION (IMAGE (term_alg SIG X2).carrier Sd) /\
     E3.VG = IMAGE INL E1.VG UNION IMAGE INR E2.VG /\
     E3.EG = IMAGE INL E1.EG UNION IMAGE INR E2.EG /\
     E3.ENA = IMAGE INL E1.ENA UNION IMAGE INR E2.ENA /\
