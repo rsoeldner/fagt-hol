@@ -100,6 +100,12 @@ extensional on their domain as above.
    Pushouts in Alg(Sigma) (A.19-c2, and the items that use them) may also
    assume that the declared operation symbols `sig_ops SIG` map one-to-one
    into the carrier type `'a`: the pushout object contains a copy of them.
+   Pushouts in AGraphs and AGraphs_ATG compared with the componentwise
+   construction of Fact 8.12 (Lem 13.13 and the items that use it) may assume
+   `INFINITE univ` on the graph element types `'vg`, `'eg`, `'ena`, `'eea`;
+   Robert approved this on 2026-12-23 for Fact 10.7 (initial pushouts in
+   AGraphs / AGraphs_ATG, where the proof needs it) and Lem 12.22 (where
+   the statement is false without it).
 6. Graph representatives: a book graph has `s, t : E -> V` and no values
    off `E`; a HOL `graph` has total `s`, `t`, so records that differ only off
    `E` stand for the same book graph (isomorphic in Graphs by identity maps).
