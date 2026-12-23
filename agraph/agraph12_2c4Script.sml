@@ -166,11 +166,11 @@ Proof
   `s' = s` by (fs[] >> metis_tac[]) >> metis_tac[]
 QED
 
-(* M' = all morphisms; asg0 is the inhabitedness caveat on the remaining variables of X *)
+(* M' = all morphisms; X is sorted over the sorts of DSIG; h is the data part, as in 12.2-c2 *)
 (* Claim 12.2-c4 p239 l35 | deps: Def 12.1, Claim 12.2-c2 | proof: book *)
 Theorem fagt_12_2_c4:
   !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Method mname str
-   (X : 's -> 'x set) T0 i0 TX iX v e1 e2 m p tE tC a G D tG asg0.
+   (X : 's -> 'x set) T0 i0 TX iX v e1 e2 m p tE tC a G D tG.
     wf_sig SIG /\
     is_hom SIG (term_alg SIG (\s. (EMPTY:'x set))) T0 i0 /\
     (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (T0.carrier s)) /\
@@ -185,12 +185,14 @@ Theorem fagt_12_2_c4:
            ((c122_empty Sd T0, T0), tE)
            ((c122_C Sd TX v e1 e2 (iX str (TVar str m)) (iX str (TVar str p)), TX), tC) /\
     ((G,D),tG) IN (AGraphs_ATG SIG Sd TG).obj /\
-    (!s x. x IN X s ==> asg0 s x IN D.carrier s) ==>
+    (!s. X s <> {} ==> s IN SIG.sorts) ==>
     (agraph_con_sat SIG Sd TG UNIV ((G,D),tG)
        (con_atom ((c122_empty Sd T0, T0), tE)
           ((c122_C Sd TX v e1 e2 (iX str (TVar str m)) (iX str (TVar str p)), TX), tC) a) <=>
-     ?w n. w IN G.VG /\ (FST tG).fVG w = Method /\
-           n IN G.ENA /\ (FST tG).fENA n = mname /\ G.sourceNA n = w)
+     ?h w n. is_hom SIG (term_alg SIG X) D h /\
+             w IN G.VG /\ (FST tG).fVG w = Method /\
+             n IN G.ENA /\ (FST tG).fENA n = mname /\ G.sourceNA n = w /\
+             G.targetNA n = h str (TVar str m) /\ G.targetNA n = h str (TVar str p))
 Proof
   rpt gen_tac >> strip_tac >>
   qabbrev_tac `E = ((c122_empty Sd T0 : ('eea,'eg,'ena,'s,'vg) egraph, T0), tE)` >>
@@ -221,9 +223,29 @@ Proof
       qpat_x_assum `is_egmor Cg G qG`
         (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >>
       `e1 IN Cg.ENA /\ v IN Cg.VG` by simp[] >>
-      qexistsl_tac [`qG.fVG v`, `qG.fENA e1`] >>
+      `is_hom SIG (term_alg SIG X) D
+         (\s x. if x IN (term_alg SIG X).carrier s then qD s (iX s x) else ARB)` by
+        (irule fagt_B_11_c1_aux_8 >> metis_tac[]) >>
+      qabbrev_tac `h0 = \s x. if x IN (term_alg SIG X).carrier s then qD s (iX s x) else ARB` >>
+      `!s x. x IN X s ==> h0 s (TVar s x) IN D.carrier s` by
+        (rpt strip_tac >>
+         `s IN SIG.sorts` by (first_x_assum irule >> simp[EXTENSION] >> metis_tac[]) >>
+         `TVar s x IN (term_alg SIG X).carrier s` by
+           simp[fagt_B_15_def, fagt_B_13_def, wf_term_def, term_sort_def] >>
+         fs[fagt_B_8_def]) >>
+      qabbrev_tac `asg = \s x. if s = str /\ (x = m \/ x = p)
+                                then G.targetNA (qG.fENA e1) else h0 s (TVar s x)` >>
+      `G.targetNA (qG.fENA e1) IN D.carrier str` by
+        (`G.targetNA (qG.fENA e1) = h0 str (TVar str m)` suffices_by metis_tac[] >>
+         `qG.fVD (Cg.targetNA e1) = G.targetNA (qG.fENA e1)` by metis_tac[] >>
+         `qG.fVD (iX str (TVar str m)) = qD str (iX str (TVar str m))` by metis_tac[] >>
+         simp[Abbr `h0`] >> metis_tac[]) >>
+      `!s x. x IN X s ==> asg s x IN D.carrier s` by (rw[Abbr `asg`] >> rw[]) >>
+      qspecl_then [`SIG`, `X`, `D`, `asg`] mp_tac agraph9_3c1Theory.fagt_9_3_c1_aux_ext >>
+      impl_tac >- simp[] >> strip_tac >>
+      qexistsl_tac [`b16_bar SIG X D asg`, `qG.fVG v`, `qG.fENA e1`] >>
       `qG.fVG (Cg.sourceNA e1) = G.sourceNA (qG.fENA e1)` by metis_tac[] >>
-      rev_full_simp_tac bool_ss [] >> metis_tac[]) >>
+      rev_full_simp_tac bool_ss [] >> simp[Abbr `asg`] >> metis_tac[]) >>
   strip_tac >>
   `is_category (AGraphs_ATG SIG Sd TG)` by
     (simp[fagt_8_8_def] >> irule fagt_11_3_aux_slice >>
@@ -233,11 +255,6 @@ Proof
   `G.targetNA n IN D.carrier str` by
     (qspecl_then [`SIG`, `Sd`, `TG`, `Cg`, `TX`, `tC`, `G`, `D`, `tG`, `e1`, `n`, `str`]
        mp_tac fagt_12_2_c4_aux_tgt >> simp[]) >>
-  qabbrev_tac `asg = \s x. if s = str /\ (x = m \/ x = p) then G.targetNA n else asg0 s x` >>
-  `!s x. x IN X s ==> asg s x IN D.carrier s` by (rw[Abbr `asg`] >> rw[]) >>
-  qspecl_then [`SIG`, `X`, `D`, `asg`] mp_tac agraph9_3c1Theory.fagt_9_3_c1_aux_ext >>
-  impl_tac >- simp[] >> strip_tac >>
-  qabbrev_tac `h = b16_bar SIG X D asg` >>
   qspecl_then [`SIG`, `term_alg SIG X`, `TX`, `iX`] mp_tac fagt_12_2_c2_aux_inv >>
   impl_tac >- simp[] >> strip_tac >>
   qabbrev_tac `f = \s y. if y IN TX.carrier s then h s (k s y) else ARB` >>
@@ -245,7 +262,7 @@ Proof
     (simp[Abbr `f`] >> irule fagt_B_11_c1_aux_8 >> metis_tac[]) >>
   `f str (iX str (TVar str m)) = G.targetNA n /\
    f str (iX str (TVar str p)) = G.targetNA n` by
-    simp[Abbr `f`, Abbr `asg`] >>
+    (simp[Abbr `f`] >> metis_tac[]) >>
   `!s x. s IN Sd /\ x IN TX.carrier str /\ x IN TX.carrier s ==> s = str` by
     (rpt strip_tac >> CCONTR_TAC >>
      qpat_x_assum `is_attr_graph SIG Sd Cg TX`
