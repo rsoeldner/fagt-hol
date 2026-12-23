@@ -311,7 +311,10 @@ Theorem fagt_11_17_aux_C:
     (!s x. x IN A'.carrier s ==>
            x IN f1117_Cc GSIG DSIG A A' f s \/ ?a. a IN A.carrier s /\ f s a = x) /\
     (!s x. x IN f1117_Bc GSIG DSIG A A' f s ==>
-           f s x IN f1117_Cc GSIG DSIG A A' f s)
+           f s x IN f1117_Cc GSIG DSIG A A' f s) /\
+    (!s x. x IN f1117_Cc GSIG DSIG A A' f s ==>
+           (!a. a IN A.carrier s ==> f s a <> x) \/
+           ?b. b IN f1117_Bc GSIG DSIG A A' f s /\ f s b = x)
 Proof
   rpt gen_tac >> strip_tac >>
   `is_alg (agsig_union GSIG DSIG) A /\ is_alg (agsig_union GSIG DSIG) A'` by
@@ -367,7 +370,7 @@ Proof
       `s IN DSIG.sorts` by
         (fs[fagt_11_1_attr_def, fagt_B_1_def] >> metis_tac[NOT_IN_EMPTY]) >>
       metis_tac[])
-  >- metis_tac[] >- metis_tac[] >> metis_tac[]
+  >- metis_tac[] >- metis_tac[] >- metis_tac[] >> metis_tac[]
 QED
 
 (* aux for 11.17: the hom-sets of AGSIG-Alg *)
@@ -476,4 +479,367 @@ Proof
   rpt (qpat_x_assum `_ IN Sets.hom _ _` mp_tac) >> asm_rewrite_tac[] >>
   rpt strip_tac >> asm_rewrite_tac[] >> rpt conj_tac >>
   rpt strip_tac >> res_tac >> asm_rewrite_tac[]
+QED
+
+(* aux for 11.17: what a pushout of Sets along an injection gives *)
+Theorem fagt_11_17_aux_pb:
+  !(D : 'a set) A E A' (m : 'a -> 'a) v n f.
+    INFINITE univ(:'a) /\ is_pushout Sets (D,A,E,A') (m,v) (n,f) /\ INJ m D A ==>
+    (!d. d IN D ==> m d IN A /\ v d IN E /\ f (m d) = n (v d)) /\
+    (!e. e IN E ==> n e IN A') /\
+    (!a e. a IN A /\ e IN E /\ f a = n e ==> ?d. d IN D /\ m d = a /\ v d = e) /\
+    (!x. x IN A' ==> (?a. a IN A /\ f a = x) \/ (?e. e IN E /\ n e = x)) /\
+    (!a a'. a IN A /\ a' IN A /\ a <> a' /\ f a = f a' ==> ?d. d IN D /\ m d = a)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `?p q : 'a. p <> q` by
+    (qspecl_then [`univ(:'a)`,`{ARB}`] mp_tac IN_INFINITE_NOT_FINITE >>
+     simp[] >> metis_tac[]) >>
+  `is_pullback Sets (D,A,E,A') (n,f) (m,v)` by
+    (mp_tac (cj 1 fagt_2_25_c1) >> impl_tac >- metis_tac[] >>
+     disch_then irule >> asm_rewrite_tac[]) >>
+  qpat_assum `is_pushout _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  `!d. d IN D ==> f (m d) = n (v d)` by
+    (qpat_x_assum `Sets.comp _ _ _ _ _ = _` mp_tac >>
+     simp[Sets_def, FUN_EQ_THM] >> metis_tac[]) >>
+  qpat_x_assum `!X h k. _` kall_tac >>
+  `is_pullback Sets (D,A,E,A') (n,f) (m,v) <=>
+   !b c. b IN A /\ c IN E /\ f b = n c ==> ?!a. a IN D /\ m a = b /\ v a = c` by
+    (irule pb_sets_sq >> asm_rewrite_tac[]) >>
+  rpt (qpat_x_assum `_ IN Sets.hom _ _`
+         (strip_assume_tac o REWRITE_RULE [fagt_11_17_aux_shom])) >>
+  rpt conj_tac
+  >- metis_tac[]
+  >- metis_tac[]
+  >- (rpt strip_tac >> `?!d. d IN D /\ m d = a /\ v d = e` by metis_tac[] >>
+      pop_assum (strip_assume_tac o SIMP_RULE bool_ss [EXISTS_UNIQUE_THM]) >>
+      qexists_tac `d` >> asm_rewrite_tac[])
+  >- (rpt strip_tac >> drule_all fagt_11_8_aux_5 >> metis_tac[]) >>
+  rpt strip_tac >> irule fagt_11_17_aux_ident >> metis_tac[]
+QED
+
+(* aux for 11.17: the same for every sort *)
+Theorem fagt_11_17_aux_pbf:
+  !(Dc : 's -> 'a set) Ac Ec A'c (m : 's -> 'a -> 'a) v n f.
+    INFINITE univ(:'a) /\
+    (!s. is_pushout Sets (Dc s,Ac s,Ec s,A'c s) (m s,v s) (n s,f s)) /\
+    (!s. INJ (m s) (Dc s) (Ac s)) ==>
+    (!s d. d IN Dc s ==> m s d IN Ac s /\ v s d IN Ec s /\ f s (m s d) = n s (v s d)) /\
+    (!s e. e IN Ec s ==> n s e IN A'c s) /\
+    (!s a e. a IN Ac s /\ e IN Ec s /\ f s a = n s e ==>
+             ?d. d IN Dc s /\ m s d = a /\ v s d = e) /\
+    (!s x. x IN A'c s ==> (?a. a IN Ac s /\ f s a = x) \/ (?e. e IN Ec s /\ n s e = x)) /\
+    (!s a a'. a IN Ac s /\ a' IN Ac s /\ a <> a' /\ f s a = f s a' ==>
+              ?d. d IN Dc s /\ m s d = a)
+Proof
+  rpt gen_tac >> strip_tac >> rpt conj_tac >> gen_tac >>
+  qspecl_then [`Dc s`,`Ac s`,`Ec s`,`A'c s`,`m s`,`v s`,`n s`,`f s`] mp_tac
+    fagt_11_17_aux_pb >>
+  (impl_tac >- asm_rewrite_tac[]) >> strip_tac >> first_assum ACCEPT_TAC
+QED
+
+(* aux for 11.17: the initiality square on one sort *)
+Theorem fagt_11_17_aux_inis:
+  !(Bc : 'a set) D Cc E A A' (bs : 'a -> 'a) g cs v m n f.
+    bs IN Sets.hom Bc D /\ g IN Sets.hom Bc Cc /\ cs IN Sets.hom Cc E /\
+    v IN Sets.hom D E /\
+    (!d. d IN D ==> m d IN A /\ v d IN E /\ f (m d) = n (v d)) /\
+    (!a e. a IN A /\ e IN E /\ f a = n e ==> ?d. d IN D /\ m d = a /\ v d = e) /\
+    (!e. e IN E ==> n e IN A') /\
+    (!d d'. d IN D /\ d' IN D /\ m d = m d' ==> d = d') /\
+    (!e e'. e IN E /\ e' IN E /\ n e = n e' ==> e = e') /\
+    (!x. x IN Bc ==> x IN A /\ bs x IN D /\ m (bs x) = x /\ g x = f x /\ f x IN Cc) /\
+    (!x. x IN Cc ==> cs x IN E /\ n (cs x) = x) /\
+    (!a a'. a IN A /\ a' IN A /\ a <> a' /\ f a = f a' ==> a IN Bc) /\
+    (!a. a IN A /\ f a IN Cc ==> a IN Bc) /\
+    (!x. x IN A' ==> x IN Cc \/ ?a. a IN A /\ f a = x) ==>
+    is_pushout Sets (Bc,D,Cc,E) (bs,g) (cs,v)
+Proof
+  rpt strip_tac >>
+  qspecl_then [`Bc`,`D`,`Cc`,`E`,`bs`,`g`,`cs`,`v`] mp_tac fagt_11_17_aux_sets >>
+  impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
+  asm_rewrite_tac[] >>
+  `!x. x IN Bc ==> bs x IN D /\ m (bs x) = x /\ g x = f x /\ f x IN Cc /\ x IN A` by
+    metis_tac[] >>
+  `!d. d IN D /\ m d IN Bc ==> bs (m d) = d` by
+    (rpt strip_tac >>
+     qpat_assum `!d d'. d IN D /\ d' IN D /\ m d = m d' ==> d = d'` irule >>
+     metis_tac[]) >>
+  rpt conj_tac
+  >- (rpt strip_tac >>
+      qpat_assum `!e e'. e IN E /\ e' IN E /\ n e = n e' ==> e = e'` irule >>
+      `bs p IN D /\ m (bs p) = p /\ g p = f p /\ f p IN Cc` by metis_tac[] >>
+      `f (m (bs p)) = n (v (bs p)) /\ v (bs p) IN E` by metis_tac[] >>
+      `cs (g p) IN E /\ n (cs (g p)) = g p` by metis_tac[] >>
+      metis_tac[])
+  >- metis_tac[]
+  >- metis_tac[]
+  >- (rpt strip_tac >> `n e IN A'` by res_tac >>
+      Cases_on `n e IN Cc`
+      >- (disj1_tac >> qexists_tac `n e` >> asm_rewrite_tac[] >>
+          qpat_assum `!e e'. e IN E /\ e' IN E /\ n e = n e' ==> e = e'` irule >>
+          metis_tac[]) >>
+      disj2_tac >> metis_tac[])
+  >- (rpt strip_tac >>
+      `m d IN A /\ f (m d) = n (v d)` by metis_tac[] >>
+      `n (cs c) = c` by metis_tac[] >>
+      `f (m d) IN Cc` by metis_tac[] >>
+      `m d IN Bc` by metis_tac[] >>
+      qexists_tac `m d` >> metis_tac[]) >>
+  rpt strip_tac >>
+  `m d IN A /\ m d' IN A /\ f (m d) = n (v d) /\ f (m d') = n (v d')` by
+    metis_tac[] >>
+  `m d <> m d'` by metis_tac[] >>
+  `m d IN Bc` by metis_tac[] >>
+  qexists_tac `m d` >> metis_tac[]
+QED
+
+(* aux for 11.17: homomorphisms that agree on the carriers are equal *)
+Theorem fagt_11_17_aux_ext:
+  !SIG X Y h k.
+    is_hom SIG X Y h /\ is_hom SIG X Y k /\
+    (!s x. x IN X.carrier s ==> h s x = k s x) ==> h = k
+Proof
+  rpt strip_tac >> imp_res_tac fagt_11_9_aux_hom >>
+  simp[FUN_EQ_THM] >> metis_tac[]
+QED
+
+(* aux for 11.17: membership in A*, unfolded *)
+Theorem fagt_11_17_aux_star:
+  !GSIG A A' f s a. a IN f1117_star GSIG A A' f s <=>
+    a IN A.carrier s /\
+    ((?s' op a'. op IN GSIG.ops ([s'],s) /\ a' IN A'.carrier s' /\
+                 (!a0. a0 IN A.carrier s' ==> f s' a0 <> a') /\
+                 f s a = A'.opfn op [a']) \/
+     (?a'. a' IN A.carrier s /\ a <> a' /\ f s a = f s a'))
+Proof
+  simp[f1117_star_def] >> metis_tac[]
+QED
+
+(* aux for 11.17: a section of m is injective, and bijective when m is *)
+Theorem fagt_11_17_aux_sec:
+  !(k : 'a -> 'a) (m : 'a -> 'a) Bs Ds As.
+    (!x. x IN Bs ==> k x IN Ds /\ m (k x) = x) ==>
+    INJ k Bs Ds /\ (BIJ m Ds As /\ Bs = As ==> BIJ k Bs Ds)
+Proof
+  rpt gen_tac >> strip_tac >> simp[BIJ_DEF, INJ_DEF, SURJ_DEF] >>
+  rpt strip_tac >> metis_tac[]
+QED
+
+(* aux for 11.17: injectivity, unfolded *)
+Theorem fagt_11_17_aux_inj:
+  !(m : 's -> 'a -> 'a) (Dc : 's -> 'a set) Ac.
+    (!s. INJ (m s) (Dc s) (Ac s)) ==>
+    !s d d'. d IN Dc s /\ d' IN Dc s /\ m s d = m s d' ==> d = d'
+Proof
+  rpt strip_tac >> `INJ (m s) (Dc s) (Ac s)` by asm_rewrite_tac[] >>
+  pop_assum mp_tac >> rewrite_tac[INJ_DEF] >> metis_tac[]
+QED
+
+(* aux for 11.17: the square (1) is initial *)
+Theorem fagt_11_17_aux_ini:
+  !(GSIG : ('o,'s) alg_sig) DSIG (A : ('a,'o,'s) alg) A' f B C b g c D E m v n.
+    INFINITE univ(:'a) /\ is_attr_graph_sig GSIG DSIG /\
+    f IN (AGSIG_Alg GSIG DSIG).hom A A' /\
+    (!s. B.carrier s = f1117_Bc GSIG DSIG A A' f s) /\
+    (!s. C.carrier s = f1117_Cc GSIG DSIG A A' f s) /\
+    b IN (AGSIG_Alg GSIG DSIG).hom B A /\ g IN (AGSIG_Alg GSIG DSIG).hom B C /\
+    c IN (AGSIG_Alg GSIG DSIG).hom C A' /\
+    (!s x. x IN B.carrier s ==> b s x = x /\ g s x = f s x) /\
+    (!s x. x IN C.carrier s ==> c s x = x) /\
+    is_pushout (AGSIG_Alg GSIG DSIG) (D,A,E,A') (m,v) (n,f) /\
+    (D,(m,A)) IN agsig_M GSIG DSIG ==>
+    ?bs cs.
+      bs IN (AGSIG_Alg GSIG DSIG).hom B D /\ cs IN (AGSIG_Alg GSIG DSIG).hom C E /\
+      (B,(bs,D)) IN agsig_M GSIG DSIG /\ (C,(cs,E)) IN agsig_M GSIG DSIG /\
+      (AGSIG_Alg GSIG DSIG).comp B D A m bs = b /\
+      (AGSIG_Alg GSIG DSIG).comp C E A' n cs = c /\
+      is_pushout (AGSIG_Alg GSIG DSIG) (B,D,C,E) (bs,g) (cs,v) /\
+      (!bs'. bs' IN (AGSIG_Alg GSIG DSIG).hom B D /\
+             (AGSIG_Alg GSIG DSIG).comp B D A m bs' = b ==> bs' = bs) /\
+      (!cs'. cs' IN (AGSIG_Alg GSIG DSIG).hom C E /\
+             (AGSIG_Alg GSIG DSIG).comp C E A' n cs' = c ==> cs' = cs)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `f1117_Bc GSIG DSIG A A' f = B.carrier /\
+   f1117_Cc GSIG DSIG A A' f = C.carrier` by simp[FUN_EQ_THM] >>
+  qpat_x_assum `!s. B.carrier s = _` kall_tac >>
+  qpat_x_assum `!s. C.carrier s = _` kall_tac >>
+  `is_hom (agsig_union GSIG DSIG) A A' f /\ is_hom (agsig_union GSIG DSIG) B A b /\
+   is_hom (agsig_union GSIG DSIG) B C g /\ is_hom (agsig_union GSIG DSIG) C A' c` by
+    (rpt (qpat_x_assum `_ IN (AGSIG_Alg _ _).hom _ _` mp_tac) >>
+     rewrite_tac[fagt_11_17_aux_hom] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  `is_alg (agsig_union GSIG DSIG) A` by
+    (qpat_x_assum `is_hom _ A A' f` mp_tac >> simp[fagt_B_8_def]) >>
+  qspecl_then [`GSIG`,`DSIG`,`A`,`A'`,`f`] mp_tac fagt_11_17_aux_C >>
+  impl_tac >- asm_rewrite_tac[] >> asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`GSIG`,`DSIG`,`A`,`A'`,`f`] mp_tac fagt_11_17_aux_B >>
+  impl_tac >- asm_rewrite_tac[] >> asm_rewrite_tac[] >> strip_tac >>
+  `(E,(n,A')) IN agsig_M GSIG DSIG` by
+    (mp_tac (cj 3 fagt_11_8) >> impl_tac >- asm_rewrite_tac[] >>
+     disch_then (qspecl_then [`GSIG`,`DSIG`,`D`,`A`,`E`,`A'`,`m`,`v`,`n`,`f`] mp_tac) >>
+     asm_rewrite_tac[]) >>
+  qspecl_then [`GSIG`,`DSIG`,`D`,`A`,`m`] mp_tac fagt_11_8_aux_34 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qpat_x_assum `!w s op. _` kall_tac >>
+  qspecl_then [`GSIG`,`DSIG`,`E`,`A'`,`n`] mp_tac fagt_11_8_aux_34 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qpat_x_assum `!w s op. _` kall_tac >>
+  `(!s. s IN DSIG.sorts ==> BIJ (m s) (D.carrier s) (A.carrier s)) /\
+   (!s. s IN DSIG.sorts ==> BIJ (n s) (E.carrier s) (A'.carrier s))` by
+    (qpat_x_assum `(D,(m,A)) IN _` mp_tac >> qpat_x_assum `(E,(n,A')) IN _` mp_tac >>
+     rewrite_tac[fagt_11_7_aux_2] >> rpt strip_tac >> res_tac) >>
+  `v IN (AGSIG_Alg GSIG DSIG).hom D E` by
+    (qpat_x_assum `is_pushout _ _ _ _` mp_tac >> rewrite_tac[fagt_2_16_def] >>
+     strip_tac) >>
+  `!s. is_pushout Sets (D.carrier s,A.carrier s,E.carrier s,A'.carrier s)
+                       (m s,v s) (n s,f s)` by
+    (irule fagt_11_10_aux_4 >> asm_rewrite_tac[] >> metis_tac[]) >>
+  qspecl_then [`D.carrier`,`A.carrier`,`E.carrier`,`A'.carrier`,`m`,`v`,`n`,`f`]
+    mp_tac fagt_11_17_aux_pbf >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qpat_x_assum `!s. INJ (m s) _ _` (assume_tac o MATCH_MP fagt_11_17_aux_inj) >>
+  qpat_x_assum `!s. INJ (n s) _ _` (assume_tac o MATCH_MP fagt_11_17_aux_inj) >>
+  `!s. s IN DSIG.sorts ==> IMAGE (m s) (D.carrier s) = A.carrier s` by
+    (rpt strip_tac >> `BIJ (m s) (D.carrier s) (A.carrier s)` by res_tac >>
+     pop_assum mp_tac >> rpt (pop_assum kall_tac) >>
+     simp[BIJ_DEF, SURJ_DEF, INJ_DEF, EXTENSION] >> metis_tac[]) >>
+  `!s a. a IN f1117_star GSIG A A' f s ==> ?d. d IN D.carrier s /\ m s d = a` by
+    (rewrite_tac[fagt_11_17_aux_star] >> rpt strip_tac
+     >- (`?e. e IN E.carrier s' /\ n s' e = a'` by metis_tac[] >>
+         `op IN (agsig_union GSIG DSIG).ops ([s'],s)` by
+           (qpat_x_assum `op IN _` mp_tac >> simp[fagt_11_2_def]) >>
+         qspecl_then [`agsig_union GSIG DSIG`,`E`,`A'`,`n`,`op`,`s'`,`s`,`e`]
+           mp_tac fagt_11_17_aux_un >>
+         impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+         qpat_x_assum `!s a e. a IN A.carrier s /\ e IN E.carrier s /\ _ ==> _`
+           (qspecl_then [`s`,`a`,`E.opfn op [e]`] mp_tac) >>
+         impl_tac >- asm_rewrite_tac[] >> metis_tac[]) >>
+     qpat_x_assum `!s a a'. a IN A.carrier s /\ a' IN A.carrier s /\ _ ==> ?d. _`
+       (qspecl_then [`s`,`a`,`a'`] mp_tac) >> asm_rewrite_tac[]) >>
+  `!s x. x IN B.carrier s ==> ?d. d IN D.carrier s /\ m s d = x` by
+    (rpt strip_tac >>
+     qpat_x_assum `!X s x. X IN f1117_fam _ _ _ _ _ /\ _ ==> _`
+       (qspecl_then [`\s. IMAGE (m s) (D.carrier s)`,`s`,`x`] mp_tac) >>
+     impl_tac
+     >- (asm_rewrite_tac[] >> simp[f1117_fam_def, SUBSET_DEF] >>
+         conj_tac >- (irule fagt_11_17_aux_img >> asm_rewrite_tac[]) >>
+         metis_tac[]) >>
+     simp[] >> metis_tac[]) >>
+  `!s x. x IN B.carrier s ==> b s x = x` by (rpt strip_tac >> res_tac) >>
+  `!s x. x IN B.carrier s ==> g s x = f s x` by (rpt strip_tac >> res_tac) >>
+  qspecl_then [`agsig_union GSIG DSIG`,`B`,`D`,`A`,`m`,`b`] mp_tac
+    fagt_11_17_aux_lift >>
+  impl_tac
+  >- (asm_rewrite_tac[] >>
+      rpt strip_tac >> `b s x = x` by res_tac >> asm_rewrite_tac[] >> res_tac >>
+      metis_tac[]) >>
+  qabbrev_tac `bs = f1117_lift B D m b` >> strip_tac >>
+  `!s x. x IN C.carrier s ==> ?e. e IN E.carrier s /\ n s e = c s x` by
+    (rpt strip_tac >> `c s x = x /\ x IN A'.carrier s` by metis_tac[] >>
+     asm_rewrite_tac[] >>
+     Cases_on `?a. a IN A.carrier s /\ f s a = x`
+     >- (`?b0. b0 IN B.carrier s /\ f s b0 = x` by metis_tac[] >>
+         `?d. d IN D.carrier s /\ m s d = b0` by metis_tac[] >>
+         qexists_tac `v s d` >> metis_tac[]) >>
+     metis_tac[]) >>
+  qspecl_then [`agsig_union GSIG DSIG`,`C`,`E`,`A'`,`n`,`c`] mp_tac
+    fagt_11_17_aux_lift >>
+  impl_tac
+  >- (asm_rewrite_tac[] >> first_assum ACCEPT_TAC) >>
+  qabbrev_tac `cs = f1117_lift C E n c` >> strip_tac >>
+  `!s x. x IN B.carrier s ==>
+         x IN A.carrier s /\ bs s x IN D.carrier s /\ m s (bs s x) = x /\
+         g s x = f s x /\ f s x IN C.carrier s` by
+    (rpt gen_tac >> strip_tac >> res_tac >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `!s x. x IN C.carrier s ==> cs s x IN E.carrier s /\ n s (cs s x) = x` by
+    (rpt gen_tac >> strip_tac >> res_tac >> metis_tac[]) >>
+  `bs IN (AGSIG_Alg GSIG DSIG).hom B D /\ cs IN (AGSIG_Alg GSIG DSIG).hom C E` by
+    asm_rewrite_tac[fagt_11_17_aux_hom] >>
+  `(B,(bs,D)) IN agsig_M GSIG DSIG` by
+    (asm_rewrite_tac[fagt_11_7_aux_2] >> rpt strip_tac >>
+     qspecl_then [`bs s`,`m s`,`B.carrier s`,`D.carrier s`,`A.carrier s`] mp_tac
+       fagt_11_17_aux_sec >>
+     (impl_tac >- metis_tac[]) >> strip_tac >> asm_rewrite_tac[] >>
+     first_x_assum irule >> metis_tac[]) >>
+  `(C,(cs,E)) IN agsig_M GSIG DSIG` by
+    (asm_rewrite_tac[fagt_11_7_aux_2] >> rpt strip_tac >>
+     qspecl_then [`cs s`,`n s`,`C.carrier s`,`E.carrier s`,`A'.carrier s`] mp_tac
+       fagt_11_17_aux_sec >>
+     (impl_tac >- metis_tac[]) >> strip_tac >> asm_rewrite_tac[] >>
+     first_x_assum irule >> metis_tac[]) >>
+  `!bs'. bs' IN (AGSIG_Alg GSIG DSIG).hom B D /\
+         (AGSIG_Alg GSIG DSIG).comp B D A m bs' = b ==> bs' = bs` by
+    (rpt strip_tac >>
+     qspecl_then [`GSIG`,`DSIG`,`B`,`D`,`A`,`m`,`bs'`] mp_tac fagt_11_7_aux_3 >>
+     impl_tac >- asm_rewrite_tac[fagt_11_17_aux_hom] >> asm_rewrite_tac[] >>
+     strip_tac >>
+     qspecl_then [`agsig_union GSIG DSIG`,`B`,`D`,`bs'`,`bs`] mp_tac
+       fagt_11_17_aux_ext >>
+     impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
+     asm_rewrite_tac[] >>
+     conj_tac >- (qpat_x_assum `bs' IN _` mp_tac >> simp[fagt_11_17_aux_hom]) >>
+     rpt strip_tac >>
+     qpat_x_assum `!s d d'. d IN D.carrier s /\ _ ==> d = d'` irule >>
+     qexists_tac `s` >> metis_tac[]) >>
+  `!cs'. cs' IN (AGSIG_Alg GSIG DSIG).hom C E /\
+         (AGSIG_Alg GSIG DSIG).comp C E A' n cs' = c ==> cs' = cs` by
+    (rpt strip_tac >>
+     qspecl_then [`GSIG`,`DSIG`,`C`,`E`,`A'`,`n`,`cs'`] mp_tac fagt_11_7_aux_3 >>
+     impl_tac >- asm_rewrite_tac[fagt_11_17_aux_hom] >> asm_rewrite_tac[] >>
+     strip_tac >>
+     qspecl_then [`agsig_union GSIG DSIG`,`C`,`E`,`cs'`,`cs`] mp_tac
+       fagt_11_17_aux_ext >>
+     impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
+     asm_rewrite_tac[] >>
+     conj_tac >- (qpat_x_assum `cs' IN _` mp_tac >> simp[fagt_11_17_aux_hom]) >>
+     rpt strip_tac >>
+     qpat_x_assum `!s d d'. d IN E.carrier s /\ _ ==> d = d'` irule >>
+     qexists_tac `s` >> metis_tac[]) >>
+  `(AGSIG_Alg GSIG DSIG).comp B D A m bs = b` by
+    (qspecl_then [`GSIG`,`DSIG`,`B`,`D`,`A`,`m`,`bs`] mp_tac fagt_11_7_aux_3 >>
+     impl_tac >- asm_rewrite_tac[fagt_11_17_aux_hom] >>
+     rewrite_tac[fagt_11_17_aux_hom] >> strip_tac >>
+     qspecl_then [`agsig_union GSIG DSIG`,`B`,`A`,`(AGSIG_Alg GSIG DSIG).comp B D A m bs`,`b`] mp_tac
+       fagt_11_17_aux_ext >>
+     impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
+     asm_rewrite_tac[] >> rpt strip_tac >> res_tac >> asm_rewrite_tac[]) >>
+  `(AGSIG_Alg GSIG DSIG).comp C E A' n cs = c` by
+    (qspecl_then [`GSIG`,`DSIG`,`C`,`E`,`A'`,`n`,`cs`] mp_tac fagt_11_7_aux_3 >>
+     impl_tac >- asm_rewrite_tac[fagt_11_17_aux_hom] >>
+     rewrite_tac[fagt_11_17_aux_hom] >> strip_tac >>
+     qspecl_then [`agsig_union GSIG DSIG`,`C`,`A'`,`(AGSIG_Alg GSIG DSIG).comp C E A' n cs`,`c`] mp_tac
+       fagt_11_17_aux_ext >>
+     impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
+     asm_rewrite_tac[] >> rpt strip_tac >> res_tac >> asm_rewrite_tac[]) >>
+  qexistsl_tac [`bs`,`cs`] >> asm_rewrite_tac[] >>
+  qspecl_then [`GSIG`,`DSIG`,`B`,`D`,`C`,`E`,`bs`,`g`,`cs`,`v`] mp_tac
+    (cj 2 fagt_11_8) >>
+  impl_tac
+  >- (asm_rewrite_tac[] >>
+      `(AGSIG_Alg GSIG DSIG).comp B D E v bs = (AGSIG_Alg GSIG DSIG).comp B C E cs g <=>
+       !s a. a IN B.carrier s ==> v s (bs s a) = cs s (g s a)` by
+        (rewrite_tac[fagt_11_2_cat_def] >> irule fagt_11_9_aux_comm >>
+         asm_rewrite_tac[] >>
+         qpat_x_assum `v IN _` mp_tac >> simp[fagt_11_17_aux_hom]) >>
+      pop_assum SUBST1_TAC >> rpt strip_tac >>
+      qpat_x_assum `!s d d'. d IN E.carrier s /\ _ ==> d = d'` irule >>
+      qexists_tac `s` >>
+      `bs s a IN D.carrier s /\ m s (bs s a) = a /\ g s a = f s a /\
+       f s a IN C.carrier s` by metis_tac[] >>
+      `v s (bs s a) IN E.carrier s /\ f s (m s (bs s a)) = n s (v s (bs s a))` by
+        metis_tac[] >>
+      `cs s (f s a) IN E.carrier s /\ n s (cs s (f s a)) = f s a` by metis_tac[] >>
+      metis_tac[]) >>
+  strip_tac >> first_x_assum irule >> gen_tac >>
+  `bs s IN Sets.hom (B.carrier s) (D.carrier s) /\
+   g s IN Sets.hom (B.carrier s) (C.carrier s) /\
+   cs s IN Sets.hom (C.carrier s) (E.carrier s) /\
+   v s IN Sets.hom (D.carrier s) (E.carrier s)` by metis_tac[fagt_11_10_aux_2] >>
+  qspecl_then [`B.carrier s`,`D.carrier s`,`C.carrier s`,`E.carrier s`,
+               `A.carrier s`,`A'.carrier s`,`bs s`,`g s`,`cs s`,`v s`,
+               `m s`,`n s`,`f s`] mp_tac fagt_11_17_aux_inis >>
+  impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
+  asm_rewrite_tac[] >> rpt conj_tac >> first_assum MATCH_ACCEPT_TAC
 QED
