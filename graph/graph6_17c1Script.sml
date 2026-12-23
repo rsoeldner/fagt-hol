@@ -27,7 +27,9 @@ Theorem fagt_6_17_c1:
       (g617_incl (g617_graph {1})) (g617_incl (g617_graph {1}))
       (g617_graph {1;3;4})
       (g617_incl (g617_graph {1;4})) (g617_incl (g617_graph {1;3})) /\
-  INJ (g617_incl (g617_graph {1;4})).fE {1;4} {1;3;4} /\
+  INJ (g617_incl (g617_graph {1})).fV {0;1;2;3} {0;1;2;3} /\
+  INJ (g617_incl (g617_graph {1})).fE {1} {1;4} /\
+  INJ (g617_incl (g617_graph {1;3})).fV {0;1;2;3} {0;1;2;3} /\
   INJ (g617_incl (g617_graph {1;3})).fE {1;3} {1;3;4}
 Proof
   rpt conj_tac >>
