@@ -1,6 +1,6 @@
 Theory hlr5_18
 
-Ancestors hlr5_9 hlr5_2 hlr5_1 catA_1 pred_set
+Ancestors hlr5_12 hlr5_16 hlr5_14 hlr5_9 hlr5_8 hlr5_2 hlr5_1 hlr4_13 hlr4_4 hlr4_26 hlr4_26c13 hlr4_26c1 catA_29 catA_1b catA_1 graph2_2 pred_set
 
 (* aux for 5.18: parallel independence is symmetric, used for G => H_2 => G' in the analysis *)
 Theorem fagt_5_18_aux_par_sym:
@@ -10,4 +10,225 @@ Theorem fagt_5_18_aux_par_sym:
 Proof
   rpt gen_tac >> PairCases_on `p1` >> PairCases_on `p2` >>
   rw[fagt_5_9_par_def] >> metis_tac[]
+QED
+
+val fagt_5_18_side_tac =
+  rpt conj_tac >>
+  TRY (first_assum ACCEPT_TAC) >>
+  TRY (first_assum (ACCEPT_TAC o SYM)) >>
+  TRY REFL_TAC >> asm_rewrite_tac [];
+
+(* aux for 5.18 *)
+Theorem fagt_5_18_aux_1:
+  !(C : ('o,'m) cat) M A1 B1 Cc D2 E f1 a1 c2 d2 e1.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    f1 IN M /\ Cc IN C.obj /\ a1 IN C.hom A1 Cc /\ c2 IN C.hom Cc D2 /\
+    is_pushout C (A1,B1,D2,E) (f1, C.comp A1 Cc D2 c2 a1) (d2,e1) ==>
+    ?D1 b1 c1 d1.
+      is_pushout C (A1,B1,Cc,D1) (f1,a1) (c1,b1) /\
+      is_pushout C (Cc,D1,D2,E) (c1,c2) (d2,d1) /\
+      d1 IN C.hom D1 E /\
+      C.comp B1 D1 E d1 b1 = e1 /\
+      C.comp Cc D1 E d1 c1 = C.comp Cc D2 E d2 c2
+Proof
+  rpt strip_tac >>
+  drule fagt_A_29_aux_5 >> strip_tac >>
+  qspecl_then [`C`,`M`,`A1`,`B1`,`Cc`,`f1`,`a1`] mp_tac fagt_5_12_aux_po_ex >>
+  impl_tac >- asm_rewrite_tac [] >>
+  disch_then (qx_choosel_then [`D1`,`c1`,`b1`] assume_tac) >>
+  drule fagt_A_29_aux_5 >> strip_tac >>
+  `C.comp Cc D2 E d2 c2 IN C.hom Cc E` by metis_tac [fagt_5_12_aux_comp_hom] >>
+  `C.comp A1 Cc E (C.comp Cc D2 E d2 c2) a1 =
+   C.comp A1 D2 E d2 (C.comp A1 Cc D2 c2 a1)`
+    by (irule fagt_5_12_aux_assoc >> asm_rewrite_tac []) >>
+  qspecl_then [`C`,`A1`,`B1`,`Cc`,`D1`,`f1`,`a1`,`c1`,`b1`,`E`,`e1`,
+               `C.comp Cc D2 E d2 c2`] mp_tac fagt_A_29_aux_6 >>
+  impl_tac >- asm_rewrite_tac [] >>
+  disch_then (qx_choose_then `d1` strip_assume_tac) >>
+  qexistsl_tac [`D1`,`b1`,`c1`,`d1`] >> asm_rewrite_tac [] >>
+  qspecl_then [`C`,`A1`,`B1`,`Cc`,`D1`,`D2`,`E`,`f1`,`a1`,`c1`,`b1`,`c2`,
+               `d2`,`d1`] mp_tac fagt_5_12_aux_po_decomp >>
+  impl_tac >- asm_rewrite_tac [] >>
+  disch_then ACCEPT_TAC
+QED
+
+(* aux for 5.18 *)
+Theorem fagt_5_18_aux_2:
+  !(C : ('o,'m) cat) M K1 L1 D1 K2 L2 D2 G l1 k1 f1 m1 l2 k2 f2 m2 i1 i2.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    is_pushout C (K1,L1,D1,G) (l1,k1) (f1,m1) /\
+    is_pushout C (K2,L2,D2,G) (l2,k2) (f2,m2) /\
+    l1 IN M /\ l2 IN M /\
+    i1 IN C.hom L1 D2 /\ i2 IN C.hom L2 D1 /\
+    C.comp L1 D2 G f2 i1 = m1 /\ C.comp L2 D1 G f1 i2 = m2 ==>
+    ?D0 pk1 pk2 j1 j2.
+      D0 IN C.obj /\ pk1 IN C.hom D0 D1 /\ pk2 IN C.hom D0 D2 /\
+      j1 IN C.hom K1 D0 /\ j2 IN C.hom K2 D0 /\
+      C.comp K1 D0 D1 pk1 j1 = k1 /\ C.comp K2 D0 D2 pk2 j2 = k2 /\
+      is_pushout C (K1,L1,D0,D2) (l1,j1) (pk2,i1) /\
+      is_pushout C (K2,L2,D0,D1) (l2,j2) (pk1,i2)
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_category C`
+    (fn th => assume_tac th >>
+      strip_assume_tac (REWRITE_RULE [fagt_2_10_def] th)) >>
+  imp_res_tac fagt_A_29_aux_5 >>
+  `f1 IN M /\ f2 IN M`
+    by metis_tac[fagt_5_12_aux_po_M1] >>
+  `?D0 pk1 pk2. is_pullback C (D0,D1,D2,G) (f2,f1) (pk1,pk2)`
+    by metis_tac[fagt_5_12_aux_pb_ex] >>
+  pop_assum strip_assume_tac >>
+  qpat_x_assum `is_pullback C (D0,D1,D2,G) (f2,f1) (pk1,pk2)`
+    (fn th => assume_tac th >>
+      strip_assume_tac (REWRITE_RULE [fagt_A_22_def] th)) >>
+  `?j1. j1 IN C.hom K1 D0 /\
+        C.comp K1 D0 D1 pk1 j1 = k1 /\
+        C.comp K1 D0 D2 pk2 j1 = C.comp K1 L1 D2 i1 l1`
+    by (
+      qpat_assum `!X h k. X IN C.obj /\ h IN C.hom X D1 /\
+          k IN C.hom X D2 /\
+          C.comp X D2 G f2 k = C.comp X D1 G f1 h ==> _`
+        (qspecl_then [`K1`, `k1`, `C.comp K1 L1 D2 i1 l1`] mp_tac) >>
+      impl_tac >- (rpt conj_tac >> metis_tac[]) >>
+      strip_tac >> metis_tac[EXISTS_UNIQUE_THM]) >>
+  pop_assum strip_assume_tac >>
+  `?j2. j2 IN C.hom K2 D0 /\
+        C.comp K2 D0 D1 pk1 j2 = C.comp K2 L2 D1 i2 l2 /\
+        C.comp K2 D0 D2 pk2 j2 = k2`
+    by (
+      qpat_assum `!X h k. X IN C.obj /\ h IN C.hom X D1 /\
+          k IN C.hom X D2 /\
+          C.comp X D2 G f2 k = C.comp X D1 G f1 h ==> _`
+        (qspecl_then [`K2`, `C.comp K2 L2 D1 i2 l2`, `k2`] mp_tac) >>
+      impl_tac >- (rpt conj_tac >> metis_tac[]) >>
+      strip_tac >> metis_tac[EXISTS_UNIQUE_THM]) >>
+  pop_assum strip_assume_tac >>
+  `is_pushout C (K1,D1,L1,G) (k1,l1) (m1,f1)`
+    by metis_tac[fagt_4_26_c1] >>
+  `is_pushout C (K2,D2,L2,G) (k2,l2) (m2,f2)`
+    by metis_tac[fagt_4_26_c1] >>
+  `is_pushout C (K1,D0,L1,D2) (j1,l1) (i1,pk2) /\
+   is_pushout C (D0,D1,D2,G) (pk1,pk2) (f2,f1)`
+    by (
+      qspecl_then [`C`,`M`,`K1`,`D0`,`L1`,`D2`,`D1`,`G`,
+                    `j1`,`l1`,`pk2`,`i1`,`pk1`,`f1`,`f2`]
+        mp_tac fagt_4_26_c13 >>
+      impl_tac >- (rpt conj_tac >> metis_tac[]) >>
+      strip_tac >> metis_tac[]) >>
+  pop_assum strip_assume_tac >>
+  `is_pullback C (D0,D2,D1,G) (f1,f2) (pk2,pk1)`
+    by metis_tac[fagt_4_26_c1] >>
+  `is_pushout C (K2,D0,L2,D1) (j2,l2) (i2,pk1)`
+    by (
+      qspecl_then [`C`,`M`,`K2`,`D0`,`L2`,`D1`,`D2`,`G`,
+                    `j2`,`l2`,`pk1`,`i2`,`pk2`,`f2`,`f1`]
+        mp_tac fagt_4_26_c13 >>
+      impl_tac >- (rpt conj_tac >> metis_tac[]) >>
+      strip_tac >> metis_tac[])
+  >>
+  qexistsl_tac [`D0`,`pk1`,`pk2`,`j1`,`j2`] >> asm_rewrite_tac [] >>
+  conj_tac >> irule fagt_5_12_aux_po_trans >> asm_rewrite_tac []
+QED
+
+(* aux for 5.18 *)
+Theorem fagt_5_18_aux_3:
+  !(C : ('o,'m) cat) M A1 A12 B1 B12 Cc E iA1 iB1 f1 f12 abar ebar c.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\ f1 IN M /\
+    A1 IN C.obj /\ A12 IN C.obj /\ B1 IN C.obj /\ B12 IN C.obj /\
+    Cc IN C.obj /\ E IN C.obj /\
+    iA1 IN C.hom A1 A12 /\ iB1 IN C.hom B1 B12 /\
+    f1 IN C.hom A1 B1 /\ f12 IN C.hom A12 B12 /\
+    abar IN C.hom A12 Cc /\ ebar IN C.hom B12 E /\ c IN C.hom Cc E /\
+    C.comp A1 A12 B12 f12 iA1 = C.comp A1 B1 B12 iB1 f1 /\
+    C.comp A12 Cc E c abar = C.comp A12 B12 E ebar f12 ==>
+    ?D1 b1 c1 d1.
+      is_pushout C (A1,B1,Cc,D1)
+        (f1, C.comp A1 A12 Cc abar iA1) (c1,b1) /\
+      d1 IN C.hom D1 E /\
+      C.comp B1 D1 E d1 b1 = C.comp B1 B12 E ebar iB1 /\
+      C.comp Cc D1 E d1 c1 = c
+Proof
+  rpt strip_tac >>
+  `C.comp A1 A12 Cc abar iA1 IN C.hom A1 Cc /\
+   C.comp B1 B12 E ebar iB1 IN C.hom B1 E`
+    by metis_tac [fagt_5_12_aux_comp_hom] >>
+  qspecl_then [`C`,`M`,`A1`,`B1`,`Cc`,`f1`,`C.comp A1 A12 Cc abar iA1`]
+    mp_tac fagt_5_12_aux_po_ex >>
+  impl_tac >- asm_rewrite_tac [] >>
+  disch_then (qx_choosel_then [`D1`,`c1`,`b1`] assume_tac) >>
+  qspecl_then [`C`,`A1`,`A12`,`B1`,`B12`,`Cc`,`E`,`iA1`,`iB1`,`f1`,`f12`,
+               `abar`,`ebar`,`C.comp A1 A12 Cc abar iA1`,`c`]
+    mp_tac fagt_A_29_aux_19 >>
+  impl_tac >- fagt_5_18_side_tac >> strip_tac >>
+  qspecl_then [`C`,`A1`,`B1`,`Cc`,`D1`,`f1`,`C.comp A1 A12 Cc abar iA1`,
+               `c1`,`b1`,`E`,`C.comp B1 B12 E ebar iB1`,`c`]
+    mp_tac fagt_A_29_aux_6 >>
+  impl_tac >- fagt_5_18_side_tac >>
+  disch_then (qx_choose_then `d1` strip_assume_tac) >>
+  qexistsl_tac [`D1`,`b1`,`c1`,`d1`] >>
+  rpt conj_tac >> first_assum ACCEPT_TAC
+QED
+
+(* aux for 5.18: Lem A.29 part 2 with pushouts along M only *)
+Theorem fagt_5_18_aux_4:
+  !(C : ('o,'m) cat) M A1 A2 B1 B2 A12 B12 iA1 iA2 iB1 iB2 f1 f2 f12 Cc E
+     abar ebar c.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    f1 IN M /\ f2 IN M /\
+    is_coproduct C (A1,A2,A12) (iA1,iA2) /\
+    is_coproduct C (B1,B2,B12) (iB1,iB2) /\
+    f1 IN C.hom A1 B1 /\ f2 IN C.hom A2 B2 /\
+    f12 IN C.hom A12 B12 /\
+    C.comp A1 A12 B12 f12 iA1 = C.comp A1 B1 B12 iB1 f1 /\
+    C.comp A2 A12 B12 f12 iA2 = C.comp A2 B2 B12 iB2 f2 /\
+    is_pushout C (A12,B12,Cc,E) (f12,abar) (c,ebar) ==>
+    ?D1 D2 b1 b2 c1 c2 d1 d2.
+      is_pushout C (A1,B1,Cc,D1)
+        (f1, C.comp A1 A12 Cc abar iA1) (c1,b1) /\
+      is_pushout C (A2,B2,Cc,D2)
+        (f2, C.comp A2 A12 Cc abar iA2) (c2,b2) /\
+      is_pushout C (Cc,D1,D2,E) (c1,c2) (d2,d1) /\
+      C.comp B1 B12 E ebar iB1 = C.comp B1 D1 E d1 b1 /\
+      C.comp B2 B12 E ebar iB2 = C.comp B2 D2 E d2 b2 /\
+      c = C.comp Cc D1 E d1 c1 /\
+      c = C.comp Cc D2 E d2 c2
+Proof
+  rpt strip_tac >>
+  drule fagt_A_29_aux_5 >> strip_tac >>
+  imp_res_tac fagt_A_29_aux_7 >>
+  qspecl_then [`C`,`M`,`A1`,`A12`,`B1`,`B12`,`Cc`,`E`,`iA1`,`iB1`,`f1`,
+               `f12`,`abar`,`ebar`,`c`] mp_tac fagt_5_18_aux_3 >>
+  impl_tac >- fagt_5_18_side_tac >>
+  disch_then (qx_choosel_then [`D1`,`b1`,`c1`,`d1`] strip_assume_tac) >>
+  qspecl_then [`C`,`M`,`A2`,`A12`,`B2`,`B12`,`Cc`,`E`,`iA2`,`iB2`,`f2`,
+               `f12`,`abar`,`ebar`,`c`] mp_tac fagt_5_18_aux_3 >>
+  impl_tac >- fagt_5_18_side_tac >>
+  disch_then (qx_choosel_then [`D2`,`b2`,`c2`,`d2`] strip_assume_tac) >>
+  qexistsl_tac [`D1`,`D2`,`b1`,`b2`,`c1`,`c2`,`d1`,`d2`] >>
+  rpt conj_tac >>
+  TRY (first_assum ACCEPT_TAC) >>
+  TRY (first_assum (ACCEPT_TAC o SYM)) >>
+  qspecl_then [`C`,`A1`,`A2`,`B1`,`B2`,`Cc`,`D1`,`D2`,`E`,`A12`,`B12`,
+               `iA1`,`iA2`,`iB1`,`iB2`,`C.comp A1 A12 Cc abar iA1`,
+               `C.comp A2 A12 Cc abar iA2`,`f1`,`f2`,`b1`,`b2`,
+               `c1`,`c2`,`d1`,`d2`,`c`,`f12`,`abar`,`ebar`]
+    mp_tac fagt_A_29_aux_22 >>
+  impl_tac
+  >- (rpt conj_tac >>
+      TRY REFL_TAC >>
+      TRY (first_assum ACCEPT_TAC) >>
+      first_assum (ACCEPT_TAC o SYM)) >>
+  disch_then ACCEPT_TAC
+QED
+
+(* aux for 5.18 *)
+Theorem fagt_5_18_aux_5:
+  !(C : ('o,'m) cat) M L K0 R l r G D H m k n f g.
+    is_production C M L K0 R l r /\
+    is_pushout C (K0,L,D,G) (l,k) (f,m) /\
+    is_pushout C (K0,R,D,H) (r,k) (g,n) ==>
+    is_direct_trans C M (L,K0,R,l,r) (G,D,H) (m,k,n,f,g)
+Proof
+  rpt strip_tac >> imp_res_tac fagt_A_29_aux_5 >>
+  asm_rewrite_tac [fagt_5_2_def]
 QED
