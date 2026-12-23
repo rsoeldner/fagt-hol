@@ -714,3 +714,112 @@ Proof
     fagt_4_15_c2_aux_18 >>
   disch_then drule >> disch_then drule >> asm_rewrite_tac[]
 QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_20:
+  !(C : ('o,'m) cat) X Pa Pb Pc Pd u v u' v'.
+    is_category C /\ X IN C.obj /\
+    (?A0 p q. is_pullback C (A0,FST Pb,FST Pc,FST Pd)
+                (FST (SND u),FST (SND v)) (p,q)) ==>
+    (is_pullback (coslice_cat C X) (Pa,Pb,Pc,Pd) (u,v) (u',v') <=>
+     u IN (coslice_cat C X).hom Pc Pd /\ v IN (coslice_cat C X).hom Pb Pd /\
+     u' IN (coslice_cat C X).hom Pa Pb /\ v' IN (coslice_cat C X).hom Pa Pc /\
+     is_pullback C (FST Pa,FST Pb,FST Pc,FST Pd)
+       (FST (SND u),FST (SND v)) (FST (SND u'),FST (SND v')))
+Proof
+  rpt gen_tac >> strip_tac >>
+  irule fagt_4_15_c2_aux_19 >> asm_rewrite_tac[] >>
+  first_assum (irule_at Any)
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_21:
+  !(C : ('o,'m) cat) X A B Cc D m f g n A' B' Cc' D' a b c d m' f' g' n'.
+    is_category C /\ X IN C.obj /\
+    (?P p q. is_pullback C (P,FST Cc',FST A,FST Cc)
+               (FST (SND f),FST (SND c)) (p,q)) /\
+    (?P p q. is_pullback C (P,FST B',FST A,FST B)
+               (FST (SND m),FST (SND b)) (p,q)) /\
+    (?P p q. is_pullback C (P,FST D',FST Cc,FST D)
+               (FST (SND n),FST (SND d)) (p,q)) /\
+    (?P p q. is_pullback C (P,FST D',FST B,FST D)
+               (FST (SND g),FST (SND d)) (p,q)) /\
+    a IN (coslice_cat C X).hom A' A /\ b IN (coslice_cat C X).hom B' B /\
+    c IN (coslice_cat C X).hom Cc' Cc /\ d IN (coslice_cat C X).hom D' D /\
+    m' IN (coslice_cat C X).hom A' B' /\ f' IN (coslice_cat C X).hom A' Cc' /\
+    g' IN (coslice_cat C X).hom B' D' /\ n' IN (coslice_cat C X).hom Cc' D' /\
+    (coslice_cat C X).comp A' A Cc f a = (coslice_cat C X).comp A' Cc' Cc c f' /\
+    (coslice_cat C X).comp A' A B m a = (coslice_cat C X).comp A' B' B b m' /\
+    (coslice_cat C X).comp A' B' D' g' m' =
+      (coslice_cat C X).comp A' Cc' D' n' f' /\
+    (coslice_cat C X).comp Cc' D' D d n' = (coslice_cat C X).comp Cc' Cc D n c /\
+    (coslice_cat C X).comp B' D' D d g' = (coslice_cat C X).comp B' B D g b /\
+    (coslice_cat C X).comp A B D g m = (coslice_cat C X).comp A Cc D n f /\
+    is_pullback (coslice_cat C X) (A',Cc',A,Cc) (f,c) (f',a) /\
+    is_pullback (coslice_cat C X) (A',B',A,B) (m,b) (m',a) /\
+    g IN (coslice_cat C X).hom B D /\ n IN (coslice_cat C X).hom Cc D ==>
+    (FST A' IN C.obj /\ FST B' IN C.obj /\ FST Cc' IN C.obj /\
+     FST D' IN C.obj /\
+     FST (SND a) IN C.hom (FST A') (FST A) /\
+     FST (SND b) IN C.hom (FST B') (FST B) /\
+     FST (SND c) IN C.hom (FST Cc') (FST Cc) /\
+     FST (SND d) IN C.hom (FST D') (FST D) /\
+     FST (SND m') IN C.hom (FST A') (FST B') /\
+     FST (SND f') IN C.hom (FST A') (FST Cc') /\
+     FST (SND g') IN C.hom (FST B') (FST D') /\
+     FST (SND n') IN C.hom (FST Cc') (FST D') /\
+     C.comp (FST A') (FST A) (FST Cc) (FST (SND f)) (FST (SND a)) =
+       C.comp (FST A') (FST Cc') (FST Cc) (FST (SND c)) (FST (SND f')) /\
+     C.comp (FST A') (FST A) (FST B) (FST (SND m)) (FST (SND a)) =
+       C.comp (FST A') (FST B') (FST B) (FST (SND b)) (FST (SND m')) /\
+     C.comp (FST A') (FST B') (FST D') (FST (SND g')) (FST (SND m')) =
+       C.comp (FST A') (FST Cc') (FST D') (FST (SND n')) (FST (SND f')) /\
+     C.comp (FST Cc') (FST D') (FST D) (FST (SND d)) (FST (SND n')) =
+       C.comp (FST Cc') (FST Cc) (FST D) (FST (SND n)) (FST (SND c)) /\
+     C.comp (FST B') (FST D') (FST D) (FST (SND d)) (FST (SND g')) =
+       C.comp (FST B') (FST B) (FST D) (FST (SND g)) (FST (SND b)) /\
+     C.comp (FST A) (FST B) (FST D) (FST (SND g)) (FST (SND m)) =
+       C.comp (FST A) (FST Cc) (FST D) (FST (SND n)) (FST (SND f)) /\
+     is_pullback C (FST A',FST Cc',FST A,FST Cc)
+       (FST (SND f),FST (SND c)) (FST (SND f'),FST (SND a)) /\
+     is_pullback C (FST A',FST B',FST A,FST B)
+       (FST (SND m),FST (SND b)) (FST (SND m'),FST (SND a))) /\
+    ((is_pushout (coslice_cat C X) (A',B',Cc',D') (m',f') (n',g') <=>
+      is_pullback (coslice_cat C X) (Cc',D',Cc,D) (n,d) (n',c) /\
+      is_pullback (coslice_cat C X) (B',D',B,D) (g,d) (g',b)) <=>
+     (is_pushout C (FST A',FST B',FST Cc',FST D')
+        (FST (SND m'),FST (SND f')) (FST (SND n'),FST (SND g')) <=>
+      is_pullback C (FST Cc',FST D',FST Cc,FST D)
+        (FST (SND n),FST (SND d)) (FST (SND n'),FST (SND c)) /\
+      is_pullback C (FST B',FST D',FST B,FST D)
+        (FST (SND g),FST (SND d)) (FST (SND g'),FST (SND b))))
+Proof
+  rpt gen_tac >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+    (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+      (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+        strip_assume_tac)))))) >>
+  qspecl_then [`C`,`X`,`A'`,`Cc'`,`A`,`Cc`,`f`,`c`,`f'`,`a`] mp_tac
+    fagt_4_15_c2_aux_20 >>
+  (impl_tac >- asm_rewrite_tac[]) >> disch_then assume_tac >>
+  qspecl_then [`C`,`X`,`A'`,`B'`,`A`,`B`,`m`,`b`,`m'`,`a`] mp_tac
+    fagt_4_15_c2_aux_20 >>
+  (impl_tac >- asm_rewrite_tac[]) >> disch_then assume_tac >>
+  qspecl_then [`C`,`X`,`Cc'`,`D'`,`Cc`,`D`,`n`,`d`,`n'`,`c`] mp_tac
+    fagt_4_15_c2_aux_20 >>
+  (impl_tac >- asm_rewrite_tac[]) >> disch_then (fn th => REWRITE_TAC [th]) >>
+  qspecl_then [`C`,`X`,`B'`,`D'`,`B`,`D`,`g`,`d`,`g'`,`b`] mp_tac
+    fagt_4_15_c2_aux_20 >>
+  (impl_tac >- asm_rewrite_tac[]) >> disch_then (fn th => REWRITE_TAC [th]) >>
+  qpat_assum `is_category C` (fn c => qpat_assum `X IN C.obj` (fn x =>
+    REWRITE_TAC [MATCH_MP fagt_4_15_c2_aux_17 (CONJ c x)])) >>
+  rpt (qpat_x_assum `is_pullback (coslice_cat _ _) _ _ _` mp_tac) >>
+  asm_rewrite_tac[] >> rpt (disch_then strip_assume_tac) >>
+  RULE_ASSUM_TAC (REWRITE_RULE [fagt_A_19_aux_co_comp, PAIR_EQ]) >>
+  rpt (qpat_x_assum `_ /\ _` strip_assume_tac) >>
+  map_every (fn q => qpat_assum q
+      (strip_assume_tac o CONJUNCT2 o MATCH_MP fagt_4_15_c2_aux_15))
+    [`a IN _`,`b IN _`,`c IN _`,`d IN _`,`m' IN _`,`f' IN _`,`g' IN _`,
+     `n' IN _`] >>
+  asm_rewrite_tac[]
+QED
