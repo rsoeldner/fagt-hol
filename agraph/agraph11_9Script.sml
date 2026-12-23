@@ -447,7 +447,7 @@ Theorem fagt_11_9:
      is_pullback (AGSIG_Alg GSIG DSIG) (A,B,Cc,D) (n,g) (m,f) /\
      (!s. s IN GSIG.sorts ==> INJ (n s) (Cc.carrier s) (D.carrier s)) /\
      (!s. s IN DSIG.sorts ==> BIJ (n s) (Cc.carrier s) (D.carrier s)) ==>
-     m IN agsig_M GSIG DSIG /\
+     (A,(m,B)) IN agsig_M GSIG DSIG /\
      (!s. s IN GSIG.sorts ==> INJ (m s) (A.carrier s) (B.carrier s)) /\
      (!s. s IN DSIG.sorts ==> BIJ (m s) (A.carrier s) (B.carrier s)))
 Proof
@@ -498,6 +498,6 @@ Proof
      impl_tac >- (fs[fagt_B_8_def] >> metis_tac[]) >> simp[]) >>
   `!s. s IN GSIG.sorts ==> INJ (m s) (A.carrier s) (B.carrier s)` by metis_tac[] >>
   `!s. s IN DSIG.sorts ==> BIJ (m s) (A.carrier s) (B.carrier s)` by metis_tac[] >>
-  rw[fagt_11_5_def] >> qexistsl_tac [`A`,`B`] >>
+  rw[fagt_11_5_def] >>
   simp[fagt_11_2_cat_def, fagt_B_9_def]
 QED
