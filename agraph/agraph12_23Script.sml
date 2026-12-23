@@ -12,12 +12,31 @@ Definition fagt_12_23_def:
     d IN agraphs_atg_M DSIG Sd TG /\ ms IN Mp
 End
 
+(* Def 12.23 p255 l10 | deps: Def 12.23 | proof: book *)
+Definition agraph_tracking_step_def:
+  agraph_tracking_step DSIG Sd TG Mp G H d <=>
+    ?L R r m ms. agraph_tracking DSIG Sd TG Mp L R G H r m ms d
+End
+
+(* Def 12.23 p255 l10 | deps: Def 12.23 | proof: book *)
+Inductive agraph_tracking_seq:
+  (!DSIG Sd TG Mp G.
+     G IN (AGraphs_ATG DSIG Sd TG).obj ==>
+     agraph_tracking_seq DSIG Sd TG Mp G G
+       ((AGraphs_ATG DSIG Sd TG).id G)) /\
+  (!DSIG Sd TG Mp G0 G H d1 d.
+     agraph_tracking_seq DSIG Sd TG Mp G0 G d1 /\
+     agraph_tracking_step DSIG Sd TG Mp G H d ==>
+     agraph_tracking_seq DSIG Sd TG Mp G0 H
+       ((AGraphs_ATG DSIG Sd TG).comp G0 G H d d1))
+End
+
 (* Def 12.23 p255 l14 | deps: Def 12.23, Def A.17 | proof: book *)
 Definition fagt_12_23_ess_def:
-  agraph_essential_match DSIG Sd TG L G0 H1 d1 m0 m1 <=>
-    d1 IN (AGraphs_ATG DSIG Sd TG).hom G0 H1 /\
+  agraph_essential_match DSIG Sd TG Mp L G0 H1 d1 m0 m1 <=>
+    agraph_tracking_seq DSIG Sd TG Mp G0 H1 d1 /\
     d1 IN agraphs_atg_M DSIG Sd TG /\
-    m0 IN (AGraphs_ATG DSIG Sd TG).hom L G0 /\
-    m1 IN (AGraphs_ATG DSIG Sd TG).hom L H1 /\
+    m0 IN (AGraphs_ATG DSIG Sd TG).hom L G0 /\ m0 IN Mp /\
+    m1 IN (AGraphs_ATG DSIG Sd TG).hom L H1 /\ m1 IN Mp /\
     (AGraphs_ATG DSIG Sd TG).comp L G0 H1 d1 m0 = m1
 End
