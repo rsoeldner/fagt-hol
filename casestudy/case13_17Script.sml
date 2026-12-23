@@ -17,12 +17,12 @@ End
 (* Def 13.17 p274 l1 | deps: Def 13.17, Lem 13.13 | proof: book *)
 Definition fagt_13_17_trans_def:
   fagt_13_17_trans SIG Sd TG Ig A Mp L K R l r tL tK tR NACbar G tyG m D H
-      k l' m' r' m'' tyD tyH <=>
+      k l' r' m' tyD tyH <=>
     fagt_13_17 SIG Sd TG Ig A Mp L K R l r tL NACbar G tyG m /\
-    is_pushout (AGraphs SIG Sd) (K,L,D,G) (l,k) (m,l') /\
-    is_pushout (AGraphs SIG Sd) (K,R,D,H) (r,k) (m',r') /\
+    is_pushout (AGraphs SIG Sd) (K,L,D,G) (l,k) (l',m) /\
+    is_pushout (AGraphs SIG Sd) (K,R,D,H) (r,k) (r',m') /\
     is_concrete_clan_morphism SIG Sd TG Ig A (FST D) (SND D) tyD /\
     is_concrete_clan_morphism SIG Sd TG Ig A (FST H) (SND H) tyH /\
     egmor_comp (FST D) tyG (FST l') = tyD /\
-    egmor_comp (FST R) tyH (FST m'') = tR
+    egmor_comp (FST R) tyH (FST m') = tR
 End
