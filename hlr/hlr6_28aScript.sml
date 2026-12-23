@@ -1,6 +1,6 @@
 Theory hlr6_28a
 
-Ancestors hlr6_14 hlr6_12 hlr6_9 hlr6_7 hlr6_1 hlr6_5c1 hlr6_25c1 hlr5_2 hlr5_1 hlr4_13 hlr4_4 graph2_2 graph2_2b catA_1b catA_1 pred_set list
+Ancestors hlr6_14 hlr6_12 hlr6_9 hlr6_7 hlr6_1 hlr6_5c1 hlr6_5u1 hlr6_25c1 hlr5_4 hlr5_2 hlr5_1 hlr4_13 hlr4_4 graph2_2 graph2_2b catA_1b catA_1 pred_set list
 
 (* aux for 6.28: for weak adhesive HLR categories, one step extends the diagram and keeps the boundary pushout *)
 Theorem fagt_6_28_aux_wstep:
@@ -269,3 +269,99 @@ Proof
   metis_tac[]
 QED
 
+
+(* aux for 6.28: an extension diagram with productions from P is a transformation of the extended object *)
+Theorem fagt_6_28_aux_ext_trans:
+  !(C : ('o,'m) cat) M ps G G' k Gn Gn' kn.
+    is_extension_diagram C M ps G G' k Gn Gn' kn ==>
+    !P. is_category C /\ (!p. MEM p ps ==> p IN P) ==>
+        is_transformation_P C M P G' Gn'
+Proof
+  ho_match_mp_tac fagt_6_7_ind >> rpt conj_tac >> rpt gen_tac >> strip_tac >>
+  rpt gen_tac >> strip_tac
+  >- (irule (CONJUNCT1 is_transformation_P_rules) >>
+      metis_tac[fagt_6_25_c1_aux_iso_refl])
+  >- (irule (CONJUNCT1 is_transformation_P_rules) >>
+      fs[fagt_A_9_def, fagt_5_2_iso_def] >> metis_tac[]) >>
+  irule (CONJUNCT2 is_transformation_P_rules) >>
+  fs[DISJ_IMP_THM, FORALL_AND_THM] >> metis_tac[]
+QED
+
+(* aux for 6.28: both legs of a derived span lie in M *)
+Theorem fagt_6_28_aux_span_M:
+  !(C : ('o,'m) cat) M ts G0 D Gn d0 dn.
+    derived_span C M ts G0 D Gn d0 dn ==>
+    is_category C /\ is_weak_adhesive_hlr_category C M /\ C.id G0 IN M ==>
+    d0 IN M /\ dn IN M
+Proof
+  ho_match_mp_tac fagt_6_9_strongind >> rpt conj_tac >> rpt gen_tac >> strip_tac >>
+  strip_tac
+  >- asm_rewrite_tac[]
+  >- (asm_rewrite_tac[] >>
+      `C.id G0 IN C.hom G0 G0` by metis_tac[fagt_2_10_def] >>
+      `iso C G0 Gn dn` by (rewrite_tac[fagt_A_9_def] >> metis_tac[]) >>
+      `iso C G0 G0 (C.id G0)` by
+        (rewrite_tac[fagt_A_9_def] >> metis_tac[fagt_6_25_c1_aux_id_l]) >>
+      `C.comp G0 G0 G0 (C.id G0) (C.id G0) = C.id G0 /\
+       C.comp G0 G0 Gn dn (C.id G0) = dn` by metis_tac[fagt_6_25_c1_aux_id_l] >>
+      drule fagt_6_28_aux_wM >> strip_tac >>
+      qpat_x_assum `!A B A' B' f i j. _ ==> C.comp A' B B' j _ IN M`
+        (qspecl_then [`G0`,`G0`,`G0`,`Gn`,`C.id G0`,`C.id G0`,`dn`] mp_tac) >>
+      asm_rewrite_tac[])
+  >- (PairCases_on `p` >>
+      `is_pushout C (p1,p0,D,G0) (p3,k) (d0,m) /\
+       is_pushout C (p1,p2,D,Gn) (p4,k) (dn,n) /\ p3 IN M /\ p4 IN M` by
+        fs[fagt_5_2_def, fagt_5_1_def] >>
+      metis_tac[fagt_6_5_u1_aux_po_M]) >>
+  PairCases_on `p` >>
+  `d0 IN M /\ dn IN M` by metis_tac[] >>
+  `G0 IN C.obj /\ D IN C.obj /\ d0 IN C.hom D G0` by
+    metis_tac[fagt_6_14_aux_span_hom] >>
+  `is_pushout C (p1,p0,Dn,Gn) (p3,k) (f,m) /\
+   is_pushout C (p1,p2,Dn,Gn') (p4,k) (g,n) /\ p3 IN M /\ p4 IN M /\
+   Dn IN C.obj /\ Gn' IN C.obj /\ g IN C.hom Dn Gn'` by
+    fs[fagt_5_2_def, fagt_5_1_def] >>
+  `f IN M /\ g IN M` by metis_tac[fagt_6_5_u1_aux_po_M] >>
+  `D' IN C.obj /\ d3 IN C.hom D' Dn /\ d2 IN C.hom D' D` by fs[fagt_A_22_def] >>
+  `d3 IN M /\ d2 IN M` by
+    (qpat_x_assum `is_weak_adhesive_hlr_category C M`
+       (strip_assume_tac o REWRITE_RULE [fagt_4_13_def]) >> metis_tac[]) >>
+  metis_tac[fagt_6_5_u1_aux_M_comp]
+QED
+
+(* aux for 6.28: one side of steps 9 to 12, the transformation of H and its boundary pushout *)
+Theorem fagt_6_28_aux_side:
+  !(C : ('o,'m) cat) M P ts P1 N3 K' v3 w3 B Cc u c0 b H q.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    derived_span C M ts P1 N3 K' v3 w3 /\ (!x. MEM x ts ==> FST x IN P) /\
+    b IN C.hom B N3 /\ b IN M /\
+    is_pushout C (B,P1,Cc,H) (C.comp B N3 P1 v3 b,u) (c0,q) ==>
+    ?X kn cn.
+      is_transformation_P C M P H X /\
+      is_pushout C (B,K',Cc,X) (C.comp B N3 K' w3 b,u) (cn,kn)
+Proof
+  rpt strip_tac >>
+  drule fagt_6_28_aux_wmain >> asm_rewrite_tac[] >>
+  disch_then (qspecl_then [`B`,`Cc`,`u`,`c0`,`b`,`H`,`q`] mp_tac) >>
+  asm_rewrite_tac[] >> strip_tac >>
+  qexistsl_tac [`Gn'`,`kn`,`cn`] >> asm_rewrite_tac[] >>
+  drule fagt_6_28_aux_ext_trans >> disch_then irule >> asm_rewrite_tac[] >>
+  rw[MEM_MAP] >> metis_tac[]
+QED
+
+(* aux for 6.28: step 12, two pushouts of the same span give one common result up to isomorphism *)
+Theorem fagt_6_28_aux_join:
+  !(C : ('o,'m) cat) M P B K' Cc X1 X2 a u c1 k1 c2 k2 H1 H2.
+    is_category C /\ is_ahs C M P /\
+    is_pushout C (B,K',Cc,X1) (a,u) (c1,k1) /\
+    is_pushout C (B,K',Cc,X2) (a,u) (c2,k2) /\
+    is_transformation_P C M P H1 X1 /\ is_transformation_P C M P H2 X2 ==>
+    ?X. is_transformation_P C M P H1 X /\ is_transformation_P C M P H2 X
+Proof
+  rpt strip_tac >>
+  `?d. iso C X2 X1 d` by metis_tac[fagt_2_20] >>
+  `X1 IN C.obj /\ X2 IN C.obj /\ objs_iso C X2 X1` by
+    (fs[fagt_A_9_def, fagt_5_2_iso_def] >> metis_tac[]) >>
+  `is_transformation_P C M P X2 X1` by metis_tac[is_transformation_P_rules] >>
+  metis_tac[fagt_6_25_c1]
+QED
