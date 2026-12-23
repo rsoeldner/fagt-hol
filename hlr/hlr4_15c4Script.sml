@@ -1,6 +1,6 @@
 Theory hlr4_15c4
 
-Ancestors hlr4_8c1 hlr4_13 hlr4_4 hlr4_1 catA_43c2 catA_43c1 catA_43 catA_4 catA_1b catA_1 graph2_2b graph2_2 pred_set pair
+Ancestors hlr4_8c1 hlr4_13 hlr4_4 hlr4_1 catA_43c2 catA_43c1 catA_43 catA_4 catA_1b catA_1 graph2_3b graph2_2b graph2_2 pred_set pair
 
 (* aux for 4.15-c4: pasting of two commuting squares *)
 Theorem fagt_4_15_c4_aux_paste:
@@ -346,4 +346,214 @@ Proof
      simp[fagt_A_43_c1_aux_comp] >> rpt strip_tac >> asm_rewrite_tac[]) >>
   asm_rewrite_tac[] >>
   conj_tac >> irule fagt_4_15_c4_aux_pbiso >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: components of a morphism between explicit objects *)
+Theorem fagt_4_15_c4_aux_hom2:
+  !A B C Fn Gn Idx a b p a' b' p' fa fb.
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a,b,p) (a',b',p') ==>
+    a IN A.obj /\ b IN B.obj /\ a' IN A.obj /\ b' IN B.obj /\
+    fa IN A.hom a a' /\ fb IN B.hom b b'
+Proof
+  rpt gen_tac >> simp[fagt_A_43_c1_aux_hom, fagt_A_43_c1_aux_obj]
+QED
+
+(* aux for 4.15-c4: pushouts over a span whose pushouts F preserves are componentwise *)
+Theorem fagt_4_15_c4_aux_po_iff:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 ma mb fa fb na nb ga gb.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (ma,mb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a1,b1,p1) /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a2,b2,p2) /\
+    (na,nb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a3,b3,p3) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a3,b3,p3) /\
+    (?x u v. is_pushout A (a0,a1,a2,x) (ma,fa) (u,v)) /\
+    (?y u' v'. is_pushout B (b0,b1,b2,y) (mb,fb) (u',v')) /\
+    (!x u v. is_pushout A (a0,a1,a2,x) (ma,fa) (u,v) ==>
+       is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj x)
+         (Fn.fmor a0 a1 ma,Fn.fmor a0 a2 fa) (Fn.fmor a2 x u,Fn.fmor a1 x v)) ==>
+    (is_pushout (fagt_A_41 A B C Fn Gn Idx)
+       ((a0,b0,p0),(a1,b1,p1),(a2,b2,p2),(a3,b3,p3))
+       ((ma,mb),(fa,fb)) ((na,nb),(ga,gb)) <=>
+     is_pushout A (a0,a1,a2,a3) (ma,fa) (na,ga) /\
+     is_pushout B (b0,b1,b2,b3) (mb,fb) (nb,gb))
+Proof
+  rpt gen_tac >> strip_tac >> eq_tac >> strip_tac
+  >- (qspecl_then [`A`,`B`,`C`,`Fn`,`Gn`,`Idx`,`a0`,`a1`,`a2`,`a3`,`b0`,`b1`,
+                   `b2`,`b3`,`p0`,`p1`,`p2`,`p3`,`ma`,`mb`,`fa`,`fb`,`na`,`nb`,
+                   `ga`,`gb`,`x`,`u`,`v`,`y`,`u'`,`v'`]
+        mp_tac fagt_4_15_c4_aux_po_proj >>
+      impl_tac >- (asm_rewrite_tac[] >> first_x_assum irule >>
+                   asm_rewrite_tac[]) >>
+      simp[]) >>
+  irule fagt_4_15_c4_aux_po_lift >> asm_rewrite_tac[] >>
+  first_x_assum irule >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: pullbacks over a cospan whose pullbacks G preserves are componentwise *)
+Theorem fagt_4_15_c4_aux_pb_iff:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 fa fb ga gb fa' fb' ga' gb'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a0,b0,p0) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a0,b0,p0) /\
+    (fa',fb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a1,b1,p1) /\
+    (ga',gb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a2,b2,p2) /\
+    (?x u v. is_pullback A (x,a1,a2,a0) (fa,ga) (u,v)) /\
+    (?y u' v'. is_pullback B (y,b1,b2,b0) (fb,gb) (u',v')) /\
+    (!y u v. is_pullback B (y,b1,b2,b0) (fb,gb) (u,v) ==>
+       is_pullback C (Gn.fobj y,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 fb,Gn.fmor b1 b0 gb) (Gn.fmor y b1 u,Gn.fmor y b2 v)) ==>
+    (is_pullback (fagt_A_41 A B C Fn Gn Idx)
+       ((a3,b3,p3),(a1,b1,p1),(a2,b2,p2),(a0,b0,p0))
+       ((fa,fb),(ga,gb)) ((fa',fb'),(ga',gb')) <=>
+     is_pullback A (a3,a1,a2,a0) (fa,ga) (fa',ga') /\
+     is_pullback B (b3,b1,b2,b0) (fb,gb) (fb',gb'))
+Proof
+  rpt gen_tac >> strip_tac >> eq_tac >> strip_tac
+  >- (qspecl_then [`A`,`B`,`C`,`Fn`,`Gn`,`Idx`,`a0`,`a1`,`a2`,`a3`,`b0`,`b1`,
+                   `b2`,`b3`,`p0`,`p1`,`p2`,`p3`,`fa`,`fb`,`ga`,`gb`,`fa'`,
+                   `fb'`,`ga'`,`gb'`,`x`,`u`,`v`,`y`,`u'`,`v'`]
+        mp_tac fagt_4_15_c4_aux_pb_proj >>
+      impl_tac >- (asm_rewrite_tac[] >> first_x_assum irule >>
+                   asm_rewrite_tac[]) >>
+      simp[]) >>
+  irule fagt_4_15_c4_aux_pb_lift >> asm_rewrite_tac[] >>
+  first_x_assum irule >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: preservation of pushouts along M1 does not depend on the leg *)
+Theorem fagt_4_15_c4_aux_fsym:
+  !A C Fn M1.
+    (!a0 a1 a2 a3 m f n g.
+       is_pushout A (a0,a1,a2,a3) (m,f) (n,g) /\ m IN M1 ==>
+       is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+         (Fn.fmor a0 a1 m,Fn.fmor a0 a2 f) (Fn.fmor a2 a3 n,Fn.fmor a1 a3 g)) ==>
+    (!a0 a1 a2 a3 m f n g.
+       is_pushout A (a0,a1,a2,a3) (m,f) (n,g) /\ (m IN M1 \/ f IN M1) ==>
+       is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+         (Fn.fmor a0 a1 m,Fn.fmor a0 a2 f) (Fn.fmor a2 a3 n,Fn.fmor a1 a3 g))
+Proof
+  rpt gen_tac >> strip_tac >> rpt gen_tac >> strip_tac
+  >- (first_x_assum irule >> asm_rewrite_tac[]) >>
+  irule fagt_2_25_c1_aux_po_swap >> first_x_assum irule >> asm_rewrite_tac[] >>
+  irule fagt_2_25_c1_aux_po_swap >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: preservation of pullbacks along M2 does not depend on the leg *)
+Theorem fagt_4_15_c4_aux_gsym:
+  !B C Gn M2.
+    (!b0 b1 b2 b3 f g f' g'.
+       is_pullback B (b3,b1,b2,b0) (f,g) (f',g') /\ f IN M2 ==>
+       is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 f,Gn.fmor b1 b0 g) (Gn.fmor b3 b1 f',Gn.fmor b3 b2 g')) ==>
+    (!b0 b1 b2 b3 f g f' g'.
+       is_pullback B (b3,b1,b2,b0) (f,g) (f',g') /\ (f IN M2 \/ g IN M2) ==>
+       is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 f,Gn.fmor b1 b0 g) (Gn.fmor b3 b1 f',Gn.fmor b3 b2 g'))
+Proof
+  rpt gen_tac >> strip_tac >> rpt gen_tac >> strip_tac
+  >- (first_x_assum irule >> asm_rewrite_tac[]) >>
+  irule fagt_2_25_c1_aux_pb_swap >> first_x_assum irule >> asm_rewrite_tac[] >>
+  irule fagt_2_25_c1_aux_pb_swap >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c4: pushouts along M1 x M2 are componentwise *)
+Theorem fagt_4_15_c4_aux_po_m:
+  !A B C Fn Gn Idx M1 M2 a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 ma mb fa fb na nb ga gb.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 /\
+    (!a0 a1 a2 a3 m f n g.
+       is_pushout A (a0,a1,a2,a3) (m,f) (n,g) /\ m IN M1 ==>
+       is_pushout C (Fn.fobj a0,Fn.fobj a1,Fn.fobj a2,Fn.fobj a3)
+         (Fn.fmor a0 a1 m,Fn.fmor a0 a2 f) (Fn.fmor a2 a3 n,Fn.fmor a1 a3 g)) /\
+    (ma,mb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a1,b1,p1) /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a0,b0,p0) (a2,b2,p2) /\
+    (na,nb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a3,b3,p3) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a3,b3,p3) /\
+    (ma IN M1 /\ mb IN M2 \/ fa IN M1 /\ fb IN M2) ==>
+    (is_pushout (fagt_A_41 A B C Fn Gn Idx)
+       ((a0,b0,p0),(a1,b1,p1),(a2,b2,p2),(a3,b3,p3))
+       ((ma,mb),(fa,fb)) ((na,nb),(ga,gb)) <=>
+     is_pushout A (a0,a1,a2,a3) (ma,fa) (na,ga) /\
+     is_pushout B (b0,b1,b2,b3) (mb,fb) (nb,gb))
+Proof
+  rpt gen_tac >> strip_tac >>
+  irule fagt_4_15_c4_aux_po_iff >> asm_rewrite_tac[] >>
+  imp_res_tac fagt_4_15_c4_aux_hom2 >>
+  qpat_x_assum `!a0 a1 a2 a3 m f n g. _`
+    (assume_tac o MATCH_MP fagt_4_15_c4_aux_fsym) >>
+  rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 5 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  rpt conj_tac >> rpt gen_tac >> TRY strip_tac >>
+  first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)
+QED
+
+(* aux for 4.15-c4: pullbacks along M1 x M2 are componentwise *)
+Theorem fagt_4_15_c4_aux_pb_m:
+  !A B C Fn Gn Idx M1 M2 a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 fa fb ga gb fa' fb' ga' gb'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 /\
+    (!b0 b1 b2 b3 f g f' g'.
+       is_pullback B (b3,b1,b2,b0) (f,g) (f',g') /\ f IN M2 ==>
+       is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 f,Gn.fmor b1 b0 g) (Gn.fmor b3 b1 f',Gn.fmor b3 b2 g')) /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a0,b0,p0) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a0,b0,p0) /\
+    (fa',fb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a1,b1,p1) /\
+    (ga',gb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a2,b2,p2) /\
+    (fa IN M1 /\ fb IN M2 \/ ga IN M1 /\ gb IN M2) ==>
+    (is_pullback (fagt_A_41 A B C Fn Gn Idx)
+       ((a3,b3,p3),(a1,b1,p1),(a2,b2,p2),(a0,b0,p0))
+       ((fa,fb),(ga,gb)) ((fa',fb'),(ga',gb')) <=>
+     is_pullback A (a3,a1,a2,a0) (fa,ga) (fa',ga') /\
+     is_pullback B (b3,b1,b2,b0) (fb,gb) (fb',gb'))
+Proof
+  rpt gen_tac >> strip_tac >>
+  irule fagt_4_15_c4_aux_pb_iff >> asm_rewrite_tac[] >>
+  imp_res_tac fagt_4_15_c4_aux_hom2 >>
+  qpat_x_assum `!b0 b1 b2 b3 f g f' g'. _`
+    (assume_tac o MATCH_MP fagt_4_15_c4_aux_gsym) >>
+  rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 6 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  rpt conj_tac >> rpt gen_tac >> TRY strip_tac >>
+  first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)
+QED
+
+(* aux for 4.15-c4: all pullbacks are componentwise when A and B have them and G preserves them *)
+Theorem fagt_4_15_c4_aux_pb_a:
+  !A B C Fn Gn Idx a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 fa fb ga gb fa' fb' ga' gb'.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    (!a0 a1 a2 f g.
+       a0 IN A.obj /\ a1 IN A.obj /\ a2 IN A.obj /\
+       f IN A.hom a2 a0 /\ g IN A.hom a1 a0 ==>
+       ?a3 f' g'. is_pullback A (a3,a1,a2,a0) (f,g) (f',g')) /\
+    (!b0 b1 b2 f g.
+       b0 IN B.obj /\ b1 IN B.obj /\ b2 IN B.obj /\
+       f IN B.hom b2 b0 /\ g IN B.hom b1 b0 ==>
+       ?b3 f' g'. is_pullback B (b3,b1,b2,b0) (f,g) (f',g')) /\
+    (!b0 b1 b2 b3 f g f' g'.
+       is_pullback B (b3,b1,b2,b0) (f,g) (f',g') ==>
+       is_pullback C (Gn.fobj b3,Gn.fobj b1,Gn.fobj b2,Gn.fobj b0)
+         (Gn.fmor b2 b0 f,Gn.fmor b1 b0 g) (Gn.fmor b3 b1 f',Gn.fmor b3 b2 g')) /\
+    (fa,fb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a2,b2,p2) (a0,b0,p0) /\
+    (ga,gb) IN (fagt_A_41 A B C Fn Gn Idx).hom (a1,b1,p1) (a0,b0,p0) /\
+    (fa',fb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a1,b1,p1) /\
+    (ga',gb') IN (fagt_A_41 A B C Fn Gn Idx).hom (a3,b3,p3) (a2,b2,p2) ==>
+    (is_pullback (fagt_A_41 A B C Fn Gn Idx)
+       ((a3,b3,p3),(a1,b1,p1),(a2,b2,p2),(a0,b0,p0))
+       ((fa,fb),(ga,gb)) ((fa',fb'),(ga',gb')) <=>
+     is_pullback A (a3,a1,a2,a0) (fa,ga) (fa',ga') /\
+     is_pullback B (b3,b1,b2,b0) (fb,gb) (fb',gb'))
+Proof
+  rpt gen_tac >> strip_tac >>
+  irule fagt_4_15_c4_aux_pb_iff >> asm_rewrite_tac[] >>
+  imp_res_tac fagt_4_15_c4_aux_hom2 >>
+  rpt conj_tac >> rpt gen_tac >> TRY strip_tac >>
+  first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)
 QED
