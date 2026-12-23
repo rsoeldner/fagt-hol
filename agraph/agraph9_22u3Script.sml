@@ -21,5 +21,10 @@ End
 (* Constr 9.22-u3 p198 l27 | deps: Constr 9.22-u1, Def 5.26-u1, Def 9.20, Def 8.1, Def B.15 | proof: own *)
 Definition fagt_9_22_u3_def:
   fagt_9_22_u3 SIG Sd TG A1 A2 Cc f1 f2 K e1 e2 m <=>
-    is_coprod_pair_fact (AGraphs_ATG SIG Sd TG) (agE3 SIG Sd TG) (agM3 SIG Sd TG) A1 A2 Cc f1 f2 K e1 e2 m
+    is_coprod_pair_fact (AGraphs_ATG SIG Sd TG) (agE3 SIG Sd TG) (agM3 SIG Sd TG)
+      A1 A2 Cc f1 f2 K e1 e2 m /\
+    (FST (FST K)).VG = IMAGE (FST (FST (SND e1))).fVG (FST (FST A1)).VG UNION
+                       IMAGE (FST (FST (SND e2))).fVG (FST (FST A2)).VG /\
+    (FST (FST K)).EG = IMAGE (FST (FST (SND e1))).fEG (FST (FST A1)).EG UNION
+                       IMAGE (FST (FST (SND e2))).fEG (FST (FST A2)).EG
 End
