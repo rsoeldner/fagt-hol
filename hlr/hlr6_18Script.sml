@@ -254,7 +254,7 @@ Proof
     (qspecl_then [`C`,`M`,`L`,`K0`,`R`,`l`,`r`,`[]`,
                   `G`,`D`,`H`,`G'`,`D'`,`H'`,`s`,`h`,`d`,
                   `m`,`k`,`n`,`f`,`g`,`f'`,`g'`,`H`,`H'`,`h`]
-       mp_tac (CONJUNCT2 fagt_6_7_rules) >>
+       mp_tac (CONJUNCT2 (CONJUNCT2 fagt_6_7_rules)) >>
      impl_tac >- (rpt conj_tac >> fs[]) >>
      simp[]) >>
   qexistsl_tac [`H`,`D`,`k`,`n`,`f`,`g`,`d`,`h`] >> fs[]
