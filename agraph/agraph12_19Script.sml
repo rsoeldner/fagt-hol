@@ -1,6 +1,6 @@
 Theory agraph12_19
 
-Ancestors agraph12_18 agraph12_16u1 agraph12_15 pred_set
+Ancestors agraph9_4 agraph9_1 agraph12_18 agraph12_16u1 agraph12_15 pred_set
 
 (* aux for 12.19: deletion condition 3, p deletes t implies dl(t) <= pl(p) *)
 Theorem fagt_12_19_aux_1:
@@ -32,9 +32,11 @@ Proof
 QED
 
 (* deletion condition 2 is concluded with bound k0 + 1, the bound of general condition 2 (Def 12.18 gives dl = k0 + 1) *)
+(* deletion vs nondeletion is the layer kind del (pl p), as in Def 12.15 *)
 (* Lem 12.19 p253 l11 | deps: Def 12.18, Def 12.15, 12.16-u1, 12.14-u1 | proof: book *)
 Theorem fagt_12_19:
   !DSIG Sd TG P G0 Mp pl k0 NACp T0 del A GL tL GK tK GR tR l r.
+    is_typed_attr_grammar ((DSIG,Sd,TG,P),G0) /\
     FINITE P /\ (A,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
     (* general condition 1 *)
     (!q t. q IN P /\ f1215_creates TG q t ==> t NOTIN T0) /\
@@ -48,7 +50,8 @@ Theorem fagt_12_19:
      ?t. f1215_deletes TG (A,(GL,tL),(GK,tK),(GR,tR),l,r) t) /\
     (* reduced nondeletion conditions 1 to 3 *)
     (~del (pl (A,(GL,tL),(GK,tK),(GR,tR),l,r)) ==>
-     ((GK,tK) = (GL,tL) /\ l = (AGraphs DSIG Sd).id (GL,A)) /\
+     ((GK,tK) = (GL,tL) /\ l = (AGraphs DSIG Sd).id (GL,A) /\
+      is_M_typed_mor DSIG Sd TG (GK,A) tK (GR,A) tR r) /\
      (?N n n'. (N,n) IN NACp (A,(GL,tL),(GK,tK),(GR,tR),l,r) /\
                n' IN (AGraphs_ATG DSIG Sd TG).hom N ((GR,A),tR) /\ n' IN Mp /\
                (AGraphs_ATG DSIG Sd TG).comp ((GL,A),tL) N ((GR,A),tR) n' n =
