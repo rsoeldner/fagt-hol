@@ -1,6 +1,6 @@
 Theory hlr4_15c2
 
-Ancestors hlr4_8c1 hlr4_13 hlr4_4 hlr4_1 catA_23 catA_19 catA_28c3 catA_14 catA_1b catA_1 graph2_2 pred_set pair
+Ancestors graph2_2b hlr4_8c1 hlr4_13 hlr4_4 hlr4_1 catA_23 catA_19 catA_28c3 catA_14 catA_1b catA_1 graph2_2 pred_set pair
 
 (* aux for 4.15-c2 *)
 Theorem fagt_4_15_c2_aux_1:
@@ -513,4 +513,130 @@ Proof
   qpat_x_assum `is_adhesive_hlr_category C M`
     (mp_tac o el 9 o CONJUNCTS o REWRITE_RULE [fagt_4_9_def]) >>
   disch_then irule >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_14:
+  !(C : ('o,'m) cat) X.
+    is_category C /\ X IN C.obj ==> is_category (coslice_cat C X)
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  rewrite_tac[fagt_2_10_def] >> simp[fagt_A_7_def] >> rpt conj_tac >>
+  rpt strip_tac >> gvs[] >> metis_tac[]
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_15:
+  !(C : ('o,'m) cat) X P Q N.
+    N IN (coslice_cat C X).hom P Q ==>
+    N = (P,(FST (SND N),Q)) /\
+    FST P IN C.obj /\ FST Q IN C.obj /\
+    SND P IN C.hom X (FST P) /\ SND Q IN C.hom X (FST Q) /\
+    FST (SND N) IN C.hom (FST P) (FST Q) /\
+    C.comp X (FST P) (FST Q) (FST (SND N)) (SND P) = SND Q /\
+    P IN (coslice_cat C X).obj /\ Q IN (coslice_cat C X).obj
+Proof
+  rpt gen_tac >>
+  REWRITE_TAC [fagt_A_19_aux_co_hom, fagt_A_19_aux_co_obj] >> strip_tac >>
+  asm_rewrite_tac[FST, SND]
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_16:
+  !(C : ('o,'m) cat) X A a B b Cc c D d f g f' g'.
+    is_category C /\ X IN C.obj /\
+    is_pushout (coslice_cat C X) ((A,a),(B,b),(Cc,c),(D,d))
+      (((A,a),(f,(B,b))), ((A,a),(g,(Cc,c))))
+      (((Cc,c),(f',(D,d))), ((B,b),(g',(D,d)))) ==>
+    is_pushout C (A,B,Cc,D) (f,g) (f',g')
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_assum `is_category C` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  qpat_x_assum `is_pushout _ _ _ _` mp_tac >>
+  REWRITE_TAC [fagt_A_17_def, fagt_A_19_aux_co_obj, fagt_A_19_aux_co_hom,
+               fagt_A_19_aux_co_comp, FST, SND, PAIR_EQ] >>
+  simp_tac bool_ss [] >> strip_tac >>
+  asm_rewrite_tac[] >> rpt strip_tac >>
+  `C.comp X B X' h b IN C.hom X X' /\
+   C.comp X Cc X' k c = C.comp X B X' h b` by
+    (conj_tac >- metis_tac[] >>
+     qpat_x_assum `C.comp X A Cc g a = c` (SUBST1_TAC o SYM) >>
+     qpat_x_assum `C.comp X A B f a = b` (SUBST1_TAC o SYM) >>
+     metis_tac[]) >>
+  first_x_assum (qspecl_then [`(X', C.comp X B X' h b)`,
+    `((B,b),(h,(X', C.comp X B X' h b)))`,
+    `((Cc,c),(k,(X', C.comp X B X' h b)))`] mp_tac) >>
+  REWRITE_TAC [FST, SND, PAIR_EQ] >>
+  impl_tac >- (simp_tac bool_ss [] >> asm_rewrite_tac[]) >>
+  disch_then (strip_assume_tac o CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  CONV_TAC (HO_REWR_CONV EXISTS_UNIQUE_THM) >> conj_tac
+  >- (qexists_tac `m` >> qpat_x_assum `x = _` SUBST_ALL_TAC >>
+      RULE_ASSUM_TAC (REWRITE_RULE [FST, SND]) >> asm_rewrite_tac[]) >>
+  qx_genl_tac [`u`,`v`] >> strip_tac >>
+  first_x_assum (qspecl_then [`((D,d),(u,(X', C.comp X B X' h b)))`,
+    `((D,d),(v,(X', C.comp X B X' h b)))`] mp_tac) >>
+  REWRITE_TAC [FST, SND, PAIR_EQ] >>
+  disch_then irule >> asm_rewrite_tac[] >>
+  `!w. w IN C.hom D X' ==>
+       C.comp X D X' w d = C.comp X B X' (C.comp B D X' w g') b` by
+    (qpat_x_assum `C.comp X B D g' b = d` (SUBST1_TAC o SYM) >> metis_tac[]) >>
+  metis_tac[]
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_17:
+  !(C : ('o,'m) cat) X Pa Pb Pc Pd u v u' v'.
+    is_category C /\ X IN C.obj ==>
+    (is_pushout (coslice_cat C X) (Pa,Pb,Pc,Pd) (u,v) (u',v') <=>
+     u IN (coslice_cat C X).hom Pa Pb /\ v IN (coslice_cat C X).hom Pa Pc /\
+     u' IN (coslice_cat C X).hom Pc Pd /\ v' IN (coslice_cat C X).hom Pb Pd /\
+     is_pushout C (FST Pa,FST Pb,FST Pc,FST Pd)
+       (FST (SND u),FST (SND v)) (FST (SND u'),FST (SND v')))
+Proof
+  rpt gen_tac >> strip_tac >>
+  map_every PairCases_on [`Pa`,`Pb`,`Pc`,`Pd`] >>
+  eq_tac >> strip_tac
+  >- (`u IN (coslice_cat C X).hom (Pa0,Pa1) (Pb0,Pb1) /\
+       v IN (coslice_cat C X).hom (Pa0,Pa1) (Pc0,Pc1) /\
+       u' IN (coslice_cat C X).hom (Pc0,Pc1) (Pd0,Pd1) /\
+       v' IN (coslice_cat C X).hom (Pb0,Pb1) (Pd0,Pd1)` by
+        (qpat_x_assum `is_pushout _ _ _ _`
+           (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
+         asm_rewrite_tac[]) >>
+      asm_rewrite_tac[] >>
+      rpt (first_x_assum (fn th => SUBST_ALL_TAC
+        (CONJUNCT1 (MATCH_MP fagt_4_15_c2_aux_15 th)))) >>
+      REWRITE_TAC [FST, SND] >>
+      irule fagt_4_15_c2_aux_16 >> asm_rewrite_tac[] >>
+      first_assum (irule_at Any) >> asm_rewrite_tac[]) >>
+  rpt (qpat_x_assum `_ IN (coslice_cat C X).hom _ _` (fn th =>
+    SUBST_ALL_TAC (CONJUNCT1 (MATCH_MP fagt_4_15_c2_aux_15 th)) >>
+    strip_assume_tac (REWRITE_RULE [FST, SND]
+      (CONJUNCT2 (MATCH_MP fagt_4_15_c2_aux_15 th))))) >>
+  RULE_ASSUM_TAC (REWRITE_RULE [FST, SND]) >>
+  qpat_x_assum `C.comp X Pb0 Pd0 _ Pb1 = Pd1` (SUBST_ALL_TAC o SYM) >>
+  irule fagt_A_19_aux_coslice_po >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.15-c2 *)
+Theorem fagt_4_15_c2_aux_18:
+  !(C : ('o,'m) cat) A A'' B Cc D f g f' g' d.
+    is_category C /\ is_pullback C (A,B,Cc,D) (f,g) (f',g') /\
+    iso C A'' A d ==>
+    is_pullback C (A'',B,Cc,D) (f,g)
+      (C.comp A'' A B f' d, C.comp A'' A Cc g' d)
+Proof
+  rpt strip_tac >>
+  `is_category (op_cat C)` by simp[fagt_2_27_aux_1] >>
+  `iso (op_cat C) A A'' d` by
+    (qpat_x_assum `iso _ _ _ _` mp_tac >>
+     simp[fagt_A_9_def, op_cat_def] >> metis_tac[]) >>
+  `is_pushout (op_cat C) (D,B,Cc,A) (g,f) (g',f')` by
+    asm_rewrite_tac[GSYM fagt_2_27_aux_2] >>
+  drule_all (CONJUNCT2 fagt_A_18_c1) >>
+  REWRITE_TAC [fagt_2_27_aux_2] >>
+  `(op_cat C).comp Cc A A'' d g' = C.comp A'' A Cc g' d /\
+   (op_cat C).comp B A A'' d f' = C.comp A'' A B f' d` by simp[op_cat_def] >>
+  asm_rewrite_tac[]
 QED
