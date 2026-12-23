@@ -1,6 +1,6 @@
 Theory hlr5_18
 
-Ancestors hlr5_12 hlr5_16 hlr5_14 hlr5_9 hlr5_8 hlr5_2 hlr5_1 hlr4_13 hlr4_4 hlr4_26 hlr4_26c13 hlr4_26c1 catA_29 catA_1b catA_1 graph2_2 pred_set
+Ancestors hlr5_12 hlr5_16 hlr5_14 hlr5_9 hlr5_8 hlr5_2 hlr5_1 hlr4_13 hlr4_4 hlr4_26 hlr4_26c23 hlr4_26c13 hlr4_26c1 catA_29 catA_1b catA_1 graph2_2 pred_set
 
 (* aux for 5.18: parallel independence is symmetric, used for G => H_2 => G' in the analysis *)
 Theorem fagt_5_18_aux_par_sym:
@@ -499,4 +499,118 @@ Proof
     `d1`,`u`] >>
   asm_rewrite_tac [fagt_5_18_corr_def] >>
   qexistsl_tac [`t2`,`b1`] >> asm_rewrite_tac []
+QED
+
+(* aux for 5.18 *)
+Theorem fagt_5_18_aux_9:
+  !(C : ('o,'m) cat) M A B Cc f x y.
+    is_weak_adhesive_hlr_category C M /\ f IN M /\
+    A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\ f IN C.hom B Cc /\
+    x IN C.hom A B /\ y IN C.hom A B /\
+    C.comp A B Cc f x = C.comp A B Cc f y ==>
+    x = y
+Proof
+  rpt strip_tac >>
+  `mono C B Cc f` by metis_tac [fagt_4_13_def] >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_A_12_def]) >>
+  first_x_assum irule >> asm_rewrite_tac [] >>
+  qexists_tac `A` >> asm_rewrite_tac []
+QED
+
+(* aux for 5.18: the sequence determines the match and comatch of the parallel step *)
+Theorem fagt_5_18_aux_10:
+  !(C : ('o,'m) cat) M L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 L R
+     iL1 iL2 iR1 iR2 G D1 H1 D2 G' m1 k1 n1 f1 g1 m2 k2 n2 f2 g2 m n m' n'.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    is_coproduct C (L1,L2,L) (iL1,iL2) /\
+    is_coproduct C (R1,R2,R) (iR1,iR2) /\
+    is_sequential_independent C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+      (G,D1,H1) (m1,k1,n1,f1,g1) (D2,G') (m2,k2,n2,f2,g2) /\
+    m IN C.hom L G /\ m' IN C.hom L G /\ n IN C.hom R G' /\ n' IN C.hom R G' /\
+    par_seq_corr C (L1,L2,L) (iL1,iL2) (R1,R2,R) (iR1,iR2) (G,G') (m,n)
+      (D1,H1,D2) (m1,n1,f1,g1) (m2,n2,f2,g2) /\
+    par_seq_corr C (L1,L2,L) (iL1,iL2) (R1,R2,R) (iR1,iR2) (G,G') (m',n')
+      (D1,H1,D2) (m1,n1,f1,g1) (m2,n2,f2,g2) ==>
+    m = m' /\ n = n'
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_x_assum `is_sequential_independent _ _ _ _ _ _ _ _`
+    (strip_assume_tac o
+     REWRITE_RULE [fagt_5_9_def, fagt_5_2_def, fagt_5_1_def]) >>
+  rpt (qpat_x_assum `par_seq_corr _ _ _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_5_18_corr_def])) >>
+  `g1 IN M /\ f2 IN M` by metis_tac [fagt_5_12_aux_po_M1] >>
+  `j' = j''`
+    by (irule fagt_5_18_aux_9 >>
+        qexistsl_tac [`L2`,`D1`,`C`,`H1`,`M`,`g1`] >> asm_rewrite_tac []) >>
+  `i' = i''`
+    by (irule fagt_5_18_aux_9 >>
+        qexistsl_tac [`R1`,`D2`,`C`,`H1`,`M`,`f2`] >> asm_rewrite_tac []) >>
+  conj_tac >> irule fagt_A_29_aux_9
+  >- (qexistsl_tac [`L1`,`L2`,`C`,`L`,`G`,`iL1`,`iL2`] >> asm_rewrite_tac [])
+  >> qexistsl_tac [`R1`,`R2`,`C`,`R`,`G'`,`iR1`,`iR2`] >> asm_rewrite_tac []
+QED
+
+(* aux for 5.18: two direct transformations G => G' with the same match and comatch are isomorphic *)
+Theorem fagt_5_18_aux_11:
+  !(C : ('o,'m) cat) M L K0 R l r G D G' D' m k n d e k' d' e'.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    is_direct_trans C M (L,K0,R,l,r) (G,D,G') (m,k,n,d,e) /\
+    is_direct_trans C M (L,K0,R,l,r) (G,D',G') (m,k',n,d',e') ==>
+    ?i j. iso C D D' i /\ iso C G' G' j /\
+          C.comp K0 D D' i k = k' /\ C.comp D D' G d' i = d /\
+          C.comp D G' G' j e = C.comp D D' G' e' i /\
+          C.comp R G' G' j n = n
+Proof
+  rpt strip_tac >>
+  rpt (qpat_x_assum `is_direct_trans _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_5_2_def, fagt_5_1_def])) >>
+  fagt_5_18_use fagt_4_26_c23
+    [`C`,`M`,`K0`,`L`,`D`,`D'`,`G`,`l`,`k`,`m`,`d`,`k'`,`d'`] >>
+  disch_then (qx_choose_then `i` strip_assume_tac) >>
+  fagt_5_18_use fagt_5_8_aux_1
+    [`C`,`D`,`D'`,`G'`,`G'`,`i`,`K0`,`R`,`k`,`k'`,`r`,`e`,`n`,`e'`,`n`] >>
+  disch_then (qx_choose_then `j` strip_assume_tac) >>
+  qexistsl_tac [`i`,`j`] >> asm_rewrite_tac []
+QED
+
+(* aux for 5.18: the parallel production exists (Def 5.16) *)
+Theorem fagt_5_18_aux_12:
+  !(C : ('o,'m) cat) M L1 K1 R1 l1 r1 L2 K2 R2 l2 r2.
+    is_category C /\ has_M_compatible_coproducts C M /\
+    is_production C M L1 K1 R1 l1 r1 /\ is_production C M L2 K2 R2 l2 r2 ==>
+    ?L K0 R l r iL1 iL2 iK1 iK2 iR1 iR2.
+      is_parallel_production C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+        (L,K0,R,l,r) (iL1,iL2) (iK1,iK2) (iR1,iR2)
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `has_M_compatible_coproducts C M`
+    (strip_assume_tac o REWRITE_RULE [fagt_5_14_def]) >>
+  rpt (qpat_x_assum `is_production _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_5_1_def])) >>
+  `?L iL1 iL2. is_coproduct C (L1,L2,L) (iL1,iL2)` by metis_tac [] >>
+  `?K0 iK1 iK2. is_coproduct C (K1,K2,K0) (iK1,iK2)` by metis_tac [] >>
+  `?R iR1 iR2. is_coproduct C (R1,R2,R) (iR1,iR2)` by metis_tac [] >>
+  imp_res_tac fagt_A_29_aux_7 >>
+  `C.comp K1 L1 L iL1 l1 IN C.hom K1 L /\ C.comp K2 L2 L iL2 l2 IN C.hom K2 L /\
+   C.comp K1 R1 R iR1 r1 IN C.hom K1 R /\ C.comp K2 R2 R iR2 r2 IN C.hom K2 R`
+    by (rpt conj_tac >> irule fagt_5_12_aux_comp_hom >> asm_rewrite_tac []) >>
+  fagt_5_18_use fagt_A_29_aux_8
+    [`C`,`K1`,`K2`,`K0`,`iK1`,`iK2`,`L`,`C.comp K1 L1 L iL1 l1`,
+     `C.comp K2 L2 L iL2 l2`] >>
+  disch_then (qx_choose_then `l` strip_assume_tac) >>
+  fagt_5_18_use fagt_A_29_aux_8
+    [`C`,`K1`,`K2`,`K0`,`iK1`,`iK2`,`R`,`C.comp K1 R1 R iR1 r1`,
+     `C.comp K2 R2 R iR2 r2`] >>
+  disch_then (qx_choose_then `r` strip_assume_tac) >>
+  `l IN M`
+    by (first_x_assum irule >>
+        qexistsl_tac [`K1`,`L1`,`K2`,`L2`,`K0`,`L`,`l1`,`l2`,`iK1`,`iL1`,
+                      `iK2`,`iL2`] >> asm_rewrite_tac []) >>
+  `r IN M`
+    by (first_x_assum irule >>
+        qexistsl_tac [`K1`,`R1`,`K2`,`R2`,`K0`,`R`,`r1`,`r2`,`iK1`,`iR1`,
+                      `iK2`,`iR2`] >> asm_rewrite_tac []) >>
+  qexistsl_tac [`L`,`K0`,`R`,`l`,`r`,`iL1`,`iL2`,`iK1`,`iK2`,`iR1`,`iR2`] >>
+  asm_rewrite_tac [fagt_5_16_def, fagt_5_1_def]
 QED
