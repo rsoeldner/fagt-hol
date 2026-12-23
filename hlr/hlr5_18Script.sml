@@ -615,6 +615,90 @@ Proof
   asm_rewrite_tac [fagt_5_16_def, fagt_5_1_def]
 QED
 
+(* aux for 5.18 *)
+Theorem fagt_5_18_aux_13:
+  !(C : ('o,'m) cat) A B i. iso C A B i ==> i IN C.hom A B
+Proof
+  rw [fagt_A_9_def]
+QED
+
+(* aux for 5.18: two sequences with the same first match and the same j-composite are isomorphic *)
+Theorem fagt_5_18_aux_14:
+  !(C : ('o,'m) cat) M K1 L1 R1 K2 L2 R2 l1 r1 l2 r2 G G'
+     D1 H1 D2 m1 k1 n1 f1 g1 k2 n2 f2 g2 j
+     E1 J1 E2 k1' n1' f1' g1' k2' n2' f2' g2' j'.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    l1 IN M /\ l2 IN M /\
+    is_pushout C (K1,L1,D1,G) (l1,k1) (f1,m1) /\
+    is_pushout C (K1,R1,D1,H1) (r1,k1) (g1,n1) /\
+    is_pushout C (K2,L2,D2,H1) (l2,k2) (f2, C.comp L2 D1 H1 g1 j) /\
+    is_pushout C (K2,R2,D2,G') (r2,k2) (g2,n2) /\
+    is_pushout C (K1,L1,E1,G) (l1,k1') (f1',m1) /\
+    is_pushout C (K1,R1,E1,J1) (r1,k1') (g1',n1') /\
+    is_pushout C (K2,L2,E2,J1) (l2,k2') (f2', C.comp L2 E1 J1 g1' j') /\
+    is_pushout C (K2,R2,E2,G') (r2,k2') (g2',n2') /\
+    j IN C.hom L2 D1 /\ j' IN C.hom L2 E1 /\
+    C.comp L2 D1 G f1 j = C.comp L2 E1 G f1' j' ==>
+    ?a b c e.
+      iso C D1 E1 a /\ iso C H1 J1 b /\ iso C D2 E2 c /\ iso C G' G' e /\
+      C.comp K1 D1 E1 a k1 = k1' /\ C.comp D1 E1 G f1' a = f1 /\
+      C.comp D1 H1 J1 b g1 = C.comp D1 E1 J1 g1' a /\
+      C.comp R1 H1 J1 b n1 = n1' /\
+      C.comp L2 H1 J1 b (C.comp L2 D1 H1 g1 j) = C.comp L2 E1 J1 g1' j' /\
+      C.comp K2 D2 E2 c k2 = k2' /\
+      C.comp D2 E2 J1 f2' c = C.comp D2 H1 J1 b f2 /\
+      C.comp D2 G' G' e g2 = C.comp D2 E2 G' g2' c /\
+      C.comp R2 G' G' e n2 = n2'
+Proof
+  rpt strip_tac >>
+  imp_res_tac fagt_A_29_aux_5 >>
+  fagt_5_18_use fagt_5_12_aux_po_M1
+    [`C`,`M`,`K1`,`L1`,`E1`,`G`,`l1`,`k1'`,`f1'`,`m1`] >> strip_tac >>
+  fagt_5_18_use fagt_4_26_c23
+    [`C`,`M`,`K1`,`L1`,`D1`,`E1`,`G`,`l1`,`k1`,`m1`,`f1`,`k1'`,`f1'`] >>
+  disch_then (qx_choose_then `a` strip_assume_tac) >>
+  fagt_5_18_use fagt_5_8_aux_1
+    [`C`,`D1`,`E1`,`H1`,`J1`,`a`,`K1`,`R1`,`k1`,`k1'`,`r1`,`g1`,`n1`,`g1'`,
+     `n1'`] >>
+  disch_then (qx_choose_then `b` strip_assume_tac) >>
+  `a IN C.hom D1 E1 /\ b IN C.hom H1 J1`
+    by (conj_tac >> irule fagt_5_18_aux_13 >> asm_rewrite_tac []) >>
+  `C.comp L2 D1 E1 a j IN C.hom L2 E1`
+    by (irule fagt_5_12_aux_comp_hom >> asm_rewrite_tac []) >>
+  `C.comp L2 E1 G f1' (C.comp L2 D1 E1 a j) = C.comp L2 E1 G f1' j'`
+    by (fagt_5_18_use fagt_5_12_aux_assoc
+          [`C`,`L2`,`D1`,`E1`,`G`,`j`,`a`,`f1'`] >>
+        asm_rewrite_tac [] >> disch_then (ACCEPT_TAC o SYM)) >>
+  `C.comp L2 D1 E1 a j = j'`
+    by (irule fagt_5_18_aux_9 >>
+        qexistsl_tac [`L2`,`E1`,`C`,`G`,`M`,`f1'`] >> asm_rewrite_tac []) >>
+  `C.comp L2 H1 J1 b (C.comp L2 D1 H1 g1 j) = C.comp L2 E1 J1 g1' j'`
+    by (fagt_5_18_use fagt_5_12_aux_assoc
+          [`C`,`L2`,`D1`,`H1`,`J1`,`j`,`g1`,`b`] >>
+        fagt_5_18_use fagt_5_12_aux_assoc
+          [`C`,`L2`,`D1`,`E1`,`J1`,`j`,`a`,`g1'`] >>
+        asm_rewrite_tac [] >>
+        disch_then (fn t2 => disch_then (fn t1 =>
+          ACCEPT_TAC (TRANS (SYM t1) t2)))) >>
+  `is_pushout C (K2,L2,D2,J1) (l2,k2)
+     (C.comp D2 H1 J1 b f2, C.comp L2 E1 J1 g1' j')`
+    by (qspecl_then [`C`,`K2`,`L2`,`D2`,`H1`,`J1`,`l2`,`k2`,`f2`,
+                     `C.comp L2 D1 H1 g1 j`,`b`]
+          mp_tac (CONJUNCT2 fagt_A_18_c1) >>
+        asm_rewrite_tac []) >>
+  `C.comp D2 H1 J1 b f2 IN C.hom D2 J1`
+    by (irule fagt_5_12_aux_comp_hom >> asm_rewrite_tac []) >>
+  fagt_5_18_use fagt_4_26_c23
+    [`C`,`M`,`K2`,`L2`,`D2`,`E2`,`J1`,`l2`,`k2`,`C.comp L2 E1 J1 g1' j'`,
+     `C.comp D2 H1 J1 b f2`,`k2'`,`f2'`] >>
+  disch_then (qx_choose_then `c` strip_assume_tac) >>
+  fagt_5_18_use fagt_5_8_aux_1
+    [`C`,`D2`,`E2`,`G'`,`G'`,`c`,`K2`,`R2`,`k2`,`k2'`,`r2`,`g2`,`n2`,`g2'`,
+     `n2'`] >>
+  disch_then (qx_choose_then `e` strip_assume_tac) >>
+  qexistsl_tac [`a`,`b`,`c`,`e`] >> asm_rewrite_tac []
+QED
+
 (* Thm 5.18 p115 l35 | deps: Def 5.1, Def 5.2, Def 5.4, Def 5.9, Def 5.14, Def 5.16, Thm 5.12, Fact 5.8, Lem A.29, Lem A.21, Thm 4.26, Def A.26, Def 4.9, Def 4.13 | proof: own *)
 Theorem fagt_5_18:
   !(C : ('o,'m) cat) M.
