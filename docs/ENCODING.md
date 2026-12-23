@@ -100,6 +100,18 @@ extensional on their domain as above.
    Pushouts in Alg(Sigma) (A.19-c2, and the items that use them) may also
    assume that the declared operation symbols `sig_ops SIG` map one-to-one
    into the carrier type `'a`: the pushout object contains a copy of them.
+6. Graph representatives: a book graph has `s, t : E -> V` and no values
+   off `E`; a HOL `graph` has total `s`, `t`, so records that differ only off
+   `E` stand for the same book graph (isomorphic in Graphs by identity maps).
+   Where the book states an isomorphism of categories (Def A.44) involving
+   Graphs or a category built from graphs, the statement may be given on the
+   full subcategory of extensional representatives (`s`, `t` are `ARB` off
+   `E`, as difference 2 does for morphisms), provided the same theorem also
+   states: (a) that subcategory has the hom-sets, identities and composition
+   of the full category; (b) every object of the full category is isomorphic
+   in it, by the identity maps, to an extensional one; (c) the equivalence
+   (Def A.47) for the full category. All other statements stay about all
+   `wf_graph` graphs.
 
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
