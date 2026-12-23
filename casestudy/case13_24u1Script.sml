@@ -32,11 +32,10 @@ End
 (* Constr 13.24-u1 p280 l6 | deps: Constr 13.24-u1, Thm 13.12, Def 13.16 | proof: book *)
 Definition fagt_13_24_u1_pbar_def:
   atgi_pbar SIG Sd TG Ig A P =
-    (\q. ?L Kg R l r tyL tyK tyR NAC tL tK tR NACbar.
-       (L,Kg,R,l,r,(tyL,tyK,tyR),NAC) IN P /\
-       ((L,Kg,R,l,r,(tyL,tyK,tyR),NAC),(tL,tK,tR),NACbar) IN
-         atgi_phat SIG Sd TG Ig A P /\
-       q = (L,Kg,R,l,r,
+    (\q. ?p L Kg R l r tyL tyK tyR NAC tL tK tR NACbar.
+       p = (L,Kg,R,l,r,(tyL,tyK,tyR),NAC) /\ p IN P /\
+       (p,(tL,tK,tR),NACbar) IN atgi_phat SIG Sd TG Ig A P /\
+       q = (p,
             (atgi_lift SIG Sd TG Ig A (FST L) (SND L) tL,
              atgi_lift SIG Sd TG Ig A (FST Kg) (SND Kg) tK,
              atgi_lift SIG Sd TG Ig A (FST R) (SND R) tR),
