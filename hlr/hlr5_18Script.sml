@@ -699,6 +699,72 @@ Proof
   qexistsl_tac [`a`,`b`,`c`,`e`] >> asm_rewrite_tac []
 QED
 
+(* aux for 5.18 *)
+Theorem fagt_5_18_aux_16:
+  !(C : ('o,'m) cat) M L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 G D1 H1 D2 G'
+     m1 k1 n1 f1 g1 m2 k2 n2 f2 g2.
+    is_sequential_independent C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+      (G,D1,H1) (m1,k1,n1,f1,g1) (D2,G') (m2,k2,n2,f2,g2) ==>
+    l1 IN M /\ l2 IN M /\
+    is_pushout C (K1,L1,D1,G) (l1,k1) (f1,m1) /\
+    is_pushout C (K1,R1,D1,H1) (r1,k1) (g1,n1) /\
+    is_pushout C (K2,L2,D2,H1) (l2,k2) (f2,m2) /\
+    is_pushout C (K2,R2,D2,G') (r2,k2) (g2,n2)
+Proof
+  rpt gen_tac >>
+  simp_tac bool_ss [fagt_5_9_def, fagt_5_2_def, fagt_5_1_def]
+QED
+
+(* aux for 5.18: two sequences over one parallel step are isomorphic *)
+Theorem fagt_5_18_aux_15:
+  !(C : ('o,'m) cat) M L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 L R iL1 iL2 iR1 iR2 G G' m n
+       D1 H1 D2 m1 k1 n1 f1 g1 m2 k2 n2 f2 g2
+       E1 J1 E2 m1' k1' n1' f1' g1' m2' k2' n2' f2' g2'.
+       is_category C /\ is_weak_adhesive_hlr_category C M /\
+       is_sequential_independent C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+         (G,D1,H1) (m1,k1,n1,f1,g1) (D2,G') (m2,k2,n2,f2,g2) /\
+       par_seq_corr C (L1,L2,L) (iL1,iL2) (R1,R2,R) (iR1,iR2) (G,G')
+         (m,n) (D1,H1,D2) (m1,n1,f1,g1) (m2,n2,f2,g2) /\
+       is_sequential_independent C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+         (G,E1,J1) (m1',k1',n1',f1',g1') (E2,G') (m2',k2',n2',f2',g2') /\
+       par_seq_corr C (L1,L2,L) (iL1,iL2) (R1,R2,R) (iR1,iR2) (G,G')
+         (m,n) (E1,J1,E2) (m1',n1',f1',g1') (m2',n2',f2',g2') ==>
+       ?a b c e.
+         iso C D1 E1 a /\ iso C H1 J1 b /\ iso C D2 E2 c /\ iso C G' G' e /\
+         m1' = m1 /\
+         C.comp K1 D1 E1 a k1 = k1' /\ C.comp D1 E1 G f1' a = f1 /\
+         C.comp D1 H1 J1 b g1 = C.comp D1 E1 J1 g1' a /\
+         C.comp R1 H1 J1 b n1 = n1' /\
+         C.comp L2 H1 J1 b m2 = m2' /\
+         C.comp K2 D2 E2 c k2 = k2' /\
+         C.comp D2 E2 J1 f2' c = C.comp D2 H1 J1 b f2 /\
+         C.comp D2 G' G' e g2 = C.comp D2 E2 G' g2' c /\
+         C.comp R2 G' G' e n2 = n2'
+Proof
+  rpt strip_tac >>
+  imp_res_tac fagt_5_18_aux_16 >>
+  qpat_x_assum `par_seq_corr _ _ _ _ _ _ _ (D1,H1,D2) _ _`
+    (mp_tac o REWRITE_RULE [fagt_5_18_corr_def]) >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+    (qx_choosel_then [`i`,`j`] strip_assume_tac))) >>
+  qpat_x_assum `par_seq_corr _ _ _ _ _ _ _ (E1,J1,E2) _ _`
+    (mp_tac o REWRITE_RULE [fagt_5_18_corr_def]) >>
+  disch_then (CONJUNCTS_THEN2 assume_tac (CONJUNCTS_THEN2 assume_tac
+    (qx_choosel_then [`i'`,`j'`] strip_assume_tac))) >>
+  `C.comp L2 D1 G f1 j = C.comp L2 E1 G f1' j'`
+    by (rpt (qpat_x_assum `C.comp L2 L G m iL2 = _` (SUBST1_TAC o SYM)) >>
+        REFL_TAC) >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  fagt_5_18_use fagt_5_18_aux_14
+    [`C`,`M`,`K1`,`L1`,`R1`,`K2`,`L2`,`R2`,`l1`,`r1`,`l2`,`r2`,`G`,`G'`,
+     `D1`,`H1`,`D2`,`C.comp L1 L G m iL1`,`k1`,`C.comp R1 D2 H1 f2 i`,`f1`,
+     `g1`,`k2`,`C.comp R2 R G' n iR2`,`f2`,`g2`,`j`,
+     `E1`,`J1`,`E2`,`k1'`,`C.comp R1 E2 J1 f2' i'`,`f1'`,`g1'`,`k2'`,
+     `C.comp R2 R G' n iR2`,`f2'`,`g2'`,`j'`] >>
+  disch_then (qx_choosel_then [`a`,`b`,`c`,`e`] strip_assume_tac) >>
+  qexistsl_tac [`a`,`b`,`c`,`e`] >> asm_rewrite_tac []
+QED
+
 (* Thm 5.18 p115 l35 | deps: Def 5.1, Def 5.2, Def 5.4, Def 5.9, Def 5.14, Def 5.16, Thm 5.12, Fact 5.8, Lem A.29, Lem A.21, Thm 4.26, Def A.26, Def 4.9, Def 4.13 | proof: own *)
 Theorem fagt_5_18:
   !(C : ('o,'m) cat) M.
@@ -755,7 +821,29 @@ Theorem fagt_5_18:
        ?i j. iso C D D' i /\ iso C G' G' j /\
              C.comp K0 D D' i k = k' /\ C.comp D D' G d' i = d /\
              C.comp D G' G' j e = C.comp D D' G' e' i /\
-             C.comp R G' G' j n = n)
+             C.comp R G' G' j n = n) /\
+    (!L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 L R iL1 iL2 iR1 iR2 G G' m n
+       D1 H1 D2 m1 k1 n1 f1 g1 m2 k2 n2 f2 g2
+       E1 J1 E2 m1' k1' n1' f1' g1' m2' k2' n2' f2' g2'.
+       is_sequential_independent C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+         (G,D1,H1) (m1,k1,n1,f1,g1) (D2,G') (m2,k2,n2,f2,g2) /\
+       par_seq_corr C (L1,L2,L) (iL1,iL2) (R1,R2,R) (iR1,iR2) (G,G')
+         (m,n) (D1,H1,D2) (m1,n1,f1,g1) (m2,n2,f2,g2) /\
+       is_sequential_independent C M (L1,K1,R1,l1,r1) (L2,K2,R2,l2,r2)
+         (G,E1,J1) (m1',k1',n1',f1',g1') (E2,G') (m2',k2',n2',f2',g2') /\
+       par_seq_corr C (L1,L2,L) (iL1,iL2) (R1,R2,R) (iR1,iR2) (G,G')
+         (m,n) (E1,J1,E2) (m1',n1',f1',g1') (m2',n2',f2',g2') ==>
+       ?a b c e.
+         iso C D1 E1 a /\ iso C H1 J1 b /\ iso C D2 E2 c /\ iso C G' G' e /\
+         m1' = m1 /\
+         C.comp K1 D1 E1 a k1 = k1' /\ C.comp D1 E1 G f1' a = f1 /\
+         C.comp D1 H1 J1 b g1 = C.comp D1 E1 J1 g1' a /\
+         C.comp R1 H1 J1 b n1 = n1' /\
+         C.comp L2 H1 J1 b m2 = m2' /\
+         C.comp K2 D2 E2 c k2 = k2' /\
+         C.comp D2 E2 J1 f2' c = C.comp D2 H1 J1 b f2 /\
+         C.comp D2 G' G' e g2 = C.comp D2 E2 G' g2' c /\
+         C.comp R2 G' G' e n2 = n2')
 Proof
   rpt gen_tac >> strip_tac >>
   `is_weak_adhesive_hlr_category C M`
@@ -773,9 +861,9 @@ Proof
   >- (rpt gen_tac >> strip_tac >> irule fagt_5_18_aux_ana >>
       asm_rewrite_tac [] >>
       qexistsl_tac [`D`,`K0`,`d`,`e`,`iK1`,`iK2`,`k`,`l`,`r`] >>
-      asm_rewrite_tac []) >>
-  (* 9, 10 *)
-  rpt gen_tac >> strip_tac >>
+      asm_rewrite_tac [])
+  (* 9 *)
+  >- (rpt gen_tac >> strip_tac >>
   rpt (qpat_x_assum `is_parallel_direct_trans _ _ _ _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_5_16_trans_def])) >>
   `is_coproduct C (L1,L2,L) (iL1,iL2) /\ is_coproduct C (R1,R2,R) (iR1,iR2)`
@@ -795,5 +883,13 @@ Proof
   qpat_x_assum `n' = n` SUBST_ALL_TAC >>
   asm_rewrite_tac [] >>
   irule fagt_5_18_aux_11 >> asm_rewrite_tac [] >>
-  qexistsl_tac [`L`,`M`,`l`,`m`,`r`] >> asm_rewrite_tac []
+  qexistsl_tac [`L`,`M`,`l`,`m`,`r`] >> asm_rewrite_tac []) >>
+  (* 10 *)
+  rpt gen_tac >> strip_tac >>
+  fagt_5_18_use fagt_5_18_aux_15
+    [`C`,`M`,`L1`,`K1`,`R1`,`l1`,`r1`,`L2`,`K2`,`R2`,`l2`,`r2`,`L`,`R`,
+     `iL1`,`iL2`,`iR1`,`iR2`,`G`,`G'`,`m`,`n`,`D1`,`H1`,`D2`,`m1`,`k1`,`n1`,
+     `f1`,`g1`,`m2`,`k2`,`n2`,`f2`,`g2`,`E1`,`J1`,`E2`,`m1'`,`k1'`,`n1'`,
+     `f1'`,`g1'`,`m2'`,`k2'`,`n2'`,`f2'`,`g2'`] >>
+  disch_then ACCEPT_TAC
 QED
