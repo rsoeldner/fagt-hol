@@ -145,6 +145,33 @@ Proof
    asm_simp_tac bool_ss [] >> NO_TAC)
 QED
 
+(* aux for 11.6-c1: G(h) is injective on a tagged sort union iff h is on each sort *)
+Theorem fagt_11_6_c1_aux_tinj:
+  !S (A : ('s, 'p, 's) alg) (B : ('s, 'p, 's) alg) h.
+    INFINITE univ(:'s) /\ (!s x. x IN A.carrier s ==> h s x IN B.carrier s) ==>
+    (INJ (\a. if a IN tcar S A then tagp (tsrt a, h (tsrt a) (telt a)) else ARB)
+       (tcar S A) (tcar S B) <=>
+     !s. s IN S ==> INJ (h s) (A.carrier s) (B.carrier s))
+Proof
+  rpt gen_tac >> strip_tac >> drule fagt_11_3_c3_aux_tag >> strip_tac >>
+  simp[INJ_DEF, tcar_def, PULL_EXISTS] >> eq_tac >> rpt strip_tac >>
+  metis_tac[]
+QED
+
+(* aux for 11.6-c1: G(h) is bijective on a tagged data sort iff h is *)
+Theorem fagt_11_6_c1_aux_tbij:
+  !s (A : ('s, 'p, 's) alg) (B : ('s, 'p, 's) alg) h.
+    INFINITE univ(:'s) /\ (!s x. x IN A.carrier s ==> h s x IN B.carrier s) ==>
+    (BIJ (\a. if ?x. a = tagp (s, x) /\ x IN A.carrier s then tagp (s, h s (telt a)) else ARB)
+       {a | ?x. a = tagp (s, x) /\ x IN A.carrier s}
+       {a | ?x. a = tagp (s, x) /\ x IN B.carrier s} <=>
+     BIJ (h s) (A.carrier s) (B.carrier s))
+Proof
+  rpt gen_tac >> strip_tac >> drule fagt_11_3_c3_aux_tag >> strip_tac >>
+  simp[BIJ_DEF, INJ_DEF, SURJ_DEF, PULL_EXISTS] >> eq_tac >> rpt strip_tac >>
+  gvs[] >> metis_tac[]
+QED
+
 (* aux for 11.6-c1: h in M_2 iff F^-1(h) in M_1, for h of AGSIG(ATG)-Alg *)
 Theorem fagt_11_6_c1_aux_g:
   !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) A B h.
@@ -153,7 +180,30 @@ Theorem fagt_11_6_c1_aux_g:
     ((A, (h, B)) IN agsig_M (agsig_G TG) (dsig_lift DSIG) <=>
      gmor DSIG TG A B h IN agraphs_atg_M DSIG Sd TG)
 Proof
-  cheat
+  rpt gen_tac >> strip_tac >>
+  `gmor DSIG TG A B h IN (AGraphs_ATG DSIG Sd TG).hom (gobj DSIG TG A) (gobj DSIG TG B)` by
+    metis_tac[fagt_11_3_c4] >>
+  `is_hom (agsig_union (agsig_G TG) (dsig_lift DSIG)) A B h` by
+    fs[fagt_11_2_cat_def, fagt_B_9_def] >>
+  `!s x. x IN A.carrier s ==> h s x IN B.carrier s` by fs[fagt_B_8_def] >>
+  simp[fagt_11_7_aux_2, fagt_11_5_ag_def, ag919_M_def, fagt_8_10_typed_def,
+       fagt_8_10_def, gmor_def, gobj_def] >>
+  `is_typed_attr_gmor DSIG Sd TG (finv_G TG A,finv_D DSIG A) (finv_t DSIG TG A)
+     (finv_G TG B,finv_D DSIG B) (finv_t DSIG TG B) (ginv_G TG A h,ginv_D DSIG A h)` by
+    fs[fagt_4_11_c8_aux_hom, gmor_def, gobj_def] >>
+  `(ginv_G TG A h,ginv_D DSIG A h) IN (AGraphs DSIG Sd).hom
+     (finv_G TG A,finv_D DSIG A) (finv_G TG B,finv_D DSIG B)` by fs[fagt_8_7_mor_def] >>
+  asm_rewrite_tac[] >>
+  `!x. x IN TG.VD ==> x IN DSIG.sorts` by
+    (drule fagt_11_3_c3_aux_atg >> simp[SUBSET_DEF]) >>
+  rpt (qpat_x_assum `gmor _ _ _ _ _ IN _` kall_tac) >>
+  rpt (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _` kall_tac) >>
+  rpt (qpat_x_assum `_ IN (AGraphs _ _).hom _ _` kall_tac) >>
+  rpt (qpat_x_assum `is_hom _ _ _ _` kall_tac) >>
+  rpt (qpat_x_assum `_ IN (AGSIG_Alg _ _).hom _ _` kall_tac) >>
+  simp[agsig_G_def, dsig_lift_def, finv_G_def, finv_D_def, finv_Dcar_def,
+       ginv_G_def, ginv_D_def, fagt_11_6_c1_aux_tinj, fagt_11_6_c1_aux_tbij] >>
+  eq_tac >> rw[] >> metis_tac[BIJ_DEF]
 QED
 
 (* Claim 11.6-c1 p226 l3 | deps: Thm 11.3, Def 11.5, Def 8.10, Def 11.1, Def 11.2 | proof: own *)
@@ -171,5 +221,13 @@ Theorem fagt_11_6_c1:
        ((A, (h, B)) IN agsig_M (agsig_G TG) (dsig_lift DSIG) <=>
         (gfun DSIG TG).fmor A B h IN agraphs_atg_M DSIG Sd TG))
 Proof
-  cheat
+  rpt gen_tac >> strip_tac >> conj_tac >> rpt strip_tac
+  >- (`P IN (AGraphs_ATG DSIG Sd TG).obj /\ Q IN (AGraphs_ATG DSIG Sd TG).obj` by
+        (qpat_x_assum `M IN _` mp_tac >> simp[fagt_8_8_def, fagt_A_5_def] >>
+         rpt strip_tac >> fs[]) >>
+      simp[ffun_def] >> metis_tac[fagt_11_6_c1_aux_f])
+  >> `A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj /\
+      B IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj` by
+       fs[fagt_11_2_cat_def, fagt_B_9_def, fagt_B_8_def] >>
+  simp[gfun_def] >> metis_tac[fagt_11_6_c1_aux_g]
 QED
