@@ -1,6 +1,6 @@
 Theory agraph12_25a
 
-Ancestors agraph12_22a agraph12_15 agraph11_17 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_8 algB_7 pred_set
+Ancestors catA_1 agraph8_12 agraph12_22a agraph12_15 agraph11_17 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_8 algB_7 pred_set
 
 (* aux for 12.25: the lift of m along an injective d whose image covers that of m *)
 Definition f1225_lift_def:
@@ -178,4 +178,100 @@ Proof
   qspecl_then [`SIG`,`Sd`,`P`,`Q`,`R`,`(TG,final_alg SIG)`,`e`,`d`,`tR`]
     mp_tac fagt_8_11_c1_aux_comp_assoc >>
   asm_rewrite_tac[]
+QED
+
+(* aux for 12.25: the sub-graph of XG spanned by the images of two morphisms, data nodes unchanged *)
+Definition f1225_span_def:
+  f1225_span XG h k BG CG =
+    XG with <| VG := IMAGE h.fVG BG.VG UNION IMAGE k.fVG CG.VG;
+               EG := IMAGE h.fEG BG.EG UNION IMAGE k.fEG CG.EG;
+               ENA := IMAGE h.fENA BG.ENA UNION IMAGE k.fENA CG.ENA;
+               EEA := IMAGE h.fEEA BG.EEA UNION IMAGE k.fEEA CG.EEA |>
+End
+
+(* aux for 12.25: a structure map sends the union of two images into the union of two images *)
+Theorem fagt_12_25_aux_span0:
+  !A1 A2 B1 B2 sA sB sX (f1 : 'a -> 'x) (f2 : 'b -> 'y) (g1 : 'c -> 'x) (g2 : 'd -> 'y).
+    (!e. e IN A1 ==> sA e IN A2 /\ f2 (sA e) = sX (f1 e)) /\
+    (!e. e IN B1 ==> sB e IN B2 /\ g2 (sB e) = sX (g1 e)) ==>
+    !e. e IN IMAGE f1 A1 UNION IMAGE g1 B1 ==> sX e IN IMAGE f2 A2 UNION IMAGE g2 B2
+Proof
+  rw[] >> metis_tac[]
+QED
+
+(* aux for 12.25: the span of two E-graph morphisms is an E-graph *)
+Theorem fagt_12_25_aux_span1w:
+  !BG CG XG hG kG.
+    wf_egraph BG /\ wf_egraph CG /\ wf_egraph XG /\
+    is_egmor BG XG hG /\ is_egmor CG XG kG ==>
+    wf_egraph (f1225_span XG hG kG BG CG)
+Proof
+  rpt strip_tac >>
+  rpt (qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def])) >>
+  rpt (qpat_x_assum `wf_egraph _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def])) >>
+  simp[fagt_8_1_def, f1225_span_def, Excl "IN_UNION", Excl "IN_IMAGE"] >> rpt conj_tac
+  >- (Q.ISPECL_THEN [`BG.EG`,`BG.VG`,`CG.EG`,`CG.VG`,`BG.sourceG`,`CG.sourceG`,`XG.sourceG`,`hG.fEG`,`hG.fVG`,`kG.fEG`,`kG.fVG`] mp_tac fagt_12_25_aux_span0 >>
+      (impl_tac >- asm_simp_tac bool_ss []) >> disch_then ACCEPT_TAC)
+  >- (Q.ISPECL_THEN [`BG.EG`,`BG.VG`,`CG.EG`,`CG.VG`,`BG.targetG`,`CG.targetG`,`XG.targetG`,`hG.fEG`,`hG.fVG`,`kG.fEG`,`kG.fVG`] mp_tac fagt_12_25_aux_span0 >>
+      (impl_tac >- asm_simp_tac bool_ss []) >> disch_then ACCEPT_TAC)
+  >- (Q.ISPECL_THEN [`BG.ENA`,`BG.VG`,`CG.ENA`,`CG.VG`,`BG.sourceNA`,`CG.sourceNA`,`XG.sourceNA`,`hG.fENA`,`hG.fVG`,`kG.fENA`,`kG.fVG`] mp_tac fagt_12_25_aux_span0 >>
+      (impl_tac >- asm_simp_tac bool_ss []) >> disch_then ACCEPT_TAC)
+  >- (simp[] >> rpt strip_tac >> rpt BasicProvers.VAR_EQ_TAC >> metis_tac[])
+  >- (Q.ISPECL_THEN [`BG.EEA`,`BG.EG`,`CG.EEA`,`CG.EG`,`BG.sourceEA`,`CG.sourceEA`,`XG.sourceEA`,`hG.fEEA`,`hG.fEG`,`kG.fEEA`,`kG.fEG`] mp_tac fagt_12_25_aux_span0 >>
+      (impl_tac >- asm_simp_tac bool_ss []) >> disch_then ACCEPT_TAC)
+  >> simp[] >> rpt strip_tac >> rpt BasicProvers.VAR_EQ_TAC >> metis_tac[]
+QED
+
+(* aux for 12.25: the span of two attributed graph morphisms is an attributed graph *)
+Theorem fagt_12_25_aux_span1:
+  !SIG Sd BG BA CG CA XG XA hG hD kG kD.
+    is_attr_gmor SIG Sd BG BA XG XA hG hD /\ is_attr_gmor SIG Sd CG CA XG XA kG kD ==>
+    is_attr_graph SIG Sd (f1225_span XG hG kG BG CG) XA
+Proof
+  rw[fagt_8_4_mor_def] >>
+  `wf_egraph (f1225_span XG hG kG BG CG)` by
+    (irule fagt_12_25_aux_span1w >> fs[fagt_8_4_def]) >>
+  fs[fagt_8_4_def] >> simp[f1225_span_def]
+QED
+
+(* aux for 12.25: the inclusion of the span, both morphisms into the span, and their composites *)
+Theorem fagt_12_25_aux_span2:
+  !SIG Sd B C X h k S.
+    h IN (AGraphs SIG Sd).hom B X /\ k IN (AGraphs SIG Sd).hom C X /\
+    S = (f1225_span (FST X) (FST h) (FST k) (FST B) (FST C), SND X) ==>
+    S IN (AGraphs SIG Sd).obj /\
+    (AGraphs SIG Sd).id S IN (AGraphs SIG Sd).hom S X /\
+    h IN (AGraphs SIG Sd).hom B S /\ k IN (AGraphs SIG Sd).hom C S /\
+    (AGraphs SIG Sd).comp B S X ((AGraphs SIG Sd).id S) h = h /\
+    (AGraphs SIG Sd).comp C S X ((AGraphs SIG Sd).id S) k = k
+Proof
+  rpt gen_tac >> strip_tac >>
+  `?hG hD. h = (hG,hD)` by metis_tac[pairTheory.PAIR] >>
+  `?kG kD. k = (kG,kD)` by metis_tac[pairTheory.PAIR] >>
+  `?BG BA. B = (BG,BA)` by metis_tac[pairTheory.PAIR] >>
+  `?CG CA. C = (CG,CA)` by metis_tac[pairTheory.PAIR] >>
+  `?XG XA. X = (XG,XA)` by metis_tac[pairTheory.PAIR] >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  fs[fagt_8_6_def] >>
+  qspecl_then [`SIG`,`Sd`,`BG`,`BA`,`CG`,`CA`,`XG`,`XA`,`hG`,`hD`,`kG`,`kD`] mp_tac fagt_12_25_aux_span1 >>
+  (impl_tac >- asm_rewrite_tac[]) >> strip_tac >>
+  `(AGraphs SIG Sd).id (XG,XA) IN (AGraphs SIG Sd).hom (XG,XA) (XG,XA)` by
+    (irule (cj 1 (REWRITE_RULE [fagt_2_10_def] fagt_8_12_aux_cat)) >>
+     fs[fagt_8_6_def, fagt_8_4_mor_def]) >>
+  `is_hom SIG XA XA (\s x. if x IN XA.carrier s then x else ARB)` by
+    fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  pop_assum mp_tac >> pop_assum kall_tac >> strip_tac >>
+  fs[fagt_8_4_mor_def] >>
+  rpt (qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def])) >>
+  `!s x. x IN BA.carrier s ==> hD s x IN XA.carrier s` by fs[fagt_B_8_def] >>
+  `!s x. x IN CA.carrier s ==> kD s x IN XA.carrier s` by fs[fagt_B_8_def] >>
+  `!s x. x NOTIN BA.carrier s ==> hD s x = ARB` by fs[fagt_B_8_def] >>
+  `!s x. x NOTIN CA.carrier s ==> kD s x = ARB` by fs[fagt_B_8_def] >>
+  `!s x. s IN Sd /\ x IN XA.carrier s ==> x IN XG.VD` by
+    (qpat_x_assum `is_attr_graph SIG Sd XG XA` mp_tac >>
+     simp[fagt_8_4_def, PULL_EXISTS] >> metis_tac[]) >>
+  fs[f1225_span_def] >> rpt conj_tac >>
+  simp[fagt_8_1_egmor_def, egmor_id_def, egmor_comp_def, f1225_span_def,
+       egmor_component_equality, FUN_EQ_THM] >>
+  rpt strip_tac >> rw[] >> metis_tac[]
 QED
