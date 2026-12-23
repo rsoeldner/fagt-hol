@@ -149,7 +149,7 @@ Proof
   asm_rewrite_tac[]
 QED
 
-(* Lem 10.14 p215 l21 | deps: Thm 11.11, Lem 6.22, Def 5.27, Def 9.20, Def 10.13, Def 10.1, Def 9.12, Def 6.20, Def 6.7 | proof: book *)
+(* Lem 10.14 p215 l21 | deps: Thm 11.11, Lem 6.22, Def 5.27, Def 9.20, Def 10.13, Def 10.1, Def 9.12, Def 6.20, Def 6.7 | proof: own *)
 Theorem fagt_10_14:
   !(SIG : ('o,'s) alg_sig) Sd (TG : ('s,'s,'s,'s,'s) egraph) E' M'
     Alg1 GL1 tL1 GK1 tK1 GR1 tR1 l1 r1
