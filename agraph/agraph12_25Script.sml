@@ -118,3 +118,133 @@ Proof
     mp_tac fagt_12_25_aux_9 >>
   asm_rewrite_tac[] >> metis_tac[]
 QED
+
+(* aux for 12.25: the left-hand side of a production as an object of AGraphs_ATG *)
+Definition f1225_lhs_def:
+  f1225_lhs (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) = ((GL,Alg),tL)
+End
+
+(* aux for 12.25: the number of pairs (p, NAC-satisfying match) of layer k drops at every step of the nondeleting layer k *)
+Theorem fagt_12_25_aux_14:
+  !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+     P G0 Mp pl k0 NACp cl dl del k G H.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
+    agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
+    (!k. k <= k0 ==> ~del k) /\
+    (!k G Alg GL tL GK tK GR tR l r m.
+       k <= k0 /\ f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\
+       (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
+       m IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) G /\
+       f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G m
+         (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r)) ==> m IN Mp) /\
+    k <= k0 /\ f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\
+    f1215_step DSIG Sd TG Mp P pl NACp k G H ==>
+    CARD (f1225_pm DSIG Sd TG Mp P pl NACp k H) <
+    CARD (f1225_pm DSIG Sd TG Mp P pl NACp k G)
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_x_assum `is_layered_grammar _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_12_15_def, f1215_finitary_def,
+       fagt_9_4_grammar_def, fagt_9_4_def]) >>
+  `!p. p IN P ==> f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p /\ pl p <= k0` by
+    (gen_tac >> strip_tac >>
+     `?a b c d e f g h i. p = (a,(b,c),(d,e),(f,g),h,i)` by metis_tac[pairTheory.PAIR] >>
+     metis_tac[]) >>
+  (* 1, 7 *)
+  `FINITE (f1225_pm DSIG Sd TG Mp P pl NACp k G)` by
+    (rewrite_tac[f1225_pm_def] >>
+     qspecl_then [`P`,`\p. pl p = k`,`f1225_msat DSIG Sd TG Mp NACp G`]
+       mp_tac fagt_12_25_aux_12 >>
+     BETA_TAC >> disch_then irule >> asm_rewrite_tac[] >> gen_tac >> strip_tac >>
+     `?a b c d e f g h i. p = (a,(b,c),(d,e),(f,g),h,i)` by metis_tac[pairTheory.PAIR] >>
+     BasicProvers.VAR_EQ_TAC >> rewrite_tac[f1225_msat_def] >> metis_tac[]) >>
+  qpat_x_assum `f1215_step _ _ _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [f1215_step_def]) >>
+  rename1 `(A0,(GL,tL),(GK,tK),(GR,tR),l,r) IN P` >>
+  `f1215_nondel_conds DSIG Sd TG Mp pl NACp cl (A0,(GL,tL),(GK,tK),(GR,tR),l,r)` by
+    metis_tac[] >>
+  drule fagt_12_25_aux_L >>
+  rewrite_tac[pairTheory.PAIR_EQ] >> strip_tac >>
+  qpat_x_assum `GK = GL` SUBST_ALL_TAC >>
+  qpat_x_assum `tK = tL` SUBST_ALL_TAC >>
+  qpat_x_assum `l = _` SUBST_ALL_TAC >>
+  qabbrev_tac `p = (A0,(GL,tL),(GL,tL),(GR,tR),(AGraphs DSIG Sd).id (GL,A0),r)` >>
+  qabbrev_tac `mA = (((GL,A0),tL),(m,G))` >>
+  `mA IN Mp` by
+    (qpat_x_assum `!k G Alg GL tL GK tK GR tR l r m. _ ==> m IN Mp`
+       (qspecl_then [`k`,`G`,`A0`,`GL`,`tL`,`GL`,`tL`,`GR`,`tR`,
+                     `(AGraphs DSIG Sd).id (GL,A0)`,`r`,`mA`] mp_tac) >>
+     qunabbrev_tac `p` >> qunabbrev_tac `mA` >>
+     fs[fagt_9_2_def]) >>
+  (* 3 *)
+  qspecl_then [`DSIG`,`Sd`,`TG`,`Mp`,`A0`,`GL`,`tL`,`GR`,`tR`,`r`,`G`,`m`,`D`,`kk`,`f`,`H`,`n`,`g`]
+    mp_tac fagt_12_25_aux_11 >>
+  (impl_tac >- (qunabbrev_tac `mA` >> asm_rewrite_tac[])) >> strip_tac >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  `mA IN (AGraphs_ATG DSIG Sd TG).hom ((GL,A0),tL) (AG,tG)` by
+    (qunabbrev_tac `mA` >> fs[fagt_9_2_def]) >>
+  qabbrev_tac `dA = ((AG,tG),(d0,(AH,tH)))` >>
+  (* 2, 4, 5, 6, 8 *)
+  `(p,mA) IN f1225_pm DSIG Sd TG Mp P pl NACp (pl p) (AG,tG)` by
+    (rewrite_tac[f1225_pm_def] >> simp[] >>
+     qunabbrev_tac `p` >> qunabbrev_tac `mA` >>
+     asm_rewrite_tac[f1225_msat_def] >> simp[] >> fs[]) >>
+  irule fagt_12_22_aux_card >>
+  (conj_tac >- first_assum ACCEPT_TAC) >>
+  qexistsl_tac [`{q | q IN f1225_pm DSIG Sd TG Mp P pl NACp (pl p) (AG,tG) /\ q <> (p,mA)}`,
+                `\q. q`,
+                `\q. (FST q, (AGraphs_ATG DSIG Sd TG).comp (f1225_lhs (FST q)) (AG,tG) (AH,tH) dA (SND q))`,
+                `(p,mA)`] >>
+  BETA_TAC >> rpt conj_tac >> TRY (simp[] >> NO_TAC) >>
+  rewrite_tac[SUBSET_DEF] >> Cases >>
+  rewrite_tac[f1225_pm_def] >> simp[] >> strip_tac >>
+  rename1 `p1 IN P` >> rename1 `m1 IN f1225_msat _ _ _ _ _ _ p1` >>
+  `?A' GL' tL' GK' tK' GR' tR' l' r'. p1 = (A',(GL',tL'),(GK',tK'),(GR',tR'),l',r')` by
+    metis_tac[pairTheory.PAIR] >>
+  BasicProvers.VAR_EQ_TAC >>
+  qpat_x_assum `m1 IN _` (strip_assume_tac o SIMP_RULE (srw_ss()) [f1225_msat_def]) >>
+  qspecl_then [`DSIG`,`Sd`,`TG`,`Mp`,`pl`,`NACp`,`cl`,`pl p`,`A0`,`GL`,`tL`,`GR`,`tR`,`r`,
+               `AG`,`tG`,`AH`,`tH`,`d0`,`m`,`n`,
+               `A'`,`GL'`,`tL'`,`GK'`,`tK'`,`GR'`,`tR'`,`l'`,`r'`,`m1`] mp_tac fagt_12_25_aux_13 >>
+  impl_tac
+  >- (qunabbrev_tac `p` >> qunabbrev_tac `mA` >> qunabbrev_tac `dA` >>
+      asm_rewrite_tac[] >> metis_tac[]) >>
+  strip_tac >>
+  qexists_tac `((A',(GL',tL'),(GK',tK'),(GR',tR'),l',r'),m')` >>
+  asm_rewrite_tac[f1225_lhs_def, f1225_msat_def, pairTheory.FST, pairTheory.SND] >>
+  qunabbrev_tac `dA` >> asm_rewrite_tac[] >>
+  qunabbrev_tac `p` >> qunabbrev_tac `mA` >>
+  conj_tac >- (simp[f1225_msat_def] >> asm_rewrite_tac[]) >>
+  once_rewrite_tac[pairTheory.PAIR_EQ] >> strip_tac >> res_tac
+QED
+
+(* Lem 12.25 p256 l3 | deps: Def 12.15, 12.16-u1, Def 12.21, Assum 12.14-u1, Def 12.5 | proof: own *)
+Theorem fagt_12_25:
+  !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+     P G0 Mp pl k0 NACp cl dl del.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
+    agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
+    (!k. k <= k0 ==> ~del k) /\
+    (!k G Alg GL tL GK tK GR tR l r m.
+       k <= k0 /\ f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\
+       (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
+       m IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) G /\
+       f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G m
+         (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r)) ==> m IN Mp) ==>
+    layered_terminates ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp
+Proof
+  rpt strip_tac >> rewrite_tac[fagt_12_21_def] >>
+  (* 9 *)
+  irule fagt_12_22_aux_measure >>
+  qexists_tac `\k G. CARD (f1225_pm DSIG Sd TG Mp P pl NACp k G)` >>
+  rpt strip_tac >> BETA_TAC >>
+  (* 1 to 8 *)
+  qspecl_then [`DSIG`,`Sd`,`TG`,`P`,`G0`,`Mp`,`pl`,`k0`,`NACp`,`cl`,`dl`,`del`,`k`,`G`,`H`]
+    mp_tac fagt_12_25_aux_14 >>
+  impl_tac >- (asm_rewrite_tac[] >> first_assum ACCEPT_TAC) >>
+  disch_then ACCEPT_TAC
+QED
