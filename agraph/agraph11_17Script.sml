@@ -1031,3 +1031,116 @@ Proof
      impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
   asm_rewrite_tac[]
 QED
+
+(* aux for 11.17: Def 6.1 with the comparison pair unfolded *)
+Theorem fagt_11_17_aux_ipo:
+  !(C : ('o,'m) cat) M A A' f B Cc b u c.
+    is_initial_pushout C M A A' f B Cc b u c <=>
+    A IN C.obj /\ A' IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\
+    f IN C.hom A A' /\ b IN C.hom B A /\ u IN C.hom B Cc /\
+    c IN C.hom Cc A' /\ b IN M /\
+    is_pushout C (B,A,Cc,A') (b,u) (c,f) /\
+    (!D E b' v c'.
+       D IN C.obj /\ E IN C.obj /\
+       b' IN C.hom D A /\ v IN C.hom D E /\ c' IN C.hom E A' /\
+       b' IN M /\ is_pushout C (D,A,E,A') (b',v) (c',f) ==>
+       (?bs cs.
+          bs IN C.hom B D /\ cs IN C.hom Cc E /\
+          (bs IN M /\ cs IN M /\
+           C.comp B D A b' bs = b /\ C.comp Cc E A' c' cs = c /\
+           is_pushout C (B,D,Cc,E) (bs,u) (cs,v))) /\
+       (!bs cs bs' cs'.
+          bs IN C.hom B D /\ cs IN C.hom Cc E /\
+          (bs IN M /\ cs IN M /\
+           C.comp B D A b' bs = b /\ C.comp Cc E A' c' cs = c /\
+           is_pushout C (B,D,Cc,E) (bs,u) (cs,v)) /\
+          bs' IN C.hom B D /\ cs' IN C.hom Cc E /\
+          (bs' IN M /\ cs' IN M /\
+           C.comp B D A b' bs' = b /\ C.comp Cc E A' c' cs' = c /\
+           is_pushout C (B,D,Cc,E) (bs',u) (cs',v)) ==>
+          bs = bs' /\ cs = cs'))
+Proof
+  rpt gen_tac >>
+  simp_tac bool_ss [fagt_6_1_def, EXISTS_UNIQUE_THM, LET_THM,
+                    pairTheory.FORALL_PROD, pairTheory.EXISTS_PROD,
+                    pairTheory.FST, pairTheory.SND, pairTheory.PAIR_EQ] >>
+  eq_tac >> strip_tac >> asm_rewrite_tac[] >> rpt gen_tac >> strip_tac >>
+  first_x_assum drule_all >> strip_tac >> conj_tac >> metis_tac[]
+QED
+
+(* aux for 11.17: initial pushouts go back along an equivalence compatible with M *)
+Theorem fagt_11_17_aux_back:
+  !C D Fo Fm (M : 'm set) (N : 'n set) A A' f.
+    is_category C /\ is_category D /\ equiv_fun C D Fo Fm /\
+    is_weak_adhesive_hlr_category D N /\
+    (!P Q h. P IN C.obj /\ Q IN C.obj /\ h IN C.hom P Q ==>
+             (h IN M <=> Fm P Q h IN N)) /\
+    (!X X' k. X IN D.obj /\ X' IN D.obj /\ k IN D.hom X X' ==>
+              ?B0 C0 b0 u0 c0. is_initial_pushout D N X X' k B0 C0 b0 u0 c0) /\
+    A IN C.obj /\ A' IN C.obj /\ f IN C.hom A A' ==>
+    ?B Cc b u c. is_initial_pushout C M A A' f B Cc b u c
+Proof
+  rpt gen_tac >> strip_tac >> drule fagt_11_11_aux_18 >> strip_tac >>
+  `Fo A IN D.obj /\ Fo A' IN D.obj /\ Fm A A' f IN D.hom (Fo A) (Fo A')` by
+    metis_tac[] >>
+  `?B0 C0 b0 u0 c0.
+     is_initial_pushout D N (Fo A) (Fo A') (Fm A A' f) B0 C0 b0 u0 c0` by
+    metis_tac[] >>
+  `B0 IN D.obj /\ C0 IN D.obj` by
+    (pop_assum mp_tac >> rewrite_tac[fagt_6_1_def] >> strip_tac >>
+     asm_rewrite_tac[]) >>
+  `?B i. B IN C.obj /\ iso D (Fo B) B0 i` by metis_tac[equiv_fun_def] >>
+  `?Cc j. Cc IN C.obj /\ iso D (Fo Cc) C0 j` by metis_tac[equiv_fun_def] >>
+  qspecl_then [`D`,`N`,`Fo A`,`Fo A'`,`Fm A A' f`,`B0`,`C0`,`b0`,`u0`,`c0`,
+               `Fo B`,`Fo Cc`,`i`,`j`] mp_tac fagt_11_17_aux_isoB >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qx_choosel_then [`b1`,`u1`,`c1`] mp_tac) >>
+  rewrite_tac[fagt_11_17_aux_ipo] >> strip_tac >>
+  `?b. b IN C.hom B A /\ Fm B A b = b1` by metis_tac[] >>
+  `?u. u IN C.hom B Cc /\ Fm B Cc u = u1` by metis_tac[] >>
+  `?c. c IN C.hom Cc A' /\ Fm Cc A' c = c1` by metis_tac[] >>
+  qexistsl_tac [`B`,`Cc`,`b`,`u`,`c`] >>
+  rewrite_tac[fagt_11_17_aux_ipo] >> asm_rewrite_tac[] >>
+  conj_tac >- metis_tac[] >>
+  conj_tac
+  >- (qspecl_then [`C`,`D`,`Fo`,`Fm`,`B`,`A`,`Cc`,`A'`,`b`,`u`,`c`,`f`] mp_tac
+        fagt_11_11_aux_23 >>
+      impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
+  qx_genl_tac [`D0`,`E`,`m`,`v`,`n`] >> strip_tac >>
+  `is_pushout D (Fo D0,Fo A,Fo E,Fo A') (Fm D0 A m,Fm D0 E v)
+     (Fm E A' n,Fm A A' f)` by
+    (qspecl_then [`C`,`D`,`Fo`,`Fm`,`D0`,`A`,`E`,`A'`,`m`,`v`,`n`,`f`] mp_tac
+       fagt_11_11_aux_25 >>
+     impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
+  first_x_assum (qspecl_then [`Fo D0`,`Fo E`,`Fm D0 A m`,`Fm D0 E v`,`Fm E A' n`]
+                   mp_tac) >>
+  impl_tac >- metis_tac[] >> strip_tac >>
+  `!x y. x IN C.hom B D0 /\ y IN C.hom Cc E ==>
+         (x IN M /\ y IN M /\ C.comp B D0 A m x = b /\ C.comp Cc E A' n y = c /\
+          is_pushout C (B,D0,Cc,E) (x,u) (y,v) <=>
+          Fm B D0 x IN N /\ Fm Cc E y IN N /\
+          D.comp (Fo B) (Fo D0) (Fo A) (Fm D0 A m) (Fm B D0 x) = Fm B A b /\
+          D.comp (Fo Cc) (Fo E) (Fo A') (Fm E A' n) (Fm Cc E y) = Fm Cc A' c /\
+          is_pushout D (Fo B,Fo D0,Fo Cc,Fo E) (Fm B D0 x,Fm B Cc u)
+            (Fm Cc E y,Fm D0 E v))` by
+    (rpt gen_tac >> strip_tac >>
+     qspecl_then [`C`,`D`,`Fo`,`Fm`,`M`,`N`,`A`,`A'`,`B`,`Cc`,`b`,`u`,`c`,
+                  `D0`,`E`,`m`,`v`,`n`,`x`,`y`] mp_tac fagt_11_17_aux_cmp >>
+     impl_tac >- asm_rewrite_tac[] >> disch_then ACCEPT_TAC) >>
+  conj_tac
+  >- (`?x. x IN C.hom B D0 /\ Fm B D0 x = bs` by metis_tac[] >>
+      `?y. y IN C.hom Cc E /\ Fm Cc E y = cs` by metis_tac[] >>
+      qexistsl_tac [`x`,`y`] >> asm_rewrite_tac[] >>
+      first_x_assum (qspecl_then [`x`,`y`] mp_tac) >> asm_rewrite_tac[]) >>
+  qx_genl_tac [`x`,`y`,`x'`,`y'`] >> strip_tac >>
+  `Fm B D0 x = Fm B D0 x' /\ Fm Cc E y = Fm Cc E y'` by
+    (first_x_assum irule >>
+     `Fm B D0 x IN D.hom (Fo B) (Fo D0) /\ Fm B D0 x' IN D.hom (Fo B) (Fo D0) /\
+      Fm Cc E y IN D.hom (Fo Cc) (Fo E) /\ Fm Cc E y' IN D.hom (Fo Cc) (Fo E)` by
+       metis_tac[] >>
+     asm_rewrite_tac[] >>
+     first_assum (qspecl_then [`x`,`y`] mp_tac) >>
+     first_x_assum (qspecl_then [`x'`,`y'`] mp_tac) >>
+     asm_rewrite_tac[] >> metis_tac[]) >>
+  metis_tac[]
+QED
