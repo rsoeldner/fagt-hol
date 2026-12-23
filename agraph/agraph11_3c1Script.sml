@@ -1,6 +1,6 @@
 Theory agraph11_3c1
 
-Ancestors agraph11_3c0 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_11_2 algB_11_1 algB_11 algB_9 algB_8 algB_7 algB_1 pred_set list
+Ancestors algB_11on agraph11_3c0 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_11_2 algB_11_1 algB_11 algB_9 algB_8 algB_7 algB_1 pred_set list
 
 (* aux for 11.3-c1: data sorts and the node and edge types of TG are pairwise disjoint *)
 Definition tgdisj_def:
@@ -79,8 +79,8 @@ QED
 
 (* aux for 11.3-c1: what the typing gives *)
 Theorem fagt_11_3_c1_aux_typ:
-  !DSIG Sd TG G D t.
-    is_typed_attr_graph DSIG Sd TG (G, D) t ==>
+  !DSIG Sd zc TG G D t.
+    is_typed_attr_graph DSIG Sd zc TG (G, D) t /\ (!s. s IN DSIG.sorts ==> zc s = s) ==>
     wf_egraph G /\ wf_egraph TG /\ is_egmor G TG (FST t) /\ is_alg DSIG D /\
     (!x. x IN TG.VD ==> x IN DSIG.sorts) /\
     (!x s. x IN G.VD /\ (FST t).fVD x = s ==> x IN D.carrier s)
@@ -90,21 +90,24 @@ Proof
        fagt_8_4_def] >>
   strip_tac >> simp[] >> rpt conj_tac
   >- (rpt strip_tac >> qpat_x_assum `TG.VD = _` SUBST_ALL_TAC >>
-      fs[IN_BIGUNION, fagt_B_11_def, SUBSET_DEF] >>
-      qpat_x_assum `x IN (if _ then _ else _)` mp_tac >> rw[])
+      fs[IN_BIGUNION, SUBSET_DEF] >>
+      rename1 `x IN (final_alg_on zc DSIG).carrier sx` >>
+      `sx IN DSIG.sorts` by metis_tac[] >>
+      gvs[final_alg_on_carrier])
   >> rpt strip_tac >>
   `?s'. s' IN Sd /\ x IN D.carrier s'` by
     (gvs[IN_BIGUNION] >> metis_tac[]) >>
-  `SND t s' x IN (final_alg DSIG).carrier s'` by
+  `SND t s' x IN (final_alg_on zc DSIG).carrier s'` by
     (fs[fagt_B_8_def] >> metis_tac[]) >>
   `s' IN DSIG.sorts` by fs[SUBSET_DEF] >>
-  fs[fagt_B_11_def] >> metis_tac[]
+  fs[final_alg_on_carrier] >> metis_tac[]
 QED
 
 (* aux for 11.3-c1: the operations land in the right carriers *)
 Theorem fagt_11_3_c1_aux_raw:
-  !DSIG Sd TG G D t op w s args.
-    wf_sig DSIG /\ is_typed_attr_graph DSIG Sd TG (G, D) t /\ tgdisj DSIG TG /\
+  !DSIG Sd zc TG G D t op w s args.
+    wf_sig DSIG /\ is_typed_attr_graph DSIG Sd zc TG (G, D) t /\ tgdisj DSIG TG /\
+    (!s. s IN DSIG.sorts ==> zc s = s) /\
     op IN (agsig_union (agsig_G TG) (dsig_lift DSIG)).ops (w, s) /\
     LENGTH args = LENGTH w /\
     (!i. i < LENGTH w ==> EL i args IN fcar TG G D (FST t) (EL i w)) ==>
@@ -159,9 +162,10 @@ QED
 
 (* Claim 11.3-c1 p223 l3 | deps: Claim 11.3-c0, Def 8.1, Def 8.4, Def 8.7, Def 11.1, Def 11.2, Def B.9, Def B.11 | proof: book *)
 Theorem fagt_11_3_c1:
-    !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) G D t.
+    !(DSIG : ('o, 's) alg_sig) Sd zc (TG : ('s, 's, 's, 's, 's) egraph) G D t.
       wf_sig DSIG /\
-      is_typed_attr_graph DSIG Sd TG (G, D) t /\
+      is_typed_attr_graph DSIG Sd zc TG (G, D) t /\
+      (!s. s IN DSIG.sorts ==> zc s = s) /\
       DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
       DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
       DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>

@@ -134,31 +134,31 @@ Theorem fagt_8_11_c2:
     BIJ (FST f).fEG (FST P).EG (FST Q).EG /\ BIJ (FST f).fENA (FST P).ENA (FST Q).ENA /\
     BIJ (FST f).fEEA (FST P).EEA (FST Q).EEA ==>
     iso (AGraphs SIG Sd) P Q f) /\
-  (!(SIG : ('s,'o) alg_sig) Sd TG AG1 t1 AG2 t2 f.
-    is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f /\
+  (!(SIG : ('s,'o) alg_sig) Sd zc TG AG1 t1 AG2 t2 f.
+    is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f /\
     BIJ (FST f).fVG (FST AG1).VG (FST AG2).VG /\ BIJ (FST f).fVD (FST AG1).VD (FST AG2).VD /\
     BIJ (FST f).fEG (FST AG1).EG (FST AG2).EG /\ BIJ (FST f).fENA (FST AG1).ENA (FST AG2).ENA /\
     BIJ (FST f).fEEA (FST AG1).EEA (FST AG2).EEA ==>
-    iso (AGraphs_ATG SIG Sd TG) (AG1,t1) (AG2,t2) ((AG1,t1),(f,(AG2,t2))))
+    iso (AGraphs_ATG SIG Sd zc TG) (AG1,t1) (AG2,t2) ((AG1,t1),(f,(AG2,t2))))
 Proof
   conj_tac
   >- metis_tac[fagt_8_11_c2_aux_untyped]
   >- (rpt strip_tac >>
-      `is_M_attr_mor SIG Sd AG1 AG2 f /\ is_typed_attr_gmor SIG Sd TG AG1 t1 AG2 t2 f` by
+      `is_M_attr_mor SIG Sd AG1 AG2 f /\ is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG2 t2 f` by
         fs[fagt_8_10_typed_def] >>
       `iso (AGraphs SIG Sd) AG1 AG2 f` by
         (irule fagt_8_11_c2_aux_untyped >> simp[]) >>
       fs[fagt_A_9_def] >>
-      `t1 = (AGraphs SIG Sd).comp AG1 AG2 (TG,final_alg SIG) t2 f /\
-       t2 IN (AGraphs SIG Sd).hom AG2 (TG,final_alg SIG) /\
-       t1 IN (AGraphs SIG Sd).hom AG1 (TG,final_alg SIG) /\
+      `t1 = (AGraphs SIG Sd).comp AG1 AG2 (TG,final_alg_on zc SIG) t2 f /\
+       t2 IN (AGraphs SIG Sd).hom AG2 (TG,final_alg_on zc SIG) /\
+       t1 IN (AGraphs SIG Sd).hom AG1 (TG,final_alg_on zc SIG) /\
        f IN (AGraphs SIG Sd).hom AG1 AG2` by
         fs[fagt_8_7_mor_def, fagt_8_7_def] >>
-      `(AGraphs SIG Sd).comp AG2 AG1 (TG,final_alg SIG) t1 j = t2` by
+      `(AGraphs SIG Sd).comp AG2 AG1 (TG,final_alg_on zc SIG) t1 j = t2` by
         (pop_assum kall_tac >>
-         `(AGraphs SIG Sd).comp AG2 AG1 (TG,final_alg SIG)
-             ((AGraphs SIG Sd).comp AG1 AG2 (TG,final_alg SIG) t2 f) j =
-          (AGraphs SIG Sd).comp AG2 AG2 (TG,final_alg SIG) t2
+         `(AGraphs SIG Sd).comp AG2 AG1 (TG,final_alg_on zc SIG)
+             ((AGraphs SIG Sd).comp AG1 AG2 (TG,final_alg_on zc SIG) t2 f) j =
+          (AGraphs SIG Sd).comp AG2 AG2 (TG,final_alg_on zc SIG) t2
              ((AGraphs SIG Sd).comp AG2 AG1 AG2 f j)` by
            metis_tac[fagt_8_11_c1_aux_comp_assoc] >>
          metis_tac[fagt_8_11_c2_aux_idr]) >>

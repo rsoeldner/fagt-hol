@@ -15,7 +15,7 @@ End
 
 (* Def 8.10 p177 l17 | deps: Def 8.10, Def 8.7 | proof: book *)
 Definition fagt_8_10_typed_def:
-  is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f <=>
-    is_typed_attr_gmor SIG Sd TG AG1 t1 AG2 t2 f /\
+  is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f <=>
+    is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG2 t2 f /\
     is_M_attr_mor SIG Sd AG1 AG2 f
 End

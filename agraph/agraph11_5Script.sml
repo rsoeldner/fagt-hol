@@ -13,5 +13,5 @@ End
 
 (* Def 11.5 p225 l50 | deps: Def 11.5, Def 8.10 | proof: book *)
 Definition fagt_11_5_ag_def:
-  agraphs_atg_M SIG Sd TG = ag919_M SIG Sd TG
+  agraphs_atg_M SIG Sd zc TG = ag919_M SIG Sd zc TG
 End

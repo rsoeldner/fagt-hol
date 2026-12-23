@@ -26,11 +26,11 @@ QED
 (* the sequential case is the same statement with n1, r1 in place of m1, l1 *)
 (* Claim 9.13-c1 p191 l42 | deps: Def 8.10, Def 9.1, Def 9.12 | proof: own *)
 Theorem fagt_9_13_c1:
-  !SIG Sd TG K1 tK1 L1 tL1 l1 m1 K2 tK2 L2 tL2 l2 m2 G tG.
-    is_M_typed_mor SIG Sd TG K1 tK1 L1 tL1 l1 /\
-    is_M_typed_mor SIG Sd TG K2 tK2 L2 tL2 l2 /\
-    is_typed_attr_gmor SIG Sd TG L1 tL1 G tG m1 /\
-    is_typed_attr_gmor SIG Sd TG L2 tL2 G tG m2 ==>
+  !SIG Sd zc TG K1 tK1 L1 tL1 l1 m1 K2 tK2 L2 tL2 l2 m2 G tG.
+    is_M_typed_mor SIG Sd zc TG K1 tK1 L1 tL1 l1 /\
+    is_M_typed_mor SIG Sd zc TG K2 tK2 L2 tL2 l2 /\
+    is_typed_attr_gmor SIG Sd zc TG L1 tL1 G tG m1 /\
+    is_typed_attr_gmor SIG Sd zc TG L2 tL2 G tG m2 ==>
     IMAGE (FST m1).fVD (IMAGE (FST l1).fVD (FST K1).VD) =
       IMAGE (FST m1).fVD (FST L1).VD /\
     IMAGE (FST m2).fVD (IMAGE (FST l2).fVD (FST K2).VD) =

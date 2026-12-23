@@ -421,77 +421,77 @@ QED
 
 (* aux for 8.14: compatibility of the induced typings *)
 Theorem fagt_8_14_aux_typed_comp:
-  !(SIG : ('o,'s) alg_sig) Sd TG
+  !(SIG : ('o,'s) alg_sig) Sd zc TG
     (AG1 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) t1
     AG2 t2 AG3 t3 f' g' AG0 f g.
     is_category (AGraphs SIG Sd) /\
     AG0 IN (AGraphs SIG Sd).obj /\ AG1 IN (AGraphs SIG Sd).obj /\
     AG2 IN (AGraphs SIG Sd).obj /\ AG3 IN (AGraphs SIG Sd).obj /\
-    (TG, final_alg SIG) IN (AGraphs SIG Sd).obj /\
+    (TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj /\
     f IN (AGraphs SIG Sd).hom AG0 AG1 /\
     g IN (AGraphs SIG Sd).hom AG0 AG2 /\
     f' IN (AGraphs SIG Sd).hom AG2 AG3 /\
     g' IN (AGraphs SIG Sd).hom AG1 AG3 /\
-    t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg SIG) /\
-    t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg SIG) /\
-    t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG) /\
-    (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2 /\
-    (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1 /\
+    t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg_on zc SIG) /\
+    t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg_on zc SIG) /\
+    t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
+    (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2 /\
+    (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1 /\
     (AGraphs SIG Sd).comp AG0 AG1 AG3 g' f =
     (AGraphs SIG Sd).comp AG0 AG2 AG3 f' g ==>
-    (AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g =
-    (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f
+    (AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g =
+    (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f
 Proof
   rpt strip_tac >>
   rpt (qpat_x_assum `_ /\ _` strip_assume_tac) >>
-  qspecl_then [`AGraphs SIG Sd`, `AG0`, `AG1`, `AG3`, `(TG, final_alg SIG)`,
+  qspecl_then [`AGraphs SIG Sd`, `AG0`, `AG1`, `AG3`, `(TG, final_alg_on zc SIG)`,
                `f`, `g'`, `t3`] mp_tac fagt_8_14_aux_cat_assoc >>
   impl_tac >- (rpt conj_tac
     >- (irule fagt_8_12_aux_cat)
     >- (qpat_assum `AG0 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `AG1 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `AG3 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
-    >- (qpat_assum `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
+    >- (qpat_assum `(TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `f IN (AGraphs SIG Sd).hom AG0 AG1` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `g' IN (AGraphs SIG Sd).hom AG1 AG3` (fn th => ACCEPT_TAC th))
-    >- (qpat_assum `t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG)` (fn th => ACCEPT_TAC th))) >>
+    >- (qpat_assum `t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG)` (fn th => ACCEPT_TAC th))) >>
   strip_tac >>
-  `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f =
-   (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg SIG) t3
+  `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f =
+   (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg_on zc SIG) t3
      ((AGraphs SIG Sd).comp AG0 AG1 AG3 g' f)` by
-    (qpat_assum `(AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1`
+    (qpat_assum `(AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1`
        (fn th => REWRITE_TAC [GSYM th]) >>
-     qpat_assum `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG)
-        ((AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g') f =
-      (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg SIG) t3
+     qpat_assum `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG)
+        ((AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g') f =
+      (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg_on zc SIG) t3
         ((AGraphs SIG Sd).comp AG0 AG1 AG3 g' f)` (fn th => ACCEPT_TAC th)) >>
-  qspecl_then [`AGraphs SIG Sd`, `AG0`, `AG2`, `AG3`, `(TG, final_alg SIG)`,
+  qspecl_then [`AGraphs SIG Sd`, `AG0`, `AG2`, `AG3`, `(TG, final_alg_on zc SIG)`,
                `g`, `f'`, `t3`] mp_tac fagt_8_14_aux_cat_assoc >>
   impl_tac >- (rpt conj_tac
     >- (irule fagt_8_12_aux_cat)
     >- (qpat_assum `AG0 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `AG2 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `AG3 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
-    >- (qpat_assum `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
+    >- (qpat_assum `(TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `g IN (AGraphs SIG Sd).hom AG0 AG2` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `f' IN (AGraphs SIG Sd).hom AG2 AG3` (fn th => ACCEPT_TAC th))
-    >- (qpat_assum `t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG)` (fn th => ACCEPT_TAC th))) >>
+    >- (qpat_assum `t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG)` (fn th => ACCEPT_TAC th))) >>
   strip_tac >>
-  `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g =
-   (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg SIG) t3
+  `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g =
+   (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg_on zc SIG) t3
      ((AGraphs SIG Sd).comp AG0 AG2 AG3 f' g)` by
-    (qpat_assum `(AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2`
+    (qpat_assum `(AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2`
        (fn th => REWRITE_TAC [GSYM th]) >>
-     qpat_assum `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG)
-        ((AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f') g =
-      (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg SIG) t3
+     qpat_assum `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG)
+        ((AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f') g =
+      (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg_on zc SIG) t3
         ((AGraphs SIG Sd).comp AG0 AG2 AG3 f' g)` (fn th => ACCEPT_TAC th)) >>
-  qpat_assum `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g =
-             (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg SIG) t3
+  qpat_assum `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g =
+             (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg_on zc SIG) t3
                ((AGraphs SIG Sd).comp AG0 AG2 AG3 f' g)`
     (fn th => REWRITE_TAC [th]) >>
-  qpat_assum `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f =
-             (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg SIG) t3
+  qpat_assum `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f =
+             (AGraphs SIG Sd).comp AG0 AG3 (TG, final_alg_on zc SIG) t3
                ((AGraphs SIG Sd).comp AG0 AG1 AG3 g' f)`
     (fn th => REWRITE_TAC [th]) >>
   qpat_assum `(AGraphs SIG Sd).comp AG0 AG1 AG3 g' f =
@@ -502,27 +502,27 @@ QED
 
 (* aux for 8.14: induced typing is a morphism into the type graph *)
 Theorem fagt_8_14_aux_typed_mem:
-  !(SIG : ('o,'s) alg_sig) Sd TG
+  !(SIG : ('o,'s) alg_sig) Sd zc TG
     (AG1 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) t1
     AG0 f.
     is_category (AGraphs SIG Sd) /\
     AG0 IN (AGraphs SIG Sd).obj /\ AG1 IN (AGraphs SIG Sd).obj /\
-    (TG, final_alg SIG) IN (AGraphs SIG Sd).obj /\
+    (TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj /\
     f IN (AGraphs SIG Sd).hom AG0 AG1 /\
-    t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg SIG) ==>
-    (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f IN
-    (AGraphs SIG Sd).hom AG0 (TG, final_alg SIG)
+    t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg_on zc SIG) ==>
+    (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f IN
+    (AGraphs SIG Sd).hom AG0 (TG, final_alg_on zc SIG)
 Proof
   rpt strip_tac >>
   rpt (qpat_x_assum `_ /\ _` strip_assume_tac) >>
-  qspecl_then [`AGraphs SIG Sd`, `AG0`, `AG1`, `(TG, final_alg SIG)`, `t1`, `f`]
+  qspecl_then [`AGraphs SIG Sd`, `AG0`, `AG1`, `(TG, final_alg_on zc SIG)`, `t1`, `f`]
     mp_tac fagt_8_14_aux_cat_comp >>
   impl_tac >- (rpt conj_tac
     >- (irule fagt_8_12_aux_cat)
     >- (qpat_assum `AG0 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `AG1 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
-    >- (qpat_assum `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
-    >- (qpat_assum `t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg SIG)` (fn th => ACCEPT_TAC th))
+    >- (qpat_assum `(TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
+    >- (qpat_assum `t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg_on zc SIG)` (fn th => ACCEPT_TAC th))
     >- (qpat_assum `f IN (AGraphs SIG Sd).hom AG0 AG1` (fn th => ACCEPT_TAC th))) >>
   disch_then ACCEPT_TAC
 QED
@@ -537,20 +537,20 @@ Theorem fagt_8_14:
     ?AG0 f g. apb AG1 AG2 AG3 f' g' AG0 f g /\
       is_M_attr_mor SIG Sd AG0 AG1 f /\
       is_pullback (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (f',g') (f,g)) /\
-  (!(SIG : ('o,'s) alg_sig) Sd TG
+  (!(SIG : ('o,'s) alg_sig) Sd zc TG
     (AG1 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) t1
     AG2 t2 AG3 t3 f' g'.
-    is_M_typed_mor SIG Sd TG AG2 t2 AG3 t3 f' /\
-    is_typed_attr_gmor SIG Sd TG AG1 t1 AG3 t3 g' ==>
+    is_M_typed_mor SIG Sd zc TG AG2 t2 AG3 t3 f' /\
+    is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG3 t3 g' ==>
     ?AG0 f g t0.
       apb AG1 AG2 AG3 f' g' AG0 f g /\
       is_M_attr_mor SIG Sd AG0 AG1 f /\
       is_pullback (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (f',g') (f,g) /\
-      is_typed_attr_gmor SIG Sd TG AG0 t0 AG1 t1 f /\
-      is_typed_attr_gmor SIG Sd TG AG0 t0 AG2 t2 g /\
-      t0 = (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f /\
-      t0 = (AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g /\
-      is_pullback (AGraphs_ATG SIG Sd TG)
+      is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG1 t1 f /\
+      is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG2 t2 g /\
+      t0 = (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f /\
+      t0 = (AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g /\
+      is_pullback (AGraphs_ATG SIG Sd zc TG)
         ((AG0,t0),(AG1,t1),(AG2,t2),(AG3,t3))
         (((AG2,t2),(f',(AG3,t3))), ((AG1,t1),(g',(AG3,t3))))
         (((AG0,t0),(f,(AG1,t1))), ((AG0,t0),(g,(AG2,t2)))))
@@ -565,24 +565,24 @@ Proof
       qexistsl_tac [`AG0`,`f`,`g`] >> ASM_REWRITE_TAC [])
   >> (rpt strip_tac >>
       `is_M_attr_mor SIG Sd AG2 AG3 f' /\
-       is_typed_attr_gmor SIG Sd TG AG2 t2 AG3 t3 f' /\
-       is_typed_attr_gmor SIG Sd TG AG1 t1 AG3 t3 g' /\
+       is_typed_attr_gmor SIG Sd zc TG AG2 t2 AG3 t3 f' /\
+       is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG3 t3 g' /\
        g' IN (AGraphs SIG Sd).hom AG1 AG3` by
         fs[fagt_8_10_typed_def, fagt_8_7_mor_def] >>
-      `is_attr_type_graph SIG Sd TG /\
-       is_typed_attr_graph SIG Sd TG AG1 t1 /\
-       is_typed_attr_graph SIG Sd TG AG2 t2 /\
-       is_typed_attr_graph SIG Sd TG AG3 t3 /\
-       t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg SIG) /\
-       t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg SIG) /\
-       t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG) /\
-       (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2 /\
-       (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1` by
+      `is_attr_type_graph SIG Sd zc TG /\
+       is_typed_attr_graph SIG Sd zc TG AG1 t1 /\
+       is_typed_attr_graph SIG Sd zc TG AG2 t2 /\
+       is_typed_attr_graph SIG Sd zc TG AG3 t3 /\
+       t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg_on zc SIG) /\
+       t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg_on zc SIG) /\
+       t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
+       (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2 /\
+       (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1` by
         fs[fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
-      `is_attr_graph SIG Sd TG (final_alg SIG)` by
-        (qpat_assum `is_attr_type_graph SIG Sd TG`
-           (fn th => ACCEPT_TAC (REWRITE_RULE [fagt_8_7_atg_def] th))) >>
-      `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj` by fs[fagt_8_6_def] >>
+      `is_attr_graph SIG Sd TG (final_alg_on zc SIG)` by
+        (qpat_assum `is_attr_type_graph SIG Sd zc TG`
+           (strip_assume_tac o REWRITE_RULE [fagt_8_7_atg_def]) >> first_assum ACCEPT_TAC) >>
+      `(TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by fs[fagt_8_6_def] >>
       `?AG0 f g. apb AG1 AG2 AG3 f' g' AG0 f g` by
         metis_tac[fagt_8_14_aux_ex] >>
       `AG0 IN (AGraphs SIG Sd).obj /\
@@ -600,58 +600,58 @@ Proof
        AG3 IN (AGraphs SIG Sd).obj` by
         fs[fagt_8_6_def, fagt_8_4_mor_def, fagt_8_7_def] >>
       `is_category (AGraphs SIG Sd)` by metis_tac[fagt_8_12_aux_cat] >>
-      `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g =
-       (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f` by
+      `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g =
+       (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f` by
         metis_tac[fagt_8_14_aux_typed_comp] >>
-      `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f IN
-       (AGraphs SIG Sd).hom AG0 (TG, final_alg SIG)` by
+      `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f IN
+       (AGraphs SIG Sd).hom AG0 (TG, final_alg_on zc SIG)` by
         metis_tac[fagt_8_14_aux_typed_mem] >>
-      `is_typed_attr_graph SIG Sd TG AG0
-         ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f)` by
+      `is_typed_attr_graph SIG Sd zc TG AG0
+         ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f)` by
         (REWRITE_TAC [fagt_8_7_def] >> rpt conj_tac
-         >- (qpat_assum `is_attr_type_graph SIG Sd TG` (fn th => ACCEPT_TAC th))
+         >- (qpat_assum `is_attr_type_graph SIG Sd zc TG` (fn th => ACCEPT_TAC th))
          >- (qpat_assum `AG0 IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
-         >- (qpat_assum `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f IN
-                        (AGraphs SIG Sd).hom AG0 (TG, final_alg SIG)`
+         >- (qpat_assum `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f IN
+                        (AGraphs SIG Sd).hom AG0 (TG, final_alg_on zc SIG)`
                (fn th => ACCEPT_TAC th))) >>
-      `is_typed_attr_gmor SIG Sd TG AG0
-         ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f) AG1 t1 f` by
+      `is_typed_attr_gmor SIG Sd zc TG AG0
+         ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f) AG1 t1 f` by
         fs[fagt_8_7_mor_def] >>
-      `is_typed_attr_gmor SIG Sd TG AG0
-         ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f) AG2 t2 g` by
+      `is_typed_attr_gmor SIG Sd zc TG AG0
+         ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f) AG2 t2 g` by
         fs[fagt_8_7_mor_def] >>
       qexistsl_tac [`AG0`,`f`,`g`,
-        `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f`] >>
+        `(AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f`] >>
       rpt conj_tac
       >- (qpat_assum `apb AG1 AG2 AG3 f' g' AG0 f g` (fn th => ACCEPT_TAC th))
       >- (qpat_assum `is_M_attr_mor SIG Sd AG0 AG1 f` (fn th => ACCEPT_TAC th))
       >- (qpat_assum `is_pullback (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (f',g') (f,g)`
             (fn th => ACCEPT_TAC th))
-      >- (qpat_assum `is_typed_attr_gmor SIG Sd TG AG0
-            ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f) AG1 t1 f`
+      >- (qpat_assum `is_typed_attr_gmor SIG Sd zc TG AG0
+            ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f) AG1 t1 f`
             (fn th => ACCEPT_TAC th))
-      >- (qpat_assum `is_typed_attr_gmor SIG Sd TG AG0
-            ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f) AG2 t2 g`
+      >- (qpat_assum `is_typed_attr_gmor SIG Sd zc TG AG0
+            ((AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f) AG2 t2 g`
             (fn th => ACCEPT_TAC th))
       >- (SIMP_TAC (srw_ss()) [])
-      >- (qpat_assum `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g =
-                      (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f`
+      >- (qpat_assum `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g =
+                      (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f`
             (fn th => ACCEPT_TAC (SYM th)))
       >> (REWRITE_TAC [fagt_8_8_def] >>
-          qspecl_then [`AGraphs SIG Sd`, `(TG, final_alg SIG)`,
+          qspecl_then [`AGraphs SIG Sd`, `(TG, final_alg_on zc SIG)`,
             `AG0`, `AG1`, `AG2`, `AG3`, `f'`, `g'`, `f`, `g`, `t1`, `t2`, `t3`]
             mp_tac fagt_A_23_aux_slice >>
           impl_tac >- (rpt conj_tac
             >- (irule fagt_8_12_aux_cat)
             >- (qpat_assum `is_pullback (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (f',g') (f,g)`
                   (fn th => ACCEPT_TAC th))
-            >- (qpat_assum `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
-            >- (qpat_assum `t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg SIG)` (fn th => ACCEPT_TAC th))
-            >- (qpat_assum `t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg SIG)` (fn th => ACCEPT_TAC th))
-            >- (qpat_assum `t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG)` (fn th => ACCEPT_TAC th))
-            >- (qpat_assum `(AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2`
+            >- (qpat_assum `(TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` (fn th => ACCEPT_TAC th))
+            >- (qpat_assum `t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg_on zc SIG)` (fn th => ACCEPT_TAC th))
+            >- (qpat_assum `t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg_on zc SIG)` (fn th => ACCEPT_TAC th))
+            >- (qpat_assum `t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG)` (fn th => ACCEPT_TAC th))
+            >- (qpat_assum `(AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2`
                   (fn th => ACCEPT_TAC th))
-            >- (qpat_assum `(AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1`
+            >- (qpat_assum `(AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1`
                   (fn th => ACCEPT_TAC th))) >>
           disch_then ACCEPT_TAC))
 QED

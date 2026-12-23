@@ -17,18 +17,18 @@ End
 
 (* Def 10.5(2) p211 l1 | deps: Def 10.5(1), Def 8.7, Def 8.8, Def 8.10 | proof: book *)
 Definition fagt_10_5_typed_def:
-  is_bc_diagram_typed SIG Sd TG G tG H tH f B Cc b g c <=>
-    is_typed_attr_gmor SIG Sd TG G tG H tH f /\
+  is_bc_diagram_typed SIG Sd zc TG G tG H tH f B Cc b g c <=>
+    is_typed_attr_gmor SIG Sd zc TG G tG H tH f /\
     is_bc_diagram SIG Sd G H f B Cc b g c /\
-    let tB = (AGraphs SIG Sd).comp B G (TG, final_alg SIG) tG b;
-        tC = (AGraphs SIG Sd).comp Cc H (TG, final_alg SIG) tH c
+    let tB = (AGraphs SIG Sd).comp B G (TG, final_alg_on zc SIG) tG b;
+        tC = (AGraphs SIG Sd).comp Cc H (TG, final_alg_on zc SIG) tH c
     in
-      is_typed_attr_gmor SIG Sd TG B tB G tG b /\
-      is_typed_attr_gmor SIG Sd TG Cc tC H tH c /\
-      is_typed_attr_gmor SIG Sd TG B tB Cc tC g /\
-      is_M_typed_mor SIG Sd TG B tB G tG b /\
-      is_M_typed_mor SIG Sd TG Cc tC H tH c /\
-      is_pushout (AGraphs_ATG SIG Sd TG)
+      is_typed_attr_gmor SIG Sd zc TG B tB G tG b /\
+      is_typed_attr_gmor SIG Sd zc TG Cc tC H tH c /\
+      is_typed_attr_gmor SIG Sd zc TG B tB Cc tC g /\
+      is_M_typed_mor SIG Sd zc TG B tB G tG b /\
+      is_M_typed_mor SIG Sd zc TG Cc tC H tH c /\
+      is_pushout (AGraphs_ATG SIG Sd zc TG)
         ((B,tB),(G,tG),(Cc,tC),(H,tH))
         (((B,tB),(b,(G,tG))), ((B,tB),(g,(Cc,tC))))
         (((Cc,tC),(c,(H,tH))), ((G,tG),(f,(H,tH))))
