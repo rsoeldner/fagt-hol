@@ -751,3 +751,99 @@ Proof
     (irule fagt_4_15_c4_aux_pb_a >> asm_rewrite_tac[]) >>
   pop_assum mp_tac >> asm_rewrite_tac[]
 QED
+
+(* aux for 4.15-c4: M1 x M2 consists of monomorphisms *)
+Theorem fagt_4_15_c4_aux_w1:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 ==>
+    !X Y f. X IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Y IN (fagt_A_41 A B C Fn Gn Idx).obj /\ f IN (fagt_A_41 A B C Fn Gn Idx).hom X Y /\ f IN (M1 CROSS M2) ==>
+       mono (fagt_A_41 A B C Fn Gn Idx) X Y f
+Proof
+  rpt gen_tac >> strip_tac >> rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 1 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  simp_tac std_ss [FORALL_PROD, IN_CROSS] >>
+  qx_genl_tac [`a`,`b`,`p`,`a'`,`b'`,`p'`,`fa`,`fb`] >> strip_tac >>
+  imp_res_tac fagt_4_15_c4_aux_hom2 >>
+  irule (cj 1 (GEN_ALL fagt_A_43)) >> asm_rewrite_tac[] >>
+  simp_tac std_ss [] >>
+  conj_tac >> first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)
+QED
+
+(* aux for 4.15-c4: M1 x M2 is closed under isomorphisms *)
+Theorem fagt_4_15_c4_aux_w2:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 ==>
+    !X Y X' Y' f i j.
+       X IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Y IN (fagt_A_41 A B C Fn Gn Idx).obj /\ X' IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Y' IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+       f IN (fagt_A_41 A B C Fn Gn Idx).hom X Y /\ f IN (M1 CROSS M2) /\
+       iso (fagt_A_41 A B C Fn Gn Idx) X' X i /\ iso (fagt_A_41 A B C Fn Gn Idx) Y Y' j ==>
+       (fagt_A_41 A B C Fn Gn Idx).comp X' Y Y' j ((fagt_A_41 A B C Fn Gn Idx).comp X' X Y f i) IN (M1 CROSS M2)
+Proof
+  rpt gen_tac >> strip_tac >> rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 2 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  rpt gen_tac >> strip_tac >>
+  imp_res_tac fagt_4_15_c4_aux_iso >>
+  imp_res_tac fagt_4_15_c4_aux_hom >>
+  qpat_x_assum `f IN _` mp_tac >>
+  simp_tac std_ss [fagt_A_43_c1_aux_compg, IN_CROSS] >> strip_tac >>
+  `FST X' IN A.obj /\ FST Y' IN A.obj /\ FST (SND X') IN B.obj /\
+   FST (SND Y') IN B.obj` by
+    (rpt (qpat_x_assum `iso _ _ _ _` mp_tac) >>
+     simp_tac std_ss [fagt_A_9_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  conj_tac >> first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)
+QED
+
+(* aux for 4.15-c4: M1 x M2 is closed under composition *)
+Theorem fagt_4_15_c4_aux_w3:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 ==>
+    !X Y Z f g.
+       X IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Y IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Z IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+       f IN (fagt_A_41 A B C Fn Gn Idx).hom X Y /\ g IN (fagt_A_41 A B C Fn Gn Idx).hom Y Z /\ f IN (M1 CROSS M2) /\ g IN (M1 CROSS M2) ==>
+       (fagt_A_41 A B C Fn Gn Idx).comp X Y Z g f IN (M1 CROSS M2)
+Proof
+  rpt gen_tac >> strip_tac >> rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 3 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  rpt gen_tac >> strip_tac >>
+  imp_res_tac fagt_4_15_c4_aux_hom >>
+  rpt (qpat_x_assum `_ IN _ CROSS _` mp_tac) >>
+  simp_tac std_ss [fagt_A_43_c1_aux_compg, IN_CROSS] >> rpt strip_tac >>
+  first_x_assum (fn th => irule th >> asm_rewrite_tac[] >> NO_TAC)
+QED
+
+(* aux for 4.15-c4: M1 x M2 is closed under decomposition *)
+Theorem fagt_4_15_c4_aux_w4:
+  !A B C Fn Gn Idx M1 M2.
+    is_category A /\ is_category B /\ is_category C /\
+    is_functor A C Fn /\ is_functor B C Gn /\
+    is_weak_adhesive_hlr_category A M1 /\
+    is_weak_adhesive_hlr_category B M2 ==>
+    !X Y Z f g.
+       X IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Y IN (fagt_A_41 A B C Fn Gn Idx).obj /\ Z IN (fagt_A_41 A B C Fn Gn Idx).obj /\
+       f IN (fagt_A_41 A B C Fn Gn Idx).hom X Y /\ g IN (fagt_A_41 A B C Fn Gn Idx).hom Y Z /\
+       (fagt_A_41 A B C Fn Gn Idx).comp X Y Z g f IN (M1 CROSS M2) /\ g IN (M1 CROSS M2) ==>
+       f IN (M1 CROSS M2)
+Proof
+  rpt gen_tac >> strip_tac >> rpt (qpat_x_assum `is_weak_adhesive_hlr_category _ _`
+    (assume_tac o el 4 o CONJUNCTS o REWRITE_RULE [fagt_4_13_def])) >>
+  rpt gen_tac >> strip_tac >>
+  imp_res_tac fagt_4_15_c4_aux_hom >>
+  rpt (qpat_x_assum `_ IN _ CROSS _` mp_tac) >>
+  simp_tac std_ss [fagt_A_43_c1_aux_compg, IN_CROSS] >> rpt strip_tac
+  >- (qpat_x_assum `!A' B' Cc f g. _ ==> f IN M1`
+        (qspecl_then [`FST X`,`FST Y`,`FST Z`,`FST f`,`FST g`] mp_tac) >>
+      asm_rewrite_tac[]) >>
+  qpat_x_assum `!A' B' Cc f g. _ ==> f IN M2`
+    (qspecl_then [`FST (SND X)`,`FST (SND Y)`,`FST (SND Z)`,`SND f`,`SND g`]
+       mp_tac) >>
+  asm_rewrite_tac[]
+QED
