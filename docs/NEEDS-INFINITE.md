@@ -16,3 +16,4 @@ the PR. Check every new item for this before proving.
 | 9.1 | productions: the term algebra T_DSIG(X) with variables is infinite in general | decided 2026-12-20 (option A): add `INFINITE univ(:'a)` only on the direction that needs it, named in the PR |
 | A.19-c2 | pushouts in Alg(Sigma) (term classes coded into one carrier type) | decided 2026-12-22: INFINITE univ(:'a) and an injection of `sig_ops SIG` into 'a; counterexample in cat/catA_19c2cexScript.sml |
 | 13.13 | a pushout in AGraphs is a set pushout on each graph component (needs fresh copies for the test graph) | done 2026-12-22: INFINITE univ on 'vg, 'eg, 'ena, 'eea, both parts |
+| 4.11-c9 | pushouts along M in AGraphs_ATG exist, and M is closed under them (uses the construction of Fact 8.12) | done 2026-12-23: INFINITE univ on 'vg, 'eg, 'ena, 'eea, pushout parts only; pullback parts need nothing |
