@@ -470,7 +470,7 @@ Proof
       qexists_tac `(functor_cat sch_cat Sets).id B` >> simp[])
 QED
 
-(* Fact A.46 p351 l15 | deps: Def A.44, Def A.36, Def A.33, Def A.35, Def 2.1, Def 2.4, Fact 2.5 | proof: own *)
+(* Fact A.46 p351 l15 | deps: Def A.44, Def A.36, Def A.33, Def A.35, Def 2.1, Def 2.4, Fact 2.5 | ENCODING.md difference 6: (a),(b),(c) below | proof: own *)
 Theorem fagt_A_46:
   is_category (GraphsExt : (('a,'a,'a,'a) gmor, ('a,'a) graph) cat) /\
   fagt_A_44 (GraphsExt : (('a,'a,'a,'a) gmor, ('a,'a) graph) cat)
