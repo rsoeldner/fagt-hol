@@ -353,7 +353,7 @@ Proof
      `e57_m2`,`e57_m2`,`e55_n2`,`e57_incl e623_K0`,`e57_incl e623_K0`,
      `e57_incl e57_S`,`e57_incl e57_S`,
      `e623_P1`,`e57_G`,`e57_incl e623_P1`] mp_tac
-    (CONJUNCT2 fagt_6_7_rules) >>
+    (CONJUNCT2 (CONJUNCT2 fagt_6_7_rules)) >>
   impl_tac >- (rpt conj_tac >>
     fs[e623_dt_p2, e55_dt1, e623_po_ext_p2_left, e623_po_ext_p2_right,
        e623_comp_o1, e623_comp_n1, e623_hom_m0, e623_hom_p1]) >>
@@ -381,7 +381,7 @@ Proof
      `e57_incl e511_L3`,`e57_incl e511_L3`,
      `e57_incl e512_D`,`e57_incl e512_D`,
      `e511_L3`,`e512_D`,`e57_incl e511_L3`] mp_tac
-    (CONJUNCT2 fagt_6_7_rules) >>
+    (CONJUNCT2 (CONJUNCT2 fagt_6_7_rules)) >>
   impl_tac >- (rpt conj_tac >>
     fs[e623_dt_p3, e512_dt, e623_po_ext_p3_left, e623_po_ext_p3_right,
        e623_comp_o2, e623_comp_empty, e623_hom_m0, e623_hom_p2]) >>

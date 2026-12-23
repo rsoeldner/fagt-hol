@@ -7,6 +7,12 @@ Inductive fagt_6_7:
   (* n = 0: just the extension morphism k0 *)
   (!C M G G' k. G IN C.obj /\ G' IN C.obj /\ k IN C.hom G G' ==>
      is_extension_diagram C M [] G G' k G G' k) /\
+  (* n = 0 up to isomorphism: G iso Gn, G' iso Gn', and the square commutes *)
+  (!C M G G' k Gn Gn' kn i i'.
+     k IN C.hom G G' /\ kn IN C.hom Gn Gn' /\
+     iso C G Gn i /\ iso C G' Gn' i' /\
+     C.comp G Gn Gn' kn i = C.comp G G' Gn' i' k ==>
+     is_extension_diagram C M [] G G' k Gn Gn' kn) /\
   (* first DPO step of t and t' (matches k o m), then the rest *)
   (!C M L K R l r ps G D G1 G' D' G1' k k1 d m j n f g f' g' Gn Gn' kn.
      is_direct_trans C M (L,K,R,l,r) (G,D,G1) (m,j,n,f,g) /\
