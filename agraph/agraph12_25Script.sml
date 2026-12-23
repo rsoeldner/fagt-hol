@@ -218,7 +218,7 @@ Proof
   once_rewrite_tac[pairTheory.PAIR_EQ] >> strip_tac >> res_tac
 QED
 
-(* Lem 12.25 p256 l3 | deps: Def 12.15, 12.16-u1, Def 12.21, Assum 12.14-u1, Def 12.5 | proof: own *)
+(* Lem 12.25 p256 l3 | deps: Lem 12.24, Def 12.23, Def 12.15, Def 12.16-u1, Def 12.21, Assum 12.14-u1, Def 12.5 | proof: own *)
 Theorem fagt_12_25:
   !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del.
