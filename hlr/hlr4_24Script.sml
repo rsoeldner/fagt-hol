@@ -150,3 +150,35 @@ Proof
   fs[fagt_4_24_u1_mor_def, fagt_4_24_u1_def, SUBSET_DEF, PULL_EXISTS] >>
   rw[] >> metis_tac[fagt_4_24_u1_aux_7]
 QED
+
+(* aux for 4.24: a Sig pullback with the common preimage of the equations is a pullback in Spec *)
+Theorem fagt_4_24_aux_8:
+  is_spec (S1,E1) /\ is_spec (S2,E2) /\ is_spec (S3,E3) /\
+  is_spec_mor (S2,E2) (S3,E3) g2 /\ is_spec_mor (S1,E1) (S3,E3) g1 /\
+  is_pullback Sig (S0,S1,S2,S3) (g2,g1) (f1,f2) ==>
+  is_pullback Spec ((S0, spec_pre S0 f1 E1 INTER spec_pre S0 f2 E2),
+                    (S1,E1),(S2,E2),(S3,E3))
+    (g2,g1) (f1,f2)
+Proof
+  strip_tac >>
+  fs[fagt_2_22_def, fagt_4_24_aux_1, fagt_4_19_aux_1] >>
+  `is_spec (S0, spec_pre S0 f1 E1 INTER spec_pre S0 f2 E2)` by
+    (fs[fagt_4_24_u1_def, spec_pre_def]) >>
+  asm_rewrite_tac[] >>
+  simp[Spec_def, pairTheory.FORALL_PROD] >>
+  rpt conj_tac
+  >- simp[fagt_4_24_u1_mor_def, SUBSET_DEF, spec_pre_def, PULL_EXISTS]
+  >- simp[fagt_4_24_u1_mor_def, SUBSET_DEF, spec_pre_def, PULL_EXISTS]
+  >> rpt strip_tac >>
+  rename1 `is_spec (SX,EX)` >>
+  `wf_sig SX /\ is_sig_mor SX S1 h /\ is_sig_mor SX S2 k` by
+    fs[fagt_4_24_u1_def, fagt_4_24_u1_mor_def] >>
+  first_x_assum (qspecl_then [`SX`,`h`,`k`] mp_tac) >> asm_rewrite_tac[] >>
+  Ho_Rewrite.PURE_REWRITE_TAC [EXISTS_UNIQUE_THM] >> strip_tac >>
+  reverse conj_tac
+  >- (rpt strip_tac >> first_x_assum irule >> fs[fagt_4_24_u1_mor_def]) >>
+  qexists_tac `x` >> asm_rewrite_tac[] >>
+  qpat_x_assum `!x y. _` kall_tac >>
+  fs[fagt_4_24_u1_mor_def, fagt_4_24_u1_def, SUBSET_DEF, PULL_EXISTS, spec_pre_def] >>
+  rw[] >> metis_tac[fagt_4_24_u1_aux_7, fagt_4_24_u1_aux_2]
+QED
