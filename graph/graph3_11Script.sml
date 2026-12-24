@@ -615,6 +615,7 @@ Proof
   irule fagt_2_17_aux_tgpo >> asm_rewrite_tac[]
 QED
 
+(* without INFINITE the hypothesised parts are false: fagt_3_11_aux_cex_ident, _uniq, _tident, _tuniq in graph3_11cex *)
 (* Fact 3.11 p45 l37 | deps: Def 3.1, Def 3.9, Def 2.4, Def 2.6, Def 2.16, Fact 2.17, Fact 3.18 | proof: own *)
 Theorem fagt_3_11:
   (!L K R l r (G : ('v,'e) graph) m.
