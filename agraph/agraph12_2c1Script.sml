@@ -301,8 +301,8 @@ Theorem fagt_12_2_c1_aux_two:
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
    T0 i0 (X : 's -> 'x set) TX iX v e1 e2 s1 s2 x1 x2 tP tC a G D tG Ty t1 t2.
     wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
-    is_hom SIG (term_alg SIG (\s. (EMPTY:'y set))) T0 i0 /\
-    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'y set))).carrier s) (T0.carrier s)) /\
+    is_hom SIG (term_alg SIG (\s. (EMPTY:'x set))) T0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (T0.carrier s)) /\
     is_hom SIG (term_alg SIG X) TX iX /\
     (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
     s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 /\ e1 <> e2 /\ t1 <> t2 /\
@@ -348,8 +348,8 @@ Theorem fagt_12_2_c1_aux_one:
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
    T0 i0 (X : 's -> 'x set) TX iX v e1 s1 x1 tP tC a G D tG Ty t1.
     wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
-    is_hom SIG (term_alg SIG (\s. (EMPTY:'y set))) T0 i0 /\
-    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'y set))).carrier s) (T0.carrier s)) /\
+    is_hom SIG (term_alg SIG (\s. (EMPTY:'x set))) T0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (T0.carrier s)) /\
     is_hom SIG (term_alg SIG X) TX iX /\
     (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
     s1 IN Sd /\ (!s. X s = if s = s1 then {x1} else EMPTY) /\
@@ -377,4 +377,55 @@ Proof
       qexists_tac `nE e1` >> metis_tac[INJ_DEF, IN_INSERT])
   >- (first_x_assum drule_all >> strip_tac >>
       qexists_tac `\e. n` >> gvs[INJ_DEF])
+QED
+
+(* Claim 12.2-c1 p239 l3 | deps: Def 12.1, Ex 8.9 | proof: book *)
+Theorem fagt_12_2_c1:
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
+   Method Class mname noOfPars cname str nat
+   T0 i0 (X1 : 's -> 'x set) TX1 iX1 (X2 : 's -> 'x set) TX2 iX2 m n ptype
+   v1 e1 e2 tP1 tC1 a1 v2 e3 tP2 tC2 a2 G D tG.
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
+    is_hom SIG (term_alg SIG (\s. (EMPTY:'x set))) T0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (T0.carrier s)) /\
+    is_hom SIG (term_alg SIG X1) TX1 iX1 /\
+    (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (TX1.carrier s)) /\
+    is_hom SIG (term_alg SIG X2) TX2 iX2 /\
+    (!s. BIJ (iX2 s) ((term_alg SIG X2).carrier s) (TX2.carrier s)) /\
+    str IN Sd /\ nat IN Sd /\ str <> nat /\ e1 <> e2 /\ mname <> noOfPars /\
+    (!s. X1 s = if s = str then {m} else if s = nat then {n} else EMPTY) /\
+    (!s. X2 s = if s = str then {ptype} else EMPTY) /\
+    ((c122a_P Sd T0 v1, T0), tP1) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((c122a_C Sd TX1 v1 {e1; e2}
+        (\e. if e = e1 then iX1 str (TVar str m) else iX1 nat (TVar nat n)), TX1), tC1) IN
+      (AGraphs_ATG SIG Sd zc TG).obj /\
+    (FST tC1).fVG v1 = Method /\ (FST tC1).fENA e1 = mname /\ (FST tC1).fENA e2 = noOfPars /\
+    a1 IN (AGraphs_ATG SIG Sd zc TG).hom ((c122a_P Sd T0 v1, T0), tP1)
+            ((c122a_C Sd TX1 v1 {e1; e2}
+               (\e. if e = e1 then iX1 str (TVar str m) else iX1 nat (TVar nat n)), TX1), tC1) /\
+    ((c122a_P Sd T0 v2, T0), tP2) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((c122a_C Sd TX2 v2 {e3} (\e. iX2 str (TVar str ptype)), TX2), tC2) IN
+      (AGraphs_ATG SIG Sd zc TG).obj /\
+    (FST tC2).fVG v2 = Class /\ (FST tC2).fENA e3 = cname /\
+    a2 IN (AGraphs_ATG SIG Sd zc TG).hom ((c122a_P Sd T0 v2, T0), tP2)
+            ((c122a_C Sd TX2 v2 {e3} (\e. iX2 str (TVar str ptype)), TX2), tC2) /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj ==>
+    (agraph_con_sat SIG Sd zc TG (agM2 SIG Sd zc TG) ((G,D),tG)
+       (con_atom ((c122a_P Sd T0 v1, T0), tP1)
+          ((c122a_C Sd TX1 v1 {e1; e2}
+             (\e. if e = e1 then iX1 str (TVar str m) else iX1 nat (TVar nat n)), TX1), tC1) a1) <=>
+     !w. w IN G.VG /\ (FST tG).fVG w = Method ==>
+         ?n1 n2. n1 IN G.ENA /\ G.sourceNA n1 = w /\ (FST tG).fENA n1 = mname /\
+                 n2 IN G.ENA /\ G.sourceNA n2 = w /\ (FST tG).fENA n2 = noOfPars) /\
+    (agraph_con_sat SIG Sd zc TG (agM2 SIG Sd zc TG) ((G,D),tG)
+       (con_atom ((c122a_P Sd T0 v2, T0), tP2)
+          ((c122a_C Sd TX2 v2 {e3} (\e. iX2 str (TVar str ptype)), TX2), tC2) a2) <=>
+     !w. w IN G.VG /\ (FST tG).fVG w = Class ==>
+         ?n3. n3 IN G.ENA /\ G.sourceNA n3 = w /\ (FST tG).fENA n3 = cname)
+Proof
+  rpt strip_tac
+  >- (irule fagt_12_2_c1_aux_two >> simp[] >>
+      metis_tac[])
+  >- (irule fagt_12_2_c1_aux_one >> simp[] >>
+      metis_tac[])
 QED
