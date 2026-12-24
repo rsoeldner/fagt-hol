@@ -812,7 +812,7 @@ Proof
   disch_then ACCEPT_TAC
 QED
 
-(* Thm 4.15(3) p88 l34 | deps: Def 4.9, Def 4.13, Def 4.1, Def A.36, Def A.35, Def A.33, Fact A.37, Claim A.37-c1, Claim A.37-c2, Def A.17, Def A.22 | proof: book *)
+(* Thm 4.15(3) p88 l41 | deps: Def 4.9, Def 4.13, Def 4.1, Def A.36, Def A.35, Def A.33, Fact A.37, Claim A.37-c1, Claim A.37-c2, Def A.17, Def A.22 | proof: book *)
 Theorem fagt_4_15_c3:
   (!(X : ('m1,'o1) cat) (C : ('m2,'o2) cat) M.
      is_category X /\ is_category C /\ is_weak_adhesive_hlr_category C M ==>
