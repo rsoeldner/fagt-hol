@@ -118,3 +118,35 @@ Proof
      qexists_tac `spec_injM` >> asm_rewrite_tac[]) >>
   metis_tac[fagt_11_11_aux_7]
 QED
+
+(* aux for 4.24: a Sig pushout with the union of the translated equations is a pushout in Spec *)
+Theorem fagt_4_24_aux_7:
+  is_spec (S0,E0) /\ is_spec (S1,E1) /\ is_spec (S2,E2) /\
+  is_spec_mor (S0,E0) (S1,E1) f1 /\ is_spec_mor (S0,E0) (S2,E2) f2 /\
+  is_pushout Sig (S0,S1,S2,S3) (f1,f2) (g2,g1) ==>
+  is_pushout Spec ((S0,E0),(S1,E1),(S2,E2),
+                   (S3, IMAGE (eqn_tr g1) E1 UNION IMAGE (eqn_tr g2) E2))
+    (f1,f2) (g2,g1)
+Proof
+  strip_tac >>
+  fs[fagt_2_16_def, fagt_4_24_aux_1, fagt_4_19_aux_1] >>
+  `is_spec (S3, IMAGE (eqn_tr g1) E1 UNION IMAGE (eqn_tr g2) E2)` by
+    (fs[fagt_4_24_u1_def] >> rw[] >> metis_tac[fagt_4_24_u1_aux_2]) >>
+  asm_rewrite_tac[] >>
+  simp[Spec_def, pairTheory.FORALL_PROD] >>
+  rpt conj_tac
+  >- simp[fagt_4_24_u1_mor_def, SUBSET_DEF]
+  >- simp[fagt_4_24_u1_mor_def, SUBSET_DEF]
+  >> rpt strip_tac >>
+  rename1 `is_spec (SX,EX)` >>
+  `wf_sig SX /\ is_sig_mor S1 SX h /\ is_sig_mor S2 SX k` by
+    fs[fagt_4_24_u1_def, fagt_4_24_u1_mor_def] >>
+  first_x_assum (qspecl_then [`SX`,`h`,`k`] mp_tac) >> asm_rewrite_tac[] >>
+  Ho_Rewrite.PURE_REWRITE_TAC [EXISTS_UNIQUE_THM] >> strip_tac >>
+  reverse conj_tac
+  >- (rpt strip_tac >> first_x_assum irule >> fs[fagt_4_24_u1_mor_def]) >>
+  qexists_tac `x` >> asm_rewrite_tac[] >>
+  qpat_x_assum `!x y. _` kall_tac >>
+  fs[fagt_4_24_u1_mor_def, fagt_4_24_u1_def, SUBSET_DEF, PULL_EXISTS] >>
+  rw[] >> metis_tac[fagt_4_24_u1_aux_7]
+QED
