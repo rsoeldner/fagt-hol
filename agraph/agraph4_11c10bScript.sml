@@ -1,6 +1,6 @@
 Theory agraph4_11c10b
 
-Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair
+Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_14Aux agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair
 
 (* aux for 4.11-c10: the components of a morphism of AGraphs are morphisms of
    Sets *)
@@ -885,4 +885,56 @@ Proof
     (`n' (f' z1) = n' c0 /\ n' (f' z2) = n' c0` by metis_tac[] >>
      fs[BIJ_DEF, INJ_DEF] >> metis_tac[]) >>
   metis_tac[]
+QED
+
+(* aux for 4.11-c10: the projections of a pullback of sets are jointly
+   injective *)
+Theorem fagt_4_11_c10_aux_49:
+  !(A : 'a set) B C D f g f' g'.
+    is_pullback Sets (A,B,C,D) (f,g) (f',g') ==>
+    !a a'. a IN A /\ a' IN A /\ f' a = f' a' /\ g' a = g' a' ==> a = a'
+Proof
+  metis_tac[fagt_8_14_aux_pb_inj]
+QED
+
+(* aux for 4.11-c10: mediating morphisms into a commuting square of AGraphs
+   that is a pullback of sets on every component are unique *)
+Theorem fagt_4_11_c10_aux_50:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D f g f' g'.
+    f IN (AGraphs SIG Sd).hom Cc D /\ g IN (AGraphs SIG Sd).hom B D /\
+    f' IN (AGraphs SIG Sd).hom P B /\ g' IN (AGraphs SIG Sd).hom P Cc /\
+    (AGraphs SIG Sd).comp P B D g f' = (AGraphs SIG Sd).comp P Cc D f g' /\
+    is_pullback Sets ((FST P).VG,(FST B).VG,(FST Cc).VG,(FST D).VG)
+      ((FST f).fVG,(FST g).fVG) ((FST f').fVG,(FST g').fVG) /\
+    is_pullback Sets ((FST P).EG,(FST B).EG,(FST Cc).EG,(FST D).EG)
+      ((FST f).fEG,(FST g).fEG) ((FST f').fEG,(FST g').fEG) /\
+    is_pullback Sets ((FST P).ENA,(FST B).ENA,(FST Cc).ENA,(FST D).ENA)
+      ((FST f).fENA,(FST g).fENA) ((FST f').fENA,(FST g').fENA) /\
+    is_pullback Sets ((FST P).EEA,(FST B).EEA,(FST Cc).EEA,(FST D).EEA)
+      ((FST f).fEEA,(FST g).fEEA) ((FST f').fEEA,(FST g').fEEA) /\
+    is_pullback Sets ((FST P).VD,(FST B).VD,(FST Cc).VD,(FST D).VD)
+      ((FST f).fVD,(FST g).fVD) ((FST f').fVD,(FST g').fVD) /\
+    (!s. is_pullback Sets
+           ((SND P).carrier s,(SND B).carrier s,(SND Cc).carrier s,(SND D).carrier s)
+           (SND f s,SND g s) (SND f' s,SND g' s)) ==>
+    !X u w.
+      u IN (AGraphs SIG Sd).hom X P /\ w IN (AGraphs SIG Sd).hom X P /\
+      (AGraphs SIG Sd).comp X P B f' u = (AGraphs SIG Sd).comp X P B f' w /\
+      (AGraphs SIG Sd).comp X P Cc g' u = (AGraphs SIG Sd).comp X P Cc g' w ==>
+      u = w
+Proof
+  rpt strip_tac >>
+  irule fagt_4_11_c10_aux_33 >>
+  qexistsl_tac [`P`,`B`,`Cc`,`SIG`,`Sd`,`X`,`f'`,`g'`] >>
+  ASM_REWRITE_TAC [] >>
+  qpat_x_assum `!s. is_pullback Sets _ _ _`
+    (assume_tac o GEN_ALL o MATCH_MP fagt_4_11_c10_aux_49 o SPEC_ALL) >>
+  rpt (qpat_x_assum `is_pullback Sets _ _ _`
+         (assume_tac o MATCH_MP fagt_4_11_c10_aux_49)) >>
+  rpt conj_tac >> rpt gen_tac >> strip_tac >>
+  rpt (first_x_assum (fn th => mp_tac (Q.SPECL [`a`,`a'`] th) >>
+                        ASM_REWRITE_TAC [] >> NO_TAC) ORELSE
+       first_x_assum (fn th => mp_tac (Q.SPECL [`s`,`a`,`a'`] th) >>
+                        ASM_REWRITE_TAC [] >> NO_TAC))
 QED
