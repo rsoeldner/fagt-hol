@@ -617,25 +617,36 @@ QED
 
 (* Fact 3.11 p45 l37 | deps: Def 3.1, Def 3.9, Def 2.4, Def 2.6, Def 2.16, Fact 2.17, Fact 3.18 | proof: own *)
 Theorem fagt_3_11:
+  (!L K R l r (G : ('v,'e) graph) m.
+     is_prod L K R l r /\ wf_graph G /\ is_gmor L G m ==>
+     gluing_condition L K R l r G m ==>
+     ?D k f. is_pushout Graphs (K,L,D,G) (l,k) (f,m)) /\
   (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
    (!L K R l r (G : ('v,'e) graph) m.
       is_prod L K R l r /\ wf_graph G /\ is_gmor L G m ==>
-      ((?D k f. is_pushout Graphs (K,L,D,G) (l,k) (f,m)) <=>
-       gluing_condition L K R l r G m)) /\
+      (?D k f. is_pushout Graphs (K,L,D,G) (l,k) (f,m)) ==>
+      gluing_condition L K R l r G m) /\
    (!L K R l r (G : ('v,'e) graph) m D k f D' k' f'.
       is_prod L K R l r /\ wf_graph G /\ is_gmor L G m /\
       is_pushout Graphs (K,L,D,G) (l,k) (f,m) /\
       is_pushout Graphs (K,L,D',G) (l,k') (f',m) ==>
       ?i. gmor_iso D D' i /\ gmor_comp K i k = k' /\
           gmor_comp D f' i = f)) /\
+  (!TG L tL K tK R tR l r (G : ('v,'e) graph) tG m.
+     wf_graph TG /\ is_tprod TG L tL K tK R tR l r /\
+     is_typed_graph TG G tG /\ wf_graph G /\
+     is_typed_gmor TG L tL G tG m ==>
+     tgluing_condition TG L tL K tK R tR l r G tG m ==>
+     ?D tD k f. is_pushout (GraphsTG TG)
+                  ((K,tK),(L,tL),(D,tD),(G,tG)) (l,k) (f,m)) /\
   (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
    (!TG L tL K tK R tR l r (G : ('v,'e) graph) tG m.
       wf_graph TG /\ is_tprod TG L tL K tK R tR l r /\
       is_typed_graph TG G tG /\ wf_graph G /\
       is_typed_gmor TG L tL G tG m ==>
-      ((?D tD k f. is_pushout (GraphsTG TG)
-                     ((K,tK),(L,tL),(D,tD),(G,tG)) (l,k) (f,m)) <=>
-       tgluing_condition TG L tL K tK R tR l r G tG m)) /\
+      (?D tD k f. is_pushout (GraphsTG TG)
+                    ((K,tK),(L,tL),(D,tD),(G,tG)) (l,k) (f,m)) ==>
+      tgluing_condition TG L tL K tK R tR l r G tG m) /\
    (!TG L tL K tK R tR l r (G : ('v,'e) graph) tG m D tD k f D' tD' k' f'.
       wf_graph TG /\ is_tprod TG L tL K tK R tR l r /\
       is_typed_graph TG G tG /\ wf_graph G /\
@@ -645,8 +656,9 @@ Theorem fagt_3_11:
       ?i. is_typed_gmor TG D tD D' tD' i /\ gmor_iso D D' i /\
           gmor_comp K i k = k' /\ gmor_comp D f' i = f))
 Proof
-  conj_tac >> strip_tac >> conj_tac >> rpt gen_tac >> strip_tac
-  >- (eq_tac
+  rpt conj_tac
+  >- (rpt strip_tac >> metis_tac[fagt_3_11_aux_bwd])
+  >- (strip_tac >> conj_tac >> rpt gen_tac >> strip_tac
       >- (strip_tac >>
           `gmor_inj K' L l` by fs[fagt_3_1_def] >>
           qspecl_then [`K'`,`L`,`D`,`G`,`l`,`k`,`f`,`m`] mp_tac
@@ -654,10 +666,10 @@ Proof
           impl_tac >- asm_rewrite_tac[] >> strip_tac >>
           asm_rewrite_tac[fagt_3_9_def] >>
           irule fagt_3_11_aux_glue >> metis_tac[])
-      >- (strip_tac >> metis_tac[fagt_3_11_aux_bwd]))
-  >- (`gmor_inj K' L l` by fs[fagt_3_1_def] >>
-      irule fagt_3_11_aux_uniq >> metis_tac[fagt_3_11_aux_fwd])
-  >- (eq_tac
+      >- (`gmor_inj K' L l` by fs[fagt_3_1_def] >>
+          irule fagt_3_11_aux_uniq >> metis_tac[fagt_3_11_aux_fwd]))
+  >- (rpt strip_tac >> metis_tac[fagt_3_11_aux_tbwd])
+  >- (strip_tac >> conj_tac >> rpt gen_tac >> strip_tac
       >- (strip_tac >>
           `gmor_inj K' L l` by fs[is_tprod_def] >>
           qspecl_then [`TG`,`K'`,`tK`,`L`,`tL`,`D`,`tD`,`G`,`tG`,`l`,`k`,`f`,`m`]
@@ -670,8 +682,7 @@ Proof
           impl_tac >- asm_rewrite_tac[] >> strip_tac >>
           asm_rewrite_tac[tgluing_condition_def] >>
           irule fagt_3_11_aux_glue >> metis_tac[])
-      >- (strip_tac >> metis_tac[fagt_3_11_aux_tbwd]))
-  >- (`gmor_inj K' L l` by fs[is_tprod_def] >>
+      >- (`gmor_inj K' L l` by fs[is_tprod_def] >>
       qspecl_then [`TG`,`K'`,`tK`,`L`,`tL`,`D`,`tD`,`G`,`tG`,`l`,`k`,`f`,`m`]
         mp_tac fagt_3_18_aux_tgpo >>
       impl_tac >- asm_rewrite_tac[] >> strip_tac >>
@@ -691,5 +702,5 @@ Proof
       `is_gmor D D' i` by
         (qpat_x_assum `gmor_iso D D' i` mp_tac >>
          simp_tac std_ss [fagt_2_4_iso_def, fagt_2_4_inj_def]) >>
-      metis_tac[fagt_3_18_aux_ty])
+      metis_tac[fagt_3_18_aux_ty]))
 QED
