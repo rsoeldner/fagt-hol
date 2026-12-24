@@ -1,6 +1,6 @@
 Theory agraph4_11c10b
 
-Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_2b graph2_2 catA_1b catA_1 pred_set pair
+Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_1b catA_1 pred_set pair
 
 (* aux for 4.11-c10: the components of a morphism of AGraphs are morphisms of
    Sets *)
@@ -176,4 +176,102 @@ Proof
     mp_tac (cj 2 fagt_A_18_c1) >>
   impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
   ASM_REWRITE_TAC []
+QED
+
+(* aux for 4.11-c10: composition and identities of AGraphs are those of Sets
+   on the graph components *)
+Theorem fagt_4_11_c10_aux_29:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Q R a b.
+    (FST ((AGraphs SIG Sd).comp P Q R a b)).fVG =
+      Sets.comp (FST P).VG (FST Q).VG (FST R).VG (FST a).fVG (FST b).fVG /\
+    (FST ((AGraphs SIG Sd).comp P Q R a b)).fEG =
+      Sets.comp (FST P).EG (FST Q).EG (FST R).EG (FST a).fEG (FST b).fEG /\
+    (FST ((AGraphs SIG Sd).comp P Q R a b)).fENA =
+      Sets.comp (FST P).ENA (FST Q).ENA (FST R).ENA (FST a).fENA (FST b).fENA /\
+    (FST ((AGraphs SIG Sd).comp P Q R a b)).fEEA =
+      Sets.comp (FST P).EEA (FST Q).EEA (FST R).EEA (FST a).fEEA (FST b).fEEA /\
+    (FST ((AGraphs SIG Sd).id P)).fVG = Sets.id (FST P).VG /\
+    (FST ((AGraphs SIG Sd).id P)).fEG = Sets.id (FST P).EG /\
+    (FST ((AGraphs SIG Sd).id P)).fENA = Sets.id (FST P).ENA /\
+    (FST ((AGraphs SIG Sd).id P)).fEEA = Sets.id (FST P).EEA
+Proof
+  simp[fagt_8_6_def, egmor_comp_def, egmor_id_def, Sets_def]
+QED
+
+(* aux for 4.11-c10: an isomorphism of AGraphs is one of Sets on the graph
+   components *)
+Theorem fagt_4_11_c10_aux_30:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Q i.
+    iso (AGraphs SIG Sd) P Q i ==>
+    iso Sets (FST P).VG (FST Q).VG (FST i).fVG /\
+    iso Sets (FST P).EG (FST Q).EG (FST i).fEG /\
+    iso Sets (FST P).ENA (FST Q).ENA (FST i).fENA /\
+    iso Sets (FST P).EEA (FST Q).EEA (FST i).fEEA
+Proof
+  rpt gen_tac >> REWRITE_TAC [fagt_A_9_def] >> strip_tac >>
+  imp_res_tac fagt_4_11_c10_aux_23 >>
+  `!X:'vg set. X IN Sets.obj` by simp[Sets_def] >>
+  `!X:'eg set. X IN Sets.obj` by simp[Sets_def] >>
+  `!X:'ena set. X IN Sets.obj` by simp[Sets_def] >>
+  `!X:'eea set. X IN Sets.obj` by simp[Sets_def] >>
+  ASM_REWRITE_TAC [] >>
+  rpt conj_tac
+  >- (qexists_tac `(FST j).fVG` >>
+      ASM_REWRITE_TAC [GSYM fagt_4_11_c10_aux_29])
+  >- (qexists_tac `(FST j).fEG` >>
+      ASM_REWRITE_TAC [GSYM fagt_4_11_c10_aux_29])
+  >- (qexists_tac `(FST j).fENA` >>
+      ASM_REWRITE_TAC [GSYM fagt_4_11_c10_aux_29])
+  >> qexists_tac `(FST j).fEEA` >>
+  ASM_REWRITE_TAC [GSYM fagt_4_11_c10_aux_29]
+QED
+
+(* aux for 4.11-c10: a pushout of AGraphs along M is a pushout of sets on the
+   graph components *)
+Theorem fagt_4_11_c10_aux_31:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D m f n g.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+    is_M_attr_mor SIG Sd A B m ==>
+    is_pushout Sets ((FST A).VG,(FST B).VG,(FST Cc).VG,(FST D).VG)
+      ((FST m).fVG,(FST f).fVG) ((FST n).fVG,(FST g).fVG) /\
+    is_pushout Sets ((FST A).EG,(FST B).EG,(FST Cc).EG,(FST D).EG)
+      ((FST m).fEG,(FST f).fEG) ((FST n).fEG,(FST g).fEG) /\
+    is_pushout Sets ((FST A).ENA,(FST B).ENA,(FST Cc).ENA,(FST D).ENA)
+      ((FST m).fENA,(FST f).fENA) ((FST n).fENA,(FST g).fENA) /\
+    is_pushout Sets ((FST A).EEA,(FST B).EEA,(FST Cc).EEA,(FST D).EEA)
+      ((FST m).fEEA,(FST f).fEEA) ((FST n).fEEA,(FST g).fEEA)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `m IN (AGraphs SIG Sd).hom A B /\ f IN (AGraphs SIG Sd).hom A Cc` by
+    (qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >> ASM_REWRITE_TAC []) >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`] mp_tac (cj 1 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choosel_then [`E`,`n0`,`g0`] strip_assume_tac) >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`,`E`,`n0`,`g0`,`D`,`n`,`g`]
+    mp_tac (cj 4 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choose_then `i` strip_assume_tac) >>
+  drule fagt_4_11_c10_aux_30 >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`m`] mp_tac fagt_4_11_c10_aux_23 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`Cc`,`f`] mp_tac fagt_4_11_c10_aux_23 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qpat_x_assum `apo _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [apo_def]) >>
+  `is_category (Sets : ('vg -> 'vg, 'vg set) cat) /\
+   is_category (Sets : ('eg -> 'eg, 'eg set) cat) /\
+   is_category (Sets : ('ena -> 'ena, 'ena set) cat) /\
+   is_category (Sets : ('eea -> 'eea, 'eea set) cat)` by
+    REWRITE_TAC [fagt_2_12_c1] >>
+  qpat_x_assum `(AGraphs SIG Sd).comp Cc E D i n0 = n` (SUBST_ALL_TAC o SYM) >>
+  qpat_x_assum `(AGraphs SIG Sd).comp B E D i g0 = g` (SUBST_ALL_TAC o SYM) >>
+  REWRITE_TAC [fagt_4_11_c10_aux_29] >>
+  rpt conj_tac >> irule (cj 2 fagt_A_18_c1) >> ASM_REWRITE_TAC [] >>
+  irule spo_sets_pushout >> ASM_REWRITE_TAC []
 QED
