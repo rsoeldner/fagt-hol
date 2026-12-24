@@ -190,3 +190,180 @@ Proof
   >- (qexists_tac `x 0` >> metis_tac[fagt_6_10_c1_aux_3])
   >> metis_tac[fagt_6_10_c1_aux_3]
 QED
+
+(* aux for 6.10-c1: steps_ok for a concatenation *)
+Theorem fagt_6_10_c1_aux_8:
+  !(C : ('o,'m) cat) ts1 ts2.
+    steps_ok C ts1 /\ steps_ok C ts2 /\ ts1 <> [] /\ ts2 <> [] /\
+    st_H (EL (LENGTH ts1 - 1) ts1) = st_G (EL 0 ts2) ==>
+    steps_ok C (ts1 ++ ts2)
+Proof
+  rw[steps_ok_def] >> Cases_on `i < LENGTH ts1` >> simp[EL_APPEND1, EL_APPEND2]
+  >- (Cases_on `SUC i < LENGTH ts1` >> simp[EL_APPEND1, EL_APPEND2] >>
+      `i = LENGTH ts1 - 1 /\ SUC i - LENGTH ts1 = 0` by decide_tac >>
+      Cases_on `ts2` >> asm_simp_tac std_ss [EL] >> fs[])
+  >> `SUC i - LENGTH ts1 = SUC (i - LENGTH ts1)` by decide_tac >>
+  `~(SUC i < LENGTH ts1)` by decide_tac >> simp[EL_APPEND2] >>
+  first_x_assum (qspec_then `i - LENGTH ts1` mp_tac) >> simp[]
+QED
+
+(* aux for 6.10-c1: the pullback of two zigzag limits is a limit of the joined zigzag *)
+Theorem fagt_6_10_c1_aux_9:
+  !(C : ('o,'m) cat) ts1 ts2 G0 D1 Gk a0 a1 pr1 D2 Gn b0 b1 pr2 D x1 x2.
+    is_category C /\
+    zlim C ts1 G0 D1 Gk a0 a1 pr1 /\ zlim C ts2 Gk D2 Gn b0 b1 pr2 /\
+    is_pullback C (D,D2,D1,Gk) (a1,b0) (x2,x1) ==>
+    zlim C (ts1 ++ ts2) G0 D Gn (C.comp D D1 G0 a0 x1) (C.comp D D2 Gn b1 x2)
+      (\i. if i < LENGTH ts1
+           then C.comp D D1 (st_D (EL i ts1)) (pr1 i) x1
+           else C.comp D D2 (st_D (EL (i - LENGTH ts1) ts2)) (pr2 (i - LENGTH ts1)) x2)
+Proof
+  rpt gen_tac >> strip_tac >>
+  qabbrev_tac `n1 = LENGTH ts1` >> qabbrev_tac `n2 = LENGTH ts2` >>
+  `ts1 <> [] /\ ts2 <> [] /\ D1 IN C.obj /\ D2 IN C.obj /\
+   steps_ok C ts1 /\ steps_ok C ts2 /\ zcone C ts1 D1 pr1 /\ zcone C ts2 D2 pr2 /\
+   st_G (EL 0 ts1) = G0 /\ st_H (EL (n1 - 1) ts1) = Gk /\
+   st_G (EL 0 ts2) = Gk /\ st_H (EL (n2 - 1) ts2) = Gn`
+    by (fs[zlim_def] >> metis_tac[]) >>
+  `0 < n1 /\ 0 < n2` by (unabbrev_all_tac >> Cases_on `ts1` >> Cases_on `ts2` >> fs[]) >>
+  `D IN C.obj /\ Gk IN C.obj /\ x1 IN C.hom D D1 /\ x2 IN C.hom D D2 /\
+   a1 IN C.hom D1 Gk /\ b0 IN C.hom D2 Gk /\
+   C.comp D D2 Gk b0 x2 = C.comp D D1 Gk a1 x1` by fs[fagt_A_22_def] >>
+  `zcone C ts1 D (\i. C.comp D D1 (st_D (EL i ts1)) (pr1 i) x1) /\
+   zcone C ts2 D (\i. C.comp D D2 (st_D (EL i ts2)) (pr2 i) x2)`
+    by metis_tac[fagt_6_10_c1_aux_4] >>
+  `!i. i < n1 ==> st_D (EL i ts1) IN C.obj /\ pr1 i IN C.hom D1 (st_D (EL i ts1))`
+    by fs[steps_ok_def, zcone_def] >>
+  `!i. i < n2 ==> st_D (EL i ts2) IN C.obj /\ pr2 i IN C.hom D2 (st_D (EL i ts2))`
+    by fs[steps_ok_def, zcone_def] >>
+  `a1 = C.comp D1 (st_D (EL (n1 - 1) ts1)) Gk (st_g (EL (n1 - 1) ts1)) (pr1 (n1 - 1)) /\
+   a0 = C.comp D1 (st_D (EL 0 ts1)) G0 (st_f (EL 0 ts1)) (pr1 0) /\
+   b0 = C.comp D2 (st_D (EL 0 ts2)) Gk (st_f (EL 0 ts2)) (pr2 0) /\
+   b1 = C.comp D2 (st_D (EL (n2 - 1) ts2)) Gn (st_g (EL (n2 - 1) ts2)) (pr2 (n2 - 1))`
+    by (qpat_x_assum `zlim C ts1 _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        qpat_x_assum `zlim C ts2 _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        unabbrev_all_tac >> rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  `!i. i < n1 ==> st_f (EL i ts1) IN C.hom (st_D (EL i ts1)) (st_G (EL i ts1)) /\
+                  st_g (EL i ts1) IN C.hom (st_D (EL i ts1)) (st_H (EL i ts1)) /\
+                  st_G (EL i ts1) IN C.obj /\ st_H (EL i ts1) IN C.obj`
+    by fs[steps_ok_def] >>
+  `!i. i < n2 ==> st_f (EL i ts2) IN C.hom (st_D (EL i ts2)) (st_G (EL i ts2)) /\
+                  st_g (EL i ts2) IN C.hom (st_D (EL i ts2)) (st_H (EL i ts2)) /\
+                  st_G (EL i ts2) IN C.obj /\ st_H (EL i ts2) IN C.obj`
+    by fs[steps_ok_def] >>
+  `n1 - 1 < n1 /\ 0 < n1 /\ 0 < n2 /\ n2 - 1 < n2` by decide_tac >>
+  simp[zlim_def] >> rpt conj_tac
+  >- (irule fagt_6_10_c1_aux_8 >> simp[])
+  >- (Cases_on `ts1` >> fs[])
+  >- (`n1 + n2 - 1 - n1 = n2 - 1 /\ ~(n1 + n2 - 1 < n1)` by decide_tac >>
+      `LENGTH ts1 <= n1 + n2 - 1` by (unabbrev_all_tac >> decide_tac) >>
+      simp[EL_APPEND2] >> unabbrev_all_tac >> fs[])
+  >- (qmatch_goalsub_abbrev_tac `zcone C _ D pr` >>
+      `pr = (\i. if i < LENGTH ts1
+                 then (\i. C.comp D D1 (st_D (EL i ts1)) (pr1 i) x1) i
+                 else (\i. C.comp D D2 (st_D (EL i ts2)) (pr2 i) x2) (i - LENGTH ts1))`
+        by (unabbrev_all_tac >> simp[FUN_EQ_THM] >> rw[] >> simp[EL_APPEND2]) >>
+      pop_assum SUBST1_TAC >>
+      irule fagt_6_10_c1_aux_6 >> simp[] >>
+      `HD ts2 = EL 0 ts2` by simp[] >> pop_assum SUBST1_TAC >>
+      qpat_x_assum `C.comp D D2 Gk b0 x2 = _` mp_tac >>
+      qpat_x_assum `a1 = _` SUBST1_TAC >> qpat_x_assum `b0 = _` SUBST1_TAC >>
+      `st_g (EL (n1 - 1) ts1) IN C.hom (st_D (EL (n1 - 1) ts1)) Gk /\
+       st_f (EL 0 ts2) IN C.hom (st_D (EL 0 ts2)) Gk` by metis_tac[] >>
+      metis_tac[fagt_6_10_c1_aux_2])
+  >- (`HD (ts1 ++ ts2) = EL 0 ts1 /\ HD ts1 = EL 0 ts1` by (Cases_on `ts1` >> fs[]) >>
+      asm_rewrite_tac[] >>
+      `st_f (EL 0 ts1) IN C.hom (st_D (EL 0 ts1)) G0` by metis_tac[] >>
+      metis_tac[fagt_6_10_c1_aux_2])
+  >- (`n1 + n2 - 1 - n1 = n2 - 1 /\ ~(n1 + n2 - 1 < n1)` by decide_tac >>
+      `LENGTH ts1 <= n1 + n2 - 1` by (unabbrev_all_tac >> decide_tac) >>
+      simp[EL_APPEND2] >>
+      `st_g (EL (n2 - 1) ts2) IN C.hom (st_D (EL (n2 - 1) ts2)) Gn` by metis_tac[] >>
+      metis_tac[fagt_6_10_c1_aux_2])
+  >- (rpt strip_tac >>
+      drule fagt_6_10_c1_aux_5 >> strip_tac >>
+      `?u1. u1 IN C.hom X D1 /\ !i. i < n1 ==> C.comp X D1 (st_D (EL i ts1)) (pr1 i) u1 = x i`
+        by (qpat_x_assum `zlim C ts1 _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+            unabbrev_all_tac >> metis_tac[]) >>
+      `?u2. u2 IN C.hom X D2 /\
+            !i. i < n2 ==> C.comp X D2 (st_D (EL i ts2)) (pr2 i) u2 = x (i + n1)`
+        by (qpat_x_assum `zlim C ts2 _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+            unabbrev_all_tac >>
+            first_x_assum (qspecl_then [`X`,`\i. x (i + LENGTH ts1)`] mp_tac) >>
+            simp[]) >>
+      `X IN C.obj` by fs[zcone_def] >>
+      `C.comp X D1 Gk a1 u1 = C.comp X D2 Gk b0 u2`
+        by (qpat_x_assum `zcone C (ts1 ++ ts2) X x` mp_tac >>
+            simp[zcone_def] >> strip_tac >>
+            first_x_assum (qspec_then `n1 - 1` mp_tac) >>
+            `SUC (n1 - 1) = n1 + 0 /\ SUC (n1 - 1) < LENGTH ts1 + LENGTH ts2` by
+              (unabbrev_all_tac >> decide_tac) >>
+            asm_simp_tac std_ss [EL_APPEND1, EL_APPEND2] >>
+            `n1 - 1 < LENGTH ts1` by (unabbrev_all_tac >> decide_tac) >>
+            asm_simp_tac std_ss [EL_APPEND1] >> strip_tac >>
+            `x (n1 - 1) = C.comp X D1 (st_D (EL (n1 - 1) ts1)) (pr1 (n1 - 1)) u1 /\
+             x n1 = C.comp X D2 (st_D (EL 0 ts2)) (pr2 0) u2`
+              by (conj_tac >- metis_tac[] >>
+                  qpat_x_assum `!i. i < n2 ==> C.comp X D2 _ _ u2 = _`
+                    (qspec_then `0` mp_tac) >> simp[]) >>
+            `HD ts2 = EL 0 ts2` by simp[] >> asm_rewrite_tac[] >>
+            qpat_x_assum `a1 = _` SUBST1_TAC >> qpat_x_assum `b0 = _` SUBST1_TAC >>
+            `st_g (EL (n1 - 1) ts1) IN C.hom (st_D (EL (n1 - 1) ts1)) Gk /\
+             st_f (EL 0 ts2) IN C.hom (st_D (EL 0 ts2)) Gk` by metis_tac[] >>
+            `st_D (EL (n1 - 1) ts1) IN C.obj /\ pr1 (n1 - 1) IN C.hom D1 (st_D (EL (n1 - 1) ts1)) /\
+             st_D (EL 0 ts2) IN C.obj /\ pr2 0 IN C.hom D2 (st_D (EL 0 ts2))` by metis_tac[] >>
+            metis_tac[fagt_6_10_c1_aux_2]) >>
+      `?u. u IN C.hom X D /\ C.comp X D D2 x2 u = u2 /\ C.comp X D D1 x1 u = u1`
+        by (qpat_x_assum `is_pullback _ _ _ _` mp_tac >>
+            rewrite_tac[fagt_A_22_def, EXISTS_UNIQUE_THM] >> strip_tac >>
+            first_x_assum (qspecl_then [`X`,`u2`,`u1`] mp_tac) >>
+            impl_tac >- metis_tac[] >> metis_tac[]) >>
+      qexists_tac `u` >> rw[]
+      >- (`i < n1` by (unabbrev_all_tac >> decide_tac) >>
+          simp[EL_APPEND1] >>
+          `st_D (EL i ts1) IN C.obj /\ pr1 i IN C.hom D1 (st_D (EL i ts1))` by metis_tac[] >>
+          metis_tac[fagt_6_10_c1_aux_2])
+      >> `i - n1 < n2 /\ ~(i < n1)` by (unabbrev_all_tac >> decide_tac) >>
+      `i - n1 + n1 = i` by decide_tac >>
+      `LENGTH ts1 <= i` by (unabbrev_all_tac >> decide_tac) >>
+      simp[EL_APPEND2] >>
+      `st_D (EL (i - n1) ts2) IN C.obj /\ pr2 (i - n1) IN C.hom D2 (st_D (EL (i - n1) ts2))`
+        by metis_tac[] >>
+      `LENGTH ts1 = n1` by simp[Abbr `n1`] >> pop_assum SUBST1_TAC >>
+      metis_tac[fagt_6_10_c1_aux_2])
+  >> rpt strip_tac >>
+  `!i. i < n1 + n2 ==>
+       C.comp X D (st_D (EL i (ts1 ++ ts2))) (if i < n1 then C.comp D D1 (st_D (EL i ts1)) (pr1 i) x1
+          else C.comp D D2 (st_D (EL (i - n1) ts2)) (pr2 (i - n1)) x2) u =
+       C.comp X D (st_D (EL i (ts1 ++ ts2))) (if i < n1 then C.comp D D1 (st_D (EL i ts1)) (pr1 i) x1
+          else C.comp D D2 (st_D (EL (i - n1) ts2)) (pr2 (i - n1)) x2) v`
+    by (unabbrev_all_tac >> fs[]) >>
+  `C.comp X D D1 x1 u IN C.hom X D1 /\ C.comp X D D1 x1 v IN C.hom X D1 /\
+   C.comp X D D2 x2 u IN C.hom X D2 /\ C.comp X D D2 x2 v IN C.hom X D2`
+    by metis_tac[fagt_6_10_c1_aux_1] >>
+  `C.comp X D D1 x1 u = C.comp X D D1 x1 v`
+    by (qpat_x_assum `zlim C ts1 _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        qpat_x_assum `!X u v. _ ==> u = v` irule >> qexists_tac `X` >> simp[] >>
+        rpt strip_tac >>
+        qpat_x_assum `!i. i < n1 + n2 ==> _` (qspec_then `i` mp_tac) >>
+        `i < n1 + n2 /\ i < n1` by (unabbrev_all_tac >> decide_tac) >>
+        simp[EL_APPEND1] >>
+        `st_D (EL i ts1) IN C.obj /\ pr1 i IN C.hom D1 (st_D (EL i ts1))` by metis_tac[] >>
+        metis_tac[fagt_6_10_c1_aux_2]) >>
+  `C.comp X D D2 x2 u = C.comp X D D2 x2 v`
+    by (qpat_x_assum `zlim C ts2 _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        qpat_x_assum `!X u v. _ ==> u = v` irule >> qexists_tac `X` >> simp[] >>
+        rpt strip_tac >>
+        qpat_x_assum `!i. i < n1 + n2 ==> _` (qspec_then `i + n1` mp_tac) >>
+        `i + n1 < n1 + n2 /\ ~(i + n1 < n1) /\ i + n1 - n1 = i /\ LENGTH ts1 <= i + n1`
+          by (unabbrev_all_tac >> decide_tac) >>
+        `i + n1 - LENGTH ts1 = i` by (unabbrev_all_tac >> decide_tac) >>
+        asm_simp_tac std_ss [EL_APPEND2] >>
+        `st_D (EL i ts2) IN C.obj /\ pr2 i IN C.hom D2 (st_D (EL i ts2))` by metis_tac[] >>
+        metis_tac[fagt_6_10_c1_aux_2]) >>
+  qpat_x_assum `is_pullback _ _ _ _` mp_tac >>
+  rewrite_tac[fagt_A_22_def, EXISTS_UNIQUE_THM] >> strip_tac >>
+  first_x_assum (qspecl_then [`X`,`C.comp X D D2 x2 u`,`C.comp X D D1 x1 u`] mp_tac) >>
+  impl_tac >- metis_tac[fagt_6_10_c1_aux_1, fagt_6_10_c1_aux_2] >>
+  metis_tac[]
+QED
