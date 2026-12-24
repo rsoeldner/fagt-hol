@@ -318,7 +318,7 @@ Theorem fagt_12_25_aux_14:
      P G0 Mp pl k0 NACp cl dl del k G H.
     f1225_layered Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
     agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
-    (!k. k <= k0 ==> ~del k) /\
+    ~del k /\
     k <= k0 /\ f1225_derivable Mp DSIG Sd TG Mp P pl NACp k0 G0 k G /\
     f1225_step Mp DSIG Sd TG Mp P pl NACp k G H ==>
     CARD (f1225_pm DSIG Sd TG Mp P pl NACp k H) <
@@ -328,7 +328,7 @@ Proof
   qpat_x_assum `f1225_layered _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [f1225_layered_def, f1225_finitary_def,
        fagt_9_4_grammar_def, fagt_9_4_def]) >>
-  `!p. p IN P ==> f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p /\ pl p <= k0` by
+  `!p. p IN P /\ pl p = k ==> f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p /\ pl p <= k0` by
     (gen_tac >> strip_tac >>
      `?a b c d e f g h i. p = (a,(b,c),(d,e),(f,g),h,i)` by metis_tac[pairTheory.PAIR] >>
      metis_tac[]) >>
@@ -412,6 +412,6 @@ Proof
   (* 1 to 8 *)
   qspecl_then [`DSIG`,`Sd`,`TG`,`P`,`G0`,`Mp`,`pl`,`k0`,`NACp`,`cl`,`dl`,`del`,`k`,`G`,`H`]
     mp_tac fagt_12_25_aux_14 >>
-  impl_tac >- (asm_rewrite_tac[] >> first_assum ACCEPT_TAC) >>
+  impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
   disch_then ACCEPT_TAC
 QED
