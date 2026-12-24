@@ -176,7 +176,16 @@ extensional on their domain as above.
    made for `tag_cat C` (each morphism carries its domain and codomain) with
    M the tagged injective morphisms, as Thm 11.11, Thm 3.20 and Claim
    6.17-c2 already do. The plain category keeps its other statements
-   (e.g. adhesive, Def 4.5). Decided by Fable under Robert's rule of
+   (e.g. adhesive, Def 4.5). The same holds for Sets, and for any statement
+   about such a pair (C, M) that uses M as a class of the category:
+   coproducts compatible with M (Def 5.14; Claim 5.15-c1, as Lem 11.15 part 1
+   already does) and the instances of the Chapter 5 theorems at it (Thm
+   3.24). Such a statement names the tagged class (`sets_M`, `trg_M`,
+   `trgtg_M TG`). It must not quantify over a set M with
+   `f IN M <=> gmor_inj A B f` (resp. `INJ f A B`) for all hom-sets of the
+   plain category: no such set exists for Sets and Graphs over an infinite
+   type, nor (paper argument) for GraphsTG when TG has a node, so the
+   statement would be vacuous. Decided by Fable under Robert's rule of
    2026-12-24.
 
 11. Book errors: where a book statement is false as printed, the issue's
