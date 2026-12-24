@@ -97,3 +97,38 @@ Proof
   rewrite_tac[fagt_2_1_def, fagt_2_4_def, fagt_2_4_inj_def] >>
   rpt conj_tac >> rpt gen_tac >> TRY strip_tac >> metis_tac[]
 QED
+
+(* aux for 3.34: the boundary square is a pushout of graphs *)
+Theorem fagt_3_34_aux_6:
+  !(A : ('v,'e) graph) A' f.
+    wf_graph A /\ wf_graph A' /\ gmor_inj A A' f ==>
+    is_pushout Graphs (gbd A A' f, A, gctx A A' f, A')
+      (gmor_id (gbd A A' f), gbu A A' f) (gmor_id (gctx A A' f), f)
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_all fagt_3_34_aux_5 >> strip_tac >>
+  `is_gmor A A' f /\
+   (!a b. a IN A.V /\ b IN A.V /\ f.fV a = f.fV b ==> a = b) /\
+   (!a b. a IN A.E /\ b IN A.E /\ f.fE a = f.fE b ==> a = b)` by
+    (qpat_x_assum `gmor_inj A A' f` mp_tac >> rewrite_tac[fagt_2_4_inj_def] >>
+     strip_tac >> asm_rewrite_tac[]) >>
+  `(!a. a IN A.V ==> f.fV a IN A'.V) /\ (!e. e IN A.E ==> f.fE e IN A'.E) /\
+   (!a. a NOTIN A.V ==> f.fV a = ARB) /\ (!e. e NOTIN A.E ==> f.fE e = ARB)` by
+    (qpat_x_assum `is_gmor A A' f` mp_tac >> rewrite_tac[fagt_2_4_def] >>
+     strip_tac >> asm_rewrite_tac[]) >>
+  qspecl_then [`A`,`A'`,`f`] strip_assume_tac fagt_3_34_aux_2 >>
+  qspec_then `gbd A A' f` strip_assume_tac fagt_3_34_aux_4 >>
+  qspec_then `gctx A A' f` strip_assume_tac fagt_3_34_aux_4 >>
+  irule fagt_2_17_aux_graphs >>
+  `is_gmor (gbd A A' f) A (gmor_id (gbd A A' f)) /\
+   is_gmor (gctx A A' f) A' (gmor_id (gctx A A' f))` by
+    (qpat_x_assum `gmor_inj (gbd A A' f) _ _` mp_tac >>
+     qpat_x_assum `gmor_inj (gctx A A' f) _ _` mp_tac >>
+     rewrite_tac[fagt_2_4_inj_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  asm_rewrite_tac[gpo_def] >>
+  qabbrev_tac `B = gbd A A' f` >> qabbrev_tac `Cc = gctx A A' f` >>
+  qabbrev_tac `u = gbu A A' f` >>
+  conj_tac >> irule fagt_2_25_c2_aux_spo >>
+  rpt conj_tac >> rpt gen_tac >> TRY strip_tac >>
+  TRY (simp_tac bool_ss [EXISTS_UNIQUE_THM]) >> metis_tac[]
+QED
