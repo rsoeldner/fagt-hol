@@ -4,12 +4,12 @@ Ancestors agraph11_12 agraph4_11c5 agraph11_11 agraph11_5 agraph9_19u1 agraph8_1
 
 (* Fact 11.13 p232 l6 | deps: Def 8.10, Thm 4.15, Fact 11.12, Def 8.8, Def A.5, Def 4.9, Thm 11.11 | proof: own *)
 Theorem fagt_11_13:
-  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph).
-     AGraphs_ATG SIG Sd TG = slice_cat (AGraphs SIG Sd) (TG, final_alg SIG)) /\
-  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) P Q N.
-     is_attr_type_graph SIG Sd TG /\
-     N IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
-     (N IN agraphs_atg_M SIG Sd TG <=>
+  (!(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph).
+     AGraphs_ATG SIG Sd zc TG = slice_cat (AGraphs SIG Sd) (TG, final_alg_on zc SIG)) /\
+  (!(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) P Q N.
+     is_attr_type_graph SIG Sd zc TG /\
+     N IN (AGraphs_ATG SIG Sd zc TG).hom P Q ==>
+     (N IN agraphs_atg_M SIG Sd zc TG <=>
       is_M_attr_mor SIG Sd (FST P) (FST Q) (FST (SND N)))) /\
   (!(SIG : ('o,'s) alg_sig) Sd.
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
@@ -19,10 +19,10 @@ Theorem fagt_11_13:
           (('eea,'vg,'eea,'eg,'eg,'ena,'ena,'a,'a,'vg) egmor # ('s -> 'a -> 'a),
            ('eea,'eg,'ena,'a,'vg) egraph # ('a,'o,'s) alg) cat))
        (agraphs_M SIG Sd)) /\
-  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph).
+  (!(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph).
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'s) ==>
-     is_adhesive_hlr_category (AGraphs_ATG SIG Sd TG) (agraphs_atg_M SIG Sd TG))
+     is_adhesive_hlr_category (AGraphs_ATG SIG Sd zc TG) (agraphs_atg_M SIG Sd zc TG))
 Proof
   rpt conj_tac
   >- simp[fagt_8_8_def]

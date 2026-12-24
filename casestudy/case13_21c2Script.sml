@@ -1,6 +1,6 @@
 Theory case13_21c2
 
-Ancestors case13_20 case13_18 case13_17 case13_16 case13_14 case13_11 case13_8 case13_7c1 case13_4 case13_1 agraph9_8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 graph2_1 algB_16 algB_15 algB_14 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 relation numpair arithmetic list pred_set
+Ancestors algB_11on case13_20 case13_18 case13_17 case13_16 case13_14 case13_11 case13_8 case13_7c1 case13_4 case13_1 agraph9_8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 graph2_1 algB_16 algB_15 algB_14 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 relation numpair arithmetic list pred_set
 
 (* aux for 13.21-c2: in c137 (Ex 13.3) Screen=0, Figure=1, Circle=2; Circle is in clan Figure, Screen is not, and Circle's visible, x, y edges lie in the abstract closure *)
 Theorem fagt_13_21_c2_aux_clan:
@@ -429,11 +429,11 @@ End
 
 (* aux for 13.21-c2: Ex 13.3 with A = {Figure} is an attributed type graph with inheritance *)
 Theorem fagt_13_21_c2_aux_atgi:
-  is_atgi c1321_sig {0;1} c137_TG c137_I {1}
+  is_atgi c1321_sig {0;1} I c137_TG c137_I {1}
 Proof
   simp[fagt_13_1_def, fagt_8_7_atg_def, fagt_8_4_def, fagt_2_1_def] >>
-  simp[fagt_B_11_c1_aux_2, fagt_13_21_c2_aux_sig] >>
-  simp[fagt_8_1_def, c137_TG_def, c137_I_def, fagt_B_11_def, c1321_sig_def] >>
+  simp[final_alg_on_is_alg, fagt_13_21_c2_aux_sig, INJ_DEF] >>
+  simp[fagt_8_1_def, c137_TG_def, c137_I_def, final_alg_on_def, c1321_sig_def] >>
   rw[EXTENSION] >> metis_tac[]
 QED
 
@@ -484,7 +484,7 @@ Theorem fagt_13_21_c2_aux_clanm:
     (!e. e IN EG ==> nt 0 = 0 /\ 0 < nt 1) /\
     (!e. e IN ENA ==> (e < 2 ==> nt 0 = 0) /\ (2 <= e ==> 0 < nt 1) /\
                       (e = 4 ==> nt 1 = 2) /\ (tgt e < 2 <=> e = 5)) ==>
-    is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} (c1321_gr VG EG ENA EEA tgt) A
+    is_clan_morphism c1321_sig {0;1} I c137_TG c137_I {1} (c1321_gr VG EG ENA EEA tgt) A
       (c1321_ty (c1321_gr VG EG ENA EEA tgt) nt)
 Proof
   rpt strip_tac >>
@@ -573,10 +573,10 @@ QED
 
 (* aux for 13.21-c2: the typings are clan morphisms, the typings of G and H concrete *)
 Theorem fagt_13_21_c2_aux_types:
-  is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} c1321_L c1321_T (c1321_ty c1321_L c1321_nA) /\
-  is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} c1321_K c1321_T (c1321_ty c1321_K c1321_nA) /\
-  is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} c1321_R c1321_T (c1321_ty c1321_R c1321_nA) /\
-  (!v. is_concrete_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} (c1321_G v) c1321_N
+  is_clan_morphism c1321_sig {0;1} I c137_TG c137_I {1} c1321_L c1321_T (c1321_ty c1321_L c1321_nA) /\
+  is_clan_morphism c1321_sig {0;1} I c137_TG c137_I {1} c1321_K c1321_T (c1321_ty c1321_K c1321_nA) /\
+  is_clan_morphism c1321_sig {0;1} I c137_TG c137_I {1} c1321_R c1321_T (c1321_ty c1321_R c1321_nA) /\
+  (!v. is_concrete_clan_morphism c1321_sig {0;1} I c137_TG c137_I {1} (c1321_G v) c1321_N
          (c1321_ty (c1321_G v) c1321_nC))
 Proof
   rewrite_tac[fagt_13_8_concrete_def, fagt_13_21_c2_aux_fld] >> rpt strip_tac >>
@@ -668,7 +668,7 @@ QED
 
 (* aux for 13.21-c2: moveFigure is an abstract production without NACs *)
 Theorem fagt_13_21_c2_aux_prod:
-  fagt_13_16 c1321_sig {0;1} c137_TG c137_I {1}
+  fagt_13_16 c1321_sig {0;1} I c137_TG c137_I {1}
     (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
     (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
     (c1321_ty c1321_L c1321_nA, c1321_ty c1321_K c1321_nA, c1321_ty c1321_R c1321_nA) {}
@@ -688,7 +688,7 @@ QED
 (* aux for 13.21-c2: type_G o m refines type_L *)
 Theorem fagt_13_21_c2_aux_ref:
   egmor_comp c1321_L (c1321_ty (c1321_G 10) c1321_nC) c1321_mG = c1321_ty c1321_L c1321_nC /\
-  fagt_13_14 c1321_sig {0;1} c137_TG c137_I {1} c1321_L c1321_T
+  fagt_13_14 c1321_sig {0;1} I c137_TG c137_I {1} c1321_L c1321_T
     (egmor_comp c1321_L (c1321_ty (c1321_G 10) c1321_nC) c1321_mG) (c1321_ty c1321_L c1321_nA)
 Proof
   conj_asm1_tac
@@ -709,7 +709,7 @@ QED
 
 (* aux for 13.21-c2: m is a consistent match *)
 Theorem fagt_13_21_c2_aux_match:
-  !Mp. fagt_13_18 c1321_sig {0;1} c137_TG c137_I {1} Mp
+  !Mp. fagt_13_18 c1321_sig {0;1} I c137_TG c137_I {1} Mp
     (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
     (c1321_lG,c1321_idh) (c1321_lG,c1321_idh) (c1321_ty c1321_L c1321_nA) {}
     (c1321_G 10,c1321_N) (c1321_ty (c1321_G 10) c1321_nC) (c1321_mG,c1321_evh)
@@ -725,7 +725,7 @@ QED
 
 (* aux for 13.21-c2: the step G => H with the typing of H *)
 Theorem fagt_13_21_c2_aux_step:
-  !Mp. fagt_13_18_trans c1321_sig {0;1} c137_TG c137_I {1} Mp
+  !Mp. fagt_13_18_trans c1321_sig {0;1} I c137_TG c137_I {1} Mp
     (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
     (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
     (c1321_ty c1321_L c1321_nA) (c1321_ty c1321_R c1321_nA) {}
@@ -896,7 +896,7 @@ QED
 (* Claim 13.21-c2 p277 l12 | deps: Def 13.18, Def 13.16, Def 13.14, Ex 13.3, Lem 13.20, Thm 13.22 | proof: own *)
 Theorem fagt_13_21_c2:
   (* the ATGI of Ex 13.3 with A = {Figure}, Circle in the clan of Figure *)
-  is_atgi c1321_sig {0;1} c137_TG c137_I {1} /\ 2 IN clan c137_I 1 /\
+  is_atgi c1321_sig {0;1} I c137_TG c137_I {1} /\ 2 IN clan c137_I 1 /\
   (* the data of G and H: the natural numbers (n is n + 2) and the truth values (true is 1) *)
   is_alg c1321_sig c1321_N /\ c1321_N.carrier 0 = {n + 2 | n IN univ(:num)} /\
   c1321_N.carrier 1 = {0; 1} /\ c1321_N.opfn 0 [] = 0 + 2 /\
@@ -910,29 +910,29 @@ Theorem fagt_13_21_c2:
   c1321_T.opfn 3 [] = 1 /\ c1321_T.opfn 2 [2; 4] = c1321_add 2 4 /\
   c1321_T.opfn 2 [3; 5] = c1321_add 3 5 /\
   (* moveFigure is an abstract production with no NAC, its node typed by Figure *)
-  fagt_13_16 c1321_sig {0;1} c137_TG c137_I {1}
+  fagt_13_16 c1321_sig {0;1} I c137_TG c137_I {1}
     (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
     (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
     (c1321_ty c1321_L c1321_nA, c1321_ty c1321_K c1321_nA, c1321_ty c1321_R c1321_nA) {} /\
   (c1321_ty c1321_L c1321_nA).fVG 1 = 1 /\
   (* (G, type_G) is concretely typed: s is a Screen, c a Circle *)
-  is_concrete_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} (c1321_G 10) c1321_N
+  is_concrete_clan_morphism c1321_sig {0;1} I c137_TG c137_I {1} (c1321_G 10) c1321_N
     (c1321_ty (c1321_G 10) c1321_nC) /\
   (c1321_ty (c1321_G 10) c1321_nC).fVG 0 = 0 /\ (c1321_ty (c1321_G 10) c1321_nC).fVG 1 = 2 /\
   (* m sends 1 to c, x1 and y1 to 10, dx to 50, dy to 0 *)
   c1321_mG.fVG 1 = 1 /\ c1321_evh 0 2 = 10 + 2 /\ c1321_evh 0 3 = 10 + 2 /\
   c1321_evh 0 4 = 50 + 2 /\ c1321_evh 0 5 = 0 + 2 /\
   (* type_G o m <= type_L *)
-  fagt_13_14 c1321_sig {0;1} c137_TG c137_I {1} c1321_L c1321_T
+  fagt_13_14 c1321_sig {0;1} I c137_TG c137_I {1} c1321_L c1321_T
     (egmor_comp c1321_L (c1321_ty (c1321_G 10) c1321_nC) c1321_mG) (c1321_ty c1321_L c1321_nA) /\
   (!Mp.
      (* m is a consistent match *)
-     fagt_13_18 c1321_sig {0;1} c137_TG c137_I {1} Mp
+     fagt_13_18 c1321_sig {0;1} I c137_TG c137_I {1} Mp
        (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
        (c1321_lG,c1321_idh) (c1321_lG,c1321_idh) (c1321_ty c1321_L c1321_nA) {}
        (c1321_G 10,c1321_N) (c1321_ty (c1321_G 10) c1321_nC) (c1321_mG,c1321_evh) /\
      (* (G, type_G) => (H, type_H) *)
-     fagt_13_18_trans c1321_sig {0;1} c137_TG c137_I {1} Mp
+     fagt_13_18_trans c1321_sig {0;1} I c137_TG c137_I {1} Mp
        (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
        (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
        (c1321_ty c1321_L c1321_nA) (c1321_ty c1321_R c1321_nA) {}

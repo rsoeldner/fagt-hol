@@ -429,15 +429,15 @@ QED
 
 (* aux for 10.7: part 2, well defined: the typed diagram of 10.5-u1 is a boundary-context diagram *)
 Theorem fagt_10_7_aux_wd2:
-  !(SIG : ('o,'s) alg_sig) Sd TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
+  !(SIG : ('o,'s) alg_sig) Sd zc TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
     (H : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tH
     (f : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'s,'s,'vg) egmor # ('s -> 's -> 's)).
-    is_typed_attr_gmor SIG Sd TG G tG H tH f ==>
-    is_bc_diagram_typed SIG Sd TG G tG H tH f (bc_boundary G H f) (bc_context G H f)
+    is_typed_attr_gmor SIG Sd zc TG G tG H tH f ==>
+    is_bc_diagram_typed SIG Sd zc TG G tG H tH f (bc_boundary G H f) (bc_context G H f)
       (bc_b G H f) (bc_g G H f) (bc_c G H f)
 Proof
   rpt gen_tac >> strip_tac >>
-  qpat_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _`
+  qpat_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def, fagt_8_7_def]) >>
   qspecl_then [`SIG`,`Sd`,`G`,`H`,`f`] mp_tac fagt_10_7_aux_wd1 >>
   impl_tac >- asm_rewrite_tac[] >> strip_tac >>
@@ -448,30 +448,30 @@ Proof
   qabbrev_tac `B = bc_boundary G H f` >> qabbrev_tac `Cx = bc_context G H f` >>
   qabbrev_tac `b = bc_b G H f` >> qabbrev_tac `g = bc_g G H f` >>
   qabbrev_tac `c = bc_c G H f` >>
-  `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj` by
+  `(TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by
     (fs[fagt_8_7_atg_def] >> simp[fagt_8_6_def]) >>
-  `(AGraphs SIG Sd).comp B G (TG, final_alg SIG) tG b IN (AGraphs SIG Sd).hom B (TG, final_alg SIG) /\
-   (AGraphs SIG Sd).comp Cx H (TG, final_alg SIG) tH c IN (AGraphs SIG Sd).hom Cx (TG, final_alg SIG)` by
+  `(AGraphs SIG Sd).comp B G (TG, final_alg_on zc SIG) tG b IN (AGraphs SIG Sd).hom B (TG, final_alg_on zc SIG) /\
+   (AGraphs SIG Sd).comp Cx H (TG, final_alg_on zc SIG) tH c IN (AGraphs SIG Sd).hom Cx (TG, final_alg_on zc SIG)` by
     (conj_tac >> irule fagt_10_7_aux_comphom >> asm_rewrite_tac[]) >>
-  `(AGraphs SIG Sd).comp B Cx (TG, final_alg SIG) ((AGraphs SIG Sd).comp Cx H (TG, final_alg SIG) tH c) g =
-   (AGraphs SIG Sd).comp B G (TG, final_alg SIG) tG b` by
-    (`(AGraphs SIG Sd).comp B Cx (TG, final_alg SIG) ((AGraphs SIG Sd).comp Cx H (TG, final_alg SIG) tH c) g =
-      (AGraphs SIG Sd).comp B H (TG, final_alg SIG) tH ((AGraphs SIG Sd).comp B Cx H c g)` by
+  `(AGraphs SIG Sd).comp B Cx (TG, final_alg_on zc SIG) ((AGraphs SIG Sd).comp Cx H (TG, final_alg_on zc SIG) tH c) g =
+   (AGraphs SIG Sd).comp B G (TG, final_alg_on zc SIG) tG b` by
+    (`(AGraphs SIG Sd).comp B Cx (TG, final_alg_on zc SIG) ((AGraphs SIG Sd).comp Cx H (TG, final_alg_on zc SIG) tH c) g =
+      (AGraphs SIG Sd).comp B H (TG, final_alg_on zc SIG) tH ((AGraphs SIG Sd).comp B Cx H c g)` by
        (irule fagt_8_11_c1_aux_comp_assoc >> asm_rewrite_tac[]) >>
-     `(AGraphs SIG Sd).comp B G (TG, final_alg SIG) ((AGraphs SIG Sd).comp G H (TG, final_alg SIG) tH f) b =
-      (AGraphs SIG Sd).comp B H (TG, final_alg SIG) tH ((AGraphs SIG Sd).comp B G H f b)` by
+     `(AGraphs SIG Sd).comp B G (TG, final_alg_on zc SIG) ((AGraphs SIG Sd).comp G H (TG, final_alg_on zc SIG) tH f) b =
+      (AGraphs SIG Sd).comp B H (TG, final_alg_on zc SIG) tH ((AGraphs SIG Sd).comp B G H f b)` by
        (irule fagt_8_11_c1_aux_comp_assoc >> asm_rewrite_tac[]) >>
      qpat_x_assum `_.comp B G H f b = _` (assume_tac o SYM) >>
-     qpat_x_assum `_.comp G H (TG, final_alg SIG) tH f = tG` (assume_tac) >> fs[]) >>
+     qpat_x_assum `_.comp G H (TG, final_alg_on zc SIG) tH f = tG` (assume_tac) >> fs[]) >>
   asm_simp_tac bool_ss [fagt_10_5_typed_def, LET_THM] >>
-  `is_typed_attr_gmor SIG Sd TG B ((AGraphs SIG Sd).comp B G (TG, final_alg SIG) tG b) G tG b /\
-   is_typed_attr_gmor SIG Sd TG Cx ((AGraphs SIG Sd).comp Cx H (TG, final_alg SIG) tH c) H tH c /\
-   is_typed_attr_gmor SIG Sd TG B ((AGraphs SIG Sd).comp B G (TG, final_alg SIG) tG b) Cx
-     ((AGraphs SIG Sd).comp Cx H (TG, final_alg SIG) tH c) g` by
+  `is_typed_attr_gmor SIG Sd zc TG B ((AGraphs SIG Sd).comp B G (TG, final_alg_on zc SIG) tG b) G tG b /\
+   is_typed_attr_gmor SIG Sd zc TG Cx ((AGraphs SIG Sd).comp Cx H (TG, final_alg_on zc SIG) tH c) H tH c /\
+   is_typed_attr_gmor SIG Sd zc TG B ((AGraphs SIG Sd).comp B G (TG, final_alg_on zc SIG) tG b) Cx
+     ((AGraphs SIG Sd).comp Cx H (TG, final_alg_on zc SIG) tH c) g` by
     asm_rewrite_tac[fagt_8_7_mor_def, fagt_8_7_def] >>
   asm_rewrite_tac[fagt_8_10_typed_def] >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`B`,`(AGraphs SIG Sd).comp B G (TG, final_alg SIG) tG b`,`G`,`tG`,`Cx`,
-               `(AGraphs SIG Sd).comp Cx H (TG, final_alg SIG) tH c`,`b`,`g`,`H`,`c`,`f`]
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`B`,`(AGraphs SIG Sd).comp B G (TG, final_alg_on zc SIG) tG b`,`G`,`tG`,`Cx`,
+               `(AGraphs SIG Sd).comp Cx H (TG, final_alg_on zc SIG) tH c`,`b`,`g`,`H`,`c`,`f`]
     mp_tac fagt_8_12_aux_typed >>
   impl_tac >- asm_rewrite_tac[fagt_8_10_typed_def] >>
   disch_then (mp_tac o CONJUNCT2) >> disch_then irule >> asm_rewrite_tac[]
@@ -1227,21 +1227,21 @@ QED
 
 (* aux for 10.7: a pushout of AGraphs_ATG along M is a pushout of AGraphs *)
 Theorem fagt_10_7_aux_untype:
-  !(SIG : ('o,'s) alg_sig) Sd TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+  !(SIG : ('o,'s) alg_sig) Sd zc TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
     tG H tH D tD E tE m v n f.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    is_pushout (AGraphs_ATG SIG Sd TG) ((D,tD),(G,tG),(E,tE),(H,tH))
+    is_pushout (AGraphs_ATG SIG Sd zc TG) ((D,tD),(G,tG),(E,tE),(H,tH))
       (((D,tD),(m,(G,tG))), ((D,tD),(v,(E,tE))))
       (((E,tE),(n,(H,tH))), ((G,tG),(f,(H,tH)))) /\
-    is_M_typed_mor SIG Sd TG D tD G tG m ==>
+    is_M_typed_mor SIG Sd zc TG D tD G tG m ==>
     is_pushout (AGraphs SIG Sd) (D,G,E,H) (m,v) (n,f)
 Proof
   rpt gen_tac >> strip_tac >>
   qpat_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
   qpat_x_assum `!X h k. _` kall_tac >>
-  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
-  `is_typed_attr_gmor SIG Sd TG D tD E tE v` by
+  `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
+  `is_typed_attr_gmor SIG Sd zc TG D tD E tE v` by
     (qpat_x_assum `_ IN _.hom (D,tD) (E,tE)` mp_tac >>
      simp[fagt_4_11_c8_aux_hom]) >>
   `is_M_attr_mor SIG Sd D G m /\ v IN (AGraphs SIG Sd).hom D E` by
@@ -1251,7 +1251,7 @@ Proof
   disch_then (qx_choosel_then [`P`,`p1`,`p2`] assume_tac) >>
   qspecl_then [`SIG`,`Sd`,`D`,`G`,`E`,`m`,`v`,`P`,`p1`,`p2`] mp_tac (cj 2 fagt_8_12) >>
   impl_tac >- asm_rewrite_tac[] >> strip_tac >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`D`,`tD`,`G`,`tG`,`E`,`tE`,`m`,`v`,`P`,`p1`,`p2`] mp_tac
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`D`,`tD`,`G`,`tG`,`E`,`tE`,`m`,`v`,`P`,`p1`,`p2`] mp_tac
     fagt_8_12_aux_typed >>
   impl_tac >- asm_rewrite_tac[] >> strip_tac >>
   pop_assum mp_tac >>
@@ -1259,7 +1259,7 @@ Proof
              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
   disch_then (qspec_then `t3` mp_tac) >>
   impl_tac >- asm_rewrite_tac[] >> strip_tac >>
-  qspecl_then [`AGraphs_ATG SIG Sd TG`,`(D,tD)`,`(G,tG)`,`(E,tE)`,`(P,t3)`,`(H,tH)`,
+  qspecl_then [`AGraphs_ATG SIG Sd zc TG`,`(D,tD)`,`(G,tG)`,`(E,tE)`,`(P,t3)`,`(H,tH)`,
                `((D,tD),(m,(G,tG)))`,`((D,tD),(v,(E,tE)))`,
                `((E,tE),(p1,(P,t3)))`,`((G,tG),(p2,(P,t3)))`,
                `((E,tE),(n,(H,tH)))`,`((G,tG),(f,(H,tH)))`] mp_tac (cj 1 fagt_A_18_c1) >>
@@ -1269,15 +1269,15 @@ Proof
   drule fagt_4_11_c8_aux_slice_iso >>
   disch_then (qx_choose_then `i` strip_assume_tac) >>
   `iso (AGraphs SIG Sd) P H i` by
-    (qspecl_then [`AGraphs SIG Sd`,`(TG,final_alg SIG)`,`(P,t3)`,`(H,tH)`,`i`] mp_tac
+    (qspecl_then [`AGraphs SIG Sd`,`(TG,final_alg_on zc SIG)`,`(P,t3)`,`(H,tH)`,`i`] mp_tac
        (cj 2 fagt_A_11_c2) >>
-     `(TG,final_alg SIG) IN (AGraphs SIG Sd).obj` by
-       (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _` mp_tac >>
+     `(TG,final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by
+       (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _ _` mp_tac >>
         simp[fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >> simp[fagt_8_6_def]) >>
-     `(P,t3) IN (slice_cat (AGraphs SIG Sd) (TG,final_alg SIG)).obj /\
-      (H,tH) IN (slice_cat (AGraphs SIG Sd) (TG,final_alg SIG)).obj /\
-      ((P,t3),(i,(H,tH))) IN (slice_cat (AGraphs SIG Sd) (TG,final_alg SIG)).hom (P,t3) (H,tH) /\
-      iso (slice_cat (AGraphs SIG Sd) (TG,final_alg SIG)) (P,t3) (H,tH) ((P,t3),(i,(H,tH)))` by
+     `(P,t3) IN (slice_cat (AGraphs SIG Sd) (TG,final_alg_on zc SIG)).obj /\
+      (H,tH) IN (slice_cat (AGraphs SIG Sd) (TG,final_alg_on zc SIG)).obj /\
+      ((P,t3),(i,(H,tH))) IN (slice_cat (AGraphs SIG Sd) (TG,final_alg_on zc SIG)).hom (P,t3) (H,tH) /\
+      iso (slice_cat (AGraphs SIG Sd) (TG,final_alg_on zc SIG)) (P,t3) (H,tH) ((P,t3),(i,(H,tH)))` by
        (qpat_x_assum `iso _ _ _ x` mp_tac >> asm_rewrite_tac[fagt_8_8_def] >>
         simp[fagt_A_9_def]) >>
      impl_tac >- asm_rewrite_tac[fagt_8_12_aux_cat] >>
@@ -1291,20 +1291,20 @@ QED
 
 (* aux for 10.7: a morphism into a typed graph through an M-morphism is typed *)
 Theorem fagt_10_7_aux_typed:
-  !(SIG : ('o,'s) alg_sig) Sd TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+  !(SIG : ('o,'s) alg_sig) Sd zc TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
     tG B b D tD m bs.
-    is_typed_attr_gmor SIG Sd TG D tD G tG m /\
+    is_typed_attr_gmor SIG Sd zc TG D tD G tG m /\
     B IN (AGraphs SIG Sd).obj /\ b IN (AGraphs SIG Sd).hom B G /\
     bs IN (AGraphs SIG Sd).hom B D /\ (AGraphs SIG Sd).comp B D G m bs = b ==>
-    is_typed_attr_gmor SIG Sd TG B ((AGraphs SIG Sd).comp B G (TG,final_alg SIG) tG b) D tD bs
+    is_typed_attr_gmor SIG Sd zc TG B ((AGraphs SIG Sd).comp B G (TG,final_alg_on zc SIG) tG b) D tD bs
 Proof
   rpt gen_tac >> strip_tac >>
-  qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _`
+  qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def, fagt_8_7_def]) >>
-  `(TG,final_alg SIG) IN (AGraphs SIG Sd).obj` by
+  `(TG,final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by
     (fs[fagt_8_7_atg_def] >> simp[fagt_8_6_def]) >>
-  `(AGraphs SIG Sd).comp B G (TG,final_alg SIG) tG b IN
-   (AGraphs SIG Sd).hom B (TG,final_alg SIG)` by
+  `(AGraphs SIG Sd).comp B G (TG,final_alg_on zc SIG) tG b IN
+   (AGraphs SIG Sd).hom B (TG,final_alg_on zc SIG)` by
     (irule fagt_10_7_aux_comphom >> asm_rewrite_tac[]) >>
   asm_rewrite_tac[fagt_8_7_mor_def, fagt_8_7_def] >>
   qpat_x_assum `_ = b` (SUBST1_TAC o SYM) >>
@@ -1314,28 +1314,28 @@ QED
 
 (* aux for 10.7: part 2, initiality of the typed diagram *)
 Theorem fagt_10_7_aux_ini2:
-  !(SIG : ('o,'s) alg_sig) Sd TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
+  !(SIG : ('o,'s) alg_sig) Sd zc TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
     (H : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tH
     (f : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'s,'s,'vg) egmor # ('s -> 's -> 's)) tB tC D tD E tE m v n.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    is_typed_attr_gmor SIG Sd TG G tG H tH f /\
-    tB = (AGraphs SIG Sd).comp (bc_boundary G H f) G (TG,final_alg SIG) tG (bc_b G H f) /\
-    tC = (AGraphs SIG Sd).comp (bc_context G H f) H (TG,final_alg SIG) tH (bc_c G H f) /\
-    is_typed_attr_gmor SIG Sd TG (bc_boundary G H f) tB (bc_context G H f) tC (bc_g G H f) /\
-    is_M_typed_mor SIG Sd TG D tD G tG m /\
-    is_typed_attr_gmor SIG Sd TG D tD E tE v /\
-    is_typed_attr_gmor SIG Sd TG E tE H tH n /\
-    is_pushout (AGraphs_ATG SIG Sd TG) ((D,tD),(G,tG),(E,tE),(H,tH))
+    is_typed_attr_gmor SIG Sd zc TG G tG H tH f /\
+    tB = (AGraphs SIG Sd).comp (bc_boundary G H f) G (TG,final_alg_on zc SIG) tG (bc_b G H f) /\
+    tC = (AGraphs SIG Sd).comp (bc_context G H f) H (TG,final_alg_on zc SIG) tH (bc_c G H f) /\
+    is_typed_attr_gmor SIG Sd zc TG (bc_boundary G H f) tB (bc_context G H f) tC (bc_g G H f) /\
+    is_M_typed_mor SIG Sd zc TG D tD G tG m /\
+    is_typed_attr_gmor SIG Sd zc TG D tD E tE v /\
+    is_typed_attr_gmor SIG Sd zc TG E tE H tH n /\
+    is_pushout (AGraphs_ATG SIG Sd zc TG) ((D,tD),(G,tG),(E,tE),(H,tH))
       (((D,tD),(m,(G,tG))), ((D,tD),(v,(E,tE))))
       (((E,tE),(n,(H,tH))), ((G,tG),(f,(H,tH)))) ==>
     ?bs cs.
-      is_M_typed_mor SIG Sd TG (bc_boundary G H f) tB D tD bs /\
-      is_M_typed_mor SIG Sd TG (bc_context G H f) tC E tE cs /\
-      is_M_typed_mor SIG Sd TG E tE H tH n /\
+      is_M_typed_mor SIG Sd zc TG (bc_boundary G H f) tB D tD bs /\
+      is_M_typed_mor SIG Sd zc TG (bc_context G H f) tC E tE cs /\
+      is_M_typed_mor SIG Sd zc TG E tE H tH n /\
       (AGraphs SIG Sd).comp (bc_boundary G H f) D G m bs = bc_b G H f /\
       (AGraphs SIG Sd).comp (bc_context G H f) E H n cs = bc_c G H f /\
-      is_pushout (AGraphs_ATG SIG Sd TG)
+      is_pushout (AGraphs_ATG SIG Sd zc TG)
         ((bc_boundary G H f,tB),(D,tD),(bc_context G H f,tC),(E,tE))
         (((bc_boundary G H f,tB),(bs,(D,tD))),
          ((bc_boundary G H f,tB),(bc_g G H f,(bc_context G H f,tC))))
@@ -1343,7 +1343,7 @@ Theorem fagt_10_7_aux_ini2:
 Proof
   rpt gen_tac >> strip_tac >> rpt BasicProvers.VAR_EQ_TAC >>
   drule_all fagt_10_7_aux_untype >> strip_tac >>
-  `is_M_attr_mor SIG Sd D G m /\ is_typed_attr_gmor SIG Sd TG D tD G tG m` by
+  `is_M_attr_mor SIG Sd D G m /\ is_typed_attr_gmor SIG Sd zc TG D tD G tG m` by
     fs[fagt_8_10_typed_def] >>
   qspecl_then [`SIG`,`Sd`,`G`,`H`,`f`,`D`,`E`,`m`,`v`,`n`] mp_tac fagt_10_7_aux_cmp >>
   impl_tac >- asm_rewrite_tac[] >> strip_tac >>
@@ -1358,16 +1358,16 @@ Proof
   disch_then (strip_assume_tac o REWRITE_RULE [fagt_10_5_def]) >>
   qabbrev_tac `B = bc_boundary G H f` >> qabbrev_tac `Cx = bc_context G H f` >>
   qabbrev_tac `bs = bc_pre B D G m` >> qabbrev_tac `cs = bc_pre Cx E H n` >>
-  `is_typed_attr_gmor SIG Sd TG B ((AGraphs SIG Sd).comp B G (TG,final_alg SIG) tG (bc_b G H f)) D tD bs` by
+  `is_typed_attr_gmor SIG Sd zc TG B ((AGraphs SIG Sd).comp B G (TG,final_alg_on zc SIG) tG (bc_b G H f)) D tD bs` by
     (irule fagt_10_7_aux_typed >>
      asm_rewrite_tac[] >> qexists_tac `m` >> asm_rewrite_tac[]) >>
-  `is_typed_attr_gmor SIG Sd TG Cx ((AGraphs SIG Sd).comp Cx H (TG,final_alg SIG) tH (bc_c G H f)) E tE cs` by
+  `is_typed_attr_gmor SIG Sd zc TG Cx ((AGraphs SIG Sd).comp Cx H (TG,final_alg_on zc SIG) tH (bc_c G H f)) E tE cs` by
     (irule fagt_10_7_aux_typed >>
      asm_rewrite_tac[] >> qexists_tac `n` >> asm_rewrite_tac[]) >>
   qexistsl_tac [`bs`,`cs`] >> asm_rewrite_tac[fagt_8_10_typed_def] >>
-  rpt (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _`
+  rpt (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _ _`
          (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def, fagt_8_7_def])) >>
-  `(TG,final_alg SIG) IN (AGraphs SIG Sd).obj` by
+  `(TG,final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by
     (fs[fagt_8_7_atg_def] >> simp[fagt_8_6_def]) >>
   rewrite_tac[fagt_8_8_def] >> irule fagt_A_19_aux_slice_po >>
   rewrite_tac[fagt_8_12_aux_cat] >> rpt conj_tac >> first_assum ACCEPT_TAC
@@ -1375,17 +1375,17 @@ QED
 
 (* Fact 10.7(2) p212 l57 | deps: Def 10.5, Constr 10.5-u1, Def 6.1, Def 8.10, Fact 8.12, Fact A.19 | proof: own *)
 Theorem fagt_10_7_2:
-  !(SIG : ('o,'s) alg_sig) Sd TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
+  !(SIG : ('o,'s) alg_sig) Sd zc TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
     (H : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tH
     (f : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'s,'s,'vg) egmor # ('s -> 's -> 's)) tB tC.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    is_typed_attr_gmor SIG Sd TG G tG H tH f /\
-    tB = (AGraphs SIG Sd).comp (bc_boundary G H f) G (TG,final_alg SIG) tG (bc_b G H f) /\
-    tC = (AGraphs SIG Sd).comp (bc_context G H f) H (TG,final_alg SIG) tH (bc_c G H f) ==>
-    is_bc_diagram_typed SIG Sd TG G tG H tH f (bc_boundary G H f) (bc_context G H f)
+    is_typed_attr_gmor SIG Sd zc TG G tG H tH f /\
+    tB = (AGraphs SIG Sd).comp (bc_boundary G H f) G (TG,final_alg_on zc SIG) tG (bc_b G H f) /\
+    tC = (AGraphs SIG Sd).comp (bc_context G H f) H (TG,final_alg_on zc SIG) tH (bc_c G H f) ==>
+    is_bc_diagram_typed SIG Sd zc TG G tG H tH f (bc_boundary G H f) (bc_context G H f)
       (bc_b G H f) (bc_g G H f) (bc_c G H f) /\
-    is_initial_pushout (AGraphs_ATG SIG Sd TG) (atg_M SIG Sd TG) (G,tG) (H,tH)
+    is_initial_pushout (AGraphs_ATG SIG Sd zc TG) (atg_M SIG Sd zc TG) (G,tG) (H,tH)
       ((G,tG),(f,(H,tH))) (bc_boundary G H f,tB) (bc_context G H f,tC)
       ((bc_boundary G H f,tB),(bc_b G H f,(G,tG)))
       ((bc_boundary G H f,tB),(bc_g G H f,(bc_context G H f,tC)))
@@ -1396,30 +1396,30 @@ Proof
   pop_assum (strip_assume_tac o SIMP_RULE bool_ss [fagt_10_5_typed_def, LET_THM]) >>
   rpt BasicProvers.VAR_EQ_TAC >>
   qabbrev_tac `B = bc_boundary G H f` >> qabbrev_tac `Cx = bc_context G H f` >>
-  qabbrev_tac `tB = (AGraphs SIG Sd).comp B G (TG,final_alg SIG) tG (bc_b G H f)` >>
-  qabbrev_tac `tC = (AGraphs SIG Sd).comp Cx H (TG,final_alg SIG) tH (bc_c G H f)` >>
-  qpat_assum `is_pushout (AGraphs_ATG _ _ _) _ _ _`
+  qabbrev_tac `tB = (AGraphs SIG Sd).comp B G (TG,final_alg_on zc SIG) tG (bc_b G H f)` >>
+  qabbrev_tac `tC = (AGraphs SIG Sd).comp Cx H (TG,final_alg_on zc SIG) tH (bc_c G H f)` >>
+  qpat_assum `is_pushout (AGraphs_ATG _ _ _ _) _ _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
   qpat_x_assum `!X h k. _` kall_tac >>
-  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
+  `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
   asm_rewrite_tac[fagt_11_17_aux_ipo, fagt_4_11_c8_aux_memM] >>
   rpt gen_tac >> strip_tac >>
   `?D0 tD. D = (D0,tD)` by metis_tac[pairTheory.pair_CASES] >>
   `?E0 tE. E = (E0,tE)` by metis_tac[pairTheory.pair_CASES] >>
   rpt BasicProvers.VAR_EQ_TAC >>
-  `?m. b' = ((D0,tD),(m,(G,tG))) /\ is_M_typed_mor SIG Sd TG D0 tD G tG m` by
+  `?m. b' = ((D0,tD),(m,(G,tG))) /\ is_M_typed_mor SIG Sd zc TG D0 tD G tG m` by
     metis_tac[fagt_4_11_c8_aux_M] >>
-  `?v0. v = ((D0,tD),(v0,(E0,tE))) /\ is_typed_attr_gmor SIG Sd TG D0 tD E0 tE v0` by
+  `?v0. v = ((D0,tD),(v0,(E0,tE))) /\ is_typed_attr_gmor SIG Sd zc TG D0 tD E0 tE v0` by
     metis_tac[fagt_4_11_c8_aux_hom] >>
-  `?n. c' = ((E0,tE),(n,(H,tH))) /\ is_typed_attr_gmor SIG Sd TG E0 tE H tH n` by
+  `?n. c' = ((E0,tE),(n,(H,tH))) /\ is_typed_attr_gmor SIG Sd zc TG E0 tE H tH n` by
     metis_tac[fagt_4_11_c8_aux_hom] >>
   rpt BasicProvers.VAR_EQ_TAC >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`G`,`tG`,`H`,`tH`,`f`,`tB`,`tC`,`D0`,`tD`,`E0`,`tE`,`m`,`v0`,`n`]
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`G`,`tG`,`H`,`tH`,`f`,`tB`,`tC`,`D0`,`tD`,`E0`,`tE`,`m`,`v0`,`n`]
     mp_tac fagt_10_7_aux_ini2 >>
   impl_tac >- (asm_rewrite_tac[] >> simp[Abbr `tB`, Abbr `tC`, Abbr `B`, Abbr `Cx`]) >>
   simp[] >> strip_tac >>
-  `mono (AGraphs_ATG SIG Sd TG) (D0,tD) (G,tG) ((D0,tD),(m,(G,tG))) /\
-   mono (AGraphs_ATG SIG Sd TG) (E0,tE) (H,tH) ((E0,tE),(n,(H,tH)))` by
+  `mono (AGraphs_ATG SIG Sd zc TG) (D0,tD) (G,tG) ((D0,tD),(m,(G,tG))) /\
+   mono (AGraphs_ATG SIG Sd zc TG) (E0,tE) (H,tH) ((E0,tE),(n,(H,tH)))` by
     metis_tac[fagt_8_11_c1] >>
   conj_tac
   >- (qexistsl_tac [`((B,tB),(bs,(D0,tD)))`,`((Cx,tC),(cs,(E0,tE)))`] >>
@@ -1447,17 +1447,17 @@ Theorem fagt_10_7:
        (bc_boundary G H f,(bc_b G H f,G))
        (bc_boundary G H f,(bc_g G H f,bc_context G H f))
        (bc_context G H f,(bc_c G H f,H))) /\
-  (!(SIG : ('o,'s) alg_sig) Sd TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
+  (!(SIG : ('o,'s) alg_sig) Sd zc TG (G : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tG
      (H : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tH
      (f : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'s,'s,'vg) egmor # ('s -> 's -> 's)) tB tC.
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-     is_typed_attr_gmor SIG Sd TG G tG H tH f /\
-     tB = (AGraphs SIG Sd).comp (bc_boundary G H f) G (TG,final_alg SIG) tG (bc_b G H f) /\
-     tC = (AGraphs SIG Sd).comp (bc_context G H f) H (TG,final_alg SIG) tH (bc_c G H f) ==>
-     is_bc_diagram_typed SIG Sd TG G tG H tH f (bc_boundary G H f) (bc_context G H f)
+     is_typed_attr_gmor SIG Sd zc TG G tG H tH f /\
+     tB = (AGraphs SIG Sd).comp (bc_boundary G H f) G (TG,final_alg_on zc SIG) tG (bc_b G H f) /\
+     tC = (AGraphs SIG Sd).comp (bc_context G H f) H (TG,final_alg_on zc SIG) tH (bc_c G H f) ==>
+     is_bc_diagram_typed SIG Sd zc TG G tG H tH f (bc_boundary G H f) (bc_context G H f)
        (bc_b G H f) (bc_g G H f) (bc_c G H f) /\
-     is_initial_pushout (AGraphs_ATG SIG Sd TG) (agraphs_atg_M SIG Sd TG) (G,tG) (H,tH)
+     is_initial_pushout (AGraphs_ATG SIG Sd zc TG) (agraphs_atg_M SIG Sd zc TG) (G,tG) (H,tH)
        ((G,tG),(f,(H,tH))) (bc_boundary G H f,tB) (bc_context G H f,tC)
        ((bc_boundary G H f,tB),(bc_b G H f,(G,tG)))
        ((bc_boundary G H f,tB),(bc_g G H f,(bc_context G H f,tC)))

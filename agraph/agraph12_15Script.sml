@@ -53,33 +53,33 @@ End
 
 (* aux for 12.15: m |= NAC_p, m satisfies every NAC(n : L -> N) of the set *)
 Definition f1215_nacs_sat_def:
-  f1215_nacs_sat DSIG Sd TG Mp L G m NS <=>
-    !N n. (N,n) IN NS ==> agraph_nac_sat DSIG Sd TG Mp L G m N n
+  f1215_nacs_sat DSIG Sd zc TG Mp L G m NS <=>
+    !N n. (N,n) IN NS ==> agraph_nac_sat DSIG Sd zc TG Mp L G m N n
 End
 
 (* aux for 12.15: G => H by a production of layer k at a match with m |= NAC_p *)
 Definition f1215_step_def:
-  f1215_step DSIG Sd TG Mp P pl NACp k G H <=>
+  f1215_step DSIG Sd zc TG Mp P pl NACp k G H <=>
     ?Alg GL tL GK tK GR tR l r m D kk f n g.
       (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
       pl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) = k /\
-      attr_dpo_step DSIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H n g /\
-      f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G (((GL,Alg),tL),(m,G))
+      attr_dpo_step DSIG Sd zc TG Alg (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H n g /\
+      f1215_nacs_sat DSIG Sd zc TG Mp ((GL,Alg),tL) G (((GL,Alg),tL),(m,G))
         (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r))
 End
 
 (* aux for 12.15: G is derivable in layer k, layers being applied as long as possible in order *)
 Inductive f1215_derivable:
-  (!DSIG Sd TG Mp P pl NACp k0 G0.
-     f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 0 G0) /\
-  (!DSIG Sd TG Mp P pl NACp k0 G0 k G H.
-     f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\
-     f1215_step DSIG Sd TG Mp P pl NACp k G H ==>
-     f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k H) /\
-  (!DSIG Sd TG Mp P pl NACp k0 G0 k G.
-     f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\ k < k0 /\
-     (!H. ~f1215_step DSIG Sd TG Mp P pl NACp k G H) ==>
-     f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 (k + 1) G)
+  (!DSIG Sd zc TG Mp P pl NACp k0 G0.
+     f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 0 G0) /\
+  (!DSIG Sd zc TG Mp P pl NACp k0 G0 k G H.
+     f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 k G /\
+     f1215_step DSIG Sd zc TG Mp P pl NACp k G H ==>
+     f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 k H) /\
+  (!DSIG Sd zc TG Mp P pl NACp k0 G0 k G.
+     f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 k G /\ k < k0 /\
+     (!H. ~f1215_step DSIG Sd zc TG Mp P pl NACp k G H) ==>
+     f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 (k + 1) G)
 End
 
 (* aux for 12.15: card {x in G | type(x) in TYPE} is finite *)
@@ -90,16 +90,16 @@ End
 
 (* aux for 12.15: GG is finitary *)
 Definition f1215_finitary_def:
-  f1215_finitary ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp del <=>
+  f1215_finitary ((DSIG,Sd,zc,TG,P),G0) Mp pl k0 NACp del <=>
     f1215_fin_graph TG G0 /\
-    !k G. k <= k0 /\ f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G ==>
+    !k G. k <= k0 /\ f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 k G ==>
       f1215_fin_graph TG G /\
       (~del k ==>
        !Alg GL tL GK tK GR tR l r.
          (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
          pl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) = k ==>
-         FINITE {m | m IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) G /\
-                     f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G m
+         FINITE {m | m IN (AGraphs_ATG DSIG Sd zc TG).hom ((GL,Alg),tL) G /\
+                     f1215_nacs_sat DSIG Sd zc TG Mp ((GL,Alg),tL) G m
                        (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r))})
 End
 
@@ -114,11 +114,11 @@ End
 
 (* aux for 12.15: the nondeletion layer conditions 1 to 4 for p *)
 Definition f1215_nondel_conds_def:
-  f1215_nondel_conds DSIG Sd TG Mp pl NACp cl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) <=>
+  f1215_nondel_conds DSIG Sd zc TG Mp pl NACp cl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) <=>
     ((GK,tK) = (GL,tL) /\ l = (AGraphs DSIG Sd).id (GL,Alg)) /\
     (?N n n'. (N,n) IN NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) /\
-              n' IN (AGraphs_ATG DSIG Sd TG).hom N ((GR,Alg),tR) /\ n' IN Mp /\
-              (AGraphs_ATG DSIG Sd TG).comp ((GL,Alg),tL) N ((GR,Alg),tR) n' n =
+              n' IN (AGraphs_ATG DSIG Sd zc TG).hom N ((GR,Alg),tR) /\ n' IN Mp /\
+              (AGraphs_ATG DSIG Sd zc TG).comp ((GL,Alg),tL) N ((GR,Alg),tR) n' n =
               (((GL,Alg),tL),(r,((GR,Alg),tR)))) /\
     (!x. f1215_item_in TG (GL,tL) x ==>
          cl (f1215_type tL x) <= pl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r)) /\
@@ -128,18 +128,18 @@ End
 
 (* Def 12.15 p250 l34 | deps: Assum 12.14-u1, Def 9.4, Def 9.1, Def 8.7, Def 12.5 | proof: book *)
 Definition fagt_12_15_def:
-  is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del <=>
-    is_typed_attr_grammar ((DSIG,Sd,TG,P),G0) /\
+  is_layered_grammar ((DSIG,Sd,zc,TG,P),G0) Mp pl k0 NACp cl dl del <=>
+    is_typed_attr_grammar ((DSIG,Sd,zc,TG,P),G0) /\
     (!Alg GL tL GK tK GR tR l r.
        (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P ==>
        pl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) <= k0 /\
        !N n. (N,n) IN NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) ==>
-             N IN (AGraphs_ATG DSIG Sd TG).obj /\
-             n IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) N) /\
-    f1215_finitary ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp del /\
+             N IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+             n IN (AGraphs_ATG DSIG Sd zc TG).hom ((GL,Alg),tL) N) /\
+    f1215_finitary ((DSIG,Sd,zc,TG,P),G0) Mp pl k0 NACp del /\
     (!p. p IN P ==>
          if del (pl p) then f1215_del_conds TG pl k0 cl dl p
-         else f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p)
+         else f1215_nondel_conds DSIG Sd zc TG Mp pl NACp cl p)
 End
 
 (* aux for 12.15: TYPE is finite when TG has finitely many graph and attribute items *)
@@ -152,17 +152,17 @@ QED
 
 (* aux for 12.15: without productions only the start graph is derivable *)
 Theorem fagt_12_15_aux_empty_derivable:
-  !DSIG Sd TG Mp P pl NACp k0 G0 k G.
-    f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G ==> P = {} ==> G = G0
+  !DSIG Sd zc TG Mp P pl NACp k0 G0 k G.
+    f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 k G ==> P = {} ==> G = G0
 Proof
   ho_match_mp_tac f1215_derivable_ind >> rw[f1215_step_def] >> gvs[]
 QED
 
 (* aux for 12.15: a grammar without productions and with a finitary start graph is layered *)
 Theorem fagt_12_15_aux_empty:
-  !DSIG Sd TG G0 Mp pl k0 NACp cl dl del.
-    is_typed_attr_grammar ((DSIG,Sd,TG,{}),G0) /\ f1215_fin_graph TG G0 ==>
-    is_layered_grammar ((DSIG,Sd,TG,{}),G0) Mp pl k0 NACp cl dl del
+  !DSIG Sd zc TG G0 Mp pl k0 NACp cl dl del.
+    is_typed_attr_grammar ((DSIG,Sd,zc,TG,{}),G0) /\ f1215_fin_graph TG G0 ==>
+    is_layered_grammar ((DSIG,Sd,zc,TG,{}),G0) Mp pl k0 NACp cl dl del
 Proof
   rw[fagt_12_15_def, f1215_finitary_def] >>
   imp_res_tac fagt_12_15_aux_empty_derivable >> gvs[]

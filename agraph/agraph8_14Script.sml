@@ -422,7 +422,7 @@ QED
 (* aux for 8.14: compatibility of the induced typings *)
 Theorem fagt_8_14_aux_typed_comp:
   !(SIG : ('o,'s) alg_sig) Sd zc TG
-    (AG1 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) t1
+    (AG1 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) t1
     AG2 t2 AG3 t3 f' g' AG0 f g.
     is_category (AGraphs SIG Sd) /\
     AG0 IN (AGraphs SIG Sd).obj /\ AG1 IN (AGraphs SIG Sd).obj /\
@@ -503,7 +503,7 @@ QED
 (* aux for 8.14: induced typing is a morphism into the type graph *)
 Theorem fagt_8_14_aux_typed_mem:
   !(SIG : ('o,'s) alg_sig) Sd zc TG
-    (AG1 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) t1
+    (AG1 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) t1
     AG0 f.
     is_category (AGraphs SIG Sd) /\
     AG0 IN (AGraphs SIG Sd).obj /\ AG1 IN (AGraphs SIG Sd).obj /\
@@ -538,7 +538,7 @@ Theorem fagt_8_14:
       is_M_attr_mor SIG Sd AG0 AG1 f /\
       is_pullback (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (f',g') (f,g)) /\
   (!(SIG : ('o,'s) alg_sig) Sd zc TG
-    (AG1 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) t1
+    (AG1 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) t1
     AG2 t2 AG3 t3 f' g'.
     is_M_typed_mor SIG Sd zc TG AG2 t2 AG3 t3 f' /\
     is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG3 t3 g' ==>

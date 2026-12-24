@@ -4,13 +4,13 @@ Ancestors agraph12_25 agraph12_22a agraph12_22 agraph12_21 agraph12_16u1 agraph1
 
 (* aux for 12.26: the number of items with deletion layer at most k drops at every step of the deletion layer k *)
 Theorem fagt_12_26_aux_del:
-  !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+  !(DSIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del k G H.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    f1225_layered Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
+    f1225_layered Mp ((DSIG,Sd,zc,TG,P),G0) Mp pl k0 NACp cl dl del /\
     del k /\ f1215_fin_graph TG G /\
-    f1225_step Mp DSIG Sd TG Mp P pl NACp k G H ==>
+    f1225_step Mp DSIG Sd zc TG Mp P pl NACp k G H ==>
     CARD {x | f1215_item_in TG (FST (FST H), SND H) x /\ dl (f1215_type (SND H) x) <= k} <
     CARD {x | f1215_item_in TG (FST (FST G), SND G) x /\ dl (f1215_type (SND G) x) <= k}
 Proof
@@ -60,30 +60,30 @@ QED
 
 (* Thm 12.26 p256 l48 | deps: Lem 12.22, Lem 12.25, Def 12.15, Def 12.21, Assum 12.14-u1, Lem 12.24, Def 12.23 | proof: own *)
 Theorem fagt_12_26:
-  !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+  !(DSIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    f1225_layered Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
-    agraph_nondel_assum DSIG Sd TG Mp /\
+    f1225_layered Mp ((DSIG,Sd,zc,TG,P),G0) Mp pl k0 NACp cl dl del /\
+    agraph_nondel_assum DSIG Sd zc TG Mp /\
     FINITE {p | p IN P /\ ~del (pl p)} ==>
-    f1225_terminates Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp
+    f1225_terminates Mp ((DSIG,Sd,zc,TG,P),G0) Mp pl k0 NACp
 Proof
   rpt strip_tac >> rewrite_tac[f1225_terminates_def] >>
   irule fagt_12_25_aux_20 >>
   qexists_tac `\k G. if del k then
                        CARD {x | f1215_item_in TG (FST (FST G), SND G) x /\
                                  dl (f1215_type (SND G) x) <= k}
-                     else CARD (f1225_pm DSIG Sd TG Mp P pl NACp k G)` >>
+                     else CARD (f1225_pm DSIG Sd zc TG Mp P pl NACp k G)` >>
   rpt strip_tac >> BETA_TAC >>
   Cases_on `del k` >> asm_rewrite_tac[]
   >- (`f1215_fin_graph TG G` by
         (qpat_x_assum `f1225_layered _ _ _ _ _ _ _ _ _`
            (strip_assume_tac o REWRITE_RULE [f1225_layered_def, f1225_finitary_def]) >>
          metis_tac[]) >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`P`,`G0`,`Mp`,`pl`,`k0`,`NACp`,`cl`,`dl`,`del`,`k`,`G`,`H`]
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`P`,`G0`,`Mp`,`pl`,`k0`,`NACp`,`cl`,`dl`,`del`,`k`,`G`,`H`]
         mp_tac fagt_12_26_aux_del >>
       impl_tac >- asm_rewrite_tac[] >> simp[])
-  >- (qspecl_then [`DSIG`,`Sd`,`TG`,`P`,`G0`,`Mp`,`pl`,`k0`,`NACp`,`cl`,`dl`,`del`,`k`,`G`,`H`]
+  >- (qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`P`,`G0`,`Mp`,`pl`,`k0`,`NACp`,`cl`,`dl`,`del`,`k`,`G`,`H`]
         mp_tac fagt_12_25_aux_14 >> impl_tac >- asm_rewrite_tac[] >> simp[])
 QED

@@ -378,34 +378,34 @@ QED
 
 (* aux for 11.15: the AGraphs_ATG part *)
 Theorem fagt_11_15_aux_13:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
+  !(DSIG : ('o, 's) alg_sig) Sd zc (TG : ('s, 's, 's, 's, 's) egraph).
     INFINITE univ(:'s) /\
     (?io : 'o -> 's. !x y. x IN sig_ops DSIG /\ y IN sig_ops DSIG /\ io x = io y ==> x = y) /\
-    wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
-    has_M_compatible_coproducts (AGraphs_ATG DSIG Sd TG)
-      (agraphs_atg_M DSIG Sd TG)
+    has_M_compatible_coproducts (AGraphs_ATG DSIG Sd zc TG)
+      (agraphs_atg_M DSIG Sd zc TG)
 Proof
   rpt gen_tac >> strip_tac >>
-  `is_category (AGraphs_ATG DSIG Sd TG)` by metis_tac[fagt_11_3_aux_cat] >>
+  `is_category (AGraphs_ATG DSIG Sd zc TG)` by metis_tac[fagt_11_3_aux_cat] >>
   irule fagt_11_15_aux_4 >> asm_rewrite_tac[] >>
-  `is_adhesive_hlr_category (AGraphs_ATG DSIG Sd TG)
-     (agraphs_atg_M DSIG Sd TG)` by
+  `is_adhesive_hlr_category (AGraphs_ATG DSIG Sd zc TG)
+     (agraphs_atg_M DSIG Sd zc TG)` by
     (irule (cj 2 fagt_11_11) >> asm_rewrite_tac[]) >>
   asm_rewrite_tac[] >> rpt strip_tac >>
-  qspecl_then [`DSIG`,`Sd`,`TG`] mp_tac fagt_11_11_aux_31 >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`] mp_tac fagt_11_11_aux_31 >>
   impl_tac >- asm_rewrite_tac[] >> strip_tac >>
   `is_attr_graph_sig (agsig_G TG : ('o + 's agsig_op, 's) alg_sig)
      (dsig_lift DSIG)` by metis_tac[fagt_11_3_c0] >>
   drule fagt_11_8_aux_33 >> strip_tac >>
   qspecl_then [`DSIG`,`TG`] mp_tac fagt_11_15_aux_12 >>
   impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >> strip_tac >>
-  qspecl_then [`AGraphs_ATG DSIG Sd TG`,
+  qspecl_then [`AGraphs_ATG DSIG Sd zc TG`,
                `AGSIG_Alg (agsig_G TG) (dsig_lift DSIG) :
                   ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat`,
-               `(ffun DSIG Sd TG).fobj`, `(ffun DSIG Sd TG).fmor`,
+               `(ffun DSIG Sd zc TG).fobj`, `(ffun DSIG Sd zc TG).fmor`,
                `A`,`B`] mp_tac fagt_11_15_aux_11 >>
   impl_tac
   >- (asm_rewrite_tac[] >> conj_tac
@@ -426,16 +426,16 @@ Theorem fagt_11_15:
      has_M_compatible_coproducts
        (tag_cat (AGSIG_Alg GSIG DSIG : ('s -> 'a -> 'a, ('a,'o,'s) alg) cat))
        (agsig_M GSIG DSIG)) /\
-  (!(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
+  (!(DSIG : ('o, 's) alg_sig) Sd zc (TG : ('s, 's, 's, 's, 's) egraph).
      INFINITE univ(:'s) /\
      (?io : 'o -> 's. !x y. x IN sig_ops DSIG /\ y IN sig_ops DSIG /\
                             io x = io y ==> x = y) /\
-     wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+     wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\
      DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
      DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
      DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
-     has_M_compatible_coproducts (AGraphs_ATG DSIG Sd TG)
-       (agraphs_atg_M DSIG Sd TG))
+     has_M_compatible_coproducts (AGraphs_ATG DSIG Sd zc TG)
+       (agraphs_atg_M DSIG Sd zc TG))
 Proof
   conj_tac
   >- (rpt strip_tac >> irule fagt_11_15_aux_8 >> asm_rewrite_tac[] >>

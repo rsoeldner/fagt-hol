@@ -36,7 +36,7 @@ QED
 
 (* aux for 4.11-c9: pushouts along M exist, with the opposite side in M *)
 Theorem fagt_4_11_c9_aux_po:
-  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 's) (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc m f.
+  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 'vd) (TG : ('eea,'eg,'ena,'vd,'vg) egraph) A B Cc m f.
     INJ zc SIG.sorts UNIV /\ INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     m IN (AGraphs_ATG SIG Sd zc TG).hom A B /\
@@ -81,7 +81,7 @@ QED
 
 (* aux for 4.11-c9: pullbacks along M exist, with the opposite side in M *)
 Theorem fagt_4_11_c9_aux_pb:
-  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 's) (TG : ('eea,'eg,'ena,'s,'vg) egraph) B Cc D f g.
+  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 'vd) (TG : ('eea,'eg,'ena,'vd,'vg) egraph) B Cc D f g.
     INJ zc SIG.sorts UNIV /\ f IN (AGraphs_ATG SIG Sd zc TG).hom Cc D /\
     g IN (AGraphs_ATG SIG Sd zc TG).hom B D /\ f IN atg_M SIG Sd zc TG ==>
     ?A f' g'. is_pullback (AGraphs_ATG SIG Sd zc TG) (A,B,Cc,D) (f,g) (f',g') /\
@@ -108,7 +108,7 @@ QED
 
 (* aux for 4.11-c9: M is closed under pushouts *)
 Theorem fagt_4_11_c9_aux_po_cl:
-  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 's) (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc D m f n g.
+  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 'vd) (TG : ('eea,'eg,'ena,'vd,'vg) egraph) A B Cc D m f n g.
     INJ zc SIG.sorts UNIV /\ INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     is_pushout (AGraphs_ATG SIG Sd zc TG) (A,B,Cc,D) (m,f) (n,g) /\
@@ -142,7 +142,7 @@ QED
 
 (* aux for 4.11-c9: M is closed under pullbacks *)
 Theorem fagt_4_11_c9_aux_pb_cl:
-  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 's) (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc D f g f' g'.
+  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 'vd) (TG : ('eea,'eg,'ena,'vd,'vg) egraph) A B Cc D f g f' g'.
     INJ zc SIG.sorts UNIV /\ is_pullback (AGraphs_ATG SIG Sd zc TG) (A,B,Cc,D) (f,g) (f',g') /\
     f IN atg_M SIG Sd zc TG ==>
     f' IN atg_M SIG Sd zc TG
@@ -173,7 +173,7 @@ QED
 
 (* Claim 4.11-c9 p87 l31 | deps: Def 4.9, Def 8.10, Fact 8.12, Fact 8.14, Claim 4.11-c8, Fact 2.27, Claim A.18-c1 | proof: own *)
 Theorem fagt_4_11_c9:
-  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 's) (TG : ('eea,'eg,'ena,'s,'vg) egraph).
+  !(SIG : ('o,'s) alg_sig) Sd (zc : 's -> 'vd) (TG : ('eea,'eg,'ena,'vd,'vg) egraph).
     INJ zc SIG.sorts UNIV ==>
     (INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) ==>

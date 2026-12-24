@@ -47,7 +47,7 @@ QED
 
 (* aux for 12.24: AGraphs_ATG is a category, for general element types *)
 Theorem fagt_12_24_aux_cat:
-  !DSIG Sd TG. is_attr_type_graph DSIG Sd TG ==> is_category (AGraphs_ATG DSIG Sd TG)
+  !DSIG Sd zc TG. is_attr_type_graph DSIG Sd zc TG ==> is_category (AGraphs_ATG DSIG Sd zc TG)
 Proof
   rpt strip_tac >> simp[fagt_8_8_def] >> irule fagt_11_3_aux_slice >>
   fs[fagt_8_12_aux_cat, fagt_8_7_atg_def, fagt_8_6_def]
@@ -55,31 +55,31 @@ QED
 
 (* Lem 12.24 p255 l19 | deps: Def 12.23, Def 12.15, Assum 12.14-u1, Def 12.5, Def 12.16-u1, Def A.17 | proof: book *)
 Theorem fagt_12_24:
-  !DSIG Sd TG Mp L R N G0 G H H1 r n n' m0 g d ms h1.
-    is_attr_type_graph DSIG Sd TG /\
-    agraph_nondel_assum DSIG Sd TG Mp /\
-    agraph_tracking DSIG Sd TG Mp L R G H r
-      ((AGraphs_ATG DSIG Sd TG).comp L G0 G g m0) ms d /\
-    G0 IN (AGraphs_ATG DSIG Sd TG).obj /\ N IN (AGraphs_ATG DSIG Sd TG).obj /\
-    H1 IN (AGraphs_ATG DSIG Sd TG).obj /\
-    g IN agraphs_atg_M DSIG Sd TG /\ h1 IN agraphs_atg_M DSIG Sd TG /\
-    g IN (AGraphs_ATG DSIG Sd TG).hom G0 G /\
-    m0 IN (AGraphs_ATG DSIG Sd TG).hom L G0 /\
-    h1 IN (AGraphs_ATG DSIG Sd TG).hom H H1 /\
-    n IN (AGraphs_ATG DSIG Sd TG).hom L N /\
-    n' IN (AGraphs_ATG DSIG Sd TG).hom N R /\ n' IN Mp /\
-    (AGraphs_ATG DSIG Sd TG).comp L N R n' n = r ==>
-    ~agraph_nac_sat DSIG Sd TG Mp L H1
-       ((AGraphs_ATG DSIG Sd TG).comp L G0 H1
-          ((AGraphs_ATG DSIG Sd TG).comp G0 G H1
-             ((AGraphs_ATG DSIG Sd TG).comp G H H1 h1 d) g) m0) N n
+  !DSIG Sd zc TG Mp L R N G0 G H H1 r n n' m0 g d ms h1.
+    is_attr_type_graph DSIG Sd zc TG /\
+    agraph_nondel_assum DSIG Sd zc TG Mp /\
+    agraph_tracking DSIG Sd zc TG Mp L R G H r
+      ((AGraphs_ATG DSIG Sd zc TG).comp L G0 G g m0) ms d /\
+    G0 IN (AGraphs_ATG DSIG Sd zc TG).obj /\ N IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    H1 IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    g IN agraphs_atg_M DSIG Sd zc TG /\ h1 IN agraphs_atg_M DSIG Sd zc TG /\
+    g IN (AGraphs_ATG DSIG Sd zc TG).hom G0 G /\
+    m0 IN (AGraphs_ATG DSIG Sd zc TG).hom L G0 /\
+    h1 IN (AGraphs_ATG DSIG Sd zc TG).hom H H1 /\
+    n IN (AGraphs_ATG DSIG Sd zc TG).hom L N /\
+    n' IN (AGraphs_ATG DSIG Sd zc TG).hom N R /\ n' IN Mp /\
+    (AGraphs_ATG DSIG Sd zc TG).comp L N R n' n = r ==>
+    ~agraph_nac_sat DSIG Sd zc TG Mp L H1
+       ((AGraphs_ATG DSIG Sd zc TG).comp L G0 H1
+          ((AGraphs_ATG DSIG Sd zc TG).comp G0 G H1
+             ((AGraphs_ATG DSIG Sd zc TG).comp G H H1 h1 d) g) m0) N n
 Proof
   rpt strip_tac >> drule fagt_12_24_aux_cat >> strip_tac >>
-  qpat_x_assum `agraph_nac_sat _ _ _ _ _ _ _ _ _` mp_tac >>
+  qpat_x_assum `agraph_nac_sat _ _ _ _ _ _ _ _ _ _` mp_tac >>
   simp[fagt_12_5_def, fagt_7_8_nac_def] >>
   gvs[fagt_12_23_def, fagt_12_14_u1_def, fagt_A_17_def] >>
   `h1 IN Mp` by gvs[SUBSET_DEF] >>
-  qspecl_then [`AGraphs_ATG DSIG Sd TG`,`Mp`,`L`,`R`,`N`,`G0`,`G`,`H`,`H1`,
-    `(AGraphs_ATG DSIG Sd TG).comp L N R n' n`,`n`,`n'`,`m0`,`g`,`d`,`ms`,`h1`] mp_tac fagt_12_24_aux_0 >>
+  qspecl_then [`AGraphs_ATG DSIG Sd zc TG`,`Mp`,`L`,`R`,`N`,`G0`,`G`,`H`,`H1`,
+    `(AGraphs_ATG DSIG Sd zc TG).comp L N R n' n`,`n`,`n'`,`m0`,`g`,`d`,`ms`,`h1`] mp_tac fagt_12_24_aux_0 >>
   impl_tac >- gvs[] >> metis_tac[]
 QED

@@ -39,9 +39,9 @@ QED
 
 (* aux for 12.6-c1: the same in AGraphs_ATG *)
 Theorem fagt_12_6_c1_aux_uqt:
-  !SIG Sd TG A tE Q f g.
-    f IN (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd A, A), tE) Q /\
-    g IN (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd A, A), tE) Q /\
+  !SIG Sd zc TG A tE Q f g.
+    f IN (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tE) Q /\
+    g IN (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tE) Q /\
     SND (FST (SND f)) = SND (FST (SND g)) ==> f = g
 Proof
   rw[fagt_8_8_def, fagt_A_5_def] >> fs[] >> metis_tac[fagt_12_6_c1_aux_uq]
@@ -49,8 +49,8 @@ QED
 
 (* aux for 12.6-c1: a morphism of AGraphs_ATG, unpacked *)
 Theorem fagt_12_6_c1_aux_unp:
-  !SIG Sd TG P A tP G D tG M.
-    M IN (AGraphs_ATG SIG Sd TG).hom ((P,A),tP) ((G,D),tG) ==>
+  !SIG Sd zc TG P A tP G D tG M.
+    M IN (AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG) ==>
     ?qG qD.
       M = (((P,A),tP),((qG,qD),((G,D),tG))) /\
       is_egmor P G qG /\ is_hom SIG A D qD /\
@@ -69,18 +69,18 @@ QED
 
 (* aux for 12.6-c1: the inclusion is a morphism of AGraphs_ATG and lies in M *)
 Theorem fagt_12_6_c1_aux_x1:
-  !SIG Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) A tE X tX.
+  !SIG Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) A tE X tX.
     wf_sig SIG /\
-    ((c122_empty Sd A, A), tE) IN (AGraphs_ATG SIG Sd TG).obj /\
-    ((X,A),tX) IN (AGraphs_ATG SIG Sd TG).obj ==>
+    ((c122_empty Sd A, A), tE) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((X,A),tX) IN (AGraphs_ATG SIG Sd zc TG).obj ==>
     (((c122_empty Sd A, A), tE), (c126_incl Sd A, ((X,A),tX))) IN
-      (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd A, A), tE) ((X,A),tX) /\
-    (((c122_empty Sd A, A), tE), (c126_incl Sd A, ((X,A),tX))) IN agraphs_atg_M SIG Sd TG
+      (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tE) ((X,A),tX) /\
+    (((c122_empty Sd A, A), tE), (c126_incl Sd A, ((X,A),tX))) IN agraphs_atg_M SIG Sd zc TG
 Proof
   rpt gen_tac >> strip_tac >>
   `is_attr_graph SIG Sd (c122_empty Sd A : ('eea,'eg,'ena,'s,'vg) egraph) A /\ is_attr_graph SIG Sd X A /\
-   tE IN (AGraphs SIG Sd).hom (c122_empty Sd A, A) (TG, final_alg SIG) /\
-   tX IN (AGraphs SIG Sd).hom (X,A) (TG, final_alg SIG)` by
+   tE IN (AGraphs SIG Sd).hom (c122_empty Sd A, A) (TG, final_alg_on zc SIG) /\
+   tX IN (AGraphs SIG Sd).hom (X,A) (TG, final_alg_on zc SIG)` by
     (fs[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def] >> fs[fagt_8_4_mor_def]) >>
   `is_alg SIG A /\ X.VD = BIGUNION (IMAGE A.carrier Sd)` by fs[fagt_8_4_def] >>
   `is_hom SIG A A (\s x. if x IN A.carrier s then x else ARB)` by
@@ -88,29 +88,29 @@ Proof
   `c126_incl Sd A IN (AGraphs SIG Sd).hom (c122_empty Sd A, A) (X,A)` by
     (simp[fagt_8_6_def, fagt_8_4_mor_def, c126_incl_def] >>
      simp[fagt_8_1_egmor_def, egmor_id_def, c122_empty_def] >> rw[] >> metis_tac[]) >>
-  `?Cg. Cg = AGraphs SIG Sd /\ is_category Cg /\ tX IN Cg.hom (X,A) (TG, final_alg SIG)` by
+  `?Cg. Cg = AGraphs SIG Sd /\ is_category Cg /\ tX IN Cg.hom (X,A) (TG, final_alg_on zc SIG)` by
     simp[fagt_8_12_aux_cat] >>
   pop_assum kall_tac >> gvs[] >>
-  `(AGraphs SIG Sd).comp (c122_empty Sd A, A) (X,A) (TG, final_alg SIG) tX (c126_incl Sd A) IN
-     (AGraphs SIG Sd).hom (c122_empty Sd A, A) (TG, final_alg SIG)` by
+  `(AGraphs SIG Sd).comp (c122_empty Sd A, A) (X,A) (TG, final_alg_on zc SIG) tX (c126_incl Sd A) IN
+     (AGraphs SIG Sd).hom (c122_empty Sd A, A) (TG, final_alg_on zc SIG)` by
     (`(c122_empty Sd A : ('eea,'eg,'ena,'s,'vg) egraph, A) IN (AGraphs SIG Sd).obj /\ (X,A) IN (AGraphs SIG Sd).obj /\
-      (TG, final_alg SIG) IN (AGraphs SIG Sd).obj` by
+      (TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by
        (qpat_x_assum `tE IN _` mp_tac >> simp[fagt_8_6_def, fagt_8_4_mor_def] >> metis_tac[]) >>
      qpat_x_assum `is_category _` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
-     qpat_x_assum `!A B Cc g f. _ ==> _ IN _` (qspecl_then [`(c122_empty Sd A, A)`, `(X,A)`, `(TG, final_alg SIG)`,
+     qpat_x_assum `!A B Cc g f. _ ==> _ IN _` (qspecl_then [`(c122_empty Sd A, A)`, `(X,A)`, `(TG, final_alg_on zc SIG)`,
                                  `tX`, `c126_incl Sd A`] mp_tac) >>
      asm_rewrite_tac[]) >>
-  `(AGraphs SIG Sd).comp (c122_empty Sd A, A) (X,A) (TG, final_alg SIG) tX (c126_incl Sd A) = tE` by
-    (qabbrev_tac `cc = (AGraphs SIG Sd).comp (c122_empty Sd A, A) (X,A) (TG, final_alg SIG) tX
+  `(AGraphs SIG Sd).comp (c122_empty Sd A, A) (X,A) (TG, final_alg_on zc SIG) tX (c126_incl Sd A) = tE` by
+    (qabbrev_tac `cc = (AGraphs SIG Sd).comp (c122_empty Sd A, A) (X,A) (TG, final_alg_on zc SIG) tX
                          (c126_incl Sd A)` >>
      irule fagt_12_6_c1_aux_uq >> reverse conj_tac >- metis_tac[] >>
-     `is_hom SIG A (final_alg SIG) (SND tE) /\ is_hom SIG A (final_alg SIG) (SND cc)` by
+     `is_hom SIG A (final_alg_on zc SIG) (SND tE) /\ is_hom SIG A (final_alg_on zc SIG) (SND cc)` by
        (qpat_x_assum `tE IN _` mp_tac >> qpat_x_assum `cc IN _` mp_tac >>
         simp[fagt_8_6_def, fagt_8_4_mor_def]) >>
      metis_tac[fagt_B_11_c1_aux_6]) >>
   conj_asm1_tac
   >- (simp[fagt_12_2_c2_aux_hom] >> fs[fagt_8_6_def])
-  >> `is_attr_graph SIG Sd TG (final_alg SIG)` by
+  >> `is_attr_graph SIG Sd zc TG (final_alg_on zc SIG)` by
     (qpat_x_assum `tE IN _` mp_tac >> simp[fagt_8_6_def, fagt_8_4_mor_def]) >>
   simp[fagt_11_5_ag_def, ag919_M_def, fagt_8_10_typed_def, fagt_8_10_def,
        fagt_8_7_def, fagt_8_7_mor_def, fagt_8_7_atg_def] >>
@@ -120,13 +120,13 @@ QED
 
 (* aux for 12.6-c1: a morphism p : X1 -> G with p o x1 = m gives the Class node and its cname edge *)
 Theorem fagt_12_6_c1_aux_fwd:
-  !SIG Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) A v e pt tL tX G D tG m p.
-    ((c126_X1 Sd A v e pt, A), tX) IN (AGraphs_ATG SIG Sd TG).obj /\
-    m IN (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd A, A), tL) ((G,D),tG) /\
+  !SIG Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) A v e pt tL tX G D tG m p.
+    ((c126_X1 Sd A v e pt, A), tX) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    m IN (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tL) ((G,D),tG) /\
     (((c122_empty Sd A, A), tL), (c126_incl Sd A, ((c126_X1 Sd A v e pt, A), tX))) IN
-      (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX) /\
-    p IN (AGraphs_ATG SIG Sd TG).hom ((c126_X1 Sd A v e pt, A), tX) ((G,D),tG) /\
-    (AGraphs_ATG SIG Sd TG).comp ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX)
+      (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX) /\
+    p IN (AGraphs_ATG SIG Sd zc TG).hom ((c126_X1 Sd A v e pt, A), tX) ((G,D),tG) /\
+    (AGraphs_ATG SIG Sd zc TG).comp ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX)
        ((G,D),tG) p
        (((c122_empty Sd A, A), tL), (c126_incl Sd A, ((c126_X1 Sd A v e pt, A), tX))) = m ==>
     ?w n. w IN G.VG /\ (FST tG).fVG w = (FST tX).fVG v /\
@@ -138,7 +138,7 @@ Proof
   `X1g.VG = {v} /\ X1g.ENA = {e} /\ X1g.sourceNA e = v /\ X1g.targetNA e = pt /\
    X1g.VD = BIGUNION (IMAGE A.carrier Sd)` by simp[Abbr `X1g`, c126_X1_def] >>
   `wf_egraph X1g` by
-    (qpat_x_assum `_ IN (AGraphs_ATG SIG Sd TG).obj` mp_tac >>
+    (qpat_x_assum `_ IN (AGraphs_ATG SIG Sd zc TG).obj` mp_tac >>
      simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, fagt_8_4_def]) >>
   `pt IN X1g.VD` by
     (qpat_x_assum `wf_egraph _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def]) >>
@@ -158,19 +158,19 @@ QED
 
 (* aux for 12.6-c1: a Class node with a cname edge to m(pt) gives an M'_2 morphism p with p o x1 = m *)
 Theorem fagt_12_6_c1_aux_bwd:
-  !SIG Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) A v e pt tL tX G D tG m w n.
+  !SIG Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) A v e pt tL tX G D tG m w n.
     wf_sig SIG /\
-    ((c126_X1 Sd A v e pt, A), tX) IN (AGraphs_ATG SIG Sd TG).obj /\
-    ((G,D),tG) IN (AGraphs_ATG SIG Sd TG).obj /\
-    m IN (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd A, A), tL) ((G,D),tG) /\
+    ((c126_X1 Sd A v e pt, A), tX) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    m IN (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tL) ((G,D),tG) /\
     (((c122_empty Sd A, A), tL), (c126_incl Sd A, ((c126_X1 Sd A v e pt, A), tX))) IN
-      (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX) /\
+      (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX) /\
     w IN G.VG /\ (FST tG).fVG w = (FST tX).fVG v /\
     n IN G.ENA /\ (FST tG).fENA n = (FST tX).fENA e /\
     G.sourceNA n = w /\ G.targetNA n = (FST (FST (SND m))).fVD pt ==>
-    ?p. p IN (AGraphs_ATG SIG Sd TG).hom ((c126_X1 Sd A v e pt, A), tX) ((G,D),tG) /\
-        p IN agM2 SIG Sd TG /\
-        (AGraphs_ATG SIG Sd TG).comp ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX)
+    ?p. p IN (AGraphs_ATG SIG Sd zc TG).hom ((c126_X1 Sd A v e pt, A), tX) ((G,D),tG) /\
+        p IN agM2 SIG Sd zc TG /\
+        (AGraphs_ATG SIG Sd zc TG).comp ((c122_empty Sd A, A), tL) ((c126_X1 Sd A v e pt, A), tX)
            ((G,D),tG) p
            (((c122_empty Sd A, A), tL), (c126_incl Sd A, ((c126_X1 Sd A v e pt, A), tX))) = m
 Proof
@@ -183,22 +183,22 @@ Proof
            (!s x. s IN Sd /\ x IN A.carrier s ==> mG.fVD x = mD s x)` by
     (qpat_x_assum `m IN _` mp_tac >> simp[Abbr `Lo`] >> strip_tac >>
      drule fagt_12_6_c1_aux_unp >> strip_tac >> metis_tac[]) >>
-  qspecl_then [`SIG`, `Sd`, `TG`, `X1g`, `A`, `tX`, `G`, `D`, `tG`,
+  qspecl_then [`SIG`, `Sd`, `zc`,`TG`, `X1g`, `A`, `tX`, `G`, `D`, `tG`,
                `\x. if x = v then w else ARB`, `\x. if x = e then n else ARB`, `mD`]
     mp_tac fagt_12_2_c3_aux_mk >>
   impl_tac
   >- (asm_simp_tac (srw_ss()) [INJ_DEF] >> gvs[]) >>
   strip_tac >>
-  qmatch_asmsub_abbrev_tac `q IN agM2 SIG Sd TG` >>
+  qmatch_asmsub_abbrev_tac `q IN agM2 SIG Sd zc TG` >>
   qexists_tac `q` >> asm_rewrite_tac[] >>
-  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
-  `(Lo,c126_incl Sd A,(X1g,A),tX) IN (AGraphs_ATG SIG Sd TG).hom Lo ((X1g,A),tX)` by
+  `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
+  `(Lo,c126_incl Sd A,(X1g,A),tX) IN (AGraphs_ATG SIG Sd zc TG).hom Lo ((X1g,A),tX)` by
     fs[Abbr `Lo`] >>
-  `Lo IN (AGraphs_ATG SIG Sd TG).obj` by
+  `Lo IN (AGraphs_ATG SIG Sd zc TG).obj` by
     (qpat_x_assum `m IN _` mp_tac >> simp[Abbr `Lo`, fagt_8_8_def, fagt_A_5_def]) >>
-  qabbrev_tac `cc = (AGraphs_ATG SIG Sd TG).comp Lo ((X1g,A),tX) ((G,D),tG) q
+  qabbrev_tac `cc = (AGraphs_ATG SIG Sd zc TG).comp Lo ((X1g,A),tX) ((G,D),tG) q
                       (Lo,c126_incl Sd A,(X1g,A),tX)` >>
-  `cc IN (AGraphs_ATG SIG Sd TG).hom Lo ((G,D),tG)` by
+  `cc IN (AGraphs_ATG SIG Sd zc TG).hom Lo ((G,D),tG)` by
     (qpat_x_assum `is_category _` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
      qunabbrev_tac `cc` >>
      qpat_x_assum `!A B Cc g f. _ ==> _ IN _`
@@ -210,32 +210,32 @@ Proof
      simp[FUN_EQ_THM] >> rpt gen_tac >> rw[] >> fs[fagt_B_8_def]) >>
   irule fagt_12_6_c1_aux_uqt >>
   conj_tac >- asm_rewrite_tac[] >>
-  qexistsl_tac [`A`, `((G,D),tG)`, `SIG`, `Sd`, `TG`, `tL`] >>
+  qexistsl_tac [`A`, `((G,D),tG)`, `SIG`, `Sd`, `zc`,`TG`, `tL`] >>
   qunabbrev_tac `Lo` >> gvs[]
 QED
 
 (* Claim 12.6-c1 p241 l23 | deps: Def 12.5, Ex 9.6, Ex 9.22 | proof: own *)
 Theorem fagt_12_6_c1:
-  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Class cname str
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) Class cname str
    (X : 's -> 'x set) TX iX v e ptype tL tX Mp G D tG m.
     wf_sig SIG /\
     is_hom SIG (term_alg SIG X) TX iX /\
     (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
     str IN Sd /\ ptype IN X str /\
-    ((c122_empty Sd TX, TX), tL) IN (AGraphs_ATG SIG Sd TG).obj /\
-    ((c126_X1 Sd TX v e (iX str (TVar str ptype)), TX), tX) IN (AGraphs_ATG SIG Sd TG).obj /\
+    ((c122_empty Sd TX, TX), tL) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((c126_X1 Sd TX v e (iX str (TVar str ptype)), TX), tX) IN (AGraphs_ATG SIG Sd zc TG).obj /\
     (FST tX).fVG v = Class /\ (FST tX).fENA e = cname /\
-    (Mp = agM2 SIG Sd TG \/ Mp = c123_all SIG Sd TG) /\
-    ((G,D),tG) IN (AGraphs_ATG SIG Sd TG).obj /\
-    m IN (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd TX, TX), tL) ((G,D),tG) ==>
+    (Mp = agM2 SIG Sd zc TG \/ Mp = c123_all SIG Sd zc TG) /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    m IN (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd TX, TX), tL) ((G,D),tG) ==>
     (((c122_empty Sd TX, TX), tL),
      (c126_incl Sd TX, ((c126_X1 Sd TX v e (iX str (TVar str ptype)), TX), tX))) IN
-      (AGraphs_ATG SIG Sd TG).hom ((c122_empty Sd TX, TX), tL)
+      (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd TX, TX), tL)
         ((c126_X1 Sd TX v e (iX str (TVar str ptype)), TX), tX) /\
     (((c122_empty Sd TX, TX), tL),
      (c126_incl Sd TX, ((c126_X1 Sd TX v e (iX str (TVar str ptype)), TX), tX))) IN
-      agraphs_atg_M SIG Sd TG /\
-    (agraph_nac_sat SIG Sd TG Mp ((c122_empty Sd TX, TX), tL) ((G,D),tG) m
+      agraphs_atg_M SIG Sd zc TG /\
+    (agraph_nac_sat SIG Sd zc TG Mp ((c122_empty Sd TX, TX), tL) ((G,D),tG) m
        ((c126_X1 Sd TX v e (iX str (TVar str ptype)), TX), tX)
        (((c122_empty Sd TX, TX), tL),
         (c126_incl Sd TX, ((c126_X1 Sd TX v e (iX str (TVar str ptype)), TX), tX))) <=>
@@ -249,26 +249,26 @@ Proof
   qabbrev_tac `Lo = ((c122_empty Sd TX : ('eea,'eg,'ena,'s,'vg) egraph, TX), tL)` >>
   qabbrev_tac `Xo = ((c126_X1 Sd TX v e pt : ('eea,'eg,'ena,'s,'vg) egraph, TX), tX)` >>
   qabbrev_tac `Go = ((G,D),tG)` >>
-  `(Lo,(c126_incl Sd TX,Xo)) IN (AGraphs_ATG SIG Sd TG).hom Lo Xo /\
-   (Lo,(c126_incl Sd TX,Xo)) IN agraphs_atg_M SIG Sd TG` by
+  `(Lo,(c126_incl Sd TX,Xo)) IN (AGraphs_ATG SIG Sd zc TG).hom Lo Xo /\
+   (Lo,(c126_incl Sd TX,Xo)) IN agraphs_atg_M SIG Sd zc TG` by
     (qunabbrev_tac `Lo` >> qunabbrev_tac `Xo` >> irule fagt_12_6_c1_aux_x1 >>
      asm_rewrite_tac[]) >>
   asm_rewrite_tac[fagt_12_5_def, fagt_7_8_nac_def] >>
-  `Lo IN (AGraphs_ATG SIG Sd TG).obj /\ Xo IN (AGraphs_ATG SIG Sd TG).obj /\
-   Go IN (AGraphs_ATG SIG Sd TG).obj` by simp[Abbr `Lo`, Abbr `Xo`, Abbr `Go`] >>
+  `Lo IN (AGraphs_ATG SIG Sd zc TG).obj /\ Xo IN (AGraphs_ATG SIG Sd zc TG).obj /\
+   Go IN (AGraphs_ATG SIG Sd zc TG).obj` by simp[Abbr `Lo`, Abbr `Xo`, Abbr `Go`] >>
   asm_rewrite_tac[] >>
-  `(?p. p IN (AGraphs_ATG SIG Sd TG).hom Xo Go /\ p IN Mp /\
-        (AGraphs_ATG SIG Sd TG).comp Lo Xo Go p (Lo,c126_incl Sd TX,Xo) = m) <=>
+  `(?p. p IN (AGraphs_ATG SIG Sd zc TG).hom Xo Go /\ p IN Mp /\
+        (AGraphs_ATG SIG Sd zc TG).comp Lo Xo Go p (Lo,c126_incl Sd TX,Xo) = m) <=>
    (?w n. w IN G.VG /\ (FST tG).fVG w = Class /\ n IN G.ENA /\ (FST tG).fENA n = cname /\
           G.sourceNA n = w /\ G.targetNA n = (FST (FST (SND m))).fVD pt)` suffices_by simp[] >>
   eq_tac
   >- (strip_tac >>
-      qspecl_then [`SIG`,`Sd`,`TG`,`TX`,`v`,`e`,`pt`,`tL`,`tX`,`G`,`D`,`tG`,`m`,`p`]
+      qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`TX`,`v`,`e`,`pt`,`tL`,`tX`,`G`,`D`,`tG`,`m`,`p`]
         mp_tac fagt_12_6_c1_aux_fwd >>
       impl_tac >- (fs[Abbr `Lo`, Abbr `Xo`, Abbr `Go`]) >>
       asm_rewrite_tac[])
   >> strip_tac >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`TX`,`v`,`e`,`pt`,`tL`,`tX`,`G`,`D`,`tG`,`m`,`w`,`n`]
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`TX`,`v`,`e`,`pt`,`tL`,`tX`,`G`,`D`,`tG`,`m`,`w`,`n`]
     mp_tac fagt_12_6_c1_aux_bwd >>
   impl_tac >- (fs[Abbr `Lo`, Abbr `Xo`, Abbr `Go`]) >>
   strip_tac >> qexists_tac `p` >>

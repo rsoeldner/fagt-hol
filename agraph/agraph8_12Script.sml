@@ -805,7 +805,7 @@ QED
 
 (* aux for 8.12: part 2, the typing morphism and the slice pushout *)
 Theorem fagt_8_12_aux_typed:
-  !(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+  !(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
      t0 AG1 t1 AG2 t2 f g AG3 f' g'.
      is_M_typed_mor SIG Sd zc TG AG0 t0 AG1 t1 f /\
      is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG2 t2 g /\
@@ -891,7 +891,7 @@ Theorem fagt_8_12:
          (AGraphs SIG Sd).comp AG2 AG3 X i f' = k /\
          (AGraphs SIG Sd).comp AG1 AG3 X i g' = h) /\
   (* 2: in AGraphs_ATG, with t3 uniquely induced by t1 and t2 *)
-  (!(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+  (!(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
      t0 AG1 t1 AG2 t2 f g AG3 f' g'.
      is_M_typed_mor SIG Sd zc TG AG0 t0 AG1 t1 f /\
      is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG2 t2 g /\
@@ -899,7 +899,7 @@ Theorem fagt_8_12:
      ?!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
            (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1 /\
            (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2) /\
-  (!(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+  (!(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
      t0 AG1 t1 AG2 t2 f g AG3 f' g' t3.
      is_M_typed_mor SIG Sd zc TG AG0 t0 AG1 t1 f /\
      is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG2 t2 g /\
