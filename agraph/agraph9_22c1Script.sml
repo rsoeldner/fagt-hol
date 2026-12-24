@@ -236,19 +236,6 @@ Proof
   pop_assum (SUBST1_TAC o SYM) >> simp[Abbr `gq`]
 QED
 
-(* aux for 9.22-c1: a homomorphism after the term evaluation is the term evaluation *)
-Theorem fagt_9_22_c1_aux_eval:
-  !SIG (X : 's -> 'x set) (TS : ('a,'o,'s) alg) (D3 : ('a,'o,'s) alg) g asg asg'.
-    wf_sig SIG /\ is_alg SIG TS /\ is_hom SIG TS D3 g /\
-    (!s x. x IN X s ==> asg s x IN TS.carrier s) /\
-    (!s x. x IN X s ==> g s (asg s x) = asg' s x) ==>
-    !s t. t IN (term_alg SIG X).carrier s ==>
-          g s (b16_bar SIG X TS asg s t) = b16_bar SIG X D3 asg' s t
-Proof
-  rpt strip_tac >> fs[fagt_B_16_aux_car] >>
-  irule fagt_B_16_aux_compat >> simp[] >> metis_tac[]
-QED
-
 (* aux for 9.22-c1: the data part of a morphism of AGraphs_ATG is a homomorphism *)
 Theorem fagt_9_22_c1_aux_dhom:
   !SIG Sd TG P Q M.
@@ -732,8 +719,95 @@ Proof
   pop_assum mp_tac >> simp[Abbr `SA`, c922_img_def] >> metis_tac[]
 QED
 
-(* Claim 9.22-c1 p196 l40 | deps: Rem 9.21, Def 9.20, Lemma 11.15, Def A.15, Def A.16, Def 5.26 | proof: book *)
-Theorem fagt_9_22_c1:
+(* aux for 9.22-c1: every coproduct of two graphs over term algebras has the properties of the construction 9.17-u1 *)
+Theorem fagt_9_22_c1_aux_cop:
+  !SIG Sd TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2
+     G1 D1 t1 G2 D2 t2 Sm i1 i2.
+    wf_sig SIG /\
+    is_hom SIG (term_alg SIG X1) D1 iX1 /\
+    (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (D1.carrier s)) /\
+    is_hom SIG (term_alg SIG X2) D2 iX2 /\
+    (!s. BIJ (iX2 s) ((term_alg SIG X2).carrier s) (D2.carrier s)) /\
+    is_coproduct (AGraphs_ATG SIG Sd TG) (((G1,D1),t1),((G2,D2),t2),Sm) (i1,i2) ==>
+    c922_coprod SIG Sd TG X1 X2 iX1 iX2 ((G1,D1),t1) ((G2,D2),t2) Sm i1 i2
+Proof
+  rpt gen_tac >> strip_tac >>
+  `i1 IN (AGraphs_ATG SIG Sd TG).hom ((G1,D1),t1) Sm /\
+   i2 IN (AGraphs_ATG SIG Sd TG).hom ((G2,D2),t2) Sm` by fs[fagt_A_26_def] >>
+  `?j1 j2 GS DS tS. i1 = (((G1,D1),t1),(j1,((GS,DS),tS))) /\
+                    i2 = (((G2,D2),t2),(j2,((GS,DS),tS))) /\ Sm = ((GS,DS),tS)` by
+    (imp_res_tac fagt_9_22_c1_aux_shape >> gvs[] >> metis_tac[pairTheory.PAIR]) >>
+  gvs[] >>
+  `is_hom SIG D1 DS (SND j1) /\ is_hom SIG D2 DS (SND j2)` by
+    (imp_res_tac fagt_9_22_c1_aux_dhom >> fs[]) >>
+  qabbrev_tac `Y = c922_rv SIG (varsum X1 X2)` >>
+  qabbrev_tac `asg = c922_asg iX1 iX2 (SND j1) (SND j2)` >>
+  qabbrev_tac `q0 = b16_bar SIG Y DS asg` >>
+  `term_alg SIG Y = term_alg SIG (varsum X1 X2)` by
+    simp[Abbr `Y`, fagt_9_22_c1_aux_rvt] >>
+  `is_alg SIG DS` by fs[fagt_B_8_def] >>
+  `!s y. y IN Y s ==> s IN SIG.sorts /\ y IN varsum X1 X2 s` by
+    (simp[Abbr `Y`, c922_rv_def] >> rw[] >> fs[]) >>
+  `(!s x. s IN SIG.sorts /\ x IN X1 s ==>
+          INL x IN Y s /\ iX1 s (TVar s x) IN D1.carrier s) /\
+   (!s x. s IN SIG.sorts /\ x IN X2 s ==>
+          INR x IN Y s /\ iX2 s (TVar s x) IN D2.carrier s)` by
+    (conj_tac >> rpt gen_tac >> strip_tac >>
+     simp[Abbr `Y`, c922_rv_def, varsum_def]
+     >- (`TVar s x IN (term_alg SIG X1).carrier s` by
+           simp[fagt_B_16_aux_car, fagt_B_13_def, wf_term_def, term_sort_def] >>
+         qpat_x_assum `is_hom SIG (term_alg SIG X1) D1 iX1` mp_tac >>
+         simp[fagt_B_8_def])
+     >- (`TVar s x IN (term_alg SIG X2).carrier s` by
+           simp[fagt_B_16_aux_car, fagt_B_13_def, wf_term_def, term_sort_def] >>
+         qpat_x_assum `is_hom SIG (term_alg SIG X2) D2 iX2` mp_tac >>
+         simp[fagt_B_8_def])) >>
+  `!s y. y IN Y s ==> asg s y IN DS.carrier s` by
+    (rpt gen_tac >> strip_tac >> res_tac >>
+     Cases_on `y` >> fs[varsum_def, Abbr `asg`, c922_asg_def]
+     >- (qpat_x_assum `is_hom SIG D1 DS _` mp_tac >> simp[fagt_B_8_def])
+     >- (qpat_x_assum `is_hom SIG D2 DS _` mp_tac >> simp[fagt_B_8_def])) >>
+  `is_hom SIG (term_alg SIG Y) DS q0` by
+    (qunabbrev_tac `q0` >> irule fagt_B_16_aux_hom >> simp[]) >>
+  `!s x. x IN D1.carrier s ==>
+         SND j1 s x IN IMAGE (q0 s) ((term_alg SIG Y).carrier s)` by
+    (rpt strip_tac >>
+     `?t. t IN (term_alg SIG X1).carrier s /\ x = iX1 s t` by
+       (qpat_x_assum `!s. BIJ (iX1 s) _ _` (qspec_then `s` mp_tac) >>
+        simp[BIJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+     pop_assum SUBST1_TAC >> qunabbrev_tac `q0` >>
+     irule fagt_9_22_c1_aux_gen >> simp[] >>
+     qexistsl_tac [`D1`,`X1`,`INL`] >>
+     simp[Abbr `asg`, c922_asg_def]) >>
+  `!s x. x IN D2.carrier s ==>
+         SND j2 s x IN IMAGE (q0 s) ((term_alg SIG Y).carrier s)` by
+    (rpt strip_tac >>
+     `?t. t IN (term_alg SIG X2).carrier s /\ x = iX2 s t` by
+       (qpat_x_assum `!s. BIJ (iX2 s) _ _` (qspec_then `s` mp_tac) >>
+        simp[BIJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+     pop_assum SUBST1_TAC >> qunabbrev_tac `q0` >>
+     irule fagt_9_22_c1_aux_gen >> simp[] >>
+     qexistsl_tac [`D2`,`X2`,`INR`] >>
+     simp[Abbr `asg`, c922_asg_def]) >>
+  `c922_jsurj G1 G2 GS (FST j1) (FST j2) /\
+   !s. SURJ (q0 s) ((term_alg SIG Y).carrier s) (DS.carrier s)` by
+    (irule fagt_9_22_c1_aux_cover >> rpt conj_tac >>
+     TRY (first_assum ACCEPT_TAC) >> metis_tac[]) >>
+  simp[c922_coprod_def] >>
+  qexists_tac `q0` >>
+  `!s x. s IN SIG.sorts /\ x IN varsum X1 X2 s ==> q0 s (TVar s x) = asg s x` by
+    (rpt strip_tac >>
+     `x IN Y s` by simp[Abbr `Y`, c922_rv_def] >>
+     simp[Abbr `q0`, b16_bar_def, fagt_B_13_def, wf_term_def, term_sort_def,
+          fagt_B_14_def]) >>
+  rpt (qpat_x_assum `is_hom SIG (term_alg SIG Y) DS q0` mp_tac) >>
+  qpat_x_assum `!s. SURJ (q0 s) _ _` mp_tac >>
+  qpat_x_assum `term_alg SIG Y = _` SUBST1_TAC >>
+  simp[]
+QED
+
+(* aux for 9.22-c1: the claim for a coproduct with the properties of the construction 9.17-u1 *)
+Theorem fagt_9_22_c1_aux_main:
   !SIG Sd TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2
      G1 D1 t1 G2 D2 t2 Sm i1 i2 AG3 m1 m2.
     wf_sig SIG /\
@@ -878,4 +952,57 @@ Proof
      >- (qexistsl_tac [`D1`,`D2`,`SND (FST (SND i1))`,`SND (FST (SND i2))`] >> simp[]) >>
      qexists_tac `SND (FST Sm)` >> simp[]) >>
   simp[c922_equiv_def]
+QED
+
+(* Claim 9.22-c1 p196 l40 | deps: Rem 9.21, Def 9.20, Lem 11.15, Def A.15, Def A.16, Def 5.26 | proof: own *)
+Theorem fagt_9_22_c1:
+  !SIG Sd TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2
+     G1 D1 t1 G2 D2 t2 Sm i1 i2 AG3 m1 m2.
+    wf_sig SIG /\
+    is_hom SIG (term_alg SIG X1) D1 iX1 /\
+    (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (D1.carrier s)) /\
+    is_hom SIG (term_alg SIG X2) D2 iX2 /\
+    (!s. BIJ (iX2 s) ((term_alg SIG X2).carrier s) (D2.carrier s)) /\
+    is_coproduct (AGraphs_ATG SIG Sd TG) (((G1,D1),t1),((G2,D2),t2),Sm) (i1,i2) /\
+    m1 IN (AGraphs_ATG SIG Sd TG).hom ((G1,D1),t1) AG3 /\
+    m2 IN (AGraphs_ATG SIG Sd TG).hom ((G2,D2),t2) AG3 ==>
+    (?f Kk e m.
+       f IN (AGraphs_ATG SIG Sd TG).hom Sm AG3 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Sm AG3 f i1 = m1 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Sm AG3 f i2 = m2 /\
+       e IN (AGraphs_ATG SIG Sd TG).hom Sm Kk /\
+       m IN (AGraphs_ATG SIG Sd TG).hom Kk AG3 /\
+       e IN agE0 SIG Sd TG /\ m IN agM0 SIG Sd TG /\
+       (AGraphs_ATG SIG Sd TG).comp Sm Kk AG3 m e = f) /\
+    (!f Kk e m e1 e2.
+       f IN (AGraphs_ATG SIG Sd TG).hom Sm AG3 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Sm AG3 f i1 = m1 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Sm AG3 f i2 = m2 /\
+       e IN (AGraphs_ATG SIG Sd TG).hom Sm Kk /\
+       m IN (AGraphs_ATG SIG Sd TG).hom Kk AG3 /\
+       e IN agE0 SIG Sd TG /\ m IN agM0 SIG Sd TG /\
+       (AGraphs_ATG SIG Sd TG).comp Sm Kk AG3 m e = f /\
+       e1 = (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Sm Kk e i1 /\
+       e2 = (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Sm Kk e i2 ==>
+       (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Kk AG3 m e1 = m1 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Kk AG3 m e2 = m2 /\
+       mono (AGraphs_ATG SIG Sd TG) Kk AG3 m /\
+       jointly_epi (AGraphs_ATG SIG Sd TG) ((G1,D1),t1) ((G2,D2),t2) Kk e1 e2 /\
+       c922_jsurj G1 G2 (FST (FST Kk)) (FST (FST (SND e1))) (FST (FST (SND e2))) /\
+       ?q. is_hom SIG (term_alg SIG (varsum X1 X2)) (SND (FST Kk)) q /\
+           (!s. SURJ (q s) ((term_alg SIG (varsum X1 X2)).carrier s)
+                  ((SND (FST Kk)).carrier s)) /\
+           (!s t t'. t IN (term_alg SIG (varsum X1 X2)).carrier s /\
+                     t' IN (term_alg SIG (varsum X1 X2)).carrier s ==>
+              (q s t = q s t' <=>
+               c922_equiv
+                 (b16_bar SIG (varsum X1 X2) (SND (FST AG3))
+                    (c922_asg iX1 iX2 (SND (FST (SND m1))) (SND (FST (SND m2)))))
+                 s t t')))
+Proof
+  rpt gen_tac >> strip_tac >>
+  irule fagt_9_22_c1_aux_main >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+  irule fagt_9_22_c1_aux_cop >>
+  rpt conj_tac >> first_assum ACCEPT_TAC
 QED
