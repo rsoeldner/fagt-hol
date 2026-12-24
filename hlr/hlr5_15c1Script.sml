@@ -1,6 +1,6 @@
 Theory hlr5_15c1
 
-Ancestors graph2_3 hlr4_6t hlr4_16 hlr4_11c1 hlr7_1c5 catA_14 agraph11_15 hlr5_14 hlr6_29u1 catA_1 graph2_2 graph2_1 pred_set
+Ancestors hlr4_18 graph3_20 agraph11_11 graph2_3 hlr4_6t hlr4_16 hlr4_11c1 hlr7_1c5 catA_14 agraph11_15 hlr5_14 hlr6_29u1 catA_1 graph2_2 graph2_1 pred_set
 
 (* aux for 5.15-c1: Sets has binary coproducts on one carrier type *)
 Theorem fagt_5_15_c1_aux_sets:
@@ -44,67 +44,54 @@ Proof
           fs[] >> metis_tac[]))
 QED
 
+(* aux for 5.15-c1: injective functions, tagged with domain and codomain *)
+Definition sets_M_def:
+  sets_M = {h | ?(A : 'a set) f B. h = (A,(f,B)) /\ f IN Sets.hom A B /\ INJ f A B}
+End
+
+(* aux for 5.15-c1: (tag Sets, injective) is adhesive HLR *)
+Theorem fagt_5_15_c1_aux_S:
+  INFINITE univ(:'a) ==>
+  is_adhesive_hlr_category (tag_cat (Sets : ('a -> 'a, 'a set) cat)) sets_M
+Proof
+  strip_tac >> irule fagt_4_11_c1 >>
+  `is_adhesive_category (Sets : ('a -> 'a, 'a set) cat)` by
+    (mp_tac (CONJUNCT1 fagt_4_6) >> simp[]) >>
+  simp[fagt_11_11_aux_3, fagt_3_20_aux_1, fagt_2_12_c1] >>
+  simp[fagt_11_11_aux_1, PULL_EXISTS, sets_M_def, fagt_11_11_aux_4] >>
+  metis_tac[fagt_A_14]
+QED
+
+(* aux for 5.15-c1: coproducts of C give M-compatible coproducts of tag_cat C *)
+Theorem fagt_5_15_c1_aux_tag:
+  !C M. is_category C /\ has_binary_coproducts C /\
+        is_adhesive_hlr_category (tag_cat C) M ==>
+        has_M_compatible_coproducts (tag_cat C) M
+Proof
+  rpt strip_tac >> irule fagt_11_15_aux_4 >> simp[fagt_11_11_aux_3] >>
+  simp[fagt_11_11_aux_1] >> rpt strip_tac >>
+  `?D iA iB. is_coproduct C (A,B,D) (iA,iB)` by fs[fagt_6_29_u1_def] >>
+  qexistsl_tac [`D`,`(A,(iA,D))`,`(B,(iB,D))`] >> simp[fagt_11_15_aux_7]
+QED
+
+(* over tag_cat C (ENCODING difference 10) *)
 (* Claim 5.15-c1 p115 l1 | deps: Def 5.14, Fact 4.16, Thm 4.6, Claim 7.1-c5 | proof: own *)
 Theorem fagt_5_15_c1:
   (INFINITE univ(:'a) ==>
-   !M. (!A B f. f IN Sets.hom A B ==> (f IN M <=> INJ f A B)) ==>
-       has_M_compatible_coproducts (Sets : ('a -> 'a, 'a set) cat) M) /\
+   has_M_compatible_coproducts (tag_cat (Sets : ('a -> 'a, 'a set) cat)) sets_M) /\
   (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
-   !M. (!A B f. wf_graph A /\ wf_graph B /\ is_gmor A B f ==>
-                (f IN M <=> gmor_inj A B f)) ==>
-       has_M_compatible_coproducts
-         (Graphs : (('e,'e,'v,'v) gmor, ('e,'v) graph) cat) M) /\
+   has_M_compatible_coproducts
+     (tag_cat (Graphs : (('e,'e,'v,'v) gmor, ('e,'v) graph) cat)) trg_M) /\
   (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
-   !(TG : ('e,'v) graph) M.
-     wf_graph TG /\
-     (!A tA B tB f. wf_graph A /\ is_typed_graph TG A tA /\
-                    wf_graph B /\ is_typed_graph TG B tB /\
-                    is_typed_gmor TG A tA B tB f ==>
-                    (f IN M <=> gmor_inj A B f)) ==>
+   !(TG : ('e,'v) graph). wf_graph TG ==>
      has_M_compatible_coproducts
-       (GraphsTG TG : (('e,'e,'v,'v) gmor,
-                       ('e,'v) graph # ('e,'e,'v,'v) gmor) cat) M)
+       (tag_cat (GraphsTG TG : (('e,'e,'v,'v) gmor, ('e,'v) graph # ('e,'e,'v,'v) gmor) cat))
+       (trgtg_M TG))
 Proof
-  rpt conj_tac >> strip_tac
-  >- (* Sets *)
-     (rpt strip_tac >>
-      `is_category (Sets : ('a -> 'a, 'a set) cat)` by MATCH_ACCEPT_TAC fagt_2_12_c1 >>
-      `is_adhesive_category (Sets : ('a -> 'a, 'a set) cat)` by
-        (mp_tac (CONJUNCT1 fagt_4_6) >> simp[]) >>
-      `is_adhesive_hlr_category (Sets : ('a -> 'a, 'a set) cat) M` by
-        (irule fagt_4_11_c1 >> simp[] >> rpt strip_tac >>
-         metis_tac[fagt_A_14]) >>
-      `has_binary_coproducts (Sets : ('a -> 'a, 'a set) cat)` by
-        (drule fagt_5_15_c1_aux_sets >> simp[]) >>
-      irule fagt_11_15_aux_4 >> fs[fagt_6_29_u1_def])
-  >- (* Graphs *)
-     (rpt strip_tac >>
-      strip_assume_tac (UNDISCH (CONJUNCT1 fagt_4_16)) >>
-      `is_category (Graphs : (('e,'e,'v,'v) gmor, ('e,'v) graph) cat)` by
-        MATCH_ACCEPT_TAC fagt_2_12_c2 >>
-      `is_adhesive_hlr_category
-         (Graphs : (('e,'e,'v,'v) gmor, ('e,'v) graph) cat) M` by
-        (irule fagt_4_11_c1 >> simp[] >> rpt strip_tac >>
-         `wf_graph A /\ wf_graph B /\ is_gmor A B f` by fs[Graphs_def] >>
-         metis_tac[]) >>
-      `has_binary_coproducts
-         (Graphs : (('e,'e,'v,'v) gmor, ('e,'v) graph) cat)` by
-        (strip_assume_tac fagt_7_1_c5 >> rfs[]) >>
-      irule fagt_11_15_aux_4 >> fs[fagt_6_29_u1_def])
-  >- (* GraphsTG *)
-     (rpt strip_tac >>
-      strip_assume_tac (UNDISCH (CONJUNCT2 fagt_4_16)) >>
-      first_x_assum (qspec_then `TG` strip_assume_tac) >> gvs[] >>
-      `is_category (GraphsTG TG : (('e,'e,'v,'v) gmor,
-                                   ('e,'v) graph # ('e,'e,'v,'v) gmor) cat)` by
-        MATCH_ACCEPT_TAC fagt_2_12_c3 >>
-      `is_adhesive_hlr_category (GraphsTG TG : (('e,'e,'v,'v) gmor,
-                                   ('e,'v) graph # ('e,'e,'v,'v) gmor) cat) M` by
-        (irule fagt_4_11_c1 >> simp[] >> rpt gen_tac >>
-         Cases_on `A` >> Cases_on `B` >> rw[GraphsTG_def] >>
-         metis_tac[]) >>
-      `has_binary_coproducts (GraphsTG TG : (('e,'e,'v,'v) gmor,
-                                   ('e,'v) graph # ('e,'e,'v,'v) gmor) cat)` by
-        (strip_assume_tac fagt_7_1_c5 >> rfs[]) >>
-      irule fagt_11_15_aux_4 >> fs[fagt_6_29_u1_def])
+  rpt conj_tac >> rpt strip_tac >> irule fagt_5_15_c1_aux_tag
+  >- simp[fagt_2_12_c1, fagt_5_15_c1_aux_sets, fagt_5_15_c1_aux_S]
+  >- (simp[fagt_2_12_c2, fagt_4_18_aux_G] >>
+      strip_assume_tac fagt_7_1_c5 >> rfs[])
+  >> simp[fagt_2_12_c3, fagt_4_18_aux_TG] >>
+  strip_assume_tac fagt_7_1_c5 >> rfs[]
 QED
