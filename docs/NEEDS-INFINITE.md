@@ -22,3 +22,4 @@ the PR. Check every new item for this before proving.
 | 13.22 | uses Lem 13.20 items 2 and 3 (pushouts in AGraphs as set pushouts, Lem 13.13) | done 2026-12-23: INFINITE univ on 'vg, 'eg, 'ena, 'eea, inherited from 13.20 |
 | 13.19-c1 | uses Lem 13.20 item 3 (type_H induced on pushout (2), Lem 13.13) | done 2026-12-23: INFINITE univ on 'vg, 'eg, 'ena, 'eea, inherited from 13.20 |
 | 12.22 | a pushout in AGraphs_ATG along M is read off the componentwise construction of Fact 8.12, which needs fresh copies; false for a one-element node type | done 2026-12-23: INFINITE univ on 'vg, 'eg, 'ena, 'eea |
+| 13.25-c1 | uses Thm 13.24 (u_ATG step transfer, aux 25), which rests on Lem 13.20 / Lem 13.13 | done 2026-12-24: INFINITE univ on 'vg, 'eg, 'ena, 'eea, inherited from 13.24 |
