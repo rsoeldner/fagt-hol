@@ -1,28 +1,6 @@
 Theory agraph9_17c1
 
-Ancestors agraph9_17u1 agraph11_15 agraph11_11 agraph11_5 agraph10_7 agraph9_16 agraph8_14 agraph8_12 agraph8_11c1 agraph4_11c9 agraph4_11c8 agraph8_10 agraph8_8 agraph8_6 algB_16 algB_15 algB_8 catA_29 catA_1 graph2_2 pred_set sum
-
-(* aux for 9.17-c1: the sum of two maps on a disjoint union, INL to INL and INR to INR *)
-Definition sum_map_on_def:
-  sum_map_on (f : 'a -> 'c) (g : 'b -> 'd) x =
-    case x of INL a => INL (f a) | INR b => INR (g b)
-End
-
-(* aux for 9.17-c1: the sum of injective maps is injective on the disjoint union *)
-Theorem fagt_9_17_c1_aux_inj:
-  !f g A B.
-    INJ f A (UNIV : 'c set) /\ INJ g B (UNIV : 'd set) ==>
-    INJ (sum_map_on f g) (IMAGE INL A UNION IMAGE INR B) (UNIV : ('c + 'd) set)
-Proof
-  rw[INJ_DEF, sum_map_on_def] >> gvs[]
-QED
-
-(* aux for 9.17-c1: the sum map commutes with the injections *)
-Theorem fagt_9_17_c1_aux_comm:
-  !f g a b. sum_map_on f g (INL a) = INL (f a) /\ sum_map_on f g (INR b) = INR (g b)
-Proof
-  rw[sum_map_on_def]
-QED
+Ancestors agraph9_17u1 agraph11_15 agraph11_11 agraph11_5 agraph10_7 agraph9_16 agraph8_14 agraph8_12 agraph8_11c1 agraph4_11c9 agraph4_11c8 agraph8_10 agraph8_8 agraph8_6 algB_16 algB_15 algB_8 catA_29 catA_1 graph2_2 pred_set
 
 (* aux for 9.17-c1: the pushout of f along a coproduct injection is the coproduct A' + B *)
 Theorem fagt_9_17_c1_aux_pocp:
@@ -212,4 +190,142 @@ Proof
   >- (rpt strip_tac >> irule fagt_4_11_c9_aux_po_cl >> asm_rewrite_tac[] >>
       metis_tac[]) >>
   rpt strip_tac >> irule (cj 3 fagt_4_11_c8) >> asm_rewrite_tac[]
+QED
+
+(* Claim 9.17-c1 p193 l15 | deps: Def 8.10, Def 9.16, Def 9.1, Constr 9.17-u1, Fact 8.12, Claim A.27-c1 | proof: own *)
+Theorem fagt_9_17_c1:
+  (!(SIG : ('o,'s) alg_sig) Sd (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set)
+      (GK1 : ('eea,'eg,'ena,'vd,'vg) egraph) (DK1 : ('vd,'o,'s) alg)
+      GL1 DL1 GR1 DR1 GK2 DK2 GL2 DL2 GR2 DR2
+      jK1 jL1 jR1 jK2 jL2 jR2 K0 L0 R0 iK1 iK2 iL1 iL2 iR1 iR2 l1 l2 r1 r2.
+     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+     is_hom SIG (term_alg SIG X1) DK1 jK1 /\
+     (!s. BIJ (jK1 s) ((term_alg SIG X1).carrier s) (DK1.carrier s)) /\
+     is_hom SIG (term_alg SIG X1) DL1 jL1 /\
+     (!s. BIJ (jL1 s) ((term_alg SIG X1).carrier s) (DL1.carrier s)) /\
+     is_hom SIG (term_alg SIG X1) DR1 jR1 /\
+     (!s. BIJ (jR1 s) ((term_alg SIG X1).carrier s) (DR1.carrier s)) /\
+     is_hom SIG (term_alg SIG X2) DK2 jK2 /\
+     (!s. BIJ (jK2 s) ((term_alg SIG X2).carrier s) (DK2.carrier s)) /\
+     is_hom SIG (term_alg SIG X2) DL2 jL2 /\
+     (!s. BIJ (jL2 s) ((term_alg SIG X2).carrier s) (DL2.carrier s)) /\
+     is_hom SIG (term_alg SIG X2) DR2 jR2 /\
+     (!s. BIJ (jR2 s) ((term_alg SIG X2).carrier s) (DR2.carrier s)) /\
+     is_coproduct (AGraphs SIG Sd) ((GK1,DK1),(GK2,DK2),K0) (iK1,iK2) /\
+     is_coproduct (AGraphs SIG Sd) ((GL1,DL1),(GL2,DL2),L0) (iL1,iL2) /\
+     is_coproduct (AGraphs SIG Sd) ((GR1,DR1),(GR2,DR2),R0) (iR1,iR2) /\
+     is_M_attr_mor SIG Sd (GK1,DK1) (GL1,DL1) l1 /\
+     is_M_attr_mor SIG Sd (GK1,DK1) (GR1,DR1) r1 /\
+     is_M_attr_mor SIG Sd (GK2,DK2) (GL2,DL2) l2 /\
+     is_M_attr_mor SIG Sd (GK2,DK2) (GR2,DR2) r2 ==>
+     (?!l. l IN (AGraphs SIG Sd).hom K0 L0 /\
+           (AGraphs SIG Sd).comp (GK1,DK1) K0 L0 l iK1 =
+             (AGraphs SIG Sd).comp (GK1,DK1) (GL1,DL1) L0 iL1 l1 /\
+           (AGraphs SIG Sd).comp (GK2,DK2) K0 L0 l iK2 =
+             (AGraphs SIG Sd).comp (GK2,DK2) (GL2,DL2) L0 iL2 l2) /\
+     (?!r. r IN (AGraphs SIG Sd).hom K0 R0 /\
+           (AGraphs SIG Sd).comp (GK1,DK1) K0 R0 r iK1 =
+             (AGraphs SIG Sd).comp (GK1,DK1) (GR1,DR1) R0 iR1 r1 /\
+           (AGraphs SIG Sd).comp (GK2,DK2) K0 R0 r iK2 =
+             (AGraphs SIG Sd).comp (GK2,DK2) (GR2,DR2) R0 iR2 r2) /\
+     (!l. l IN (AGraphs SIG Sd).hom K0 L0 /\
+          (AGraphs SIG Sd).comp (GK1,DK1) K0 L0 l iK1 =
+            (AGraphs SIG Sd).comp (GK1,DK1) (GL1,DL1) L0 iL1 l1 /\
+          (AGraphs SIG Sd).comp (GK2,DK2) K0 L0 l iK2 =
+            (AGraphs SIG Sd).comp (GK2,DK2) (GL2,DL2) L0 iL2 l2 ==>
+          is_M_attr_mor SIG Sd K0 L0 l) /\
+     (!r. r IN (AGraphs SIG Sd).hom K0 R0 /\
+          (AGraphs SIG Sd).comp (GK1,DK1) K0 R0 r iK1 =
+            (AGraphs SIG Sd).comp (GK1,DK1) (GR1,DR1) R0 iR1 r1 /\
+          (AGraphs SIG Sd).comp (GK2,DK2) K0 R0 r iK2 =
+            (AGraphs SIG Sd).comp (GK2,DK2) (GR2,DR2) R0 iR2 r2 ==>
+          is_M_attr_mor SIG Sd K0 R0 r)) /\
+  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+      (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set)
+      GK1 DK1 tK1 GL1 DL1 tL1 GR1 DR1 tR1 GK2 DK2 tK2 GL2 DL2 tL2 GR2 DR2 tR2
+      jK1 jL1 jR1 jK2 jL2 jR2 K0 L0 R0 iK1 iK2 iL1 iL2 iR1 iR2 l1 l2 r1 r2.
+     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+     is_hom SIG (term_alg SIG X1) DK1 jK1 /\
+     (!s. BIJ (jK1 s) ((term_alg SIG X1).carrier s) (DK1.carrier s)) /\
+     is_hom SIG (term_alg SIG X1) DL1 jL1 /\
+     (!s. BIJ (jL1 s) ((term_alg SIG X1).carrier s) (DL1.carrier s)) /\
+     is_hom SIG (term_alg SIG X1) DR1 jR1 /\
+     (!s. BIJ (jR1 s) ((term_alg SIG X1).carrier s) (DR1.carrier s)) /\
+     is_hom SIG (term_alg SIG X2) DK2 jK2 /\
+     (!s. BIJ (jK2 s) ((term_alg SIG X2).carrier s) (DK2.carrier s)) /\
+     is_hom SIG (term_alg SIG X2) DL2 jL2 /\
+     (!s. BIJ (jL2 s) ((term_alg SIG X2).carrier s) (DL2.carrier s)) /\
+     is_hom SIG (term_alg SIG X2) DR2 jR2 /\
+     (!s. BIJ (jR2 s) ((term_alg SIG X2).carrier s) (DR2.carrier s)) /\
+     is_coproduct (AGraphs_ATG SIG Sd TG)
+       (((GK1,DK1),tK1),((GK2,DK2),tK2),K0) (iK1,iK2) /\
+     is_coproduct (AGraphs_ATG SIG Sd TG)
+       (((GL1,DL1),tL1),((GL2,DL2),tL2),L0) (iL1,iL2) /\
+     is_coproduct (AGraphs_ATG SIG Sd TG)
+       (((GR1,DR1),tR1),((GR2,DR2),tR2),R0) (iR1,iR2) /\
+     l1 IN (AGraphs_ATG SIG Sd TG).hom ((GK1,DK1),tK1) ((GL1,DL1),tL1) /\
+     l1 IN agraphs_atg_M SIG Sd TG /\
+     r1 IN (AGraphs_ATG SIG Sd TG).hom ((GK1,DK1),tK1) ((GR1,DR1),tR1) /\
+     r1 IN agraphs_atg_M SIG Sd TG /\
+     l2 IN (AGraphs_ATG SIG Sd TG).hom ((GK2,DK2),tK2) ((GL2,DL2),tL2) /\
+     l2 IN agraphs_atg_M SIG Sd TG /\
+     r2 IN (AGraphs_ATG SIG Sd TG).hom ((GK2,DK2),tK2) ((GR2,DR2),tR2) /\
+     r2 IN agraphs_atg_M SIG Sd TG ==>
+     (?!l. l IN (AGraphs_ATG SIG Sd TG).hom K0 L0 /\
+           (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) K0 L0 l iK1 =
+             (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) ((GL1,DL1),tL1) L0 iL1 l1 /\
+           (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) K0 L0 l iK2 =
+             (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) ((GL2,DL2),tL2) L0 iL2 l2) /\
+     (?!r. r IN (AGraphs_ATG SIG Sd TG).hom K0 R0 /\
+           (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) K0 R0 r iK1 =
+             (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) ((GR1,DR1),tR1) R0 iR1 r1 /\
+           (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) K0 R0 r iK2 =
+             (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) ((GR2,DR2),tR2) R0 iR2 r2) /\
+     (!l. l IN (AGraphs_ATG SIG Sd TG).hom K0 L0 /\
+          (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) K0 L0 l iK1 =
+            (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) ((GL1,DL1),tL1) L0 iL1 l1 /\
+          (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) K0 L0 l iK2 =
+            (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) ((GL2,DL2),tL2) L0 iL2 l2 ==>
+          l IN agraphs_atg_M SIG Sd TG) /\
+     (!r. r IN (AGraphs_ATG SIG Sd TG).hom K0 R0 /\
+          (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) K0 R0 r iK1 =
+            (AGraphs_ATG SIG Sd TG).comp ((GK1,DK1),tK1) ((GR1,DR1),tR1) R0 iR1 r1 /\
+          (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) K0 R0 r iK2 =
+            (AGraphs_ATG SIG Sd TG).comp ((GK2,DK2),tK2) ((GR2,DR2),tR2) R0 iR2 r2 ==>
+          r IN agraphs_atg_M SIG Sd TG))
+Proof
+  conj_tac
+  >- (rpt gen_tac >> strip_tac >>
+      `l1 IN (AGraphs SIG Sd).hom (GK1,DK1) (GL1,DL1) /\
+       r1 IN (AGraphs SIG Sd).hom (GK1,DK1) (GR1,DR1) /\
+       l2 IN (AGraphs SIG Sd).hom (GK2,DK2) (GL2,DL2) /\
+       r2 IN (AGraphs SIG Sd).hom (GK2,DK2) (GR2,DR2)` by fs[fagt_8_10_def] >>
+      rpt conj_tac
+      >- (irule fagt_A_27_c1 >> asm_rewrite_tac[fagt_8_12_aux_cat])
+      >- (irule fagt_A_27_c1 >> asm_rewrite_tac[fagt_8_12_aux_cat])
+      >- (rpt strip_tac >> irule fagt_9_17_c1_aux_ag >> asm_rewrite_tac[] >>
+          qexistsl_tac [`(GK1,DK1)`,`(GL1,DL1)`,`(GK2,DK2)`,`(GL2,DL2)`,
+                        `l1`,`l2`,`iK1`,`iL1`,`iK2`,`iL2`] >>
+          asm_rewrite_tac[]) >>
+      rpt strip_tac >> irule fagt_9_17_c1_aux_ag >> asm_rewrite_tac[] >>
+      qexistsl_tac [`(GK1,DK1)`,`(GR1,DR1)`,`(GK2,DK2)`,`(GR2,DR2)`,
+                    `r1`,`r2`,`iK1`,`iR1`,`iK2`,`iR2`] >>
+      asm_rewrite_tac[]) >>
+  rpt gen_tac >> strip_tac >>
+  `((GK1,DK1),tK1) IN (AGraphs_ATG SIG Sd TG).obj` by
+    metis_tac[fagt_A_29_aux_7] >>
+  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
+  rpt conj_tac
+  >- (irule fagt_A_27_c1 >> asm_rewrite_tac[])
+  >- (irule fagt_A_27_c1 >> asm_rewrite_tac[])
+  >- (rpt strip_tac >> irule fagt_9_17_c1_aux_atg >> asm_rewrite_tac[] >>
+      qexistsl_tac [`((GK1,DK1),tK1)`,`((GL1,DL1),tL1)`,`((GK2,DK2),tK2)`,
+                    `((GL2,DL2),tL2)`,`K0`,`L0`,`l1`,`l2`,`iK1`,`iL1`,`iK2`,`iL2`] >>
+      asm_rewrite_tac[]) >>
+  rpt strip_tac >> irule fagt_9_17_c1_aux_atg >> asm_rewrite_tac[] >>
+  qexistsl_tac [`((GK1,DK1),tK1)`,`((GR1,DR1),tR1)`,`((GK2,DK2),tK2)`,
+                `((GR2,DR2),tR2)`,`K0`,`R0`,`r1`,`r2`,`iK1`,`iR1`,`iK2`,`iR2`] >>
+  asm_rewrite_tac[]
 QED
