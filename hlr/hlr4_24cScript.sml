@@ -76,3 +76,61 @@ Proof
   qexists_tac `e0` >> asm_rewrite_tac[] >>
   qpat_x_assum `!e. is_eqn UC e /\ _ ==> _` irule >> asm_rewrite_tac[]
 QED
+
+(* aux for 4.24: front faces of the cube, equations of the corner over the other side *)
+Theorem fagt_4_24_aux_37:
+  INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
+  is_pullback Sig ((UA : ('o,'s) alg_sig),UB,UC,UD) (n',g') (m',f') /\
+  inj_sig_mor UB UD g' /\ wf_sig UB /\
+  is_spec (UB,EB') /\ is_spec (UC,EC') /\
+  is_sig_mor UA VA a /\ strict_spec_mor (VA,EA) (VB,EB) m /\
+  Sig.comp UA VA VB m a = Sig.comp UA UB VB b m' /\
+  is_spec_mor (UA,EA') (UB,EB') m' /\
+  (!e. e IN ED' ==> e IN IMAGE (eqn_tr g') EB' \/ e IN IMAGE (eqn_tr n') EC') /\
+  (!e. is_eqn UA e /\ eqn_tr f' e IN EC' /\ eqn_tr a e IN EA ==> e IN EA') ==>
+  !e. is_eqn UB e /\ eqn_tr g' e IN ED' /\ eqn_tr b e IN EB ==> e IN EB'
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `!e. e IN ED' ==> _` drule >> simp[] >> strip_tac
+  >- (rename1 `eqn_tr g' e = eqn_tr g' eB` >>
+      `is_eqn UB eB` by fs[fagt_4_24_u1_def] >>
+      `e = eB` by (irule fagt_4_24_aux_25 >> metis_tac[]) >>
+      asm_rewrite_tac[])
+  >> rename1 `eC IN EC'` >>
+  `is_eqn UC eC` by fs[fagt_4_24_u1_def] >>
+  `?e0. is_eqn UA e0 /\ eqn_tr m' e0 = e /\ eqn_tr f' e0 = eC` by
+    (irule fagt_4_24_aux_24 >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `eqn_tr a e0 IN EA` by
+    (qspecl_then [`e0`,`UA`,`VA`,`a`,`EA`,`VB`,`EB`,`m`,`UB`,`b`,`m'`] mp_tac
+       fagt_4_24_aux_33 >> asm_rewrite_tac[]) >>
+  `e0 IN EA'` by metis_tac[] >>
+  fs[fagt_4_24_u1_mor_def, SUBSET_DEF, PULL_EXISTS] >> metis_tac[]
+QED
+
+(* aux for 4.24: the VK property of Sig for a cube over a pushout along an injective morphism *)
+Theorem fagt_4_24_aux_38:
+  INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
+  is_pushout Sig ((VA : ('o,'s) alg_sig),VB,VC,VD) (m,f) (n,g) /\ inj_sig_mor VA VB m /\
+  wf_sig UA /\ wf_sig UB /\ wf_sig UC /\ wf_sig UD /\
+  is_sig_mor UA VA a /\ is_sig_mor UB VB b /\ is_sig_mor UC VC c /\ is_sig_mor UD VD d /\
+  is_sig_mor UA UB m' /\ is_sig_mor UA UC f' /\ is_sig_mor UB UD g' /\ is_sig_mor UC UD n' /\
+  Sig.comp UA VA VC f a = Sig.comp UA UC VC c f' /\
+  Sig.comp UA VA VB m a = Sig.comp UA UB VB b m' /\
+  Sig.comp UA UB UD g' m' = Sig.comp UA UC UD n' f' /\
+  Sig.comp UC UD VD d n' = Sig.comp UC VC VD n c /\
+  Sig.comp UB UD VD d g' = Sig.comp UB VB VD g b /\
+  is_pullback Sig (UA,UC,VA,VC) (f,c) (f',a) /\
+  is_pullback Sig (UA,UB,VA,VB) (m,b) (m',a) ==>
+  (is_pushout Sig (UA,UB,UC,UD) (m',f') (n',g') <=>
+   is_pullback Sig (UC,UD,VC,VD) (n,d) (n',c) /\
+   is_pullback Sig (UB,UD,VB,VD) (g,d) (g',b))
+Proof
+  strip_tac >>
+  `is_van_kampen_square Sig VA VB VC VD m f g n` by
+    (irule fagt_4_19_aux_21 >> asm_rewrite_tac[]) >>
+  pop_assum (mp_tac o CONJUNCT2 o REWRITE_RULE [fagt_4_1_def]) >>
+  disch_then irule >> asm_rewrite_tac[fagt_4_19_aux_1] >>
+  qpat_x_assum `is_pushout Sig _ _ _` mp_tac >>
+  simp[fagt_2_16_def, fagt_4_19_aux_1] >> strip_tac >>
+  qexists_tac `a` >> asm_rewrite_tac[]
+QED
