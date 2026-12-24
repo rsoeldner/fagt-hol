@@ -219,3 +219,60 @@ Proof
     by metis_tac[fagt_7_13_aux_2] >>
   metis_tac[fagt_6_29_u1_comp_def]
 QED
+
+(* aux for 12.9: the induction over the constraint *)
+Theorem fagt_12_9_aux_5:
+  !DSIG Sd zc TG M Mp.
+    (Mp = {M | M IN (AGraphs_ATG DSIG Sd zc TG).hom (FST M) (SND (SND M)) /\
+               inj_amor (FST (FST M)) (FST (SND (SND M))) (FST (SND M))} \/
+     Mp = {M | M IN (AGraphs_ATG DSIG Sd zc TG).hom (FST M) (SND (SND M)) /\
+               INJ (FST (FST (SND M))).fVG (FST (FST (FST M))).VG (FST (FST (SND (SND M)))).VG /\
+               INJ (FST (FST (SND M))).fEG (FST (FST (FST M))).EG (FST (FST (SND (SND M)))).EG /\
+               INJ (FST (FST (SND M))).fENA (FST (FST (FST M))).ENA (FST (FST (SND (SND M)))).ENA /\
+               INJ (FST (FST (SND M))).fEEA (FST (FST (FST M))).EEA (FST (FST (SND (SND M)))).EEA}) /\
+    is_category (AGraphs_ATG DSIG Sd zc TG) /\
+    is_weak_adhesive_hlr_category (AGraphs_ATG DSIG Sd zc TG) M /\
+    has_weak_epi_mprime_factorization (AGraphs_ATG DSIG Sd zc TG) Mp /\
+    mprime_comp_decomp_closed (AGraphs_ATG DSIG Sd zc TG) Mp ==>
+    !c R H n.
+      con_in_M (AGraphs_ATG DSIG Sd zc TG) M c /\
+      R IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+      H IN (AGraphs_ATG DSIG Sd zc TG).obj /\ n IN (AGraphs_ATG DSIG Sd zc TG).hom R H ==>
+      (acon_sat (AGraphs_ATG DSIG Sd zc TG) Mp R H n (agraph_acc DSIG Sd zc TG Mp R c) <=>
+       con_sat (AGraphs_ATG DSIG Sd zc TG) Mp H c)
+Proof
+  rpt gen_tac >> disch_then (fn th => let val (h0,b) = CONJ_PAIR th in
+    assume_tac h0 >> strip_assume_tac b end) >>
+  Induct
+  >- simp[fagt_12_8_def, fagt_7_6_def, fagt_7_2_def]
+  >- (rpt gen_tac >> simp[con_in_M_def] >> strip_tac >> eq_tac
+      >- (strip_tac >> irule fagt_12_9_aux_3 >> asm_rewrite_tac[] >> metis_tac[])
+      >> strip_tac >> irule fagt_12_9_aux_4 >> asm_rewrite_tac[] >> metis_tac[])
+  >- (simp[con_in_M_def, fagt_12_8_def, fagt_7_6_def, fagt_7_2_def] >> metis_tac[])
+  >- (simp[con_in_M_def, fagt_12_8_def, fagt_7_6_def, fagt_7_2_def, PULL_EXISTS] >>
+      metis_tac[])
+  >> simp[con_in_M_def, fagt_12_8_def, fagt_7_6_def, fagt_7_2_def, PULL_EXISTS] >>
+  metis_tac[]
+QED
+
+(* Thm 12.9 p244 l19 | deps: Assum 12.7-u2, Assum 6.29-u1, Thm 11.11, Def 12.1, Def 12.4, Def 12.8, Def 7.11, Thm 7.13 | proof: own *)
+Theorem fagt_12_9:
+  !DSIG Sd zc TG Mp GP pr c R H n.
+    agraph_sec122_assum DSIG Sd zc TG Mp GP pr /\
+    con_in_M (AGraphs_ATG DSIG Sd zc TG) (agraphs_atg_M DSIG Sd zc TG) c /\
+    R IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    H IN (AGraphs_ATG DSIG Sd zc TG).obj /\ n IN (AGraphs_ATG DSIG Sd zc TG).hom R H ==>
+    (agraph_acon_sat DSIG Sd zc TG Mp R H n (agraph_acc DSIG Sd zc TG Mp R c) <=>
+     agraph_con_sat DSIG Sd zc TG Mp H c)
+Proof
+  rpt gen_tac >> simp[fagt_12_7_u2_def, fagt_12_1_u1_def, fagt_12_4_def, fagt_12_1_def] >>
+  disch_then (fn th => let val (h0,b) = CONJ_PAIR th in
+    assume_tac h0 >> strip_assume_tac b end) >>
+  `is_category (AGraphs_ATG DSIG Sd zc TG)` by
+    metis_tac[fagt_12_24_aux_cat, fagt_9_4_def] >>
+  `is_weak_adhesive_hlr_category (AGraphs_ATG DSIG Sd zc TG) (agraphs_atg_M DSIG Sd zc TG)` by
+    metis_tac[fagt_6_4_aux_adh_weak] >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`agraphs_atg_M DSIG Sd zc TG`,`Mp`] mp_tac fagt_12_9_aux_5 >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then irule >> asm_rewrite_tac[]
+QED
