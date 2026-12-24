@@ -1,6 +1,6 @@
 Theory agraph4_11c10b
 
-Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_1b catA_1 pred_set pair
+Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair
 
 (* aux for 4.11-c10: the components of a morphism of AGraphs are morphisms of
    Sets *)
@@ -431,4 +431,82 @@ Proof
              ``\(q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST q).fEEA``])) >>
   rpt conj_tac >> irule fagt_4_11_c10_aux_32 >> ASM_REWRITE_TAC [] >>
   rpt (first_assum (irule_at Any)) >> ASM_REWRITE_TAC []
+QED
+
+(* aux for 4.11-c10: a pullback of AGraphs_ATG is a pullback of AGraphs *)
+Theorem fagt_4_11_c10_aux_35:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+     A ta B tb Cc tc D td f g f' g'.
+    is_pullback (AGraphs_ATG SIG Sd TG) ((A,ta),(B,tb),(Cc,tc),(D,td))
+      (((Cc,tc),(f,(D,td))),((B,tb),(g,(D,td))))
+      (((A,ta),(f',(B,tb))),((A,ta),(g',(Cc,tc)))) ==>
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (f,g) (f',g')
+Proof
+  rpt strip_tac >>
+  irule fagt_4_11_c10_aux_1 >> REWRITE_TAC [fagt_8_12_aux_cat] >>
+  qexistsl_tac [`(TG, final_alg SIG)`,`ta`,`tb`,`tc`,`td`] >>
+  ASM_REWRITE_TAC [GSYM fagt_8_8_def] >>
+  qpat_x_assum `is_pullback _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  qpat_x_assum `(A,ta) IN _` mp_tac >>
+  simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, fagt_8_4_mor_def]
+QED
+
+(* aux for 4.11-c10: a pullback of AGraphs between typed morphisms is a
+   pullback of AGraphs_ATG *)
+Theorem fagt_4_11_c10_aux_36:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+     A ta B tb Cc tc D td f g f' g'.
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (f,g) (f',g') /\
+    is_typed_attr_gmor SIG Sd TG Cc tc D td f /\
+    is_typed_attr_gmor SIG Sd TG B tb D td g /\
+    is_typed_attr_gmor SIG Sd TG A ta B tb f' ==>
+    is_pullback (AGraphs_ATG SIG Sd TG) ((A,ta),(B,tb),(Cc,tc),(D,td))
+      (((Cc,tc),(f,(D,td))),((B,tb),(g,(D,td))))
+      (((A,ta),(f',(B,tb))),((A,ta),(g',(Cc,tc))))
+Proof
+  rpt strip_tac >>
+  `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj /\
+   tb IN (AGraphs SIG Sd).hom B (TG, final_alg SIG) /\
+   tc IN (AGraphs SIG Sd).hom Cc (TG, final_alg SIG) /\
+   td IN (AGraphs SIG Sd).hom D (TG, final_alg SIG) /\
+   (AGraphs SIG Sd).comp Cc D (TG, final_alg SIG) td f = tc /\
+   (AGraphs SIG Sd).comp B D (TG, final_alg SIG) td g = tb /\
+   (AGraphs SIG Sd).comp A B (TG, final_alg SIG) tb f' = ta` by
+    (fs[fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >> fs[fagt_8_6_def]) >>
+  qspecl_then [`AGraphs SIG Sd`,`(TG, final_alg SIG)`,`A`,`B`,`Cc`,`D`,
+               `f`,`g`,`f'`,`g'`,`tb`,`tc`,`td`] mp_tac fagt_A_23_aux_slice >>
+  impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
+  ASM_REWRITE_TAC [GSYM fagt_8_8_def]
+QED
+
+(* aux for 4.11-c10: a pushout of AGraphs between typed morphisms is a
+   pushout of AGraphs_ATG *)
+Theorem fagt_4_11_c10_aux_37:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+     A ta B tb Cc tc D td m f n g.
+    is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+    is_typed_attr_gmor SIG Sd TG A ta B tb m /\
+    is_typed_attr_gmor SIG Sd TG A ta Cc tc f /\
+    is_typed_attr_gmor SIG Sd TG Cc tc D td n /\
+    is_typed_attr_gmor SIG Sd TG B tb D td g ==>
+    is_pushout (AGraphs_ATG SIG Sd TG) ((A,ta),(B,tb),(Cc,tc),(D,td))
+      (((A,ta),(m,(B,tb))),((A,ta),(f,(Cc,tc))))
+      (((Cc,tc),(n,(D,td))),((B,tb),(g,(D,td))))
+Proof
+  rpt strip_tac >>
+  `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj /\
+   ta IN (AGraphs SIG Sd).hom A (TG, final_alg SIG) /\
+   tb IN (AGraphs SIG Sd).hom B (TG, final_alg SIG) /\
+   tc IN (AGraphs SIG Sd).hom Cc (TG, final_alg SIG) /\
+   td IN (AGraphs SIG Sd).hom D (TG, final_alg SIG) /\
+   (AGraphs SIG Sd).comp A B (TG, final_alg SIG) tb m = ta /\
+   (AGraphs SIG Sd).comp A Cc (TG, final_alg SIG) tc f = ta /\
+   (AGraphs SIG Sd).comp B D (TG, final_alg SIG) td g = tb /\
+   (AGraphs SIG Sd).comp Cc D (TG, final_alg SIG) td n = tc` by
+    (fs[fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >> fs[fagt_8_6_def]) >>
+  qspecl_then [`AGraphs SIG Sd`,`(TG, final_alg SIG)`,`A`,`B`,`Cc`,`D`,
+               `m`,`f`,`g`,`n`,`ta`,`tb`,`tc`,`td`] mp_tac fagt_A_19_aux_slice_po >>
+  impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
+  ASM_REWRITE_TAC [GSYM fagt_8_8_def]
 QED
