@@ -181,7 +181,9 @@ Proof
           rpt strip_tac >>
           first_x_assum (qspecl_then [`A1`,`A2`,`Cc`,`f`,`f'`] mp_tac) >>
           simp[] >> strip_tac >>
-          qexistsl_tac [`K'`,`e1`,`e2`,`m`] >> fs[fagt_A_12_def] >> first_assum ACCEPT_TAC)
+          qexistsl_tac [`K'`,`e1`,`e2`,`m`] >> asm_rewrite_tac[] >>
+          qpat_x_assum `mono _ _ _ _` mp_tac >>
+          rewrite_tac[fagt_A_12_def] >> strip_tac)
       >- (irule e71_aux_decomp >> simp[fagt_6_4_aux_adh_weak])
       >> simp[fagt_11_11_aux_1, PULL_EXISTS] >> rpt strip_tac >>
       CCONTR_TAC >> gvs[] >> metis_tac[]) >>
@@ -195,4 +197,146 @@ Proof
   asm_rewrite_tac[] >> rpt strip_tac >> CCONTR_TAC >>
   first_x_assum (qspecl_then [`(L1,(i,N2))`,`(L2,(j,N1))`] mp_tac) >>
   gvs[]
+QED
+
+(* aux for 3.33: a jointly surjective pair of graph morphisms *)
+Definition gjs_def:
+  gjs (A1 : ('v,'e) graph) (A2 : ('v,'e) graph) (X : ('v,'e) graph)
+      (e1 : ('v,'v,'e,'e) gmor) (e2 : ('v,'v,'e,'e) gmor) <=>
+    X.V = IMAGE e1.fV A1.V UNION IMAGE e2.fV A2.V /\
+    X.E = IMAGE e1.fE A1.E UNION IMAGE e2.fE A2.E
+End
+
+(* aux for 3.33: the union of the images of two morphisms into G *)
+Definition gimg_def:
+  gimg (A1 : ('v,'e) graph) (A2 : ('v,'e) graph) (G : ('v,'e) graph)
+       (f1 : ('v,'v,'e,'e) gmor) (f2 : ('v,'v,'e,'e) gmor) =
+    <| V := IMAGE f1.fV A1.V UNION IMAGE f2.fV A2.V ;
+       E := IMAGE f1.fE A1.E UNION IMAGE f2.fE A2.E ;
+       s := G.s ; t := G.t |>
+End
+
+(* aux for 3.33: the image graph and its inclusion *)
+Theorem fagt_3_33_aux_4:
+  !(A1 : ('v,'e) graph) A2 G f1 f2.
+    wf_graph A1 /\ wf_graph A2 /\ wf_graph G /\
+    is_gmor A1 G f1 /\ is_gmor A2 G f2 ==>
+    wf_graph (gimg A1 A2 G f1 f2) /\
+    is_gmor A1 (gimg A1 A2 G f1 f2) f1 /\
+    is_gmor A2 (gimg A1 A2 G f1 f2) f2 /\
+    gjs A1 A2 (gimg A1 A2 G f1 f2) f1 f2 /\
+    gmor_inj (gimg A1 A2 G f1 f2) G (gmor_id (gimg A1 A2 G f1 f2)) /\
+    gmor_comp A1 (gmor_id (gimg A1 A2 G f1 f2)) f1 = f1 /\
+    gmor_comp A2 (gmor_id (gimg A1 A2 G f1 f2)) f2 = f2
+Proof
+  rpt gen_tac >> strip_tac >>
+  fs[fagt_2_1_def, fagt_2_4_def, gimg_def, gjs_def, fagt_2_4_inj_def,
+     gmor_id_def, gmor_comp_def, restrict_def, gmor_component_equality,
+     FUN_EQ_THM] >>
+  rpt conj_tac >> rpt strip_tac >> gvs[] >> rw[] >> metis_tac[]
+QED
+
+(* aux for 3.33: pair factorization in Graphs *)
+Theorem fagt_3_33_aux_5:
+  !(A1 : ('v,'e) graph) A2 Cc f1 f2.
+    A1 IN Graphs.obj /\ A2 IN Graphs.obj /\ Cc IN Graphs.obj /\
+    f1 IN Graphs.hom A1 Cc /\ f2 IN Graphs.hom A2 Cc ==>
+    ?K e1 e2 m.
+      K IN Graphs.obj /\ e1 IN Graphs.hom A1 K /\ e2 IN Graphs.hom A2 K /\
+      gjs A1 A2 K e1 e2 /\ mono Graphs K Cc m /\
+      Graphs.comp A1 K Cc m e1 = f1 /\ Graphs.comp A2 K Cc m e2 = f2
+Proof
+  rpt strip_tac >>
+  `wf_graph A1 /\ wf_graph A2 /\ wf_graph Cc /\ is_gmor A1 Cc f1 /\
+   is_gmor A2 Cc f2` by fs[Graphs_def] >>
+  qspecl_then [`A1`,`A2`,`Cc`,`f1`,`f2`] mp_tac fagt_3_33_aux_4 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qexistsl_tac [`gimg A1 A2 Cc f1 f2`,`f1`,`f2`,
+                `gmor_id (gimg A1 A2 Cc f1 f2)`] >>
+  `mono Graphs (gimg A1 A2 Cc f1 f2) Cc (gmor_id (gimg A1 A2 Cc f1 f2))`
+    by metis_tac[fagt_2_15_aux_16] >>
+  asm_rewrite_tac[] >> simp[Graphs_def] >> asm_rewrite_tac[]
+QED
+
+(* aux for 3.33: a jointly surjective pair is jointly epimorphic *)
+Theorem fagt_3_33_aux_6:
+  !(A1 : ('v,'e) graph) A2 X e1 e2.
+    is_gmor A1 X e1 /\ is_gmor A2 X e2 /\ gjs A1 A2 X e1 e2 ==>
+    !(Cc : ('v2,'e2) graph) g h.
+      is_gmor X Cc g /\ is_gmor X Cc h /\
+      gmor_comp A1 g e1 = gmor_comp A1 h e1 /\
+      gmor_comp A2 g e2 = gmor_comp A2 h e2 ==> g = h
+Proof
+  rpt gen_tac >> strip_tac >> rpt gen_tac >>
+  simp[gmor_comp_def, restrict_def, gmor_component_equality] >>
+  simp[FUN_EQ_THM] >> strip_tac >>
+  fs[fagt_2_4_def, gjs_def] >>
+  conj_tac >> gen_tac
+  >- (Cases_on `x IN X.V` >- (gvs[] >> metis_tac[]) >> metis_tac[])
+  >> Cases_on `x IN X.E` >- (gvs[] >> metis_tac[]) >> metis_tac[]
+QED
+
+(* aux for 3.33: the lemma for graphs *)
+Theorem fagt_3_33_aux_7:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 (G : ('v,'e) graph)
+   m1 D1 k1 f1 H1 n1 g1 m2 D2 k2 f2 H2 n2 g2.
+    dpo_step L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 /\
+    dpo_step L2 K2 R2 l2 r2 G m2 D2 k2 f2 H2 n2 g2 /\
+    ~parallel_independent
+       L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1
+       L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2 ==>
+    ?K o1 N1 t1 v1 P1 u1 w1 o2 N2 t2 v2 P2 u2 w2 m d1 z1 d2 z2.
+      critical_pair L1 K1 R1 l1 r1 L2 K2 R2 l2 r2
+        K o1 N1 t1 v1 P1 u1 w1 o2 N2 t2 v2 P2 u2 w2 /\
+      gmor_inj K G m /\
+      Graphs.comp L1 K G m o1 = m1 /\ Graphs.comp L2 K G m o2 = m2 /\
+      is_pushout Graphs (N1,K,D1,G) (v1,d1) (f1,m) /\
+      is_pushout Graphs (N1,P1,D1,H1) (w1,d1) (g1,z1) /\
+      Graphs.comp K1 N1 D1 d1 t1 = k1 /\ Graphs.comp R1 P1 H1 z1 u1 = n1 /\
+      is_pushout Graphs (N2,K,D2,G) (v2,d2) (f2,m) /\
+      is_pushout Graphs (N2,P2,D2,H2) (w2,d2) (g2,z2) /\
+      Graphs.comp K2 N2 D2 d2 t2 = k2 /\ Graphs.comp R2 P2 H2 z2 u2 = n2 /\
+      is_extension_diagram (tag_cat Graphs) (tag_mono Graphs)
+        [(L1,K1,R1,(K1,(l1,L1)),(K1,(r1,R1)))]
+        K G (K,(m,G)) P1 H1 (P1,(z1,H1)) /\
+      is_extension_diagram (tag_cat Graphs) (tag_mono Graphs)
+        [(L2,K2,R2,(K2,(l2,L2)),(K2,(r2,R2)))]
+        K G (K,(m,G)) P2 H2 (P2,(z2,H2))
+Proof
+  strip_tac >>
+  mp_tac fagt_3_20_aux_6 >> asm_rewrite_tac[] >> strip_tac >>
+  mp_tac fagt_3_20_aux_7 >> asm_rewrite_tac[] >> strip_tac >>
+  mp_tac fagt_3_20_aux_9 >> asm_rewrite_tac[] >> strip_tac >>
+  rpt gen_tac >>
+  qpat_assum `!L1 K1 R1 l1 r1 G m1. _` (fn th => rewrite_tac[th]) >>
+  strip_tac >>
+  mp_tac (ISPECL [``Graphs : (('v,'v,'e,'e) gmor, ('v,'e) graph) cat``,
+                  ``gjs : ('v,'e) graph -> ('v,'e) graph -> ('v,'e) graph ->
+                          ('v,'v,'e,'e) gmor -> ('v,'v,'e,'e) gmor -> bool``]
+            fagt_3_33_aux_3) >>
+  impl_tac
+  >- (rpt conj_tac
+      >- rewrite_tac[fagt_2_12_c2]
+      >- first_assum ACCEPT_TAC
+      >> rpt strip_tac >> irule fagt_3_33_aux_5 >> asm_rewrite_tac[]) >>
+  disch_then (qspecl_then [`L1`,`K1`,`R1`,`l1`,`r1`,`L2`,`K2`,`R2`,`l2`,`r2`,
+    `G`,`D1`,`H1`,`D2`,`H2`,`m1`,`k1`,`n1`,`f1`,`g1`,
+    `m2`,`k2`,`n2`,`f2`,`g2`] mp_tac) >>
+  impl_tac >- metis_tac[] >>
+  strip_tac >>
+  qexistsl_tac [`K0`,`o1`,`N1`,`t1`,`v1`,`P1`,`u1`,`w1`,
+                `o2`,`N2`,`t2`,`v2`,`P2`,`u2`,`w2`,`m`,`d1`,`z1`,`d2`,`z2`] >>
+  `wf_graph K0 /\ wf_graph G`
+    by (qpat_x_assum `mono Graphs K0 G m` mp_tac >>
+        simp[fagt_A_12_def, Graphs_def]) >>
+  `is_gmor L1 K0 o1 /\ is_gmor L2 K0 o2 /\ wf_graph L1 /\ wf_graph L2`
+    by (qpat_x_assum `mono_dpo _ _ (K0,N1,P1) _` mp_tac >>
+        qpat_x_assum `mono_dpo _ _ (K0,N2,P2) _` mp_tac >>
+        simp[mono_dpo_def, fagt_2_16_def, Graphs_def]) >>
+  `gmor_inj K0 G m` by metis_tac[] >>
+  `jointly_epi Graphs L1 L2 K0 o1 o2`
+    by (simp[fagt_A_16_def, Graphs_def] >> rpt strip_tac >>
+        irule fagt_3_33_aux_6 >> metis_tac[]) >>
+  asm_rewrite_tac[fagt_3_32_u1_def]
 QED
