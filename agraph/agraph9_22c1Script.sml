@@ -248,3 +248,171 @@ Proof
   rpt strip_tac >> fs[fagt_B_16_aux_car] >>
   irule fagt_B_16_aux_compat >> simp[] >> metis_tac[]
 QED
+
+(* aux for 9.22-c1: the data part of a morphism of AGraphs_ATG is a homomorphism *)
+Theorem fagt_9_22_c1_aux_dhom:
+  !SIG Sd TG P Q M.
+    M IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
+    is_hom SIG (SND (FST P)) (SND (FST Q)) (SND (FST (SND M))) /\
+    is_egmor (FST (FST P)) (FST (FST Q)) (FST (FST (SND M))) /\
+    (TG, final_alg SIG) IN (AGraphs SIG Sd).obj
+Proof
+  rw[fagt_8_8_def, fagt_A_5_def] >> fs[fagt_8_6_def, fagt_8_4_mor_def]
+QED
+
+(* aux for 9.22-c1: the shape of a morphism of AGraphs_ATG *)
+Theorem fagt_9_22_c1_aux_shape:
+  !SIG Sd TG P Q M.
+    M IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
+    ?S0 tS f0 C0 tC. M = ((S0,tS),(f0,(C0,tC))) /\ P = (S0,tS) /\ Q = (C0,tC)
+Proof
+  rw[fagt_8_8_def, fagt_A_5_def] >> metis_tac[pairTheory.PAIR]
+QED
+
+(* Claim 9.22-c1 p196 l40 | deps: Rem 9.21, Def 9.20, Lemma 11.15, Def A.15, Def A.16, Def 5.26 | proof: book *)
+Theorem fagt_9_22_c1:
+  !SIG Sd TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2
+     G1 D1 t1 G2 D2 t2 Sm i1 i2 AG3 m1 m2.
+    wf_sig SIG /\
+    is_hom SIG (term_alg SIG X1) D1 iX1 /\
+    (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (D1.carrier s)) /\
+    is_hom SIG (term_alg SIG X2) D2 iX2 /\
+    (!s. BIJ (iX2 s) ((term_alg SIG X2).carrier s) (D2.carrier s)) /\
+    c922_coprod SIG Sd TG X1 X2 iX1 iX2 ((G1,D1),t1) ((G2,D2),t2) Sm i1 i2 /\
+    m1 IN (AGraphs_ATG SIG Sd TG).hom ((G1,D1),t1) AG3 /\
+    m2 IN (AGraphs_ATG SIG Sd TG).hom ((G2,D2),t2) AG3 ==>
+    (?f Kk e m.
+       f IN (AGraphs_ATG SIG Sd TG).hom Sm AG3 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Sm AG3 f i1 = m1 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Sm AG3 f i2 = m2 /\
+       e IN (AGraphs_ATG SIG Sd TG).hom Sm Kk /\
+       m IN (AGraphs_ATG SIG Sd TG).hom Kk AG3 /\
+       e IN agE0 SIG Sd TG /\ m IN agM0 SIG Sd TG /\
+       (AGraphs_ATG SIG Sd TG).comp Sm Kk AG3 m e = f) /\
+    (!f Kk e m e1 e2.
+       f IN (AGraphs_ATG SIG Sd TG).hom Sm AG3 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Sm AG3 f i1 = m1 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Sm AG3 f i2 = m2 /\
+       e IN (AGraphs_ATG SIG Sd TG).hom Sm Kk /\
+       m IN (AGraphs_ATG SIG Sd TG).hom Kk AG3 /\
+       e IN agE0 SIG Sd TG /\ m IN agM0 SIG Sd TG /\
+       (AGraphs_ATG SIG Sd TG).comp Sm Kk AG3 m e = f /\
+       e1 = (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Sm Kk e i1 /\
+       e2 = (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Sm Kk e i2 ==>
+       (AGraphs_ATG SIG Sd TG).comp ((G1,D1),t1) Kk AG3 m e1 = m1 /\
+       (AGraphs_ATG SIG Sd TG).comp ((G2,D2),t2) Kk AG3 m e2 = m2 /\
+       mono (AGraphs_ATG SIG Sd TG) Kk AG3 m /\
+       jointly_epi (AGraphs_ATG SIG Sd TG) ((G1,D1),t1) ((G2,D2),t2) Kk e1 e2 /\
+       c922_jsurj G1 G2 (FST (FST Kk)) (FST (FST (SND e1))) (FST (FST (SND e2))) /\
+       ?q. is_hom SIG (term_alg SIG (varsum X1 X2)) (SND (FST Kk)) q /\
+           (!s. SURJ (q s) ((term_alg SIG (varsum X1 X2)).carrier s)
+                  ((SND (FST Kk)).carrier s)) /\
+           (!s t t'. t IN (term_alg SIG (varsum X1 X2)).carrier s /\
+                     t' IN (term_alg SIG (varsum X1 X2)).carrier s ==>
+              (q s t = q s t' <=>
+               c922_equiv
+                 (b16_bar SIG (varsum X1 X2) (SND (FST AG3))
+                    (c922_asg iX1 iX2 (SND (FST (SND m1))) (SND (FST (SND m2)))))
+                 s t t')))
+Proof
+  rpt gen_tac >> strip_tac >>
+  qabbrev_tac `A1 = ((G1,D1),t1)` >> qabbrev_tac `A2 = ((G2,D2),t2)` >>
+  qabbrev_tac `CT = AGraphs_ATG SIG Sd TG` >>
+  fs[c922_coprod_def] >>
+  `is_category CT` by
+    (simp[Abbr `CT`, fagt_8_8_def] >> irule fagt_9_21_c4_aux_slice >>
+     simp[fagt_8_12_aux_cat] >> metis_tac[fagt_9_22_c1_aux_dhom]) >>
+  `A1 IN CT.obj /\ A2 IN CT.obj /\ Sm IN CT.obj /\ AG3 IN CT.obj /\
+   i1 IN CT.hom A1 Sm /\ i2 IN CT.hom A2 Sm` by
+    (fs[fagt_A_26_def] >> metis_tac[fagt_9_22_c1_aux_hom]) >>
+  conj_tac
+  (* 1 *)
+  >- (qpat_x_assum `is_coproduct _ _ _` mp_tac >> simp[fagt_A_26_def] >>
+      strip_tac >>
+      first_x_assum (qspecl_then [`AG3`,`m1`,`m2`] mp_tac) >> simp[] >>
+      disch_then (strip_assume_tac o SIMP_RULE bool_ss [EXISTS_UNIQUE_THM]) >>
+      `?S0 tS f0 C0 tC. h = ((S0,tS),(f0,(C0,tC))) /\ Sm = (S0,tS) /\ AG3 = (C0,tC)` by
+        (irule fagt_9_22_c1_aux_shape >> metis_tac[]) >>
+      qspecl_then [`SIG`,`Sd`,`TG`,`S0`,`tS`,`C0`,`tC`,`f0`]
+        mp_tac (CONJUNCT1 fagt_9_21_c1) >>
+      impl_tac >- metis_tac[] >> strip_tac >>
+      qexistsl_tac [`KT`,`e`,`m`] >> qunabbrev_tac `CT` >>
+      rpt BasicProvers.VAR_EQ_TAC >> ASM_REWRITE_TAC [])  >>
+  (* 2 *)
+  rpt gen_tac >> strip_tac >>
+  qabbrev_tac `f = CT.comp Sm Kk AG3 m e` >>
+  `Kk IN CT.obj` by metis_tac[fagt_9_22_c1_aux_hom] >>
+  `mono CT Kk AG3 m /\ epi CT Sm Kk e` by metis_tac[fagt_9_21_c1] >>
+  rpt conj_tac
+  >- (qpat_x_assum `CT.comp A1 Sm AG3 f i1 = m1` (SUBST1_TAC o SYM) >>
+      qunabbrev_tac `f` >>
+      irule fagt_9_22_c1_aux_tri >> simp[])
+  >- (qpat_x_assum `CT.comp A2 Sm AG3 f i2 = m2` (SUBST1_TAC o SYM) >>
+      qunabbrev_tac `f` >>
+      irule fagt_9_22_c1_aux_tri >> simp[])
+  >- first_assum ACCEPT_TAC
+  (* 3 *)
+  >- (irule fagt_9_22_c1_aux_jepi >> simp[])
+  (* 4 *)
+  >- (`FST (SND (CT.comp A1 Sm Kk e i1)) =
+         (AGraphs SIG Sd).comp (FST A1) (FST Sm) (FST Kk) (FST (SND e)) (FST (SND i1)) /\
+       FST (SND (CT.comp A2 Sm Kk e i2)) =
+         (AGraphs SIG Sd).comp (FST A2) (FST Sm) (FST Kk) (FST (SND e)) (FST (SND i2))` by
+        metis_tac[fagt_9_22_c1_aux_pt] >>
+      ASM_REWRITE_TAC [] >>
+      `G1 = FST (FST A1) /\ G2 = FST (FST A2)` by simp[Abbr `A1`, Abbr `A2`] >>
+      ASM_REWRITE_TAC [] >>
+      irule fagt_9_22_c1_aux_jsurj >>
+      `surj_amor (FST Sm) (FST Kk) (FST (SND e))` by
+        (qpat_x_assum `e IN agE0 _ _ _` mp_tac >> simp[agE0_def] >>
+         metis_tac[fagt_9_22_c1_aux_hom]) >>
+      `is_egmor (FST (FST A1)) (FST (FST Sm)) (FST (FST (SND i1))) /\
+       is_egmor (FST (FST A2)) (FST (FST Sm)) (FST (FST (SND i2)))` by
+        metis_tac[fagt_9_22_c1_aux_dhom] >>
+      ASM_REWRITE_TAC [] >>
+      qpat_x_assum `c922_jsurj _ _ _ _ _` mp_tac >> simp[Abbr `A1`, Abbr `A2`]) >>
+  (* 5 *)
+  `surj_amor (FST Sm) (FST Kk) (FST (SND e)) /\
+   inj_amor (FST Kk) (FST AG3) (FST (SND m))` by
+    (qpat_x_assum `e IN agE0 _ _ _` mp_tac >>
+     qpat_x_assum `m IN agM0 _ _ _` mp_tac >> simp[agE0_def, agM0_def] >>
+     metis_tac[fagt_9_22_c1_aux_hom]) >>
+  `FST (SND e) IN (AGraphs SIG Sd).hom (FST Sm) (FST Kk) /\
+   FST (SND m) IN (AGraphs SIG Sd).hom (FST Kk) (FST AG3)` by
+    metis_tac[fagt_9_22_c1_aux_hom] >>
+  qpat_assum `is_hom SIG _ (SND (FST Sm)) q0`
+    (mp_tac o MATCH_MP (REWRITE_RULE [GSYM AND_IMP_INTRO] fagt_9_22_c1_aux_data)) >>
+  rpt (disch_then (fn th => first_assum (mp_tac o MATCH_MP th))) >>
+  strip_tac >> qexists_tac `q` >>
+  conj_tac >- first_assum ACCEPT_TAC >>
+  conj_tac >- first_assum ACCEPT_TAC >>
+  rpt gen_tac >> strip_tac >>
+  qpat_x_assum `!s t t'. _` (qspecl_then [`s`,`t`,`t'`] mp_tac) >>
+  ASM_REWRITE_TAC [] >>
+  disch_then SUBST1_TAC >>
+  `FST (SND f) = (AGraphs SIG Sd).comp (FST Sm) (FST Kk) (FST AG3)
+                   (FST (SND m)) (FST (SND e))` by
+    (qunabbrev_tac `f` >> metis_tac[fagt_9_22_c1_aux_pt]) >>
+  pop_assum (SUBST1_TAC o SYM) >>
+  `!s t. t IN (term_alg SIG (varsum X1 X2)).carrier s ==>
+         SND (FST (SND f)) s (q0 s t) =
+         b16_bar SIG (varsum X1 X2) (SND (FST AG3))
+           (c922_asg iX1 iX2 (SND (FST (SND m1))) (SND (FST (SND m2)))) s t` by
+    (`is_hom SIG (SND (FST Sm)) (SND (FST AG3)) (SND (FST (SND f))) /\
+      is_hom SIG (SND (FST A1)) (SND (FST AG3)) (SND (FST (SND m1))) /\
+      is_hom SIG (SND (FST A2)) (SND (FST AG3)) (SND (FST (SND m2)))` by
+       metis_tac[fagt_9_22_c1_aux_dhom] >>
+     `(!s x. x IN (SND (FST A1)).carrier s ==>
+             SND (FST (SND m1)) s x = SND (FST (SND f)) s (SND (FST (SND i1)) s x)) /\
+      (!s x. x IN (SND (FST A2)).carrier s ==>
+             SND (FST (SND m2)) s x = SND (FST (SND f)) s (SND (FST (SND i2)) s x))` by
+       metis_tac[fagt_9_22_c1_aux_pt] >>
+     rpt (qpat_x_assum `is_hom _ (SND (FST _)) _ _` mp_tac) >>
+     rpt (qpat_x_assum `!s x. x IN (SND (FST _)).carrier s ==> _` mp_tac) >>
+     simp[Abbr `A1`, Abbr `A2`] >> rpt strip_tac >>
+     irule fagt_9_22_c1_aux_ker >> simp[] >>
+     conj_tac
+     >- (qexistsl_tac [`D1`,`D2`,`SND (FST (SND i1))`,`SND (FST (SND i2))`] >> simp[]) >>
+     qexists_tac `SND (FST Sm)` >> simp[]) >>
+  simp[c922_equiv_def]
+QED
