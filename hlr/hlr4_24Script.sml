@@ -1,6 +1,6 @@
 Theory hlr4_24
 
-Ancestors hlr4_24u1 hlr4_19 hlr4_19b hlr4_17a hlr4_19a hlr4_6 hlr4_13 hlr4_26 agraph11_11 graph2_2 algB_1 catA_1 pred_set
+Ancestors hlr4_24u1 hlr4_19 hlr4_19b hlr4_17a hlr4_19a hlr4_6 hlr4_13 hlr4_26 agraph11_11 graph2_2 algB_1 catA_1 pred_set list
 
 (* aux for 4.24: the category Spec of algebraic specifications; objects are pairs (SIG,E), morphisms are the signature morphisms that are specification morphisms *)
 Definition Spec_def:
@@ -382,4 +382,73 @@ Proof
   first_x_assum irule >>
   `is_eqn S2 (eqn_tr f2 x)` by metis_tac[fagt_4_24_u1_aux_2] >>
   metis_tac[fagt_4_24_u1_aux_7]
+QED
+
+(* aux for 4.24: operation symbols with a common image over an elementwise pullback *)
+Theorem fagt_4_24_aux_19:
+  sig_pb_elem A B Cc D p q g f /\ ob IN B.ops (wB,sb) /\ oc IN Cc.ops (wC,sc) /\
+  g.fOP ob = f.fOP oc ==>
+  ?a w s. a IN A.ops (w,s) /\ p.fOP a = ob /\ q.fOP a = oc /\
+          MAP p.fS w = wB /\ p.fS s = sb /\ MAP q.fS w = wC /\ q.fS s = sc /\
+          s IN A.sorts /\ set w SUBSET A.sorts
+Proof
+  rw[sig_pb_elem_def] >>
+  `ob IN sig_ops B /\ oc IN sig_ops Cc` by metis_tac[cj 1 fagt_4_19_aux_2] >>
+  `?a. a IN sig_ops A /\ p.fOP a = ob /\ q.fOP a = oc` by metis_tac[] >>
+  `?w s. a IN A.ops (w,s)` by metis_tac[cj 1 fagt_4_19_aux_2] >>
+  qexistsl_tac [`a`,`w`,`s`] >> asm_rewrite_tac[] >>
+  `p.fOP a IN B.ops (MAP p.fS w, p.fS s) /\ q.fOP a IN Cc.ops (MAP q.fS w, q.fS s)` by
+    fs[fagt_4_19_u1_def] >>
+  `sig_typ B ob = (wB,sb) /\ sig_typ B ob = (MAP p.fS w, p.fS s) /\
+   sig_typ Cc oc = (wC,sc) /\ sig_typ Cc oc = (MAP q.fS w, q.fS s)` by
+    metis_tac[cj 2 fagt_4_19_aux_2] >>
+  `s IN A.sorts /\ set w SUBSET A.sorts` by metis_tac[cj 2 fagt_4_19_aux_2] >>
+  gvs[]
+QED
+
+(* aux for 4.24: terms with a common translation over an elementwise pullback have a common preimage *)
+Theorem fagt_4_24_aux_14:
+  !B XB tB. wf_term B XB tB ==>
+    !tC. sig_pb_elem A B Cc D p q g f /\ wf_term Cc XC tC /\ term_tr g tB = term_tr f tC ==>
+         ?tA. wf_term A (\a. if a IN A.sorts then XB (p.fS a) INTER XC (q.fS a) else EMPTY) tA /\
+              term_tr p tA = tB /\ term_tr q tA = tC
+Proof
+  ho_match_mp_tac wf_term_ind >> rpt conj_tac
+  >- (rpt gen_tac >> strip_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
+      fs[wf_term_def] >>
+      rename1 `g.fS sb = f.fS sc` >>
+      `?a. a IN A.sorts /\ p.fS a = sb /\ q.fS a = sc` by
+        (fs[sig_pb_elem_def] >> metis_tac[]) >>
+      rename1 `vv IN XC sc` >>
+      qexists_tac `TVar a vv` >> gvs[term_tr_def, wf_term_def])
+  >- (rpt gen_tac >> strip_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
+      fs[wf_term_def] >>
+      drule fagt_4_24_aux_19 >>
+      disch_then (drule_then drule) >> simp[] >> strip_tac >>
+      rename1 `a IN A.ops ([],sa)` >>
+      qexists_tac `TConst sa a` >> gvs[term_tr_def, wf_term_def])
+  >> rpt gen_tac >> strip_tac >> strip_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
+  fs[wf_term_def] >>
+  drule fagt_4_24_aux_19 >>
+  disch_then (drule_then drule) >> simp[] >> strip_tac >>
+  rename1 `MAP (term_tr g) lB = MAP (term_tr f) lC` >>
+  `LENGTH lC = LENGTH lB` by metis_tac[LENGTH_MAP] >>
+  qabbrev_tac `XA = (\a. if a IN A.sorts then XB (p.fS a) INTER XC (q.fS a) else EMPTY)` >>
+  `?l. EVERY (wf_term A XA) l /\ MAP (term_tr p) l = lB /\ MAP (term_tr q) l = lC` by
+    (irule fagt_4_24_aux_12 >> simp[] >> rpt strip_tac >> fs[EVERY_EL] >>
+     first_x_assum (qspec_then `EL i lB` mp_tac) >>
+     impl_tac >- metis_tac[MEM_EL] >> simp[] >>
+     disch_then irule >> simp[] >>
+     qpat_x_assum `MAP _ _ = MAP _ _` (mp_tac o Q.AP_TERM `EL i`) >>
+     simp[EL_MAP]) >>
+  rename1 `a IN A.ops (wa,sa)` >>
+  qexists_tac `TOp sa a l` >> gvs[term_tr_def, wf_term_def] >>
+  qexists_tac `wa` >> simp[] >>
+  rpt strip_tac >>
+  `term_sort (EL i l) IN A.sorts /\ EL i wa IN A.sorts` by
+    (conj_tac >- (irule (cj 1 fagt_4_24_aux_13) >> fs[EVERY_EL] >> metis_tac[]) >>
+     fs[SUBSET_DEF, MEM_EL] >> metis_tac[]) >>
+  `p.fS (term_sort (EL i l)) = p.fS (EL i wa) /\ q.fS (term_sort (EL i l)) = q.fS (EL i wa)` by
+    (rpt (first_x_assum (qspec_then `i` mp_tac)) >> simp[EL_MAP, cj 2 fagt_4_24_aux_13]) >>
+  fs[sig_pb_elem_def]
 QED
