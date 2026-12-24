@@ -221,3 +221,56 @@ Proof
   REWRITE_TAC [fagt_8_1_egmor_def, ctx_ag_proj] >>
   simp[ctx_k_ag_def, egmor_comp_def, ctx_set_def] >> rpt strip_tac >> metis_tac[]
 QED
+
+(* aux for 9.9: the square is the componentwise construction of Fact 8.12 *)
+Theorem fagt_9_9_aux_6:
+  !(SIG : ('o,'s) alg_sig) Sd L (Kc : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) R G l r m.
+    gluing_condition_AGraphs SIG Sd L Kc R G l r m /\ is_M_attr_mor SIG Sd Kc L l ==>
+    apo Kc L (ctx_ag Kc L G l m) l (ctx_k_ag Kc l m) G (ctx_f_ag (ctx_ag Kc L G l m)) m
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_then assume_tac fagt_9_9_aux_4 >>
+  drule_then strip_assume_tac fagt_9_9_aux_3 >>
+  drule_then strip_assume_tac fagt_8_12_aux_vd >>
+  drule_then strip_assume_tac fagt_8_12_aux_setinv >>
+  drule_then strip_assume_tac fagt_8_11_c4_aux_inv >>
+  `is_egmor (FST Kc) (FST L) (FST l) /\ is_egmor (FST L) (FST G) (FST m) /\
+   is_hom SIG (SND L) (SND G) (SND m) /\ is_hom SIG (SND Kc) (SND L) (SND l)` by
+    fs[fagt_9_8_def, fagt_8_6_def, fagt_8_4_mor_def] >>
+  `INJ (FST l).fVG (FST Kc).VG (FST L).VG /\ INJ (FST l).fEG (FST Kc).EG (FST L).EG /\
+   INJ (FST l).fENA (FST Kc).ENA (FST L).ENA /\ INJ (FST l).fEEA (FST Kc).EEA (FST L).EEA` by
+    fs[fagt_8_10_def] >>
+  qpat_x_assum `gluing_condition_AGraphs _ _ _ _ _ _ _ _ _` kall_tac >>
+  qpat_x_assum `is_M_attr_mor _ _ _ _ _` kall_tac >>
+  rpt (qpat_x_assum `INJ _ _ _` (strip_assume_tac o REWRITE_RULE [INJ_DEF])) >>
+  rpt (qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def])) >>
+  rpt (qpat_x_assum `is_hom _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_B_8_def])) >>
+  qpat_x_assum `wf_egraph _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def, ctx_ag_proj]) >>
+  REWRITE_TAC [apo_def, ctx_ag_proj] >>
+  `(FST (ctx_k_ag Kc l m)).fVG = (\a. if a IN (FST Kc).VG then (FST m).fVG ((FST l).fVG a) else ARB) /\
+   (FST (ctx_k_ag Kc l m)).fEG = (\a. if a IN (FST Kc).EG then (FST m).fEG ((FST l).fEG a) else ARB) /\
+   (FST (ctx_k_ag Kc l m)).fENA = (\a. if a IN (FST Kc).ENA then (FST m).fENA ((FST l).fENA a) else ARB) /\
+   (FST (ctx_k_ag Kc l m)).fEEA = (\a. if a IN (FST Kc).EEA then (FST m).fEEA ((FST l).fEEA a) else ARB) /\
+   (FST (ctx_k_ag Kc l m)).fVD = (\a. if a IN (FST Kc).VD then (FST m).fVD ((FST l).fVD a) else ARB) /\
+   SND (ctx_k_ag Kc l m) = (\s x. if x IN (SND Kc).carrier s then SND m s (SND l s x) else ARB)` by
+    simp[ctx_k_ag_def, egmor_comp_def] >>
+  `(FST (ctx_f_ag (ctx_ag Kc L G l m))).fVG =
+     (\z. if z IN ctx_set (FST G).VG (FST m).fVG (FST L).VG (FST l).fVG (FST Kc).VG then z else ARB) /\
+   (FST (ctx_f_ag (ctx_ag Kc L G l m))).fEG =
+     (\z. if z IN ctx_set (FST G).EG (FST m).fEG (FST L).EG (FST l).fEG (FST Kc).EG then z else ARB) /\
+   (FST (ctx_f_ag (ctx_ag Kc L G l m))).fENA =
+     (\z. if z IN ctx_set (FST G).ENA (FST m).fENA (FST L).ENA (FST l).fENA (FST Kc).ENA then z else ARB) /\
+   (FST (ctx_f_ag (ctx_ag Kc L G l m))).fEEA =
+     (\z. if z IN ctx_set (FST G).EEA (FST m).fEEA (FST L).EEA (FST l).fEEA (FST Kc).EEA then z else ARB) /\
+   (FST (ctx_f_ag (ctx_ag Kc L G l m))).fVD = (\v. if v IN (FST G).VD then v else ARB) /\
+   SND (ctx_f_ag (ctx_ag Kc L G l m)) = (\s x. if x IN (SND G).carrier s then x else ARB)` by
+    simp[ctx_f_ag_def, egmor_id_def, ctx_ag_proj] >>
+  asm_rewrite_tac[] >> rpt conj_tac
+  >- (irule fagt_9_9_aux_1 >> asm_rewrite_tac[] >> metis_tac[])
+  >- (irule fagt_9_9_aux_1 >> asm_rewrite_tac[] >> metis_tac[])
+  >- (irule fagt_9_9_aux_1 >> asm_rewrite_tac[] >> metis_tac[])
+  >- (irule fagt_9_9_aux_1 >> asm_rewrite_tac[] >> metis_tac[])
+  >- (simp[FUN_EQ_THM] >> gen_tac >> IF_CASES_TAC >> simp[])
+  >- (simp[FUN_EQ_THM] >> rpt gen_tac >> IF_CASES_TAC >> simp[])
+  >> simp[] >> rpt strip_tac >> metis_tac[]
+QED
