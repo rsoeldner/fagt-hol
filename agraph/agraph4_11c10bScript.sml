@@ -1,6 +1,6 @@
 Theory agraph4_11c10b
 
-Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_11c2 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair
+Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair
 
 (* aux for 4.11-c10: the components of a morphism of AGraphs are morphisms of
    Sets *)
@@ -557,4 +557,77 @@ Theorem fagt_4_11_c10_aux_40:
 Proof
   rpt strip_tac >> irule (cj 1 fagt_8_11_c2) >> ASM_REWRITE_TAC [] >>
   metis_tac[fagt_8_12_aux_vd]
+QED
+
+(* aux for 4.11-c10: M of AGraphs is closed under pushouts *)
+Theorem fagt_4_11_c10_aux_41:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D m f n g.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+    is_M_attr_mor SIG Sd A B m ==>
+    is_M_attr_mor SIG Sd Cc D n
+Proof
+  rpt strip_tac >>
+  `m IN (AGraphs SIG Sd).hom A B /\ f IN (AGraphs SIG Sd).hom A Cc` by
+    (qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >> ASM_REWRITE_TAC []) >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`] mp_tac (cj 1 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choosel_then [`E`,`n0`,`g0`] strip_assume_tac) >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`,`E`,`n0`,`g0`]
+    mp_tac (cj 2 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`m`,`f`,`E`,`n0`,`g0`,`D`,`n`,`g`]
+    mp_tac (cj 4 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choose_then `i` strip_assume_tac) >>
+  `is_M_attr_mor SIG Sd E D i` by
+    (qpat_x_assum `iso _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_9_def]) >>
+     irule fagt_4_11_c8_aux_inv_M >> ASM_REWRITE_TAC [] >>
+     qexists_tac `j` >> ASM_REWRITE_TAC []) >>
+  metis_tac[fagt_8_11_c1_aux_1]
+QED
+
+(* aux for 4.11-c10: a pullback of sets along a bijection *)
+Theorem fagt_4_11_c10_aux_42:
+  !(A : 'a set) B C D f g f' g'.
+    is_pullback Sets (A,B,C,D) (f,g) (f',g') /\ BIJ f C D ==> BIJ f' A B
+Proof
+  rpt strip_tac >> drule fagt_4_2_aux_pb >>
+  REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  fs[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]
+QED
+
+(* aux for 4.11-c10: M of AGraphs is closed under pullbacks *)
+Theorem fagt_4_11_c10_aux_43:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D f g f' g'.
+    INFINITE univ(:'vd) /\
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (f,g) (f',g') /\
+    is_M_attr_mor SIG Sd Cc D f ==>
+    is_M_attr_mor SIG Sd A B f'
+Proof
+  rpt strip_tac >>
+  drule_all fagt_4_11_c10_aux_25 >> strip_tac >>
+  qpat_x_assum `is_M_attr_mor _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_8_10_def]) >>
+  REWRITE_TAC [fagt_8_10_def] >>
+  qpat_x_assum `is_pullback (AGraphs SIG Sd) _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  ASM_REWRITE_TAC [] >> rpt conj_tac
+  >- (irule fagt_4_2_aux_pb_inj >> metis_tac[])
+  >- (irule fagt_4_2_aux_pb_inj >> metis_tac[])
+  >- (irule fagt_4_2_aux_pb_inj >> metis_tac[])
+  >- (irule fagt_4_2_aux_pb_inj >> metis_tac[])
+  >> rpt strip_tac >> irule fagt_4_11_c10_aux_42 >> metis_tac[]
+QED
+
+(* aux for 4.11-c10: the second factor of a bijection after a bijection *)
+Theorem fagt_4_11_c10_aux_44:
+  !(A : 'a set) (B : 'b set) (C : 'c set) h g x.
+    BIJ h A C /\ BIJ g A B /\ (!a. a IN A ==> h a = x (g a)) ==> BIJ x B C
+Proof
+  rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]
 QED
