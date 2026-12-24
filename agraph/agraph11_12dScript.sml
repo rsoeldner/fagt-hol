@@ -133,3 +133,95 @@ Proof
   pop_assum kall_tac >> asm_rewrite_tac [] >> simp[Abbr `z`] >>
   AP_TERM_TAC >> irule LIST_EQ >> simp[] >> rw[] >> metis_tac[]
 QED
+
+(* aux for 11.12: every object of ComCat_Id is isomorphic to one of the subcategory *)
+Theorem fagt_11_12_aux_34:
+  !(SIG : ('o,'s) alg_sig) Sd (e : 's # 'a -> 'a)
+     (X : ('eea,'eg,'ena,'s # 'a,'vg) egraph # ('a,'o,'s) alg #
+          (num -> 's # 'a -> 's # 'a)).
+    wf_sig SIG /\ INJ e (Sd CROSS univ(:'a)) univ(:'a) /\
+    X IN (ComCat_Id SIG Sd).obj ==>
+    ?Y i. Y IN (ag1112_C SIG Sd).obj /\ iso (ComCat_Id SIG Sd) Y X i /\
+          (FST i).fVG = (\v. if v IN (FST X).VG then v else ARB) /\
+          (FST i).fEG = (\v. if v IN (FST X).EG then v else ARB) /\
+          (FST i).fENA = (\v. if v IN (FST X).ENA then v else ARB) /\
+          (FST i).fEEA = (\v. if v IN (FST X).EEA then v else ARB)
+Proof
+  rpt gen_tac >> PairCases_on `X` >> strip_tac >>
+  rename1 `(G,D,op) IN _` >>
+  qabbrev_tac `k = \s x. if s IN Sd then e (s,x) else x` >>
+  qabbrev_tac `kinv = \s y. if s IN Sd then (@x. e (s,x) = y) else y` >>
+  `!s x. kinv s (k s x) = x` by
+    (rw[Abbr `k`, Abbr `kinv`] >> irule SELECT_UNIQUE >>
+     fs[INJ_DEF, FORALL_PROD] >> metis_tac[]) >>
+  `!s1 s2 x y. s1 IN Sd /\ s2 IN Sd /\ k s1 x = k s2 y ==> s1 = s2` by
+    (rw[Abbr `k`] >> fs[INJ_DEF, FORALL_PROD] >> metis_tac[]) >>
+  `is_alg SIG D` by fs[fagt_11_12_aux_30] >>
+  qspecl_then [`SIG`,`D`,`k`,`kinv`] mp_tac fagt_11_12_aux_33 >>
+  impl_tac >- simp[] >> strip_tac >>
+  qabbrev_tac `VD' = {(s,y) | s IN Sd /\ y IN D'.carrier s}` >>
+  qabbrev_tac `G' = <| VG := G.VG; EG := G.EG; VD := VD';
+        ENA := G.ENA; EEA := G.EEA;
+        sourceG := G.sourceG; targetG := G.targetG;
+        sourceNA := G.sourceNA;
+        targetNA := (\a. if a IN G.ENA
+                         then (FST (G.targetNA a),
+                               k (FST (G.targetNA a)) (SND (G.targetNA a)))
+                         else (ARB, ARB));
+        sourceEA := G.sourceEA;
+        targetEA := (\a. if a IN G.EEA
+                         then (FST (G.targetEA a),
+                               k (FST (G.targetEA a)) (SND (G.targetEA a)))
+                         else (ARB, ARB)) |> :
+        ('eea,'eg,'ena,'s # 'a,'vg) egraph` >>
+  qabbrev_tac `gi = <| fVG := (\v. if v IN G.VG then v else ARB);
+        fEG := (\v. if v IN G.EG then v else ARB);
+        fENA := (\v. if v IN G.ENA then v else ARB);
+        fEEA := (\v. if v IN G.EEA then v else ARB);
+        fVD := (\p. if p IN VD' then (FST p, h' (FST p) (SND p)) else ARB) |> :
+        ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'s # 'a,'s # 'a,'vg) egmor` >>
+  qabbrev_tac `gj = <| fVG := (\v. if v IN G.VG then v else ARB);
+        fEG := (\v. if v IN G.EG then v else ARB);
+        fENA := (\v. if v IN G.ENA then v else ARB);
+        fEEA := (\v. if v IN G.EEA then v else ARB);
+        fVD := (\p. if p IN G.VD then (FST p, h (FST p) (SND p)) else ARB) |> :
+        ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'s # 'a,'s # 'a,'vg) egmor` >>
+  qabbrev_tac `op' = (\i:num. if i = 1 then (\p. if p IN VD' then p else ARB)
+                              else ARB)` >>
+  qexistsl_tac [`(G',D',op')`, `(gi,h')`] >>
+  `wf_egraph G /\ G.VD = {(s,x) | s IN Sd /\ x IN D.carrier s}` by
+    fs[fagt_11_12_aux_30] >>
+  `!p. p IN G.VD <=> FST p IN Sd /\ SND p IN D.carrier (FST p)` by
+    simp[FORALL_PROD] >>
+  `!p. p IN VD' <=> FST p IN Sd /\ ?x. SND p = k (FST p) x /\ x IN D.carrier (FST p)` by
+    simp[Abbr `VD'`, FORALL_PROD] >>
+  `wf_egraph G'` by
+    (fs[fagt_8_1_def, Abbr `G'`] >> metis_tac[]) >>
+  `G'.VD = VD' /\ G'.VG = G.VG /\ G'.EG = G.EG /\ G'.ENA = G.ENA /\ G'.EEA = G.EEA`
+    by simp[Abbr `G'`] >>
+  `(G',D',op') IN (ag1112_C SIG Sd).obj` by
+    (simp[fagt_11_12_aux_9, ag1112_rep_def] >> rpt conj_tac >>
+     TRY (simp[Abbr `G'`] >> NO_TAC) >>
+     TRY (simp[Abbr `VD'`, EXTENSION] >> NO_TAC) >>
+     TRY (simp[Abbr `op'`] >> NO_TAC) >>
+     rw[IN_DISJOINT] >> metis_tac[]) >>
+  `(G',D',op') IN (ComCat_Id SIG Sd).obj` by
+    (simp[fagt_11_12_aux_30] >> simp[Abbr `VD'`, Abbr `op'`, EXTENSION]) >>
+  `is_hom SIG D D' h /\ is_hom SIG D' D h'` by simp[] >>
+  `(gi,h') IN (ComCat_Id SIG Sd).hom (G',D',op') (G,D,op)` by
+    (simp[fagt_11_12_aux_31] >>
+     qpat_x_assum `wf_egraph G` mp_tac >> qpat_x_assum `wf_egraph G'` kall_tac >>
+     simp[fagt_8_1_egmor_def, fagt_8_1_def, Abbr `gi`, Abbr `G'`] >>
+     rpt strip_tac >> gvs[] >> metis_tac[PAIR, FST, SND]) >>
+  `(gj,h) IN (ComCat_Id SIG Sd).hom (G,D,op) (G',D',op')` by
+    (simp[fagt_11_12_aux_31] >>
+     qpat_x_assum `wf_egraph G` mp_tac >> qpat_x_assum `wf_egraph G'` kall_tac >>
+     simp[fagt_8_1_egmor_def, fagt_8_1_def, Abbr `gj`, Abbr `G'`] >>
+     rpt strip_tac >> gvs[] >> metis_tac[PAIR, FST, SND]) >>
+  conj_tac >- first_assum ACCEPT_TAC >>
+  reverse conj_tac >- simp[Abbr `gi`] >>
+  simp[fagt_A_9_def] >> qexists_tac `(gj,h)` >>
+  simp[fagt_11_12_aux_32, egmor_comp_def, egmor_id_def, FUN_EQ_THM] >>
+  simp[Abbr `gi`, Abbr `gj`, egmor_component_equality, FUN_EQ_THM] >>
+  rpt conj_tac >> rw[] >> gvs[] >> metis_tac[PAIR, FST, SND]
+QED
