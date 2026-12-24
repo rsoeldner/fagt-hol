@@ -91,3 +91,107 @@ Proof
   simp[fagt_8_1_egmor_def, fac_eg_def, fagt_9_13_c2_aux_4] >>
   rpt conj_tac >> rpt strip_tac >> metis_tac[]
 QED
+
+(* aux for 9.13-c2: in a pushout of AGraphs along l in M, f is in M with the context image *)
+Theorem fagt_9_13_c2_aux_6:
+  !(SIG : ('o,'s) alg_sig) Sd (Kc : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+     L D G l k f m.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_pushout (AGraphs SIG Sd) (Kc,L,D,G) (l,k) (f,m) /\
+    is_M_attr_mor SIG Sd Kc L l ==>
+    is_M_attr_mor SIG Sd D G f /\
+    IMAGE (FST f).fVG (FST D).VG =
+      {z | z IN (FST G).VG /\ (z NOTIN IMAGE (FST m).fVG (FST L).VG \/
+           z IN IMAGE (FST m).fVG (IMAGE (FST l).fVG (FST Kc).VG))} /\
+    IMAGE (FST f).fEG (FST D).EG =
+      {z | z IN (FST G).EG /\ (z NOTIN IMAGE (FST m).fEG (FST L).EG \/
+           z IN IMAGE (FST m).fEG (IMAGE (FST l).fEG (FST Kc).EG))} /\
+    IMAGE (FST f).fENA (FST D).ENA =
+      {z | z IN (FST G).ENA /\ (z NOTIN IMAGE (FST m).fENA (FST L).ENA \/
+           z IN IMAGE (FST m).fENA (IMAGE (FST l).fENA (FST Kc).ENA))} /\
+    IMAGE (FST f).fEEA (FST D).EEA =
+      {z | z IN (FST G).EEA /\ (z NOTIN IMAGE (FST m).fEEA (FST L).EEA \/
+           z IN IMAGE (FST m).fEEA (IMAGE (FST l).fEEA (FST Kc).EEA))}
+Proof
+  rpt gen_tac >> strip_tac >>
+  conj_tac >- (irule fagt_4_11_c10_aux_41 >> asm_rewrite_tac[] >> metis_tac[]) >>
+  drule_all fagt_13_13_aux_spo >> strip_tac >>
+  qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_x_assum `!X h k. _` kall_tac >>
+  qpat_x_assum `is_M_attr_mor _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_10_def]) >>
+  `is_egmor (FST Kc) (FST L) (FST l) /\ is_egmor (FST Kc) (FST D) (FST k)` by
+    fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  rpt (qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def])) >>
+  rpt (qpat_x_assum `INJ _ _ _` (strip_assume_tac o REWRITE_RULE [INJ_DEF])) >>
+  rpt conj_tac >> irule fagt_9_13_c2_aux_1 >>
+  asm_simp_tac (srw_ss()) [Sets_def] >> metis_tac[]
+QED
+
+(* aux for 9.13-c2: a morphism into G whose images lie in those of f in M factors through f *)
+Theorem fagt_9_13_c2_aux_7:
+  !(SIG : ('o,'s) alg_sig) Sd (L : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) D G f m.
+    is_M_attr_mor SIG Sd D G f /\ m IN (AGraphs SIG Sd).hom L G /\
+    IMAGE (FST m).fVG (FST L).VG SUBSET IMAGE (FST f).fVG (FST D).VG /\
+    IMAGE (FST m).fEG (FST L).EG SUBSET IMAGE (FST f).fEG (FST D).EG /\
+    IMAGE (FST m).fENA (FST L).ENA SUBSET IMAGE (FST f).fENA (FST D).ENA /\
+    IMAGE (FST m).fEEA (FST L).EEA SUBSET IMAGE (FST f).fEEA (FST D).EEA ==>
+    ?i. i IN (AGraphs SIG Sd).hom L D /\ (AGraphs SIG Sd).comp L D G f i = m
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_then strip_assume_tac fagt_8_12_aux_vd >>
+  drule_then strip_assume_tac fagt_8_12_aux_homarb >>
+  qpat_x_assum `is_M_attr_mor _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_10_def]) >>
+  `is_attr_gmor SIG Sd (FST D) (SND D) (FST G) (SND G) (FST f) (SND f) /\
+   is_attr_gmor SIG Sd (FST L) (SND L) (FST G) (SND G) (FST m) (SND m)` by fs[fagt_8_6_def] >>
+  rpt (qpat_x_assum `is_attr_gmor _ _ _ _ _ _ _ _`
+         (strip_assume_tac o REWRITE_RULE [fagt_8_4_mor_def])) >>
+  qspecl_then [`SIG`,`SND D`,`SND G`,`SND f`] mp_tac fagt_8_11_c4 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qabbrev_tac `fi = alg_inv (SND D) (SND G) (SND f)` >>
+  qabbrev_tac `iD = (\s x. if x IN (SND L).carrier s then fi s (SND m s x) else ARB)` >>
+  `is_hom SIG (SND L) (SND D) iD` by
+    (simp[Abbr `iD`] >> irule fagt_8_11_c1_aux_hom >> metis_tac[]) >>
+  `INJ (FST f).fVD (FST D).VD (FST G).VD` by fs[BIJ_DEF] >>
+  `IMAGE (FST m).fVD (FST L).VD SUBSET IMAGE (FST f).fVD (FST D).VD` by
+    (`!v. v IN (FST L).VD ==> (FST m).fVD v IN (FST G).VD` by
+       (qpat_assum `is_egmor (FST L) _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >>
+        first_assum ACCEPT_TAC) >>
+     `!y. y IN (FST G).VD ==> ?d. d IN (FST D).VD /\ (FST f).fVD d = y` by
+       (qpat_x_assum `BIJ (FST f).fVD _ _` mp_tac >>
+        REWRITE_TAC [BIJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+     REWRITE_TAC [SUBSET_DEF, IN_IMAGE] >> metis_tac[]) >>
+  `wf_egraph (FST L) /\ wf_egraph (FST D) /\
+   (FST L).VD = BIGUNION (IMAGE (SND L).carrier Sd) /\
+   (FST D).VD = BIGUNION (IMAGE (SND D).carrier Sd)` by fs[fagt_8_4_def] >>
+  qabbrev_tac `ie = fac_eg (FST L) (FST D) (FST f) (FST m)` >>
+  `is_egmor (FST L) (FST D) ie /\
+   (!x. x IN (FST L).VG ==> (FST f).fVG (ie.fVG x) = (FST m).fVG x) /\
+   (!x. x IN (FST L).VD ==> ie.fVD x IN (FST D).VD /\
+                       (FST f).fVD (ie.fVD x) = (FST m).fVD x) /\
+   (!x. x IN (FST L).EG ==> (FST f).fEG (ie.fEG x) = (FST m).fEG x) /\
+   (!x. x IN (FST L).ENA ==> (FST f).fENA (ie.fENA x) = (FST m).fENA x) /\
+   (!x. x IN (FST L).EEA ==> (FST f).fEEA (ie.fEEA x) = (FST m).fEEA x)` by
+    (qunabbrev_tac `ie` >> match_mp_tac fagt_9_13_c2_aux_5 >>
+     qexists_tac `FST G` >> asm_rewrite_tac[]) >>
+  `!s x. x IN (SND L).carrier s ==>
+         iD s x IN (SND D).carrier s /\ SND f s (iD s x) = SND m s x` by
+    (rpt gen_tac >> strip_tac >>
+     `SND m s x IN (SND G).carrier s` by
+       (qpat_x_assum `is_hom SIG (SND L) (SND G) _`
+          (strip_assume_tac o REWRITE_RULE [fagt_B_8_def]) >> metis_tac[]) >>
+     `iD s x = fi s (SND m s x)` by simp[Abbr `iD`] >>
+     qpat_x_assum `is_hom SIG (SND G) (SND D) fi`
+       (strip_assume_tac o REWRITE_RULE [fagt_B_8_def]) >> metis_tac[]) >>
+  qexists_tac `(ie, iD)` >> conj_tac
+  >- (irule fagt_8_12_aux_homI >> asm_simp_tac (srw_ss()) [] >>
+      rpt strip_tac >>
+      `x IN (FST L).VD /\ iD s x IN (FST D).VD` by
+        (asm_rewrite_tac[] >> simp[IN_BIGUNION_IMAGE] >> metis_tac[]) >>
+      `(FST f).fVD (iD s x) = (FST m).fVD x` by metis_tac[] >>
+      qpat_x_assum `INJ (FST f).fVD _ _` (strip_assume_tac o REWRITE_RULE [INJ_DEF]) >>
+      metis_tac[])
+  >> qspecl_then [`SIG`,`Sd`,`L`,`D`,`G`,`f`,`(ie,iD)`,`m`] mp_tac fagt_8_12_aux_comp >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then SUBST1_TAC >> asm_simp_tac (srw_ss()) []
+QED
