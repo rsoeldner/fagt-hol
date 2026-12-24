@@ -310,3 +310,59 @@ Proof
     (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
   ASM_REWRITE_TAC [] >> simp[Sets_def]
 QED
+
+(* aux for 4.11-c10: mediating morphisms into a componentwise pullback of
+   AGraphs are unique *)
+Theorem fagt_4_11_c10_aux_33:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc X f' g' u w.
+    u IN (AGraphs SIG Sd).hom X A /\ w IN (AGraphs SIG Sd).hom X A /\
+    (AGraphs SIG Sd).comp X A B f' u = (AGraphs SIG Sd).comp X A B f' w /\
+    (AGraphs SIG Sd).comp X A Cc g' u = (AGraphs SIG Sd).comp X A Cc g' w /\
+    (!a a'. a IN (FST A).VG /\ a' IN (FST A).VG /\ (FST f').fVG a = (FST f').fVG a' /\
+            (FST g').fVG a = (FST g').fVG a' ==> a = a') /\
+    (!a a'. a IN (FST A).EG /\ a' IN (FST A).EG /\ (FST f').fEG a = (FST f').fEG a' /\
+            (FST g').fEG a = (FST g').fEG a' ==> a = a') /\
+    (!a a'. a IN (FST A).ENA /\ a' IN (FST A).ENA /\ (FST f').fENA a = (FST f').fENA a' /\
+            (FST g').fENA a = (FST g').fENA a' ==> a = a') /\
+    (!a a'. a IN (FST A).EEA /\ a' IN (FST A).EEA /\ (FST f').fEEA a = (FST f').fEEA a' /\
+            (FST g').fEEA a = (FST g').fEEA a' ==> a = a') /\
+    (!a a'. a IN (FST A).VD /\ a' IN (FST A).VD /\ (FST f').fVD a = (FST f').fVD a' /\
+            (FST g').fVD a = (FST g').fVD a' ==> a = a') /\
+    (!s a a'. a IN (SND A).carrier s /\ a' IN (SND A).carrier s /\
+              SND f' s a = SND f' s a' /\ SND g' s a = SND g' s a' ==> a = a') ==>
+    u = w
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `(AGraphs SIG Sd).comp X A B f' u = _`
+    (strip_assume_tac o MATCH_MP fagt_4_11_c10_aux_24) >>
+  qpat_x_assum `(AGraphs SIG Sd).comp X A Cc g' u = _`
+    (strip_assume_tac o MATCH_MP fagt_4_11_c10_aux_24) >>
+  qspecl_then [`SIG`,`Sd`,`X`,`A`,`u`] mp_tac fagt_4_11_c10_aux_23 >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`X`,`A`,`w`] mp_tac fagt_4_11_c10_aux_23 >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  `(FST u).fVG = (FST w).fVG` by
+    (REWRITE_TAC [FUN_EQ_THM] >> gen_tac >>
+     Cases_on `x IN (FST X).VG` >> metis_tac[]) >>
+  `(FST u).fVD = (FST w).fVD` by
+    (REWRITE_TAC [FUN_EQ_THM] >> gen_tac >>
+     Cases_on `x IN (FST X).VD` >> metis_tac[]) >>
+  `(FST u).fEG = (FST w).fEG` by
+    (REWRITE_TAC [FUN_EQ_THM] >> gen_tac >>
+     Cases_on `x IN (FST X).EG` >> metis_tac[]) >>
+  `(FST u).fENA = (FST w).fENA` by
+    (REWRITE_TAC [FUN_EQ_THM] >> gen_tac >>
+     Cases_on `x IN (FST X).ENA` >> metis_tac[]) >>
+  `(FST u).fEEA = (FST w).fEEA` by
+    (REWRITE_TAC [FUN_EQ_THM] >> gen_tac >>
+     Cases_on `x IN (FST X).EEA` >> metis_tac[]) >>
+  `SND u = SND w` by
+    (REWRITE_TAC [FUN_EQ_THM] >> rpt gen_tac >>
+     Cases_on `x' IN (SND X).carrier x` >> metis_tac[]) >>
+  `FST u = FST w` by
+    ASM_REWRITE_TAC [agraph8_1Theory.egmor_component_equality] >>
+  ONCE_REWRITE_TAC [PAIR_FST_SND_EQ] >> ASM_REWRITE_TAC []
+QED
