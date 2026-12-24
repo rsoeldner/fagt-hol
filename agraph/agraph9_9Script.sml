@@ -1,6 +1,6 @@
 Theory agraph9_9
 
-Ancestors agraph9_8 agraph9_7 agraph9_1 graph3_11 agraph10_7 agraph10_5u1 agraph4_11c10b agraph4_11c5 agraph4_11c8 agraph9_19u1 agraph11_5 agraph8_16 hlr4_26 hlr5_29 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 graph2_1 catA_1b catA_1 algB_8 algB_7 pred_set
+Ancestors agraph9_8 agraph11_3 agraph9_7 agraph9_1 graph3_11 agraph10_7 agraph10_5u1 agraph4_11c10b agraph4_11c5 agraph4_11c8 agraph9_19u1 agraph11_5 agraph8_16 hlr4_26 hlr5_29 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 graph2_1 catA_1b catA_1 algB_8 algB_7 pred_set
 
 (* aux for 9.9: one sort of the context graph, items of G outside m(L) plus m(l(K)) *)
 Definition ctx_set_def:
@@ -173,7 +173,7 @@ Proof
   >> simp[ctx_set_def]
 QED
 
-(* aux for 9.9: k is m after l, f is the inclusion *)
+(* aux for 9.9: k is m after l *)
 Definition ctx_k_ag_def:
   ctx_k_ag (Kp : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
            (l : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd))
@@ -182,6 +182,7 @@ Definition ctx_k_ag_def:
      (\s x. if x IN (SND Kp).carrier s then SND m s (SND l s x) else ARB))
 End
 
+(* aux for 9.9: f is the inclusion of the context graph *)
 Definition ctx_f_ag_def:
   ctx_f_ag (Dp : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) =
     (egmor_id (FST Dp), (\s (x:'vd). if x IN (SND Dp).carrier s then x else ARB))
@@ -276,7 +277,7 @@ Proof
 QED
 
 (* aux for 9.9: composites of AGraphs stay in the hom-sets *)
-Theorem fagt_9_9_aux_comp:
+Theorem fagt_9_9_aux_10:
   !(SIG : ('o,'s) alg_sig) Sd (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc g f.
     f IN (AGraphs SIG Sd).hom A B /\ g IN (AGraphs SIG Sd).hom B Cc ==>
     (AGraphs SIG Sd).comp A B Cc g f IN (AGraphs SIG Sd).hom A Cc
@@ -326,7 +327,7 @@ Proof
     (fs[fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def, Abbr `T0`] >> simp[fagt_8_6_def]) >>
   `tD IN (AGraphs SIG Sd).hom D T0` by
     (qpat_assum `tD = _` SUBST1_TAC >>
-     irule fagt_9_9_aux_comp >> asm_rewrite_tac[]) >>
+     irule fagt_9_9_aux_10 >> asm_rewrite_tac[]) >>
   `(AGraphs SIG Sd).comp Kc D T0 tD (ctx_k_ag Kc l m) = tK` by
     (`(AGraphs SIG Sd).comp Kc D T0 ((AGraphs SIG Sd).comp D G T0 tG (ctx_f_ag D)) (ctx_k_ag Kc l m) =
       (AGraphs SIG Sd).comp Kc G T0 tG ((AGraphs SIG Sd).comp Kc D G (ctx_f_ag D) (ctx_k_ag Kc l m))` by
@@ -352,4 +353,144 @@ Proof
       disch_then (mp_tac o CONJUNCT2) >> disch_then irule >>
       fs[Abbr `T0`])
   >> asm_rewrite_tac[fagt_8_10_typed_def]
+QED
+
+(* aux for 9.9: a pushout along l in M gives the gluing condition *)
+Theorem fagt_9_9_aux_8:
+  !(SIG : ('o,'s) alg_sig) Sd TG (Kc : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+     tK L tL R G tG l r m D tD k f.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_M_typed_mor SIG Sd TG Kc tK L tL l /\
+    R IN (AGraphs SIG Sd).obj /\ r IN (AGraphs SIG Sd).hom Kc R /\
+    is_pushout (AGraphs_ATG SIG Sd TG) ((Kc,tK),(L,tL),(D,tD),(G,tG))
+      (((Kc,tK),(l,(L,tL))), ((Kc,tK),(k,(D,tD))))
+      (((D,tD),(f,(G,tG))), ((L,tL),(m,(G,tG)))) ==>
+    gluing_condition_AGraphs SIG Sd L Kc R G l r m
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_pushout (AGraphs SIG Sd) (Kc,L,D,G) (l,k) (f,m)` by
+    (irule fagt_4_11_c10_aux_28 >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `is_M_attr_mor SIG Sd Kc L l` by fs[fagt_8_10_typed_def] >>
+  `bc_cand L G m (bc_img Kc L l)` by
+    (irule fagt_10_7_aux_cand >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `Kc IN (AGraphs SIG Sd).obj /\ L IN (AGraphs SIG Sd).obj /\ G IN (AGraphs SIG Sd).obj /\
+   l IN (AGraphs SIG Sd).hom Kc L /\ m IN (AGraphs SIG Sd).hom L G` by
+    fs[fagt_A_17_def] >>
+  asm_rewrite_tac[fagt_9_8_def] >>
+  pop_assum kall_tac >> pop_assum kall_tac >>
+  qpat_x_assum `bc_cand _ _ _ _` mp_tac >>
+  rpt (pop_assum kall_tac) >>
+  simp[bc_cand_def, bc_img_def, bc_vstar_def, bc_estar_def, bc_nstar_def, bc_astar_def,
+       SUBSET_DEF, ip_vg_def, ip_eg_def, ip_ena_def, ip_eea_def,
+       dp_vg_def, dp_eg_def, gp_vg_def, gp_eg_def, gp_ena_def, gp_eea_def] >>
+  strip_tac >> rpt conj_tac >> rpt strip_tac >> first_x_assum irule >> metis_tac[]
+QED
+
+(* aux for 9.9: pushout complements along M are unique up to isomorphism *)
+Theorem fagt_9_9_aux_9:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Kt Lt G D k f D' k' f' lt mt.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'s) /\
+    is_attr_type_graph SIG Sd TG /\ lt IN atg_M SIG Sd TG /\
+    is_pushout (AGraphs_ATG SIG Sd TG) (Kt,Lt,D,G) (lt,k) (f,mt) /\
+    is_pushout (AGraphs_ATG SIG Sd TG) (Kt,Lt,D',G) (lt,k') (f',mt) ==>
+    ?i. iso (AGraphs_ATG SIG Sd TG) D D' i /\
+        (AGraphs_ATG SIG Sd TG).comp Kt D D' i k = k' /\
+        (AGraphs_ATG SIG Sd TG).comp D D' G f' i = f
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_category (AGraphs_ATG SIG Sd TG)` by
+    (REWRITE_TAC [fagt_8_8_def] >> irule fagt_11_3_aux_slice >>
+     REWRITE_TAC [fagt_8_12_aux_cat] >> fs[fagt_8_7_atg_def, fagt_8_6_def]) >>
+  `is_weak_adhesive_hlr_category (AGraphs_ATG SIG Sd TG) (atg_M SIG Sd TG)` by
+    (irule fagt_5_29_aux_adh_weak >> irule fagt_4_11_c5 >> asm_rewrite_tac[]) >>
+  qspecl_then [`AGraphs_ATG SIG Sd TG`,`atg_M SIG Sd TG`,`Kt`,`Lt`,`D`,`D'`,`G`,
+               `lt`,`k`,`mt`,`f`,`k'`,`f'`] mp_tac (cj 4 fagt_4_26) >>
+  impl_tac >- (asm_rewrite_tac[] >> fs[fagt_A_17_def]) >>
+  disch_then ACCEPT_TAC
+QED
+
+(* Fact 9.9 p189 l16 | deps: Def 9.1, Def 9.8, Def 8.10, Fact 8.12, Fact 3.11, Claim 4.11-c5, Thm 4.26 | proof: book *)
+Theorem fagt_9_9:
+  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Ad
+     GL tL GK tK GR tR l r G m.
+     is_typed_attr_production SIG Sd TG Ad (GL,tL) (GK,tK) (GR,tR) l r /\
+     (((GL,Ad),tL),(m,G)) IN (AGraphs_ATG SIG Sd TG).hom ((GL,Ad),tL) G ==>
+     gluing_condition_AGraphs_ATG SIG Sd TG
+       ((GL,Ad),tL) ((GK,Ad),tK) ((GR,Ad),tR) G
+       (((GK,Ad),tK),(l,((GL,Ad),tL))) (((GK,Ad),tK),(r,((GR,Ad),tR)))
+       (((GL,Ad),tL),(m,G)) ==>
+     ?D k f.
+       is_pushout (AGraphs_ATG SIG Sd TG) (((GK,Ad),tK),((GL,Ad),tL),D,G)
+         ((((GK,Ad),tK),(l,((GL,Ad),tL))), k) (f, (((GL,Ad),tL),(m,G))) /\
+       f IN agraphs_atg_M SIG Sd TG) /\
+  (INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+   INFINITE univ(:'ena) /\ INFINITE univ(:'eea) ==>
+   !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Ad
+     GL tL GK tK GR tR l r G m.
+     is_typed_attr_production SIG Sd TG Ad (GL,tL) (GK,tK) (GR,tR) l r /\
+     (((GL,Ad),tL),(m,G)) IN (AGraphs_ATG SIG Sd TG).hom ((GL,Ad),tL) G ==>
+     (?D k f.
+        is_pushout (AGraphs_ATG SIG Sd TG) (((GK,Ad),tK),((GL,Ad),tL),D,G)
+          ((((GK,Ad),tK),(l,((GL,Ad),tL))), k) (f, (((GL,Ad),tL),(m,G)))) ==>
+     gluing_condition_AGraphs_ATG SIG Sd TG
+       ((GL,Ad),tL) ((GK,Ad),tK) ((GR,Ad),tR) G
+       (((GK,Ad),tK),(l,((GL,Ad),tL))) (((GK,Ad),tK),(r,((GR,Ad),tR)))
+       (((GL,Ad),tL),(m,G))) /\
+  (INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+   INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'s) ==>
+   !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Ad
+     GL tL GK tK GR tR l r G m D k f D' k' f'.
+     is_typed_attr_production SIG Sd TG Ad (GL,tL) (GK,tK) (GR,tR) l r /\
+     is_pushout (AGraphs_ATG SIG Sd TG) (((GK,Ad),tK),((GL,Ad),tL),D,G)
+       ((((GK,Ad),tK),(l,((GL,Ad),tL))), k) (f, (((GL,Ad),tL),(m,G))) /\
+     is_pushout (AGraphs_ATG SIG Sd TG) (((GK,Ad),tK),((GL,Ad),tL),D',G)
+       ((((GK,Ad),tK),(l,((GL,Ad),tL))), k') (f', (((GL,Ad),tL),(m,G))) ==>
+     ?i. iso (AGraphs_ATG SIG Sd TG) D D' i /\
+         (AGraphs_ATG SIG Sd TG).comp ((GK,Ad),tK) D D' i k = k' /\
+         (AGraphs_ATG SIG Sd TG).comp D D' G f' i = f)
+Proof
+  rpt conj_tac
+  >- (rpt gen_tac >> strip_tac >> strip_tac >>
+      `?G0 tG. G = (G0,tG)` by metis_tac[pairTheory.pair_CASES] >>
+      BasicProvers.VAR_EQ_TAC >>
+      `is_M_typed_mor SIG Sd TG (GK,Ad) tK (GL,Ad) tL l` by fs[fagt_9_1_def] >>
+      `is_typed_attr_gmor SIG Sd TG (GL,Ad) tL G0 tG m` by
+        (qpat_x_assum `_ IN (AGraphs_ATG SIG Sd TG).hom _ _` mp_tac >>
+         simp[fagt_4_11_c8_aux_hom]) >>
+      `gluing_condition_AGraphs SIG Sd (GL,Ad) (GK,Ad) (GR,Ad) G0 l r m` by
+        fs[fagt_9_8_atg_def] >>
+      qabbrev_tac `D0 = ctx_ag (GK,Ad) (GL,Ad) G0 l m` >>
+      qabbrev_tac `tD = (AGraphs SIG Sd).comp D0 G0 (TG, final_alg SIG) tG (ctx_f_ag D0)` >>
+      qspecl_then [`SIG`,`Sd`,`TG`,`(GK,Ad)`,`tK`,`(GL,Ad)`,`tL`,`(GR,Ad)`,`G0`,`tG`,
+                   `l`,`r`,`m`,`D0`,`tD`] mp_tac fagt_9_9_aux_7 >>
+      impl_tac >- (asm_rewrite_tac[] >> simp[Abbr `tD`, Abbr `D0`]) >> strip_tac >>
+      qexistsl_tac [`(D0,tD)`,`(((GK,Ad),tK),(ctx_k_ag (GK,Ad) l m,(D0,tD)))`,
+                    `((D0,tD),(ctx_f_ag D0,(G0,tG)))`] >>
+      asm_rewrite_tac[fagt_8_16_aux_10, fagt_4_11_c8_aux_memM])
+  >- (strip_tac >> rpt gen_tac >> strip_tac >> strip_tac >>
+      `?G0 tG. G = (G0,tG)` by metis_tac[pairTheory.pair_CASES] >>
+      `?D0 tD. D = (D0,tD)` by metis_tac[pairTheory.pair_CASES] >>
+      rpt BasicProvers.VAR_EQ_TAC >>
+      `is_M_typed_mor SIG Sd TG (GK,Ad) tK (GL,Ad) tL l /\
+       is_M_typed_mor SIG Sd TG (GK,Ad) tK (GR,Ad) tR r` by fs[fagt_9_1_def] >>
+      `(GR,Ad) IN (AGraphs SIG Sd).obj /\ r IN (AGraphs SIG Sd).hom (GK,Ad) (GR,Ad)` by
+        (fs[fagt_8_10_typed_def, fagt_8_10_def] >>
+         fs[fagt_8_6_def, fagt_8_4_mor_def]) >>
+      `k IN (AGraphs_ATG SIG Sd TG).hom ((GK,Ad),tK) (D0,tD) /\
+       f IN (AGraphs_ATG SIG Sd TG).hom (D0,tD) (G0,tG)` by fs[fagt_A_17_def] >>
+      qpat_x_assum `k IN _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+      qpat_x_assum `f IN _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+      rpt BasicProvers.VAR_EQ_TAC >>
+      simp[fagt_9_8_atg_def] >>
+      irule fagt_9_9_aux_8 >> asm_rewrite_tac[] >> metis_tac[])
+  >> strip_tac >> rpt gen_tac >> strip_tac >>
+  irule fagt_9_9_aux_9 >> asm_rewrite_tac[] >>
+  `is_M_typed_mor SIG Sd TG (GK,Ad) tK (GL,Ad) tL l` by fs[fagt_9_1_def] >>
+  conj_tac
+  >- fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def]
+  >> qexistsl_tac [`((GL,Ad),tL)`,`(((GK,Ad),tK),(l,((GL,Ad),tL)))`,
+                   `(((GL,Ad),tL),(m,G))`] >>
+  asm_rewrite_tac[fagt_4_11_c8_aux_memM]
 QED
