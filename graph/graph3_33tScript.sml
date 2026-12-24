@@ -515,3 +515,54 @@ Proof
   simp[fagt_2_16_def, GraphsTG_def] >> strip_tac >>
   simp[GSYM GraphsTG_def] >> metis_tac[fagt_2_15_aux_19]
 QED
+
+(* aux for 3.33: a direct typed graph transformation is a double pushout over monomorphisms *)
+Theorem fagt_3_33_aux_25:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(TG : ('vt,'et) graph) L tL Kc tKc R tR l r (G : ('v,'e) graph) tG m D tD k f H tH n g.
+    wf_graph TG ==>
+    (tdpo_step TG L tL Kc tKc R tR l r G tG m D tD k f H tH n g <=>
+     mono_dpo (GraphsTG TG) ((L,tL),(Kc,tKc),(R,tR),l,r) ((G,tG),(D,tD),(H,tH))
+       (m,k,n,f,g))
+Proof
+  strip_tac >> rpt gen_tac >> strip_tac >>
+  rewrite_tac[tdpo_step_def, is_tprod_def, mono_dpo_def] >>
+  eq_tac >> strip_tac >> asm_rewrite_tac[]
+  >- metis_tac[fagt_2_15_aux_19]
+  >> `wf_graph Kc /\ wf_graph L /\ wf_graph R /\ is_typed_graph TG Kc tKc /\
+      is_typed_graph TG L tL /\ is_typed_graph TG R tR /\
+      m IN (GraphsTG TG).hom (L,tL) (G,tG)`
+       by fs[fagt_2_16_def, GraphsTG_def] >>
+  metis_tac[fagt_2_15_aux_19]
+QED
+
+(* aux for 3.33: Def 3.15 in morphism form (Fact 3.18), typed *)
+Theorem fagt_3_33_aux_26:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(TG : ('vt,'et) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1 (G : ('v,'e) graph) tG m1 D1 tD1 k1 f1
+   H1 tH1 n1 g1 L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2.
+    wf_graph TG ==>
+    (tparallel_independent TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 <=>
+     tdpo_step TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 /\
+     tdpo_step TG L2 tL2 K2 tK2 R2 tR2 l2 r2 G tG m2 D2 tD2 k2 f2 H2 tH2 n2 g2 /\
+     ?i j. i IN (GraphsTG TG).hom (L1,tL1) (D2,tD2) /\
+           j IN (GraphsTG TG).hom (L2,tL2) (D1,tD1) /\
+           (GraphsTG TG).comp (L1,tL1) (D2,tD2) (G,tG) f2 i = m1 /\
+           (GraphsTG TG).comp (L2,tL2) (D1,tD1) (G,tG) f1 j = m2)
+Proof
+  strip_tac >> rpt gen_tac >> strip_tac >>
+  rewrite_tac[fagt_3_15_tparallel_def] >>
+  Cases_on `tdpo_step TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1` >>
+  asm_rewrite_tac[] >>
+  Cases_on `tdpo_step TG L2 tL2 K2 tK2 R2 tR2 l2 r2 G tG m2 D2 tD2 k2 f2 H2 tH2 n2 g2` >>
+  asm_rewrite_tac[] >>
+  imp_res_tac fagt_3_33_aux_16 >>
+  qpat_x_assum `step_facts L1 _ _ _ _ _ _ _` (fn a =>
+    qpat_x_assum `step_facts L2 _ _ _ _ _ _ _` (fn b =>
+      assume_tac (MATCH_MP fagt_3_18_aux_core (CONJ a b)))) >>
+  simp[GraphsTG_def] >>
+  eq_tac >> strip_tac
+  >- (qexistsl_tac [`i`,`j`] >> simp[] >>
+      metis_tac[fagt_3_18_aux_ty])
+  >> metis_tac[fagt_2_6_mor_def]
+QED
