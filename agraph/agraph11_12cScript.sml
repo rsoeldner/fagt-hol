@@ -100,3 +100,87 @@ Proof
   TRY (first_x_assum (qspec_then `(p_1,p_2)` mp_tac) >> simp[] >> NO_TAC) >>
   metis_tac[FST, SND]
 QED
+
+(* aux for 11.12: the functor preserves composition and identities *)
+Theorem fagt_11_12_aux_23:
+  !(SIG : ('o,'s) alg_sig) Sd (P : ('eea,'eg,'ena,'a,'vg) egraph # ('a,'o,'s) alg)
+     Q R f g.
+    f IN (AGraphs SIG Sd).hom P Q /\ g IN (AGraphs SIG Sd).hom Q R ==>
+    ag1112_tom Sd P ((AGraphs SIG Sd).comp P Q R g f) =
+    (ag1112_C SIG Sd).comp (ag1112_to Sd P) (ag1112_to Sd Q) (ag1112_to Sd R)
+      (ag1112_tom Sd Q g) (ag1112_tom Sd P f)
+Proof
+  rpt gen_tac >> PairCases_on `P` >> PairCases_on `Q` >> PairCases_on `R` >>
+  PairCases_on `f` >> PairCases_on `g` >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def] >> strip_tac >>
+  `!s x. x IN P1.carrier s ==> f1 s x IN Q1.carrier s` by fs[fagt_B_8_def] >>
+  simp[ag1112_to_def, ag1112_tom_def, fagt_11_12_aux_11, egmor_comp_def,
+       egmor_component_equality, FUN_EQ_THM, FORALL_PROD] >>
+  rw[] >> gvs[] >> metis_tac[]
+QED
+
+Theorem fagt_11_12_aux_24:
+  !(SIG : ('o,'s) alg_sig) Sd (P : ('eea,'eg,'ena,'a,'vg) egraph # ('a,'o,'s) alg).
+    ag1112_tom Sd P ((AGraphs SIG Sd).id P) = (ag1112_C SIG Sd).id (ag1112_to Sd P)
+Proof
+  rpt gen_tac >> PairCases_on `P` >>
+  simp[fagt_8_6_def, ag1112_to_def, ag1112_tom_def, fagt_11_12_aux_11,
+       egmor_id_def, egmor_component_equality, FUN_EQ_THM, FORALL_PROD] >>
+  rw[] >> gvs[]
+QED
+
+(* aux for 11.12: the inverse functor preserves composition and identities *)
+Theorem fagt_11_12_aux_25:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (X : ('eea,'eg,'ena,'s # 'a,'vg) egraph # ('a,'o,'s) alg #
+          (num -> 's # 'a -> 's # 'a)) Y Z f g.
+    X IN (ag1112_C SIG Sd).obj /\ Y IN (ag1112_C SIG Sd).obj /\
+    Z IN (ag1112_C SIG Sd).obj /\
+    f IN (ag1112_C SIG Sd).hom X Y /\ g IN (ag1112_C SIG Sd).hom Y Z ==>
+    ag1112_fromm Sd X ((ag1112_C SIG Sd).comp X Y Z g f) =
+    (AGraphs SIG Sd).comp (ag1112_from Sd X) (ag1112_from Sd Y) (ag1112_from Sd Z)
+      (ag1112_fromm Sd Y g) (ag1112_fromm Sd X f)
+Proof
+  rpt gen_tac >> PairCases_on `X` >> PairCases_on `Y` >> PairCases_on `Z` >>
+  PairCases_on `f` >> PairCases_on `g` >> strip_tac >>
+  rpt (qpat_x_assum `_ IN (ag1112_C _ _).hom _ _` mp_tac) >>
+  simp[fagt_11_12_aux_10] >> rpt strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`X0`,`X1`,`X2`] mp_tac fagt_11_12_aux_16 >>
+  qspecl_then [`SIG`,`Sd`,`Y0`,`Y1`,`Y2`] mp_tac fagt_11_12_aux_16 >>
+  simp[] >> rpt strip_tac >>
+  `!s x. x IN X1.carrier s ==> f1 s x IN Y1.carrier s` by fs[fagt_B_8_def] >>
+  rpt (qpat_x_assum `is_egmor _ _ _` kall_tac) >>
+  rpt (qpat_x_assum `_ IN (ag1112_C _ _).obj` kall_tac) >>
+  simp[ag1112_from_def, ag1112_fromm_def, fagt_11_12_aux_11, fagt_8_6_def,
+       egmor_comp_def, egmor_component_equality] >>
+  simp[FUN_EQ_THM] >> rpt gen_tac >>
+  Cases_on `?s. s IN Sd /\ v IN X1.carrier s`
+  >- (pop_assum strip_assume_tac >>
+      `ag1112_tag Sd X1.carrier v = (s,v) /\ f1 s v IN Y1.carrier s /\
+       ag1112_tag Sd Y1.carrier (f1 s v) = (s, f1 s v)` by metis_tac[] >>
+      ASM_REWRITE_TAC [FST] >> rw[] >> metis_tac[]) >>
+  `~(?s. v IN s /\ ?x. (!x'. s x' <=> X1.carrier x x') /\ x IN Sd)` by
+    (strip_tac >> fs[IN_DEF] >> metis_tac[]) >>
+  ASM_REWRITE_TAC []
+QED
+
+Theorem fagt_11_12_aux_26:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (X : ('eea,'eg,'ena,'s # 'a,'vg) egraph # ('a,'o,'s) alg #
+          (num -> 's # 'a -> 's # 'a)).
+    X IN (ag1112_C SIG Sd).obj ==>
+    ag1112_fromm Sd X ((ag1112_C SIG Sd).id X) = (AGraphs SIG Sd).id (ag1112_from Sd X)
+Proof
+  rpt gen_tac >> PairCases_on `X` >> strip_tac >>
+  drule fagt_11_12_aux_16 >> strip_tac >>
+  simp[ag1112_from_def, ag1112_fromm_def, fagt_11_12_aux_11, fagt_8_6_def,
+       egmor_id_def, egmor_component_equality] >>
+  simp[FUN_EQ_THM] >> rpt gen_tac >>
+  Cases_on `?s. s IN Sd /\ v IN X1.carrier s`
+  >- (pop_assum strip_assume_tac >>
+      `ag1112_tag Sd X1.carrier v = (s,v)` by metis_tac[] >>
+      ASM_REWRITE_TAC [FST] >> rw[] >> metis_tac[]) >>
+  `~(?s. v IN s /\ ?x. (!x'. s x' <=> X1.carrier x x') /\ x IN Sd)` by
+    (strip_tac >> fs[IN_DEF] >> metis_tac[]) >>
+  ASM_REWRITE_TAC []
+QED
