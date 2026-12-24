@@ -303,23 +303,22 @@ Theorem fagt_12_16_c2:
             is_hom SIG (term_alg SIG X) A (b16_bar SIG X A asg) /\
             (!s x. x IN X s ==> b16_bar SIG X A asg s (TVar s x) = asg s x))) /\
   (* ii *)
-  (!(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) P G0 Mp pl k0 NACp del.
+  (!(DSIG : ('o,'s) alg_sig) (X : 's -> 'x set) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+    P GG0 A tG0 Mp pl k0 NACp del.
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-     wf_sig DSIG /\ is_typed_attr_grammar ((DSIG,Sd,TG,P),G0) /\
-     FINITE (FST (FST G0)).VG /\ FINITE (FST (FST G0)).EG /\
-     FINITE (FST (FST G0)).ENA /\ FINITE (FST (FST G0)).EEA /\
+     wf_sig DSIG /\ FINITE {(s,x) | x IN X s} /\
+     (!s. X s <> {} ==> FINITE (A.carrier s)) /\
+     is_typed_attr_grammar ((DSIG,Sd,TG,P),((GG0,A),tG0)) /\ FINITE P /\
+     FINITE GG0.VG /\ FINITE GG0.EG /\ FINITE GG0.ENA /\ FINITE GG0.EEA /\
      (!Alg GL tL GK tK GR tR l r.
         (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P ==>
         FINITE GL.VG /\ FINITE GL.EG /\ FINITE GL.ENA /\ FINITE GL.EEA /\
         FINITE GK.VG /\ FINITE GK.EG /\ FINITE GK.ENA /\ FINITE GK.EEA /\
         FINITE GR.VG /\ FINITE GR.EG /\ FINITE GR.ENA /\ FINITE GR.EEA /\
-        ?(X : 's -> 'x set) iX.
-          is_hom DSIG (term_alg DSIG X) Alg iX /\
-          (!s. BIJ (iX s) ((term_alg DSIG X).carrier s) (Alg.carrier s)) /\
-          FINITE {(s,x) | x IN X s} /\
-          (!s. X s <> {} ==> FINITE ((SND (FST G0)).carrier s))) ==>
-     f1215_finitary ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp del)
+        ?iX. is_hom DSIG (term_alg DSIG X) Alg iX /\
+             (!s. BIJ (iX s) ((term_alg DSIG X).carrier s) (Alg.carrier s))) ==>
+     f1215_finitary ((DSIG,Sd,TG,P),((GG0,A),tG0)) Mp pl k0 NACp del)
 Proof
   conj_tac
   >- (rpt gen_tac >> strip_tac >> rpt conj_tac
@@ -331,5 +330,5 @@ Proof
   rpt gen_tac >> strip_tac >>
   irule fagt_12_16_c2_aux_11 >> simp[fagt_12_16_c2_aux_4] >>
   rpt gen_tac >> strip_tac >> first_x_assum drule >> strip_tac >> simp[] >>
-  metis_tac[]
+  qexistsl_tac [`X`,`iX`] >> simp[]
 QED
