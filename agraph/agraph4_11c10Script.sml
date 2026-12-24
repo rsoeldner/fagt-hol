@@ -1,6 +1,6 @@
 Theory agraph4_11c10
 
-Ancestors agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1 graph2_2b graph2_2 catA_1b catA_1 pred_set pair
+Ancestors catA_3 agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1 graph2_2b graph2_2 catA_1b catA_1 pred_set pair
 
 (* aux for 4.11-c10: a pullback of a slice category is a pullback of the base *)
 Theorem fagt_4_11_c10_aux_1:
@@ -257,4 +257,135 @@ Proof
   ASM_REWRITE_TAC [] >> strip_tac >>
   pop_assum (mp_tac o AP_TERM ``SND : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd) -> 's -> 'vd -> 'vd``) >>
   REWRITE_TAC [fagt_4_11_c10_aux_6]
+QED
+
+(* aux for 4.11-c10: the data part of a pullback of AGraphs is a pullback of
+   sets on every sort, when pairs of data elements can be coded *)
+Theorem fagt_4_11_c10_aux_8:
+  !(p : 'vd # 'vd -> 'vd) (SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D f g f' g'.
+    pb_inj p /\
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (f,g) (f',g') ==>
+    !s b c. b IN (SND B).carrier s /\ c IN (SND Cc).carrier s /\
+            SND g s b = SND f s c ==>
+            ?!a. a IN (SND A).carrier s /\ SND f' s a = b /\ SND g' s a = c
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_assum `is_pullback _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  `is_hom SIG (SND B) (SND D) (SND g) /\ is_hom SIG (SND Cc) (SND D) (SND f) /\
+   is_hom SIG (SND A) (SND B) (SND f') /\ is_hom SIG (SND A) (SND Cc) (SND g') /\
+   is_attr_graph SIG Sd (FST A) (SND A) /\ is_attr_graph SIG Sd (FST B) (SND B)` by
+    (rpt (qpat_x_assum `_ IN (AGraphs SIG Sd).hom _ _` mp_tac) >>
+     simp[fagt_8_6_def, fagt_8_4_mor_def]) >>
+  `!s a. a IN (SND A).carrier s ==>
+         SND g s (SND f' s a) = SND f s (SND g' s a)` by
+    (qpat_x_assum `(AGraphs SIG Sd).comp A B D g f' = _`
+       (mp_tac o AP_TERM ``SND : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd) -> 's -> 'vd -> 'vd``) >>
+     REWRITE_TAC [fagt_4_11_c10_aux_6] >> simp[FUN_EQ_THM] >> metis_tac[]) >>
+  qabbrev_tac `P = pba p SIG (SND B) (SND Cc) (SND g) (SND f)` >>
+  qabbrev_tac `pm = pba_m p (SND B) (SND Cc) (SND g) (SND f)` >>
+  qabbrev_tac `pf = pba_f p (SND B) (SND Cc) (SND g) (SND f)` >>
+  `is_pullback (Alg SIG) (P,SND B,SND Cc,SND D) (SND f,SND g) (pm,pf)` by
+    (simp[Abbr`P`, Abbr`pm`, Abbr`pf`] >> irule fagt_11_9_aux_pba >> simp[]) >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  `is_alg SIG P /\ is_hom SIG P (SND B) pm /\ is_hom SIG P (SND Cc) pf /\
+   is_alg SIG (SND A)` by
+    (rpt (qpat_x_assum `_ IN (Alg SIG).hom _ _` mp_tac) >>
+     qpat_x_assum `P IN (Alg SIG).obj` mp_tac >>
+     simp[fagt_B_9_def] >> fs[fagt_8_4_def]) >>
+  `!s. P.carrier s = pb_set p ((SND Cc).carrier s) ((SND B).carrier s) (SND f s) (SND g s)` by
+    simp[Abbr`P`, pba_def] >>
+  `!s a. pm s a = pb_pr2 p (P.carrier s) a /\ pf s a = pb_pr1 p (P.carrier s) a` by
+    simp[Abbr`pm`, Abbr`pf`, pba_m_def, pba_f_def] >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+           DISJOINT ((SND A).carrier s1) ((SND A).carrier s2)` by
+    (qpat_x_assum `is_attr_graph SIG Sd (FST A) (SND A)` mp_tac >>
+     simp[fagt_8_4_def]) >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+           DISJOINT ((SND B).carrier s1) ((SND B).carrier s2)` by
+    (qpat_x_assum `is_attr_graph SIG Sd (FST B) (SND B)` mp_tac >>
+     simp[fagt_8_4_def]) >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+           DISJOINT (P.carrier s1) (P.carrier s2)` by
+    (rpt strip_tac >>
+     `DISJOINT ((SND B).carrier s1) ((SND B).carrier s2)` by metis_tac[] >>
+     simp[DISJOINT_DEF, EXTENSION] >> CCONTR_TAC >> fs[] >>
+     rpt (qpat_x_assum `_ IN pb_set _ _ _ _ _` mp_tac) >>
+     simp[pb_set_def] >> rpt strip_tac >>
+     CCONTR_TAC >> fs[] >>
+     `(c,b) = (c',b')` by metis_tac[pb_inj_def] >>
+     fs[DISJOINT_DEF, EXTENSION] >> metis_tac[]) >>
+  `!s x. x IN P.carrier s ==> SND g s (pm s x) = SND f s (pf s x)` by
+    (rpt strip_tac >>
+     qpat_x_assum `x IN P.carrier s` mp_tac >> ASM_REWRITE_TAC [] >> strip_tac >>
+     drule_all pb_pr_eq >> simp[]) >>
+  (* the mediating homomorphism x : P -> A *)
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`D`,`f`,`g`,`f'`,`g'`,`P`,`pm`,`pf`]
+    mp_tac fagt_4_11_c10_aux_7 >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choose_then `x` strip_assume_tac o CONJUNCT1 o
+              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  (* the mediating homomorphism u : A -> P *)
+  first_x_assum (qspecl_then [`SND A`,`SND f'`,`SND g'`] mp_tac) >>
+  impl_tac
+  >- (simp[fagt_B_9_def, FUN_EQ_THM] >> rw[] >> metis_tac[]) >>
+  disch_then (qx_choose_then `u` strip_assume_tac o CONJUNCT1 o
+              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  `is_hom SIG (SND A) P u` by
+    (qpat_x_assum `u IN _` mp_tac >> simp[fagt_B_9_def]) >>
+  `!s a. a IN (SND A).carrier s ==> u s a IN P.carrier s` by
+    metis_tac[fagt_4_11_c10_aux_hom] >>
+  `!s a. a IN P.carrier s ==> x s a IN (SND A).carrier s` by
+    metis_tac[fagt_4_11_c10_aux_hom] >>
+  `!s a. a IN (SND A).carrier s ==>
+         pm s (u s a) = SND f' s a /\ pf s (u s a) = SND g' s a` by
+    (qpat_x_assum `(Alg SIG).comp _ _ _ pm u = _` mp_tac >>
+     qpat_x_assum `(Alg SIG).comp _ _ _ pf u = _` mp_tac >>
+     simp[fagt_B_9_def, FUN_EQ_THM] >> metis_tac[]) >>
+  (* x o u = id by uniqueness over the test algebra SND A *)
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`D`,`f`,`g`,`f'`,`g'`,`SND A`,`SND f'`,`SND g'`]
+    mp_tac fagt_4_11_c10_aux_7 >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (assume_tac o CONJUNCT2 o
+              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  `is_category (Alg SIG : ('s -> 'vd -> 'vd, ('vd,'o,'s) alg) cat)` by simp[fagt_A_3_c6] >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  `SND A IN (Alg SIG).obj /\ x IN (Alg SIG).hom P (SND A)` by
+    ASM_SIMP_TAC (srw_ss()) [fagt_B_9_def] >>
+  `is_hom SIG (SND A) (SND A) (\s a. if a IN (SND A).carrier s then a else ARB)` by
+    (`(Alg SIG).id (SND A) IN (Alg SIG).hom (SND A) (SND A)` by
+       (first_x_assum irule >> first_assum ACCEPT_TAC) >>
+     pop_assum mp_tac >> SIMP_TAC (srw_ss()) [fagt_B_9_def]) >>
+  `is_hom SIG (SND A) (SND A)
+     (\s a. if a IN (SND A).carrier s then x s (u s a) else ARB)` by
+    (`(Alg SIG).comp (SND A) P (SND A) x u IN (Alg SIG).hom (SND A) (SND A)` by
+       (qpat_assum `!A B Cc g f. _ ==> (Alg SIG).comp A B Cc g f IN _` irule >>
+        ASM_REWRITE_TAC []) >>
+     pop_assum mp_tac >> SIMP_TAC (srw_ss()) [fagt_B_9_def]) >>
+  `(\s a. if a IN (SND A).carrier s then x s (u s a) else ARB) =
+   (\s a. if a IN (SND A).carrier s then a else ARB)` by
+    (first_x_assum irule >> ASM_REWRITE_TAC [] >> simp[]) >>
+  `!s a. a IN (SND A).carrier s ==> x s (u s a) = a` by
+    (rpt strip_tac >>
+     pop_assum (fn m => pop_assum (fn th =>
+       mp_tac (CONV_RULE (DEPTH_CONV BETA_CONV)
+                 (AP_THM (AP_THM th ``s:'s``) ``a:'vd``)) >> assume_tac m)) >>
+     ASM_REWRITE_TAC []) >>
+  rpt strip_tac >>
+  CONV_TAC (HO_REWR_CONV EXISTS_UNIQUE_THM) >> conj_tac
+  >- (qexists_tac `x s (p (c,b))` >>
+      `SND f s c = SND g s b` by simp[] >>
+      `p (c,b) IN P.carrier s /\ pm s (p (c,b)) = b /\ pf s (p (c,b)) = c` by
+        (ASM_REWRITE_TAC [] >> metis_tac[pb_pr_p]) >>
+      metis_tac[]) >>
+  rpt strip_tac >>
+  `u s a = u s a'` suffices_by metis_tac[] >>
+  `u s a IN pb_set p ((SND Cc).carrier s) ((SND B).carrier s) (SND f s) (SND g s) /\
+   u s a' IN pb_set p ((SND Cc).carrier s) ((SND B).carrier s) (SND f s) (SND g s)` by
+    metis_tac[] >>
+  imp_res_tac pb_pr_inv >>
+  `pb_pr1 p (P.carrier s) (u s a) = pb_pr1 p (P.carrier s) (u s a') /\
+   pb_pr2 p (P.carrier s) (u s a) = pb_pr2 p (P.carrier s) (u s a')` by metis_tac[] >>
+  metis_tac[]
 QED
