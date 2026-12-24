@@ -357,6 +357,7 @@ Proof
        fagt_3_21_c2_aux_gpo2R, fagt_3_21_c2_aux_gm2L, fagt_3_21_c2_aux_gm2R]
 QED
 
+(* typed graphs are pairs: G2 = (t1_H, t1_tH), G3 = (t1_H, e5_tH) as in Claim 3.6-c5, G'_3 = (ex321_G3p, ex321_tG3p), G4 = (e6_H, e6_tH) *)
 (* Claim 3.21-c2 p52 l1 | deps: Thm 3.20, Ex 3.17, Ex 3.6, Constr 3.6-u1, Constr 3.21-u1 | proof: own *)
 Theorem fagt_3_21_c2:
   tsequential_independent ME_TG
