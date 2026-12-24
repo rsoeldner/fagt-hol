@@ -276,29 +276,29 @@ Theorem fagt_8_11_c1:
   (!(SIG : ('s,'o) alg_sig) Sd P Q f.
     is_M_attr_mor SIG Sd P Q f ==>
     mono (AGraphs SIG Sd) P Q f) /\
-  (!(SIG : ('s,'o) alg_sig) Sd TG AG1 t1 AG2 t2 f.
-    is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f ==>
-    mono (AGraphs_ATG SIG Sd TG) (AG1,t1) (AG2,t2)
+  (!(SIG : ('s,'o) alg_sig) Sd zc TG AG1 t1 AG2 t2 f.
+    is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f ==>
+    mono (AGraphs_ATG SIG Sd zc TG) (AG1,t1) (AG2,t2)
       ((AG1,t1),(f,(AG2,t2)))) /\
   (!(SIG : ('s,'o) alg_sig) Sd P Q R f g.
     is_M_attr_mor SIG Sd P Q f /\ is_M_attr_mor SIG Sd Q R g ==>
     is_M_attr_mor SIG Sd P R ((AGraphs SIG Sd).comp P Q R g f)) /\
-  (!(SIG : ('s,'o) alg_sig) Sd TG AG1 t1 AG2 t2 AG3 t3 f g.
-    is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f /\
-    is_M_typed_mor SIG Sd TG AG2 t2 AG3 t3 g ==>
-    is_M_typed_mor SIG Sd TG AG1 t1 AG3 t3
+  (!(SIG : ('s,'o) alg_sig) Sd zc TG AG1 t1 AG2 t2 AG3 t3 f g.
+    is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f /\
+    is_M_typed_mor SIG Sd zc TG AG2 t2 AG3 t3 g ==>
+    is_M_typed_mor SIG Sd zc TG AG1 t1 AG3 t3
       ((AGraphs SIG Sd).comp AG1 AG2 AG3 g f))
 Proof
   rpt conj_tac
   >- metis_tac[fagt_8_11_c1_aux_mono_attr]
   >- (rpt strip_tac >>
-      qpat_x_assum `is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f`
+      qpat_x_assum `is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f`
         (strip_assume_tac o REWRITE_RULE [fagt_8_10_typed_def]) >>
-      qpat_x_assum `is_typed_attr_gmor SIG Sd TG AG1 t1 AG2 t2 f`
+      qpat_x_assum `is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG2 t2 f`
         (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def]) >>
-      qpat_x_assum `is_typed_attr_graph SIG Sd TG AG1 t1`
+      qpat_x_assum `is_typed_attr_graph SIG Sd zc TG AG1 t1`
         (strip_assume_tac o REWRITE_RULE [fagt_8_7_def]) >>
-      qpat_x_assum `is_typed_attr_graph SIG Sd TG AG2 t2`
+      qpat_x_assum `is_typed_attr_graph SIG Sd zc TG AG2 t2`
         (strip_assume_tac o REWRITE_RULE [fagt_8_7_def]) >>
       `mono (AGraphs SIG Sd) AG1 AG2 f` by
         metis_tac[fagt_8_11_c1_aux_mono_attr] >>
@@ -312,23 +312,23 @@ Proof
       metis_tac[pairTheory.FST, pairTheory.SND])
   >- (rpt strip_tac >> metis_tac[fagt_8_11_c1_aux_1])
   >- (rpt strip_tac >>
-      qpat_x_assum `is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f`
+      qpat_x_assum `is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f`
         (strip_assume_tac o REWRITE_RULE [fagt_8_10_typed_def]) >>
-      qpat_x_assum `is_M_typed_mor SIG Sd TG AG2 t2 AG3 t3 g`
+      qpat_x_assum `is_M_typed_mor SIG Sd zc TG AG2 t2 AG3 t3 g`
         (strip_assume_tac o REWRITE_RULE [fagt_8_10_typed_def]) >>
-      qpat_x_assum `is_typed_attr_gmor SIG Sd TG AG1 t1 AG2 t2 f`
+      qpat_x_assum `is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG2 t2 f`
         (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def]) >>
-      qpat_x_assum `is_typed_attr_gmor SIG Sd TG AG2 t2 AG3 t3 g`
+      qpat_x_assum `is_typed_attr_gmor SIG Sd zc TG AG2 t2 AG3 t3 g`
         (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def]) >>
-      qpat_x_assum `is_typed_attr_graph SIG Sd TG AG3 t3`
+      qpat_x_assum `is_typed_attr_graph SIG Sd zc TG AG3 t3`
         (strip_assume_tac o REWRITE_RULE [fagt_8_7_def]) >>
       `is_M_attr_mor SIG Sd AG1 AG3
           ((AGraphs SIG Sd).comp AG1 AG2 AG3 g f)` by
         metis_tac[fagt_8_11_c1_aux_1] >>
-      `(AGraphs SIG Sd).comp AG1 AG3 (TG,final_alg SIG) t3
+      `(AGraphs SIG Sd).comp AG1 AG3 (TG,final_alg_on zc SIG) t3
           ((AGraphs SIG Sd).comp AG1 AG2 AG3 g f) =
-       (AGraphs SIG Sd).comp AG1 AG2 (TG,final_alg SIG)
-          ((AGraphs SIG Sd).comp AG2 AG3 (TG,final_alg SIG) t3 g) f` by
+       (AGraphs SIG Sd).comp AG1 AG2 (TG,final_alg_on zc SIG)
+          ((AGraphs SIG Sd).comp AG2 AG3 (TG,final_alg_on zc SIG) t3 g) f` by
         metis_tac[fagt_8_11_c1_aux_comp_assoc] >>
       fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def,
          fagt_8_10_def] >>

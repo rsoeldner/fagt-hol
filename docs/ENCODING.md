@@ -176,7 +176,16 @@ extensional on their domain as above.
    made for `tag_cat C` (each morphism carries its domain and codomain) with
    M the tagged injective morphisms, as Thm 11.11, Thm 3.20 and Claim
    6.17-c2 already do. The plain category keeps its other statements
-   (e.g. adhesive, Def 4.5). Decided by Fable under Robert's rule of
+   (e.g. adhesive, Def 4.5). The same holds for Sets, and for any statement
+   about such a pair (C, M) that uses M as a class of the category:
+   coproducts compatible with M (Def 5.14; Claim 5.15-c1, as Lem 11.15 part 1
+   already does) and the instances of the Chapter 5 theorems at it (Thm
+   3.24). Such a statement names the tagged class (`sets_M`, `trg_M`,
+   `trgtg_M TG`). It must not quantify over a set M with
+   `f IN M <=> gmor_inj A B f` (resp. `INJ f A B`) for all hom-sets of the
+   plain category: no such set exists for Sets and Graphs over an infinite
+   type, nor (paper argument) for GraphsTG when TG has a node, so the
+   statement would be vacuous. Decided by Fable under Robert's rule of
    2026-12-24.
 
 11. Book errors: where a book statement is false as printed, the issue's
@@ -195,6 +204,25 @@ extensional on their domain as above.
    error is that of Lem A.39 (#340): the power set functor preserves
    pullbacks only along injective maps, so only the weak case of Thm 4.15
    part 4 applies. Decided by Fable under Robert's rule of 2026-12-24.
+
+12. Normalised attributed type graphs: Thm 11.3 and the items stated through
+   its signature and functors (11.3-c0 to c6, Constr 11.3-u1, Claim 11.6-c1,
+   the AGraphs_ATG parts of Thm 11.11, Lem 11.15 and Lem 11.17, and items
+   that inherit their hypotheses, on main 9.5-c1, 10.14 and 10.15-c1) take `TG : ('s,'s,'s,'s,'s) egraph` over
+   the sort type `'s` of DSIG and may assume
+   `DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA)` and
+   that `TG.VG`, `TG.EG`, `TG.ENA`, `TG.EEA` are pairwise disjoint. The
+   first is a convention the book itself makes in the proof of Thm 11.3; the
+   others are the disjoint unions of Constr 11.3-u1, read at one HOL type.
+   They do not exclude shared sorts: `TG.VD` = S'_D lies in both parts
+   (`fagt_11_3_c0`). The differences from the book: that any type graph can
+   be renamed to such a one is not formalised, so these statements are about
+   normalised type graphs only; and sorts and all graph elements share the
+   type `'s`, because the sorts of AGSIG(ATG) form one set and a graph of
+   the slice AGraphs_ATG has the element types of TG. Decided by Fable under
+   Robert's rule of 2026-12-24. The hypothesis `zc s = s` on the sorts,
+   which the same items carry, is covered by the DECISIONS row of 2026-12-23
+   on Def 8.7/8.8, not by this difference.
 
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.

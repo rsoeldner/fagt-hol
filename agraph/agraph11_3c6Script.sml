@@ -4,9 +4,9 @@ Ancestors agraph11_3c4 agraph11_3c3 agraph11_3c2 agraph11_3c1 agraph11_3c0 agrap
 
 (* aux for 11.3-c6: F(G(A)) has the tagged carriers of A *)
 Theorem fagt_11_3_c6_aux_car:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph)
    (A : ('s, 'o + 's agsig_op, 's) alg) s.
-    INFINITE univ(:'s) /\ is_attr_type_graph DSIG Sd TG /\
+    INFINITE univ(:'s) /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) A ==>
     (fobj DSIG TG (gobj DSIG TG A)).carrier s = IMAGE (\x. tagp (s, x)) (A.carrier s)
 Proof
@@ -28,9 +28,9 @@ End
 
 (* aux for 11.3-c6: the operations of F(G(A)) are those of A, tagged *)
 Theorem fagt_11_3_c6_aux_op:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph)
    (A : ('s, 'o + 's agsig_op, 's) alg) op w s args.
-    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) A /\
     op IN (agsig_union (agsig_G TG) (dsig_lift DSIG)).ops (w, s) /\
     LENGTH args = LENGTH w /\
@@ -40,7 +40,7 @@ Theorem fagt_11_3_c6_aux_op:
     tagp (s, A.opfn op args)
 Proof
 rpt strip_tac >>
-  qspecl_then [`DSIG`,`Sd`,`TG`,`A`] assume_tac fagt_11_3_c6_aux_car >> gvs[] >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] assume_tac fagt_11_3_c6_aux_car >> gvs[] >>
   drule fagt_11_3_c3_aux_tag >> strip_tac >>
   `!s'. fcar TG (finv_G TG A) (finv_D DSIG A) (FST (finv_t DSIG TG A)) s' =
         IMAGE (\x. tagp (s',x)) (A.carrier s')` by
@@ -80,9 +80,9 @@ End
 
 (* aux for 11.3-c6: F(G(A)) is an AGSIG(ATG)-algebra *)
 Theorem fagt_11_3_c6_aux_obj:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph)
    (A : ('s, 'o + 's agsig_op, 's) alg).
-    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     tgdisj DSIG TG /\
     A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj ==>
     fobj DSIG TG (gobj DSIG TG A) IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj
@@ -96,9 +96,9 @@ QED
 
 (* aux for 11.3-c6: tagging is a homomorphism A -> F(G(A)) *)
 Theorem fagt_11_3_c6_aux_tag:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph)
    (A : ('s, 'o + 's agsig_op, 's) alg).
-    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     tgdisj DSIG TG /\
     A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj ==>
     is_hom (agsig_union (agsig_G TG) (dsig_lift DSIG)) A
@@ -109,7 +109,7 @@ Proof
   drule_all fagt_11_3_c6_aux_obj >> strip_tac >>
   fs[fagt_11_2_cat_def, fagt_B_9_def] >>
   drule fagt_11_3_c3_aux_tag >> strip_tac >>
-  qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_car >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_car >>
   simp[] >> strip_tac >>
   conj_tac
   >- (simp[fagt_B_8_def] >> rpt conj_tac
@@ -127,9 +127,9 @@ QED
 
 (* aux for 11.3-c6: beta_A is the inverse of the tagging *)
 Theorem fagt_11_3_c6_aux_beta:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph)
    (A : ('s, 'o + 's agsig_op, 's) alg).
-    INFINITE univ(:'s) /\ is_attr_type_graph DSIG Sd TG /\
+    INFINITE univ(:'s) /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) A ==>
     (!s x. x IN A.carrier s ==> fbeta DSIG TG A s (tagp (s, x)) = x) /\
     (!s y. y IN (fobj DSIG TG (gobj DSIG TG A)).carrier s ==>
@@ -137,24 +137,25 @@ Theorem fagt_11_3_c6_aux_beta:
 Proof
   rpt gen_tac >> strip_tac >>
   drule fagt_11_3_c3_aux_tag >> strip_tac >>
-  qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_car >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_car >>
   simp[] >> strip_tac >>
   simp[fbeta_def] >> metis_tac[]
 QED
 
 (* aux for 11.3-c6: F(G(h)) acts on tagged elements as h *)
 Theorem fagt_11_3_c6_aux_fg:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph)
    (A : ('s, 'o + 's agsig_op, 's) alg) B h s x.
-    INFINITE univ(:'s) /\ is_attr_type_graph DSIG Sd TG /\
+    INFINITE univ(:'s) /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) A /\
     x IN A.carrier s ==>
     fmor TG (gmor DSIG TG A B h) s (tagp (s, x)) = tagp (s, h s x)
 Proof
   rpt strip_tac >>
-  drule fagt_11_3_c3_aux_atg >> strip_tac >>
-  drule fagt_11_3_c3_aux_tag >> strip_tac >>
-  qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_car >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`] mp_tac fagt_11_3_c3_aux_atg >> impl_tac >- simp[] >> strip_tac >>
+  `!(s:'s) x (s':'s) (x':'s). (tagp (s,x) = tagp (s',x') <=> s = s' /\ x = x') /\
+     tsrt (tagp (s,x)) = s /\ telt (tagp (s,x)) = x` by metis_tac[fagt_11_3_c3_aux_tag] >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_car >>
   simp[] >> strip_tac >>
   `fcar TG (finv_G TG A) (finv_D DSIG A) (FST (finv_t DSIG TG A)) s =
    IMAGE (\x. tagp (s,x)) (A.carrier s)` by
@@ -170,9 +171,9 @@ QED
 
 (* aux for 11.3-c6: beta_A is a homomorphism F(G(A)) -> A, inverse to the tagging *)
 Theorem fagt_11_3_c6_aux_hom:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph)
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph)
    (A : ('s, 'o + 's agsig_op, 's) alg).
-    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     tgdisj DSIG TG /\
     A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj ==>
     is_hom (agsig_union (agsig_G TG) (dsig_lift DSIG))
@@ -195,8 +196,8 @@ QED
 
 (* Claim 11.3-c6 p223 l3 | deps: Claim 11.3-c1, Claim 11.3-c2, Claim 11.3-c3, Claim 11.3-c4, Def A.9, Def B.9 | proof: own *)
 Theorem fagt_11_3_c6:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
-    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph).
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
@@ -216,15 +217,15 @@ Proof
   `tgdisj DSIG TG` by simp[tgdisj_def] >>
   conj_tac
   >- (rpt strip_tac >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_obj >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_obj >>
       simp[] >> strip_tac >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_tag >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_tag >>
       simp[] >> strip_tac >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_hom >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_hom >>
       simp[] >> strip_tac >>
       `is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) A` by
         fs[fagt_11_2_cat_def, fagt_B_9_def] >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_beta >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_beta >>
       simp[] >> strip_tac >>
       simp[fagt_A_9_def] >>
       fs[fagt_11_2_cat_def, fagt_B_9_def] >>
@@ -237,13 +238,13 @@ Proof
        is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) B` by fs[fagt_B_8_def] >>
       simp[FUN_EQ_THM] >> qx_genl_tac [`s0`,`y`] >> rw[] >>
       `?z. z IN A.carrier s0 /\ y = tagp (s0, z)` by
-        (qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_beta >>
+        (qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_beta >>
          simp[] >> metis_tac[]) >>
       `h s0 z IN B.carrier s0` by fs[fagt_B_8_def] >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`A`,`B`,`h`,`s0`,`z`] mp_tac fagt_11_3_c6_aux_fg >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`,`B`,`h`,`s0`,`z`] mp_tac fagt_11_3_c6_aux_fg >>
       simp[] >> disch_then SUBST1_TAC >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_beta >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A`] mp_tac fagt_11_3_c6_aux_beta >>
       simp[] >> strip_tac >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`B`] mp_tac fagt_11_3_c6_aux_beta >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`B`] mp_tac fagt_11_3_c6_aux_beta >>
       simp[])
 QED

@@ -352,7 +352,8 @@ def test_next_refreshes_labels_first(tmp_path, monkeypatch):
     assert calls
 
 
-def test_human_mode_ranks_and_skips(monkeypatch):
+def test_human_mode_ranks_and_skips(monkeypatch, tmp_path):
+    monkeypatch.setattr(fagt, "STATE_DIR", str(tmp_path))
     monkeypatch.setenv("FAGT_OFFER_NEEDS_HUMAN", "1")
     monkeypatch.setenv("FAGT_RANK", "B,C")
     monkeypatch.setenv("FAGT_SKIP", "C")
@@ -377,3 +378,13 @@ def test_next_prefers_the_item_with_most_dependants(tmp_path, monkeypatch):
     monkeypatch.setattr(fagt, "dep_graph", lambda its: ({"a": [], "b": [], "c": ["b"], "d": ["c"]}, []))
     items = {k: {} for k in "abcd"}
     assert fagt._rank_by_dependants(["a", "b", "c", "d"], items)[0] == "b"
+
+
+def test_queue_file_replaces_launch_env(monkeypatch, tmp_path):
+    monkeypatch.setattr(fagt, "STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(fagt, "SESSION", "s1")
+    monkeypatch.setenv("FAGT_RANK", "D")
+    monkeypatch.setenv("FAGT_SKIP", "C")
+    (tmp_path / "rank-mode-s1").write_text("C B\n")
+    (tmp_path / "skip-mode-s1").write_text("A\n")
+    assert fagt._rank(["A", "B", "C", "D"]) == ["C", "B", "D"]

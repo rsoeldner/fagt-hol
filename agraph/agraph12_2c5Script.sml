@@ -85,8 +85,8 @@ QED
 
 (* aux for 12.2-c5: an M morphism of AGraphs_ATG is a bijective homomorphism on data *)
 Theorem fagt_12_2_c5_aux_fromM:
-  !SIG Sd TG P A tP G D tG m.
-    (((P,A),tP),(m,((G,D),tG))) IN atg_M SIG Sd TG ==>
+  !SIG Sd zc TG P A tP G D tG m.
+    (((P,A),tP),(m,((G,D),tG))) IN atg_M SIG Sd zc TG ==>
     is_hom SIG A D (SND m) /\ !s. BIJ (SND m s) (A.carrier s) (D.carrier s)
 Proof
   rpt gen_tac >> simp[atg_M_def] >> strip_tac >>
@@ -98,10 +98,10 @@ QED
 
 (* aux for 12.2-c5: an injective morphism of AGraphs_ATG, surjective on data, is in M *)
 Theorem fagt_12_2_c5_aux_toM:
-  !SIG Sd TG P A tP G D tG M.
-    M IN (AGraphs_ATG SIG Sd TG).hom ((P,A),tP) ((G,D),tG) /\ M IN agM0 SIG Sd TG /\
+  !SIG Sd zc TG P A tP G D tG M.
+    INJ zc SIG.sorts UNIV /\ M IN (AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG) /\ M IN agM0 SIG Sd zc TG /\
     (!s. SURJ (SND (FST (SND M)) s) (A.carrier s) (D.carrier s)) ==>
-    M IN atg_M SIG Sd TG
+    M IN atg_M SIG Sd zc TG
 Proof
   rpt gen_tac >> simp[fagt_12_2_c2_aux_hom] >> strip_tac >>
   gvs[agM0_def, inj_amor_def, atg_M_def, fagt_8_10_typed_def, fagt_8_10_def,
@@ -135,28 +135,28 @@ QED
 (* M' = M of Def 8.10; "D is isomorphic to T_DSIG" read as: the evaluation T_DSIG -> D is bijective *)
 (* Claim 12.2-c5 p239 l38 | deps: Def 12.1, Def 8.10, Claim 12.2-c2 | proof: book *)
 Theorem fagt_12_2_c5:
-  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Method mname str
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) Method mname str
    (X : 's -> 'x set) T0 i0 TX iX v e1 e2 m p tE tC a G D tG.
-    wf_sig SIG /\
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
     is_hom SIG (term_alg SIG (\s. (EMPTY:'x set))) T0 i0 /\
     (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (T0.carrier s)) /\
     is_hom SIG (term_alg SIG X) TX iX /\
     (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
     str IN Sd /\ m IN X str /\ p IN X str /\ m <> p /\ e1 <> e2 /\
-    ((c122_empty Sd T0, T0), tE) IN (AGraphs_ATG SIG Sd TG).obj /\
+    ((c122_empty Sd T0, T0), tE) IN (AGraphs_ATG SIG Sd zc TG).obj /\
     ((c122_C Sd TX v e1 e2 (iX str (TVar str m)) (iX str (TVar str p)), TX), tC) IN
-      (AGraphs_ATG SIG Sd TG).obj /\
+      (AGraphs_ATG SIG Sd zc TG).obj /\
     (FST tC).fVG v = Method /\ (FST tC).fENA e1 = mname /\ (FST tC).fENA e2 = mname /\
-    a IN (AGraphs_ATG SIG Sd TG).hom
+    a IN (AGraphs_ATG SIG Sd zc TG).hom
            ((c122_empty Sd T0, T0), tE)
            ((c122_C Sd TX v e1 e2 (iX str (TVar str m)) (iX str (TVar str p)), TX), tC) /\
-    ((G,D),tG) IN (AGraphs_ATG SIG Sd TG).obj ==>
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj ==>
     (~(!s. BIJ (eval_hom SIG D s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (D.carrier s)) ==>
-     agraph_con_sat SIG Sd TG (atg_M SIG Sd TG) ((G,D),tG)
+     agraph_con_sat SIG Sd zc TG (atg_M SIG Sd zc TG) ((G,D),tG)
        (con_atom ((c122_empty Sd T0, T0), tE)
           ((c122_C Sd TX v e1 e2 (iX str (TVar str m)) (iX str (TVar str p)), TX), tC) a)) /\
     ((!s. BIJ (eval_hom SIG D s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (D.carrier s)) ==>
-     ~agraph_con_sat SIG Sd TG (atg_M SIG Sd TG) ((G,D),tG)
+     ~agraph_con_sat SIG Sd zc TG (atg_M SIG Sd zc TG) ((G,D),tG)
         (con_atom ((c122_empty Sd T0, T0), tE)
            ((c122_C Sd TX v e1 e2 (iX str (TVar str m)) (iX str (TVar str p)), TX), tC) a))
 Proof
@@ -167,10 +167,11 @@ Proof
     fs[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def] >>
   `is_alg SIG D /\ Sd SUBSET SIG.sorts` by fs[fagt_8_4_def] >>
   `str IN SIG.sorts` by fs[SUBSET_DEF] >>
+  `INJ zc SIG.sorts UNIV` by fs[fagt_8_7_atg_def] >>
   rewrite_tac[fagt_12_1_def] >> conj_tac
   >- (strip_tac >> irule fagt_12_2_c2_aux_vac >> asm_rewrite_tac[] >>
       rpt strip_tac >> qpat_x_assum `~_` mp_tac >> simp[] >>
-      qpat_x_assum `p' IN (AGraphs_ATG SIG Sd TG).hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_12_2_c2_aux_hom]) >>
+      qpat_x_assum `p' IN (AGraphs_ATG SIG Sd zc TG).hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_12_2_c2_aux_hom]) >>
       gvs[] >> drule fagt_12_2_c5_aux_fromM >> strip_tac >>
       gen_tac >>
       qspecl_then [`i0 s`, `SND m' s`, `eval_hom SIG D s`,
@@ -181,23 +182,25 @@ Proof
   `!s. INJ (eval_hom SIG D s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (D.carrier s) /\
        SURJ (eval_hom SIG D s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (D.carrier s)` by
     metis_tac[BIJ_DEF] >>
-  qspecl_then [`SIG`, `Sd`, `TG`, `T0`, `i0`, `tE`, `G`, `D`, `tG`]
+  qspecl_then [`SIG`, `Sd`, `zc`,`TG`, `T0`, `i0`, `tE`, `G`, `D`, `tG`]
     mp_tac fagt_12_2_c2_aux_emb >>
   impl_tac >- simp[] >> strip_tac >>
-  `p' IN atg_M SIG Sd TG` by
-    (qspecl_then [`SIG`, `Sd`, `TG`, `c122_empty Sd T0`, `T0`, `tE`, `G`, `D`, `tG`, `p'`]
+  `p' IN atg_M SIG Sd zc TG` by
+    (qspecl_then [`SIG`, `Sd`, `zc`,`TG`, `c122_empty Sd T0`, `T0`, `tE`, `G`, `D`, `tG`, `p'`]
        mp_tac fagt_12_2_c5_aux_toM >> simp[] >> disch_then irule >>
-     qpat_x_assum `p' IN (AGraphs_ATG SIG Sd TG).hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_12_2_c2_aux_hom]) >>
+     qpat_x_assum `p' IN (AGraphs_ATG SIG Sd zc TG).hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_12_2_c2_aux_hom]) >>
      gvs[] >>
      `is_hom SIG T0 D (SND m')` by fs[fagt_8_6_def, fagt_8_4_mor_def] >>
      rw[SURJ_DEF] >- fs[fagt_B_8_def] >>
      `?t. t IN (term_alg SIG (\s. (EMPTY:'x set))).carrier s /\ eval_hom SIG D s t = x` by
-       metis_tac[SURJ_DEF] >>
+       (qpat_x_assum `!s. INJ _ _ _ /\ SURJ _ _ _`
+          (qspec_then `s` (strip_assume_tac o REWRITE_RULE [SURJ_DEF])) >>
+        metis_tac[]) >>
      qexists_tac `i0 s t` >> conj_tac
      >- (fs[fagt_B_8_def] >> metis_tac[])
      >- metis_tac[fagt_12_2_c5_aux_fac]) >>
   first_x_assum drule_all >> strip_tac >>
-  qpat_x_assum `q IN (AGraphs_ATG SIG Sd TG).hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_12_2_c2_aux_hom]) >>
+  qpat_x_assum `q IN (AGraphs_ATG SIG Sd zc TG).hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_12_2_c2_aux_hom]) >>
   gvs[] >> drule fagt_12_2_c5_aux_fromM >> strip_tac >>
   qspecl_then [`SIG`, `term_alg SIG X`, `TX`, `D`, `SND m'`, `iX`] mp_tac fagt_B_11_c1_aux_8 >>
   impl_tac >- simp[] >> strip_tac >>

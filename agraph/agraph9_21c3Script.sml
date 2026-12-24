@@ -28,15 +28,15 @@ End
 
 (* aux for 9.21-c3: the class E_0 of AGraphs_ATG *)
 Definition agE0_def:
-  agE0 SIG Sd TG =
-    {M | M IN (AGraphs_ATG SIG Sd TG).hom (FST M) (SND (SND M)) /\
+  agE0 SIG Sd zc TG =
+    {M | M IN (AGraphs_ATG SIG Sd zc TG).hom (FST M) (SND (SND M)) /\
          surj_amor (FST (FST M)) (FST (SND (SND M))) (FST (SND M))}
 End
 
 (* aux for 9.21-c3: the class M_0 of AGraphs_ATG *)
 Definition agM0_def:
-  agM0 SIG Sd TG =
-    {M | M IN (AGraphs_ATG SIG Sd TG).hom (FST M) (SND (SND M)) /\
+  agM0 SIG Sd zc TG =
+    {M | M IN (AGraphs_ATG SIG Sd zc TG).hom (FST M) (SND (SND M)) /\
          inj_amor (FST (FST M)) (FST (SND (SND M))) (FST (SND M))}
 End
 
@@ -74,9 +74,9 @@ QED
 
 (* aux for 9.21-c3: members of E_0 are epimorphisms of AGraphs_ATG *)
 Theorem fagt_9_21_c3_aux_sepi:
-  !SIG Sd TG P Q M.
-    M IN agE0 SIG Sd TG /\ M IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
-    epi (AGraphs_ATG SIG Sd TG) P Q M
+  !SIG Sd zc TG P Q M.
+    M IN agE0 SIG Sd zc TG /\ M IN (AGraphs_ATG SIG Sd zc TG).hom P Q ==>
+    epi (AGraphs_ATG SIG Sd zc TG) P Q M
 Proof
   rw[agE0_def, fagt_A_12_epi_def, fagt_8_8_def, fagt_A_5_def] >>
   gvs[] >> metis_tac[fagt_9_21_c3_aux_epi]
@@ -84,9 +84,9 @@ QED
 
 (* aux for 9.21-c3: members of M_0 are monomorphisms of AGraphs_ATG *)
 Theorem fagt_9_21_c3_aux_smono:
-  !SIG Sd TG P Q M.
-    M IN agM0 SIG Sd TG /\ M IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
-    mono (AGraphs_ATG SIG Sd TG) P Q M
+  !SIG Sd zc TG P Q M.
+    M IN agM0 SIG Sd zc TG /\ M IN (AGraphs_ATG SIG Sd zc TG).hom P Q ==>
+    mono (AGraphs_ATG SIG Sd zc TG) P Q M
 Proof
   rw[agM0_def, fagt_A_12_def, fagt_8_8_def, fagt_A_5_def] >>
   gvs[] >> metis_tac[fagt_9_21_c3_aux_mono]
@@ -120,14 +120,14 @@ QED
 
 (* Claim 9.21-c3 p196 l1 | deps: Def 8.7, Def 8.8, Constr 9.21-c2 | proof: own *)
 Theorem fagt_9_21_c3:
-  !SIG Sd TG A tA C tC f KT e m.
-    ((A, tA), (f, (C, tC))) IN (AGraphs_ATG SIG Sd TG).hom (A, tA) (C, tC) /\
-    img_fact SIG Sd TG A tA C tC f = (KT, e, m) ==>
-    e IN agE0 SIG Sd TG /\ m IN agM0 SIG Sd TG /\
-    (!P Q M. M IN agE0 SIG Sd TG /\ M IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
-             epi (AGraphs_ATG SIG Sd TG) P Q M) /\
-    (!P Q M. M IN agM0 SIG Sd TG /\ M IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
-             mono (AGraphs_ATG SIG Sd TG) P Q M)
+  !SIG Sd zc TG A tA C tC f KT e m.
+    ((A, tA), (f, (C, tC))) IN (AGraphs_ATG SIG Sd zc TG).hom (A, tA) (C, tC) /\
+    img_fact SIG Sd zc TG A tA C tC f = (KT, e, m) ==>
+    e IN agE0 SIG Sd zc TG /\ m IN agM0 SIG Sd zc TG /\
+    (!P Q M. M IN agE0 SIG Sd zc TG /\ M IN (AGraphs_ATG SIG Sd zc TG).hom P Q ==>
+             epi (AGraphs_ATG SIG Sd zc TG) P Q M) /\
+    (!P Q M. M IN agM0 SIG Sd zc TG /\ M IN (AGraphs_ATG SIG Sd zc TG).hom P Q ==>
+             mono (AGraphs_ATG SIG Sd zc TG) P Q M)
 Proof
   rpt gen_tac >> strip_tac >>
   drule_all fagt_9_21_c2 >> strip_tac >>

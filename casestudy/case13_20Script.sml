@@ -4,30 +4,30 @@ Ancestors case13_18 case13_17 case13_16 case13_15c1 case13_14 case13_13 case13_1
 
 (* aux for 13.20: t_L = type_G o m is a concrete clan morphism *)
 Theorem fagt_13_20_aux_tL:
-  !SIG Sd TG Ig A L K G m tyG.
+  !SIG Sd zc TG Ig A L K G m tyG.
     m IN (AGraphs SIG Sd).hom L G /\
-    is_concrete_clan_morphism SIG Sd TG Ig A (FST G) (SND G) tyG ==>
-    is_concrete_clan_morphism SIG Sd TG Ig A (FST L) (SND L)
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) tyG ==>
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST L) (SND L)
       (egmor_comp (FST L) tyG (FST m))
 Proof
   rpt strip_tac >>
   Cases_on `L` >> Cases_on `G` >> fs[] >>
-  mp_tac (Q.SPECL [`SIG`,`Sd`,`TG`,`Ig`,`A`,`q`,`r`,`q'`,`r'`,`m`,`tyG`] fagt_13_11) >>
+  mp_tac (Q.SPECL [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`q`,`r`,`q'`,`r'`,`m`,`tyG`] fagt_13_11) >>
   simp[] >> strip_tac >> pop_assum mp_tac >> simp[] >>
   fs[fagt_13_8_concrete_def] >> metis_tac[]
 QED
 
 (* aux for 13.20: t_K = t_L o l is a concrete clan morphism *)
 Theorem fagt_13_20_aux_tK:
-  !SIG Sd TG Ig A L K G l m tyG.
+  !SIG Sd zc TG Ig A L K G l m tyG.
     l IN (AGraphs SIG Sd).hom K L /\
     m IN (AGraphs SIG Sd).hom L G /\
-    is_concrete_clan_morphism SIG Sd TG Ig A (FST G) (SND G) tyG ==>
-    is_concrete_clan_morphism SIG Sd TG Ig A (FST K) (SND K)
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) tyG ==>
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST K) (SND K)
       (egmor_comp (FST K) (egmor_comp (FST L) tyG (FST m)) (FST l))
 Proof
   rpt strip_tac >>
-  `is_concrete_clan_morphism SIG Sd TG Ig A (FST L) (SND L)
+  `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST L) (SND L)
       (egmor_comp (FST L) tyG (FST m))` by metis_tac[fagt_13_20_aux_tL] >>
   metis_tac[fagt_13_20_aux_tL]
 QED
@@ -48,12 +48,12 @@ End
 
 (* aux for 13.20: the concrete conditions NAC-bar *)
 Definition fagt_13_20_NACbar_def:
-  fagt_13_20_NACbar SIG Sd TG Ig A L tL NAC =
+  fagt_13_20_NACbar SIG Sd zc TG Ig A L tL NAC =
     {(N,DN,(nG,nD),tN) |
        ?tyN. (N,DN,(nG,nD),tyN) IN NAC /\
-             is_concrete_clan_morphism SIG Sd TG Ig A N DN tN /\
+             is_concrete_clan_morphism SIG Sd zc TG Ig A N DN tN /\
              egmor_comp L tN nG = tL /\
-             fagt_13_14 SIG Sd TG Ig A N DN tN tyN}
+             fagt_13_14 SIG Sd zc TG Ig A N DN tN tyN}
 End
 
 (* aux for 13.20: conditions of Def 13.16 in the shape Def 13.17, 13.18 use *)
@@ -86,9 +86,9 @@ QED
 
 (* aux for 13.20: t_R refines type_R on graph nodes *)
 Theorem fagt_13_20_aux_3:
-  !SIG Sd TG Ig A Kg DK R DR rG tK tyK tyR.
-    is_clan_morphism SIG Sd TG Ig A R DR tyR /\
-    fagt_13_14 SIG Sd TG Ig A Kg DK tK tyK /\
+  !SIG Sd zc TG Ig A Kg DK R DR rG tK tyK tyR.
+    is_clan_morphism SIG Sd zc TG Ig A R DR tyR /\
+    fagt_13_14 SIG Sd zc TG Ig A Kg DK tK tyK /\
     egmor_comp Kg tyR rG = tyK /\ is_egmor Kg R rG /\
     (!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
              tK.fVG x1 = tK.fVG x2) ==>
@@ -111,13 +111,13 @@ QED
 
 (* aux for 13.20: t_R is a clan morphism *)
 Theorem fagt_13_20_aux_4:
-  !SIG Sd TG Ig A Kg DK R DR rG tK tyK tyR.
-    is_clan_morphism SIG Sd TG Ig A R DR tyR /\
-    fagt_13_14 SIG Sd TG Ig A Kg DK tK tyK /\
+  !SIG Sd zc TG Ig A Kg DK R DR rG tK tyK tyR.
+    is_clan_morphism SIG Sd zc TG Ig A R DR tyR /\
+    fagt_13_14 SIG Sd zc TG Ig A Kg DK tK tyK /\
     egmor_comp Kg tyR rG = tyK /\ is_egmor Kg R rG /\
     (!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
              tK.fVG x1 = tK.fVG x2) ==>
-    is_clan_morphism SIG Sd TG Ig A R DR (fagt_13_20_tR Kg R rG tK tyR)
+    is_clan_morphism SIG Sd zc TG Ig A R DR (fagt_13_20_tR Kg R rG tK tyR)
 Proof
   rpt strip_tac >>
   `!v. v IN R.VG ==>
@@ -129,14 +129,14 @@ Proof
    (!x. x IN R.ENA ==> t.fENA x = tyR.fENA x) /\
    (!x. x IN R.EEA ==> t.fEEA x = tyR.fEEA x)` by
     simp[Abbr `t`, fagt_13_20_tR_def] >>
-  `is_atgi SIG Sd TG Ig A /\ is_attr_graph SIG Sd R DR` by fs[fagt_13_8_def] >>
+  `is_atgi SIG Sd zc TG Ig A /\ is_attr_graph SIG Sd R DR` by fs[fagt_13_8_def] >>
   `wf_egraph R /\ R.VD = BIGUNION (IMAGE DR.carrier Sd)` by fs[fagt_8_4_def] >>
   `!s d. s IN Sd /\ d IN DR.carrier s ==> d IN R.VD` by
     (rw[] >> metis_tac[]) >>
   `Ig.V = TG.VG` by fs[fagt_13_1_def] >>
   `!a b. a IN clan Ig b ==> a IN TG.VG` by rw[fagt_13_1_clan_def] >>
   qpat_x_assum `wf_egraph R` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def]) >>
-  qpat_x_assum `is_clan_morphism _ _ _ _ _ R DR tyR`
+  qpat_x_assum `is_clan_morphism _ _ _ _ _ _ R DR tyR`
     (strip_assume_tac o REWRITE_RULE [fagt_13_8_def]) >>
   simp[fagt_13_8_def] >> rpt conj_tac >> rpt strip_tac >>
   metis_tac[fagt_13_20_aux_2]
@@ -144,10 +144,10 @@ QED
 
 (* aux for 13.20: t_R o r = t_K *)
 Theorem fagt_13_20_aux_5:
-  !SIG Sd TG Ig A L DL Kg DK R DR lG lD rG rD tyL tyK tyR NAC tL.
-    fagt_13_16 SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+  !SIG Sd zc TG Ig A L DL Kg DK R DR lG lD rG rD tyL tyK tyR NAC tL.
+    fagt_13_16 SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC /\
-    fagt_13_14 SIG Sd TG Ig A L DL tL tyL /\
+    fagt_13_14 SIG Sd zc TG Ig A L DL tL tyL /\
     (!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
              (egmor_comp Kg tL lG).fVG x1 = (egmor_comp Kg tL lG).fVG x2) ==>
     egmor_comp Kg (fagt_13_20_tR Kg R rG (egmor_comp Kg tL lG) tyR) rG =
@@ -180,49 +180,49 @@ QED
 
 (* aux for 13.20: item 1, p_t is a concrete production of p *)
 Theorem fagt_13_20_aux_6:
-  !SIG Sd TG Ig A (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
+  !SIG Sd zc TG Ig A (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
      (Kg : ('eea,'eg,'ena,'vd,'vg) egraph) DK R DR lG lD rG rD tyL tyK tyR NAC tL.
-    fagt_13_16 SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_16 SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC /\
-    is_concrete_clan_morphism SIG Sd TG Ig A L DL tL /\
-    fagt_13_14 SIG Sd TG Ig A L DL tL tyL /\
+    is_concrete_clan_morphism SIG Sd zc TG Ig A L DL tL /\
+    fagt_13_14 SIG Sd zc TG Ig A L DL tL tyL /\
     (!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
              (egmor_comp Kg tL lG).fVG x1 = (egmor_comp Kg tL lG).fVG x2) ==>
-    fagt_13_16_concrete SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_16_concrete SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC
       (tL, egmor_comp Kg tL lG,
        fagt_13_20_tR Kg R rG (egmor_comp Kg tL lG) tyR)
-      (fagt_13_20_NACbar SIG Sd TG Ig A L tL NAC)
+      (fagt_13_20_NACbar SIG Sd zc TG Ig A L tL NAC)
 Proof
   rpt strip_tac >>
   qabbrev_tac `tK = egmor_comp Kg tL lG` >>
   `egmor_comp Kg (fagt_13_20_tR Kg R rG tK tyR) rG = tK` by
     (qunabbrev_tac `tK` >>
-     qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`L`,`DL`,`Kg`,`DK`,`R`,`DR`,`lG`,`lD`,
+     qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`L`,`DL`,`Kg`,`DK`,`R`,`DR`,`lG`,`lD`,
                   `rG`,`rD`,`tyL`,`tyK`,`tyR`,`NAC`,`tL`] mp_tac fagt_13_20_aux_5 >>
      simp[]) >>
   `is_attr_gmor SIG Sd Kg DK L DL lG lD /\ is_attr_gmor SIG Sd Kg DK R DR rG rD /\
    egmor_comp Kg tyL lG = tyK /\ egmor_comp Kg tyR rG = tyK /\
-   is_clan_morphism SIG Sd TG Ig A R DR tyR /\
+   is_clan_morphism SIG Sd zc TG Ig A R DR tyR /\
    (!v. v IN R.VG /\ v NOTIN IMAGE rG.fVG Kg.VG ==> tyR.fVG v NOTIN A)` by
     fs[fagt_13_16] >>
   `(lG,lD) IN (AGraphs SIG Sd).hom (Kg,DK) (L,DL)` by simp[fagt_8_6_def] >>
-  `is_concrete_clan_morphism SIG Sd TG Ig A Kg DK tK` by
+  `is_concrete_clan_morphism SIG Sd zc TG Ig A Kg DK tK` by
     (qunabbrev_tac `tK` >>
-     qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`Kg`,`DK`,`L`,`DL`,`(lG,lD)`,`tL`]
+     qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`Kg`,`DK`,`L`,`DL`,`(lG,lD)`,`tL`]
        mp_tac fagt_13_11 >> fs[fagt_13_8_concrete_def]) >>
-  `fagt_13_14 SIG Sd TG Ig A Kg DK tK tyK` by
-    (qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`Kg`,`DK`,`L`,`DL`,`(lG,lD)`,`tyL`,`tL`]
+  `fagt_13_14 SIG Sd zc TG Ig A Kg DK tK tyK` by
+    (qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`Kg`,`DK`,`L`,`DL`,`(lG,lD)`,`tyL`,`tL`]
        mp_tac fagt_13_15_c1 >> simp[Abbr `tK`]) >>
   `is_egmor Kg R rG` by fs[fagt_8_4_mor_def] >>
   `!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
            tK.fVG x1 = tK.fVG x2` by metis_tac[] >>
-  `is_clan_morphism SIG Sd TG Ig A R DR (fagt_13_20_tR Kg R rG tK tyR)` by
-    (qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`Kg`,`DK`,`R`,`DR`,`rG`,`tK`,`tyK`,`tyR`]
+  `is_clan_morphism SIG Sd zc TG Ig A R DR (fagt_13_20_tR Kg R rG tK tyR)` by
+    (qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`Kg`,`DK`,`R`,`DR`,`rG`,`tK`,`tyK`,`tyR`]
        mp_tac fagt_13_20_aux_4 >> simp[]) >>
   `!v. v IN R.VG ==>
        (fagt_13_20_tR Kg R rG tK tyR).fVG v IN clan Ig (tyR.fVG v)` by
-    (qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`Kg`,`DK`,`R`,`DR`,`rG`,`tK`,`tyK`,`tyR`]
+    (qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`Kg`,`DK`,`R`,`DR`,`rG`,`tK`,`tyK`,`tyR`]
        mp_tac fagt_13_20_aux_3 >> simp[]) >>
   `!v. v IN R.VG /\ v NOTIN IMAGE rG.fVG Kg.VG ==>
        (fagt_13_20_tR Kg R rG tK tyR).fVG v = tyR.fVG v` by
@@ -234,7 +234,7 @@ Proof
            (irule fagt_13_20_aux_1 >> fs[fagt_8_1_egmor_def]) >>
          fs[fagt_13_8_concrete_def] >> metis_tac[]) >>
      metis_tac[]) >>
-  `fagt_13_14 SIG Sd TG Ig A R DR (fagt_13_20_tR Kg R rG tK tyR) tyR` by
+  `fagt_13_14 SIG Sd zc TG Ig A R DR (fagt_13_20_tR Kg R rG tK tyR) tyR` by
     (simp[fagt_13_14_def] >> simp[fagt_13_20_tR_def]) >>
   simp[fagt_13_16_concrete, fagt_13_8_concrete_def] >>
   simp[fagt_13_20_NACbar_def, fagt_13_8_concrete_def]
@@ -252,10 +252,10 @@ QED
 
 (* aux for 13.20: item 1, p_t is the only concrete production with t_L *)
 Theorem fagt_13_20_aux_8:
-  !SIG Sd TG Ig A (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
+  !SIG Sd zc TG Ig A (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
      (Kg : ('eea,'eg,'ena,'vd,'vg) egraph) DK R DR lG lD rG rD tyL tyK tyR NAC
      tL tK' tR' NACbar'.
-    fagt_13_16_concrete SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_16_concrete SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC (tL,tK',tR') NACbar' /\
     (!v. v NOTIN R.VG ==> tR'.fVG v = ARB) /\ (!v. v NOTIN R.VD ==> tR'.fVD v = ARB) /\
     (!e. e NOTIN R.EG ==> tR'.fEG e = ARB) /\ (!e. e NOTIN R.ENA ==> tR'.fENA e = ARB) /\
@@ -264,10 +264,10 @@ Theorem fagt_13_20_aux_8:
              (egmor_comp Kg tL lG).fVG x1 = (egmor_comp Kg tL lG).fVG x2) ==>
     tK' = egmor_comp Kg tL lG /\
     tR' = fagt_13_20_tR Kg R rG (egmor_comp Kg tL lG) tyR /\
-    NACbar' = fagt_13_20_NACbar SIG Sd TG Ig A L tL NAC
+    NACbar' = fagt_13_20_NACbar SIG Sd zc TG Ig A L tL NAC
 Proof
   rpt gen_tac >> strip_tac >>
-  qpat_x_assum `fagt_13_16_concrete _ _ _ _ _ _ _ _ _ _ _ _ _ _`
+  qpat_x_assum `fagt_13_16_concrete _ _ _ _ _ _ _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_13_16_concrete]) >>
   conj_tac >- simp[] >>
   reverse conj_tac
@@ -302,16 +302,16 @@ QED
 
 (* aux for 13.20: item 2, m is a consistent match for p_t *)
 Theorem fagt_13_20_aux_9:
-  !SIG Sd TG Ig A Mp (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
+  !SIG Sd zc TG Ig A Mp (L : ('eea,'eg,'ena,'vd,'vg) egraph) DL
      (Kg : ('eea,'eg,'ena,'vd,'vg) egraph) DK
      (R : ('eea,'eg,'ena,'vd,'vg) egraph) DR l r tyL NAC
      (G : ('eea,'eg,'ena,'vd,'vg) egraph) DG tyG m.
-    fagt_13_18 SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) l r tyL
+    fagt_13_18 SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) l r tyL
       (fagt_13_20_nacs NAC) (G,DG) tyG m ==>
-    fagt_13_17 SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) l r
+    fagt_13_17 SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) l r
       (egmor_comp L tyG (FST m))
       (fagt_13_20_nacs
-         (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG (FST m)) NAC))
+         (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG (FST m)) NAC))
       (G,DG) tyG m
 Proof
   rpt gen_tac >> simp[fagt_13_18_def, fagt_13_17_def] >> strip_tac >>
@@ -388,14 +388,14 @@ QED
 
 (* aux for 13.20: items 2 and 3 over a double pushout *)
 Theorem fagt_13_20_aux_11:
-  !SIG Sd TG Ig A Mp (L : ('eea,'eg,'ena,'vd,'vg) egraph) (DL : ('vd,'o,'s) alg)
+  !SIG Sd zc TG Ig A Mp (L : ('eea,'eg,'ena,'vd,'vg) egraph) (DL : ('vd,'o,'s) alg)
      (Kg : ('eea,'eg,'ena,'vd,'vg) egraph) DK
      (R : ('eea,'eg,'ena,'vd,'vg) egraph) DR lG lD rG rD tyL tyK tyR NAC
      (G : ('eea,'eg,'ena,'vd,'vg) egraph) DG tyG mG mD AD AH d l' r' m'.
-    fagt_13_16 SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_16 SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC /\
-    is_concrete_clan_morphism SIG Sd TG Ig A G DG tyG /\
-    fagt_13_18 SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD) tyL
+    is_concrete_clan_morphism SIG Sd zc TG Ig A G DG tyG /\
+    fagt_13_18 SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD) tyL
       (fagt_13_20_nacs NAC) (G,DG) tyG (mG,mD) /\
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
        INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
@@ -403,9 +403,9 @@ Theorem fagt_13_20_aux_11:
        is_pushout (AGraphs SIG Sd) ((Kg,DK),(R,DR),AD,AH) ((rG,rD),d) (r',m') ==>
     ?tyH.
     (* 2 *)
-    fagt_13_17_trans SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_17_trans SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (egmor_comp L tyG mG) (egmor_comp Kg (egmor_comp L tyG mG) lG) (fagt_13_20_tR Kg R rG (egmor_comp Kg (egmor_comp L tyG mG) lG) tyR)
-      (fagt_13_20_nacs (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG mG) NAC))
+      (fagt_13_20_nacs (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG mG) NAC))
       (G,DG) tyG (mG,mD) AD AH d l' r' m' (egmor_comp (FST AD) tyG (FST l')) tyH /\
     (!v. v NOTIN (FST AH).VG ==> tyH.fVG v = ARB) /\ (!v. v NOTIN (FST AH).VD ==> tyH.fVD v = ARB) /\
         (!e. e NOTIN (FST AH).EG ==> tyH.fEG e = ARB) /\ (!e. e NOTIN (FST AH).ENA ==> tyH.fENA e = ARB) /\
@@ -424,43 +424,43 @@ Theorem fagt_13_20_aux_11:
     (!x. x IN (FST AH).EG ==> x IN IMAGE (FST r').fEG (FST AD).EG \/ x IN IMAGE (FST m').fEG R.EG) /\
     (!x. x IN (FST AH).ENA ==> x IN IMAGE (FST r').fENA (FST AD).ENA \/ x IN IMAGE (FST m').fENA R.ENA) /\
     (!x. x IN (FST AH).EEA ==> x IN IMAGE (FST r').fEEA (FST AD).EEA \/ x IN IMAGE (FST m').fEEA R.EEA) /\
-    (!tyH'. is_concrete_clan_morphism SIG Sd TG Ig A (FST AH) (SND AH) tyH' /\
+    (!tyH'. is_concrete_clan_morphism SIG Sd zc TG Ig A (FST AH) (SND AH) tyH' /\
        (!v. v NOTIN (FST AH).VG ==> tyH'.fVG v = ARB) /\ (!v. v NOTIN (FST AH).VD ==> tyH'.fVD v = ARB) /\
         (!e. e NOTIN (FST AH).EG ==> tyH'.fEG e = ARB) /\ (!e. e NOTIN (FST AH).ENA ==> tyH'.fENA e = ARB) /\
         (!e. e NOTIN (FST AH).EEA ==> tyH'.fEEA e = ARB) /\
        egmor_comp (FST AD) tyH' (FST r') = (egmor_comp (FST AD) tyG (FST l')) /\
        egmor_comp R tyH' (FST m') = (fagt_13_20_tR Kg R rG (egmor_comp Kg (egmor_comp L tyG mG) lG) tyR) ==> tyH' = tyH) /\
     (* 3 *)
-    fagt_13_18_trans SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_18_trans SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       tyL tyR (fagt_13_20_nacs NAC) (G,DG) tyG (mG,mD) AD AH d l' r' m'
       (egmor_comp (FST AD) tyG (FST l')) tyH /\
     (egmor_comp (FST AD) tyG (FST l')) = egmor_comp (FST AD) tyH (FST r') /\
-    fagt_13_14 SIG Sd TG Ig A L DL (egmor_comp L tyG mG) tyL /\
-    fagt_13_14 SIG Sd TG Ig A Kg DK (egmor_comp Kg (egmor_comp (FST AD) tyG (FST l')) (FST d)) tyK /\
-    fagt_13_14 SIG Sd TG Ig A R DR (egmor_comp R tyH (FST m')) tyR
+    fagt_13_14 SIG Sd zc TG Ig A L DL (egmor_comp L tyG mG) tyL /\
+    fagt_13_14 SIG Sd zc TG Ig A Kg DK (egmor_comp Kg (egmor_comp (FST AD) tyG (FST l')) (FST d)) tyK /\
+    fagt_13_14 SIG Sd zc TG Ig A R DR (egmor_comp R tyH (FST m')) tyR
 Proof
   rpt gen_tac >> strip_tac >>
-  `fagt_13_14 SIG Sd TG Ig A L DL (egmor_comp L tyG mG) tyL /\
+  `fagt_13_14 SIG Sd zc TG Ig A L DL (egmor_comp L tyG mG) tyL /\
    (!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
             (egmor_comp Kg (egmor_comp L tyG mG) lG).fVG x1 =
             (egmor_comp Kg (egmor_comp L tyG mG) lG).fVG x2) /\
    (mG,mD) IN (AGraphs SIG Sd).hom (L,DL) (G,DG)` by
     fs[fagt_13_18_def, fagt_9_8_def] >>
-  `is_concrete_clan_morphism SIG Sd TG Ig A L DL (egmor_comp L tyG mG)` by
-    (qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`(L,DL)`,`(Kg,DK)`,`(G,DG)`,`(mG,mD)`,`tyG`]
+  `is_concrete_clan_morphism SIG Sd zc TG Ig A L DL (egmor_comp L tyG mG)` by
+    (qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`(L,DL)`,`(Kg,DK)`,`(G,DG)`,`(mG,mD)`,`tyG`]
        mp_tac fagt_13_20_aux_tL >> simp[]) >>
   (* 8 *)
-  `fagt_13_17 SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+  `fagt_13_17 SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (egmor_comp L tyG mG)
       (fagt_13_20_nacs
-         (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG mG) NAC))
+         (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG mG) NAC))
       (G,DG) tyG (mG,mD)` by
     (drule fagt_13_20_aux_9 >> simp[]) >>
-  `fagt_13_16_concrete SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+  `fagt_13_16_concrete SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC
       ((egmor_comp L tyG mG), egmor_comp Kg (egmor_comp L tyG mG) lG,
        fagt_13_20_tR Kg R rG (egmor_comp Kg (egmor_comp L tyG mG) lG) tyR)
-      (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG mG) NAC)` by
+      (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG mG) NAC)` by
     (irule fagt_13_20_aux_6 >> simp[]) >>
   qabbrev_tac `tK = egmor_comp Kg (egmor_comp L tyG mG) lG` >>
   qabbrev_tac `tR = fagt_13_20_tR Kg R rG tK tyR` >>
@@ -475,10 +475,10 @@ Proof
    (!x. x IN R.EEA ==> tR.fEEA x = tyR.fEEA x)` by
     (qpat_x_assum `tR = _` SUBST1_TAC >> simp[fagt_13_20_tR_def]) >>
   qpat_x_assum `tR = _` kall_tac >>
-  qpat_x_assum `fagt_13_16_concrete _ _ _ _ _ _ _ _ _ _ _ _ _ _`
+  qpat_x_assum `fagt_13_16_concrete _ _ _ _ _ _ _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_13_16_concrete]) >>
   (* 9 *)
-  qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`(Kg,DK)`,`(L,DL)`,`(R,DR)`,`(G,DG)`,`AD`,`AH`,
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`(Kg,DK)`,`(L,DL)`,`(R,DR)`,`(G,DG)`,`AD`,`AH`,
                `(lG,lD)`,`(rG,rD)`,`(mG,mD)`,`d`,`m'`,`l'`,`r'`,`egmor_comp L tyG mG`,`tK`,`tR`,`tyG`]
     mp_tac fagt_13_13_2 >>
   impl_tac
@@ -526,13 +526,13 @@ Proof
       egmor_comp Kg tyG (egmor_comp Kg mG lG)` by
        (irule fagt_13_13_aux_assoc >> first_assum ACCEPT_TAC) >>
      metis_tac[]) >>
-  `is_concrete_clan_morphism SIG Sd TG Ig A (FST AD) (SND AD) tyD` by
+  `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST AD) (SND AD) tyD` by
     (qunabbrev_tac `tyD` >>
-     qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`FST AD`,`SND AD`,`G`,`DG`,`l'`,`tyG`]
+     qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`FST AD`,`SND AD`,`G`,`DG`,`l'`,`tyG`]
        mp_tac fagt_13_11 >>
      impl_tac
      >- (conj_tac >- ASM_REWRITE_TAC [pairTheory.PAIR] >>
-         qpat_x_assum `is_concrete_clan_morphism _ _ _ _ _ G DG tyG` mp_tac >>
+         qpat_x_assum `is_concrete_clan_morphism _ _ _ _ _ _ G DG tyG` mp_tac >>
          simp[fagt_13_8_concrete_def]) >>
      strip_tac >> pop_assum irule >> first_assum ACCEPT_TAC) >>
   qpat_x_assum `egmor_comp (FST AD) tyH (FST r') = tyD`
@@ -546,12 +546,12 @@ Proof
   imp_res_tac fagt_13_20_aux_13 >>
   `egmor_comp (FST AD) tyG (FST l') = tyD` by (qunabbrev_tac `tyD` >> REFL_TAC) >>
   qexists `tyH` >>
-  `fagt_13_17_trans SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+  `fagt_13_17_trans SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
      (egmor_comp L tyG mG) tK tR
-     (fagt_13_20_nacs (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG mG) NAC))
+     (fagt_13_20_nacs (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG mG) NAC))
      (G,DG) tyG (mG,mD) AD AH d l' r' m' tyD tyH` by
     ASM_REWRITE_TAC [fagt_13_17_trans_def, pairTheory.FST, pairTheory.SND] >>
-  `!tyH'. is_concrete_clan_morphism SIG Sd TG Ig A (FST AH) (SND AH) tyH' /\
+  `!tyH'. is_concrete_clan_morphism SIG Sd zc TG Ig A (FST AH) (SND AH) tyH' /\
      (!v. v NOTIN (FST AH).VG ==> tyH'.fVG v = ARB) /\
      (!v. v NOTIN (FST AH).VD ==> tyH'.fVD v = ARB) /\
      (!e. e NOTIN (FST AH).EG ==> tyH'.fEG e = ARB) /\
@@ -571,7 +571,7 @@ Proof
                                 (CONJ th1 (CONJ th2 th3))))))) >>
   impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
   strip_tac >>
-  `fagt_13_18_trans SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+  `fagt_13_18_trans SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
      tyL tyR (fagt_13_20_nacs NAC) (G,DG) tyG (mG,mD) AD AH d l' r' m'
      tyD tyH` by
     ASM_REWRITE_TAC [fagt_13_18_trans_def, pairTheory.FST, pairTheory.SND] >>
@@ -581,30 +581,30 @@ QED
 
 (* Lem 13.20 p275 l36 | deps: Def 13.16, Def 13.17, Def 13.18, Def 13.14, Claim 13.15-c1, Fact 13.11, Def 13.8, Lem 13.13, Def 13.1, Def 9.8 | proof: book *)
 Theorem fagt_13_20:
-  !SIG Sd TG Ig A Mp (L : ('eea,'eg,'ena,'vd,'vg) egraph) (DL : ('vd,'o,'s) alg)
+  !SIG Sd zc TG Ig A Mp (L : ('eea,'eg,'ena,'vd,'vg) egraph) (DL : ('vd,'o,'s) alg)
      (Kg : ('eea,'eg,'ena,'vd,'vg) egraph) DK
      (R : ('eea,'eg,'ena,'vd,'vg) egraph) DR lG lD rG rD tyL tyK tyR NAC
      (G : ('eea,'eg,'ena,'vd,'vg) egraph) DG tyG mG mD.
-    fagt_13_16 SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_16 SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC /\
-    is_concrete_clan_morphism SIG Sd TG Ig A G DG tyG /\
-    fagt_13_18 SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD) tyL
+    is_concrete_clan_morphism SIG Sd zc TG Ig A G DG tyG /\
+    fagt_13_18 SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD) tyL
       (fagt_13_20_nacs NAC) (G,DG) tyG (mG,mD) ==>
     (* 1 *)
-    fagt_13_16_concrete SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+    fagt_13_16_concrete SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
       (tyL,tyK,tyR) NAC
       ((egmor_comp L tyG mG), (egmor_comp Kg (egmor_comp L tyG mG) lG),
        (fagt_13_20_tR Kg R rG (egmor_comp Kg (egmor_comp L tyG mG) lG) tyR))
-      (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG mG) NAC) /\
+      (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG mG) NAC) /\
     (!tK' tR' NACbar'.
-       fagt_13_16_concrete SIG Sd TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+       fagt_13_16_concrete SIG Sd zc TG Ig A (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
          (tyL,tyK,tyR) NAC ((egmor_comp L tyG mG),tK',tR') NACbar' /\
        (!v. v NOTIN R.VG ==> tR'.fVG v = ARB) /\ (!v. v NOTIN R.VD ==> tR'.fVD v = ARB) /\
     (!e. e NOTIN R.EG ==> tR'.fEG e = ARB) /\ (!e. e NOTIN R.ENA ==> tR'.fENA e = ARB) /\
     (!e. e NOTIN R.EEA ==> tR'.fEEA e = ARB) ==>
        tK' = (egmor_comp Kg (egmor_comp L tyG mG) lG) /\
        tR' = (fagt_13_20_tR Kg R rG (egmor_comp Kg (egmor_comp L tyG mG) lG) tyR) /\
-       NACbar' = (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG mG) NAC)) /\
+       NACbar' = (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG mG) NAC)) /\
     (!AD AH d l' r' m'.
        INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
        INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
@@ -612,9 +612,9 @@ Theorem fagt_13_20:
        is_pushout (AGraphs SIG Sd) ((Kg,DK),(R,DR),AD,AH) ((rG,rD),d) (r',m') ==>
        ?tyH.
        (* 2 *)
-       fagt_13_17_trans SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+       fagt_13_17_trans SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
          (egmor_comp L tyG mG) (egmor_comp Kg (egmor_comp L tyG mG) lG) (fagt_13_20_tR Kg R rG (egmor_comp Kg (egmor_comp L tyG mG) lG) tyR)
-         (fagt_13_20_nacs (fagt_13_20_NACbar SIG Sd TG Ig A L (egmor_comp L tyG mG) NAC))
+         (fagt_13_20_nacs (fagt_13_20_NACbar SIG Sd zc TG Ig A L (egmor_comp L tyG mG) NAC))
          (G,DG) tyG (mG,mD) AD AH d l' r' m' (egmor_comp (FST AD) tyG (FST l')) tyH /\
        (!v. v NOTIN (FST AH).VG ==> tyH.fVG v = ARB) /\ (!v. v NOTIN (FST AH).VD ==> tyH.fVD v = ARB) /\
            (!e. e NOTIN (FST AH).EG ==> tyH.fEG e = ARB) /\ (!e. e NOTIN (FST AH).ENA ==> tyH.fENA e = ARB) /\
@@ -633,29 +633,29 @@ Theorem fagt_13_20:
        (!x. x IN (FST AH).EG ==> x IN IMAGE (FST r').fEG (FST AD).EG \/ x IN IMAGE (FST m').fEG R.EG) /\
        (!x. x IN (FST AH).ENA ==> x IN IMAGE (FST r').fENA (FST AD).ENA \/ x IN IMAGE (FST m').fENA R.ENA) /\
        (!x. x IN (FST AH).EEA ==> x IN IMAGE (FST r').fEEA (FST AD).EEA \/ x IN IMAGE (FST m').fEEA R.EEA) /\
-       (!tyH'. is_concrete_clan_morphism SIG Sd TG Ig A (FST AH) (SND AH) tyH' /\
+       (!tyH'. is_concrete_clan_morphism SIG Sd zc TG Ig A (FST AH) (SND AH) tyH' /\
           (!v. v NOTIN (FST AH).VG ==> tyH'.fVG v = ARB) /\ (!v. v NOTIN (FST AH).VD ==> tyH'.fVD v = ARB) /\
            (!e. e NOTIN (FST AH).EG ==> tyH'.fEG e = ARB) /\ (!e. e NOTIN (FST AH).ENA ==> tyH'.fENA e = ARB) /\
            (!e. e NOTIN (FST AH).EEA ==> tyH'.fEEA e = ARB) /\
           egmor_comp (FST AD) tyH' (FST r') = (egmor_comp (FST AD) tyG (FST l')) /\
           egmor_comp R tyH' (FST m') = (fagt_13_20_tR Kg R rG (egmor_comp Kg (egmor_comp L tyG mG) lG) tyR) ==> tyH' = tyH) /\
        (* 3 *)
-       fagt_13_18_trans SIG Sd TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
+       fagt_13_18_trans SIG Sd zc TG Ig A Mp (L,DL) (Kg,DK) (R,DR) (lG,lD) (rG,rD)
          tyL tyR (fagt_13_20_nacs NAC) (G,DG) tyG (mG,mD) AD AH d l' r' m'
          (egmor_comp (FST AD) tyG (FST l')) tyH /\
        (egmor_comp (FST AD) tyG (FST l')) = egmor_comp (FST AD) tyH (FST r') /\
-       fagt_13_14 SIG Sd TG Ig A L DL (egmor_comp L tyG mG) tyL /\
-       fagt_13_14 SIG Sd TG Ig A Kg DK (egmor_comp Kg (egmor_comp (FST AD) tyG (FST l')) (FST d)) tyK /\
-       fagt_13_14 SIG Sd TG Ig A R DR (egmor_comp R tyH (FST m')) tyR)
+       fagt_13_14 SIG Sd zc TG Ig A L DL (egmor_comp L tyG mG) tyL /\
+       fagt_13_14 SIG Sd zc TG Ig A Kg DK (egmor_comp Kg (egmor_comp (FST AD) tyG (FST l')) (FST d)) tyK /\
+       fagt_13_14 SIG Sd zc TG Ig A R DR (egmor_comp R tyH (FST m')) tyR)
 Proof
   rpt gen_tac >> strip_tac >>
-  `fagt_13_14 SIG Sd TG Ig A L DL (egmor_comp L tyG mG) tyL /\
+  `fagt_13_14 SIG Sd zc TG Ig A L DL (egmor_comp L tyG mG) tyL /\
    (!x1 x2. x1 IN Kg.VG /\ x2 IN Kg.VG /\ rG.fVG x1 = rG.fVG x2 ==>
             (egmor_comp Kg (egmor_comp L tyG mG) lG).fVG x1 = (egmor_comp Kg (egmor_comp L tyG mG) lG).fVG x2) /\
    (mG,mD) IN (AGraphs SIG Sd).hom (L,DL) (G,DG)` by
     fs[fagt_13_18_def, fagt_9_8_def] >>
-  `is_concrete_clan_morphism SIG Sd TG Ig A L DL (egmor_comp L tyG mG)` by
-    (qspecl_then [`SIG`,`Sd`,`TG`,`Ig`,`A`,`(L,DL)`,`(Kg,DK)`,`(G,DG)`,`(mG,mD)`,`tyG`]
+  `is_concrete_clan_morphism SIG Sd zc TG Ig A L DL (egmor_comp L tyG mG)` by
+    (qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`(L,DL)`,`(Kg,DK)`,`(G,DG)`,`(mG,mD)`,`tyG`]
        mp_tac fagt_13_20_aux_tL >> simp[]) >>
   (* 1 *)
   conj_tac

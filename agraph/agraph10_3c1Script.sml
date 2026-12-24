@@ -349,11 +349,11 @@ QED
 
 (* aux for 10.3-c1: the coded pullback with its typing is a pullback in AGraphs_ATG *)
 Theorem fagt_10_3_c1_aux_atg:
-  !SIG Sd TG pv pe pn pa pd A tA B tB C tC f g.
+  !SIG Sd zc TG pv pe pn pa pd A tA B tB C tC f g.
     pb_inj pv /\ pb_inj pe /\ pb_inj pn /\ pb_inj pa /\ pb_inj pd /\
-    is_typed_attr_gmor SIG Sd TG A tA C tC f /\
-    is_typed_attr_gmor SIG Sd TG B tB C tC g ==>
-    is_pullback (AGraphs_ATG SIG Sd TG)
+    is_typed_attr_gmor SIG Sd zc TG A tA C tC f /\
+    is_typed_attr_gmor SIG Sd zc TG B tB C tC g ==>
+    is_pullback (AGraphs_ATG SIG Sd zc TG)
       ((cpb_obj SIG pv pe pn pa pd A B f g,
         ag_comp (cpb_obj SIG pv pe pn pa pd A B f g) tB (cpb_p2 SIG pv pe pn pa pd A B f g)),
        (B,tB), (A,tA), (C,tC))
@@ -374,7 +374,7 @@ Proof
       (cpb_obj SIG pv pe pn pa pd A B f g, B, A, C) (f,g)
       (cpb_p2 SIG pv pe pn pa pd A B f g, cpb_p1 SIG pv pe pn pa pd A B f g)`
     by (irule fagt_10_3_c1_aux_pb >> ASM_REWRITE_TAC []) >>
-  `(AGraphs SIG Sd).comp (cpb_obj SIG pv pe pn pa pd A B f g) B (TG, final_alg SIG) tB
+  `(AGraphs SIG Sd).comp (cpb_obj SIG pv pe pn pa pd A B f g) B (TG, final_alg_on zc SIG) tB
      (cpb_p2 SIG pv pe pn pa pd A B f g) =
    ag_comp (cpb_obj SIG pv pe pn pa pd A B f g) tB (cpb_p2 SIG pv pe pn pa pd A B f g)`
     by simp[fagt_10_3_c5_aux_ag] >>
@@ -387,11 +387,11 @@ QED
 
 (* aux for 10.3-c1: the coded pullback, its components and projections *)
 Theorem fagt_10_3_c1_aux_main:
-  !SIG Sd TG pv pe pn pa pd A tA B tB C tC f g.
+  !SIG Sd zc TG pv pe pn pa pd A tA B tB C tC f g.
     pb_inj pv /\ pb_inj pe /\ pb_inj pn /\ pb_inj pa /\ pb_inj pd /\
-    is_typed_attr_gmor SIG Sd TG A tA C tC f /\
-    is_typed_attr_gmor SIG Sd TG B tB C tC g ==>
-    is_pullback (AGraphs_ATG SIG Sd TG)
+    is_typed_attr_gmor SIG Sd zc TG A tA C tC f /\
+    is_typed_attr_gmor SIG Sd zc TG B tB C tC g ==>
+    is_pullback (AGraphs_ATG SIG Sd zc TG)
       ((cpb_obj SIG pv pe pn pa pd A B f g,
         ag_comp (cpb_obj SIG pv pe pn pa pd A B f g) tB (cpb_p2 SIG pv pe pn pa pd A B f g)),
        (B,tB), (A,tA), (C,tC))
@@ -466,13 +466,13 @@ QED
 
 (* Claim 10.3-c1 p209 l17 | deps: Fact 2.23, Def 8.10, Constr 10.3-c3, Constr 10.3-c4, Claim 10.3-c5 | proof: own *)
 Theorem fagt_10_3_c1:
-  !SIG Sd TG (A : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tA B tB C tC f g.
+  !SIG Sd zc TG (A : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tA B tB C tC f g.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\ INFINITE univ(:'s) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    is_typed_attr_gmor SIG Sd TG A tA C tC f /\
-    is_typed_attr_gmor SIG Sd TG B tB C tC g ==>
+    is_typed_attr_gmor SIG Sd zc TG A tA C tC f /\
+    is_typed_attr_gmor SIG Sd zc TG B tB C tC g ==>
     ?P q1 q2.
-      is_pullback (AGraphs_ATG SIG Sd TG)
+      is_pullback (AGraphs_ATG SIG Sd zc TG)
         ((P, ag_comp P tB q2), (B,tB), (A,tA), (C,tC))
         (((A,tA),(f,(C,tC))), ((B,tB),(g,(C,tC))))
         (((P, ag_comp P tB q2), (q2, (B,tB))), ((P, ag_comp P tB q2), (q1, (A,tA)))) /\
@@ -496,7 +496,7 @@ Proof
   `?pn : 'ena # 'ena -> 'ena. pb_inj pn` by metis_tac[pb_exists_p] >>
   `?pa : 'eea # 'eea -> 'eea. pb_inj pa` by metis_tac[pb_exists_p] >>
   `?pd : 's # 's -> 's. pb_inj pd` by metis_tac[pb_exists_p] >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`pv`,`pe`,`pn`,`pa`,`pd`,`A`,`tA`,`B`,`tB`,`C`,`tC`,`f`,`g`]
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`pv`,`pe`,`pn`,`pa`,`pd`,`A`,`tA`,`B`,`tB`,`C`,`tC`,`f`,`g`]
     mp_tac fagt_10_3_c1_aux_main >>
   impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
   qexistsl_tac [`cpb_obj SIG pv pe pn pa pd A B f g`,

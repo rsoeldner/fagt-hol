@@ -4,9 +4,9 @@ Ancestors agraph8_10 agraph8_8 agraph8_7 agraph8_6 catA_1b catA_1 pred_set
 
 (* aux for 9.19-u1: M of Def 8.10 as a class of morphisms of AGraphs_ATG *)
 Definition ag919_M_def:
-  ag919_M SIG Sd TG =
+  ag919_M SIG Sd zc TG =
     {h | ?P m Q. h = (P,(m,Q)) /\
-         is_M_typed_mor SIG Sd TG (FST P) (SND P) (FST Q) (SND Q) m}
+         is_M_typed_mor SIG Sd zc TG (FST P) (SND P) (FST Q) (SND Q) m}
 End
 
 (* Assum 9.19-u1 p195 l3 | deps: Def 8.10, Def A.17, Def A.22, Def 5.25 | proof: book *)

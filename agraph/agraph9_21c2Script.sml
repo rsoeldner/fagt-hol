@@ -222,9 +222,9 @@ QED
 
 (* Constr 9.21-c2 p196 l1 | deps: Def 8.7, Def 8.8, Def A.15 | proof: own *)
 Definition fagt_9_21_c2_def:
-  img_fact SIG Sd TG A tA C tC f =
+  img_fact SIG Sd zc TG A tA C tC f =
     let K0 = img_K SIG Sd A C f in
-    let tK = (AGraphs SIG Sd).comp K0 C (TG, final_alg SIG) tC
+    let tK = (AGraphs SIG Sd).comp K0 C (TG, final_alg_on zc SIG) tC
                ((AGraphs SIG Sd).id K0) in
       ((K0, tK),
        ((A, tA), (f, (K0, tK))),
@@ -233,13 +233,13 @@ End
 
 (* Constr 9.21-c2 p196 l1 | deps: Def 8.7, Def 8.8, Def A.15 | proof: own *)
 Theorem fagt_9_21_c2:
-  !SIG Sd TG A tA C tC f KT e m.
-    ((A, tA), (f, (C, tC))) IN (AGraphs_ATG SIG Sd TG).hom (A, tA) (C, tC) /\
-    img_fact SIG Sd TG A tA C tC f = (KT, e, m) ==>
-    KT IN (AGraphs_ATG SIG Sd TG).obj /\
-    e IN (AGraphs_ATG SIG Sd TG).hom (A, tA) KT /\
-    m IN (AGraphs_ATG SIG Sd TG).hom KT (C, tC) /\
-    (AGraphs_ATG SIG Sd TG).comp (A, tA) KT (C, tC) m e =
+  !SIG Sd zc TG A tA C tC f KT e m.
+    ((A, tA), (f, (C, tC))) IN (AGraphs_ATG SIG Sd zc TG).hom (A, tA) (C, tC) /\
+    img_fact SIG Sd zc TG A tA C tC f = (KT, e, m) ==>
+    KT IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    e IN (AGraphs_ATG SIG Sd zc TG).hom (A, tA) KT /\
+    m IN (AGraphs_ATG SIG Sd zc TG).hom KT (C, tC) /\
+    (AGraphs_ATG SIG Sd zc TG).comp (A, tA) KT (C, tC) m e =
       ((A, tA), (f, (C, tC)))
 Proof
   rpt gen_tac >> strip_tac >>
@@ -248,7 +248,7 @@ Proof
   rpt (qpat_x_assum `_ = e` (SUBST_ALL_TAC o SYM)) >>
   rpt (qpat_x_assum `_ = m` (SUBST_ALL_TAC o SYM)) >>
   qabbrev_tac `K0 = img_K SIG Sd A C f` >>
-  qabbrev_tac `T0 = (TG, final_alg SIG)` >>
+  qabbrev_tac `T0 = (TG, final_alg_on zc SIG)` >>
   `T0 IN (AGraphs SIG Sd).obj` by
     (qpat_x_assum `tC IN _` mp_tac >> simp[fagt_8_6_def, fagt_8_4_mor_def]) >>
   `K0 IN (AGraphs SIG Sd).obj` by metis_tac[fagt_9_21_c2_aux_obj] >>
