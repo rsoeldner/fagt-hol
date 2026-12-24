@@ -408,26 +408,27 @@ QED
 
 (* aux for 4.24: terms with a common translation over an elementwise pullback have a common preimage *)
 Theorem fagt_4_24_aux_14:
-  !B XB tB. wf_term B XB tB ==>
-    !tC. sig_pb_elem A B Cc D p q g f /\ wf_term Cc XC tC /\ term_tr g tB = term_tr f tC ==>
+  !(B : ('o,'s) alg_sig) XB tB. wf_term B XB tB ==>
+    !(A : ('o,'s) alg_sig) (Cc : ('o,'s) alg_sig) (D : ('o,'s) alg_sig) p q g f XC tC.
+         sig_pb_elem A B Cc D p q g f /\ wf_term Cc XC tC /\ term_tr g tB = term_tr f tC ==>
          ?tA. wf_term A (\a. if a IN A.sorts then XB (p.fS a) INTER XC (q.fS a) else EMPTY) tA /\
               term_tr p tA = tB /\ term_tr q tA = tC
 Proof
   ho_match_mp_tac wf_term_ind >> rpt conj_tac
-  >- (rpt gen_tac >> strip_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
+  >- (rpt gen_tac >> strip_tac >> ntac 8 gen_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
       fs[wf_term_def] >>
       rename1 `g.fS sb = f.fS sc` >>
       `?a. a IN A.sorts /\ p.fS a = sb /\ q.fS a = sc` by
         (fs[sig_pb_elem_def] >> metis_tac[]) >>
       rename1 `vv IN XC sc` >>
       qexists_tac `TVar a vv` >> gvs[term_tr_def, wf_term_def])
-  >- (rpt gen_tac >> strip_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
+  >- (rpt gen_tac >> strip_tac >> ntac 8 gen_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
       fs[wf_term_def] >>
       drule fagt_4_24_aux_19 >>
       disch_then (drule_then drule) >> simp[] >> strip_tac >>
       rename1 `a IN A.ops ([],sa)` >>
       qexists_tac `TConst sa a` >> gvs[term_tr_def, wf_term_def])
-  >> rpt gen_tac >> strip_tac >> strip_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
+  >> rpt gen_tac >> strip_tac >> strip_tac >> ntac 8 gen_tac >> Cases >> simp[term_tr_def] >> strip_tac >>
   fs[wf_term_def] >>
   drule fagt_4_24_aux_19 >>
   disch_then (drule_then drule) >> simp[] >> strip_tac >>
@@ -438,7 +439,8 @@ Proof
     (irule fagt_4_24_aux_12 >> simp[] >> rpt strip_tac >> fs[EVERY_EL] >>
      first_x_assum (qspec_then `EL i lB` mp_tac) >>
      impl_tac >- metis_tac[MEM_EL] >> simp[] >>
-     disch_then irule >> simp[] >>
+     disch_then (qspecl_then [`A`,`Cc`,`D`,`p`,`q`,`g`,`f`,`XC`,`EL i lC`] mp_tac) >>
+     simp[] >> disch_then irule >>
      qpat_x_assum `MAP _ _ = MAP _ _` (mp_tac o Q.AP_TERM `EL i`) >>
      simp[EL_MAP]) >>
   rename1 `a IN A.ops (wa,sa)` >>
@@ -451,4 +453,83 @@ Proof
   `p.fS (term_sort (EL i l)) = p.fS (EL i wa) /\ q.fS (term_sort (EL i l)) = q.fS (EL i wa)` by
     (rpt (first_x_assum (qspec_then `i` mp_tac)) >> simp[EL_MAP, cj 2 fagt_4_24_aux_13]) >>
   fs[sig_pb_elem_def]
+QED
+
+(* aux for 4.24: a pullback of Sig is an elementwise pullback *)
+Theorem fagt_4_24_aux_20:
+  !(A : ('o,'s) alg_sig) B Cc D f g p q.
+    INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
+    is_pullback Sig (A,B,Cc,D) (f,g) (p,q) ==> sig_pb_elem A B Cc D p q g f
+Proof
+  rpt strip_tac >>
+  `wf_sig A /\ wf_sig B /\ wf_sig Cc /\ is_sig_mor A B p /\ is_sig_mor A Cc q /\
+   is_sig_mor B D g /\ is_sig_mor Cc D f` by fs[fagt_2_22_def, fagt_4_19_aux_1] >>
+  drule_all fagt_4_19_aux_17 >> strip_tac >>
+  drule_at (Pos last) fagt_4_17_aux_18 >> simp[] >> strip_tac >>
+  drule (INST_TYPE [alpha |-> ``:'s``] fagt_4_17_aux_11) >>
+  qpat_x_assum `is_pullback Sets _ _ _` kall_tac >>
+  drule (INST_TYPE [alpha |-> ``:'o``] fagt_4_17_aux_11) >>
+  simp_tac (srw_ss()) [sig_hg_def, sig_hm_def] >> rpt strip_tac >>
+  asm_rewrite_tac[sig_pb_elem_def] >> metis_tac[]
+QED
+
+(* aux for 4.24: the variables of a common preimage over an elementwise pullback *)
+Theorem fagt_4_24_aux_21:
+  sig_pb_elem A B Cc D p q g f /\
+  (!s. s NOTIN B.sorts ==> XB s = EMPTY) /\ (!s. s NOTIN Cc.sorts ==> XC s = EMPTY) /\
+  var_tr g XB = var_tr f XC ==>
+  var_tr p (\a. if a IN A.sorts then XB (p.fS a) INTER XC (q.fS a) else EMPTY) = XB /\
+  var_tr q (\a. if a IN A.sorts then XB (p.fS a) INTER XC (q.fS a) else EMPTY) = XC
+Proof
+  strip_tac >>
+  `!d v. (?b. g.fS b = d /\ v IN XB b) <=> (?c. f.fS c = d /\ v IN XC c)` by
+    (qpat_x_assum `var_tr _ _ = _` mp_tac >>
+     simp[var_tr_def, FUN_EQ_THM, EXTENSION]) >>
+  `!b v. v IN XB b ==> ?a. a IN A.sorts /\ p.fS a = b /\ v IN XC (q.fS a)` by
+    (rpt strip_tac >>
+     `?c. f.fS c = g.fS b /\ v IN XC c` by metis_tac[] >>
+     `b IN B.sorts /\ c IN Cc.sorts` by metis_tac[NOT_IN_EMPTY] >>
+     fs[sig_pb_elem_def] >> metis_tac[]) >>
+  `!c v. v IN XC c ==> ?a. a IN A.sorts /\ q.fS a = c /\ v IN XB (p.fS a)` by
+    (rpt strip_tac >>
+     `?b. g.fS b = f.fS c /\ v IN XB b` by metis_tac[] >>
+     `b IN B.sorts /\ c IN Cc.sorts` by metis_tac[NOT_IN_EMPTY] >>
+     fs[sig_pb_elem_def] >> metis_tac[]) >>
+  simp[var_tr_def] >> conj_tac >> simp[Once FUN_EQ_THM] >> gen_tac >>
+  simp[EXTENSION] >> gen_tac >> eq_tac >> strip_tac
+  >- (pop_assum mp_tac >> rw[] >> gvs[])
+  >- (first_x_assum drule >> strip_tac >> qexists_tac `a` >> gvs[])
+  >- (pop_assum mp_tac >> rw[] >> gvs[])
+  >> last_x_assum drule >> strip_tac >> qexists_tac `a` >> gvs[]
+QED
+
+(* aux for 4.24: equations with a common translation over an elementwise pullback have a common preimage *)
+Theorem fagt_4_24_aux_22:
+  sig_pb_elem (A : ('o,'s) alg_sig) (B : ('o,'s) alg_sig) (Cc : ('o,'s) alg_sig) (D : ('o,'s) alg_sig) p q g f /\
+  is_eqn B eB /\ is_eqn Cc eC /\
+  eqn_tr g eB = eqn_tr f eC ==>
+  ?eA. is_eqn A eA /\ eqn_tr p eA = eB /\ eqn_tr q eA = eC
+Proof
+  PairCases_on `eB` >> PairCases_on `eC` >>
+  rw[eqn_tr_def, fagt_4_24_u1_eqn_def, fagt_B_13_def] >>
+  qabbrev_tac `XA = (\a. if a IN A.sorts then eB0 (p.fS a) INTER eC0 (q.fS a) else EMPTY)` >>
+  `?tL. wf_term A XA tL /\ term_tr p tL = eB1 /\ term_tr q tL = eC1` by
+    (simp[Abbr `XA`] >> irule (SIMP_RULE bool_ss [PULL_FORALL, AND_IMP_INTRO] fagt_4_24_aux_14) >>
+     rpt (first_assum (irule_at Any)) >> qexistsl_tac [`g`,`f`,`D`] >> asm_rewrite_tac[]) >>
+  `?tR. wf_term A XA tR /\ term_tr p tR = eB2 /\ term_tr q tR = eC2` by
+    (simp[Abbr `XA`] >> irule (SIMP_RULE bool_ss [PULL_FORALL, AND_IMP_INTRO] fagt_4_24_aux_14) >>
+     rpt (first_assum (irule_at Any)) >> qexistsl_tac [`g`,`f`,`D`] >> asm_rewrite_tac[]) >>
+  qexists_tac `(XA,tL,tR)` >>
+  drule_all fagt_4_24_aux_21 >> simp[eqn_tr_def] >> strip_tac >>
+  simp[fagt_4_24_u1_eqn_def, fagt_B_13_def] >>
+  `term_sort tL IN A.sorts /\ term_sort tR IN A.sorts` by metis_tac[fagt_4_24_aux_13] >>
+  `p.fS (term_sort tL) = p.fS (term_sort tR) /\ q.fS (term_sort tL) = q.fS (term_sort tR)` by
+    metis_tac[fagt_4_24_aux_13] >>
+  rpt conj_tac
+  >- simp[Abbr `XA`]
+  >- (rw[Abbr `XA`, DISJOINT_ALT] >> CCONTR_TAC >> fs[] >>
+      `p.fS s1 = p.fS s2 /\ q.fS s1 = q.fS s2` by
+        (fs[DISJOINT_ALT] >> metis_tac[]) >>
+      fs[sig_pb_elem_def] >> metis_tac[])
+  >> fs[sig_pb_elem_def] >> metis_tac[]
 QED
