@@ -214,7 +214,7 @@ Proof
   qunabbrev_tac `Lo` >> gvs[]
 QED
 
-(* Claim 12.6-c1 p241 l23 | deps: Def 12.5, Ex 9.6, Ex 9.22 | proof: book *)
+(* Claim 12.6-c1 p241 l23 | deps: Def 12.5, Ex 9.6, Ex 9.22 | proof: own *)
 Theorem fagt_12_6_c1:
   !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Class cname str
    (X : 's -> 'x set) TX iX v e ptype tL tX Mp G D tG m.
