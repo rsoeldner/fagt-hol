@@ -135,12 +135,12 @@ Proof
   `wf_egraph (FST X)` by fs[fagt_8_4_def] >>
   `!s d. s IN Sd /\ d IN (SND X).carrier s ==> d IN (FST X).VD` by
     (fs[fagt_8_4_def] >> rw[IN_BIGUNION, PULL_EXISTS] >> metis_tac[]) >>
-  `!s d. s IN Sd /\ d IN (SND X).carrier s ==> (FST t).fVD d = s` by
+  `!s d. s IN Sd /\ d IN (SND X).carrier s ==> (FST t).fVD d = zc s` by
     (rpt strip_tac >>
      `SND t s d IN (final_alg_on zc SIG).carrier s /\ (FST t).fVD d = SND t s d` by
        (fs[fagt_8_4_mor_def, fagt_B_8_def] >> metis_tac[]) >>
      `s IN SIG.sorts` by (fs[fagt_8_4_def, SUBSET_DEF] >> metis_tac[]) >>
-     gvs[fagt_B_11_def]) >>
+     gvs[final_alg_on_carrier]) >>
   fs[fagt_8_1_def] >>
   `is_egmor (FST X) (abstract_closure Ig TG) (FST t)` by fs[fagt_8_4_mor_def] >>
   pop_assum mp_tac >>

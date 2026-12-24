@@ -1238,6 +1238,8 @@ Theorem fagt_10_7_aux_untype:
     is_pushout (AGraphs SIG Sd) (D,G,E,H) (m,v) (n,f)
 Proof
   rpt gen_tac >> strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   qpat_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
   qpat_x_assum `!X h k. _` kall_tac >>
   `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
@@ -1266,7 +1268,7 @@ Proof
   impl_tac >- asm_rewrite_tac[] >>
   disch_then (qx_choose_then `x` strip_assume_tac o CONJUNCT1 o
               CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
-  drule fagt_4_11_c8_aux_slice_iso >>
+  drule_all fagt_4_11_c8_aux_slice_iso >>
   disch_then (qx_choose_then `i` strip_assume_tac) >>
   `iso (AGraphs SIG Sd) P H i` by
     (qspecl_then [`AGraphs SIG Sd`,`(TG,final_alg_on zc SIG)`,`(P,t3)`,`(H,tH)`,`i`] mp_tac
@@ -1392,6 +1394,8 @@ Theorem fagt_10_7_2:
       ((bc_context G H f,tC),(bc_c G H f,(H,tH)))
 Proof
   rpt gen_tac >> strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   drule fagt_10_7_aux_wd2 >> strip_tac >> asm_rewrite_tac[] >>
   pop_assum (strip_assume_tac o SIMP_RULE bool_ss [fagt_10_5_typed_def, LET_THM]) >>
   rpt BasicProvers.VAR_EQ_TAC >>

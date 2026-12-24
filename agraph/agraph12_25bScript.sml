@@ -91,6 +91,7 @@ val laws = MATCH_MP fagt_7_18_c1_aux_laws (SPEC_ALL fagt_8_12_aux_cat);
 Theorem fagt_12_25_aux_js:
   !SIG Sd zc TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
      t0 AG1 t1 AG2 t2 f g X tX k h.
+    INJ zc SIG.sorts UNIV /\
     is_pushout (AGraphs_ATG SIG Sd zc TG)
       ((AG0,t0),(AG1,t1),(AG2,t2),(X,tX))
       (((AG0,t0),(f,(AG1,t1))), ((AG0,t0),(g,(AG2,t2))))
@@ -107,7 +108,7 @@ Proof
    (AGraphs SIG Sd).comp AG0 AG2 X k g = (AGraphs SIG Sd).comp AG0 AG1 X h f` by
     (qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
      qpat_x_assum `!X' h' k'. _` kall_tac >>
-     fs[fagt_4_11_c8_aux_hom, fagt_4_11_c8_aux_comp]) >>
+     qpat_assum `INJ _ _ _` (fn th => fs[MATCH_MP (GEN_ALL fagt_4_11_c8_aux_hom) th, fagt_4_11_c8_aux_comp])) >>
   rpt (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _ _`
          (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def])) >>
   `is_attr_type_graph SIG Sd zc TG /\ tX IN (AGraphs SIG Sd).hom X (TG, final_alg_on zc SIG) /\
@@ -145,11 +146,12 @@ Proof
                `(Z0,tZ)`,`((Z0,tZ),((AGraphs SIG Sd).id Z0,(X,tX)))`,
                `((AG1,t1),(h,(Z0,tZ)))`,`((AG2,t2),(k,(Z0,tZ)))`] mp_tac fagt_12_25_aux_sec >>
   impl_tac
-  >- (asm_rewrite_tac[fagt_4_11_c8_aux_hom, fagt_4_11_c8_aux_comp, fagt_8_7_mor_def,
-                      pairTheory.PAIR_EQ] >>
+  >- (qpat_assum `INJ zc _ _` (fn hz =>
+        asm_rewrite_tac[MATCH_MP fagt_4_11_c8_aux_hom hz, fagt_4_11_c8_aux_comp,
+                        fagt_8_7_mor_def, pairTheory.PAIR_EQ]) >>
       conj_tac >- (simp[fagt_8_8_def, fagt_A_5_def] >> asm_rewrite_tac[]) >>
       asm_simp_tac bool_ss [] >> qunabbrev_tac `tZ` >> rewrite_tac[]) >>
-  rewrite_tac[fagt_4_11_c8_aux_hom] >> strip_tac >>
+  qpat_assum `INJ zc _ _` (fn hz => rewrite_tac[MATCH_MP fagt_4_11_c8_aux_hom hz]) >> strip_tac >>
   rpt BasicProvers.VAR_EQ_TAC >>
   `(AGraphs SIG Sd).comp X Z0 X ((AGraphs SIG Sd).id Z0) m = (AGraphs SIG Sd).id X` by
     (qpat_x_assum `_.comp (X,tX) (Z0,tZ) (X,tX) _ _ = _` mp_tac >>
@@ -184,13 +186,15 @@ Proof
   `?AG tG. G = (AG,tG)` by metis_tac[pairTheory.PAIR] >>
   rpt BasicProvers.VAR_EQ_TAC >>
   fs[fagt_9_2_def, fagt_9_1_def] >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `kk IN (AGraphs_ATG SIG Sd zc TG).hom ((GK,A0),tK) (AD,tD) /\
    (((GR,A0),tR),n,AH,tH) IN (AGraphs_ATG SIG Sd zc TG).hom ((GR,A0),tR) (AH,tH)` by
     (rpt (qpat_x_assum `is_pushout _ _ _ _`
             (strip_assume_tac o REWRITE_RULE [fagt_2_16_def])) >>
      asm_rewrite_tac[]) >>
-  rpt (qpat_x_assum `_ IN (AGraphs_ATG _ _ _ _).hom _ _`
-         (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ])) >>
+  rpt (qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `_ IN (AGraphs_ATG _ _ _ _).hom _ _`
+         (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz, pairTheory.PAIR_EQ]))) >>
   rpt BasicProvers.VAR_EQ_TAC >>
   rename1 `is_typed_attr_gmor _ _ _ _ (GK,A0) tK AD tD k0` >>
   rename1 `is_typed_attr_gmor _ _ _ _ (GR,A0) tR AH tH n0` >>
@@ -278,7 +282,9 @@ Theorem fagt_12_25_aux_10:
            ((AG,tG),(d0,(AH,tH))) m' = m1
 Proof
   rpt gen_tac >> strip_tac >>
-  qpat_x_assum `m1 IN _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
+  qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `m1 IN _` (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
   rename1 `is_typed_attr_gmor _ _ _ _ _ _ _ _ mm` >>
   qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`(GL,A0)`,`tL`,`AG`,`tG`,`AH`,`tH`,`d0`,`mm`]
     mp_tac fagt_12_25_aux_5 >>
@@ -305,7 +311,9 @@ Proof
       rpt (qpat_x_assum `!x. _` kall_tac) >> decide_tac)
   >> strip_tac >>
   qexists_tac `(((GL,A0),tL),(e,(AG,tG)))` >>
-  asm_rewrite_tac[fagt_4_11_c8_aux_hom, fagt_4_11_c8_aux_comp] >> metis_tac[]
+  qpat_assum `INJ zc _ _` (fn hz =>
+    asm_rewrite_tac[MATCH_MP fagt_4_11_c8_aux_hom hz, fagt_4_11_c8_aux_comp]) >>
+  metis_tac[]
 QED
 
 (* aux for 12.25: a step of a nondeleting production at a match in M' has a tracking morphism in M that misses only created items, and its comatch is in M' *)
@@ -329,6 +337,8 @@ Theorem fagt_12_25_aux_11:
             (f1215_type tH y)
 Proof
   rpt gen_tac >> strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `?AG tG AD tD AH tH. G = (AG,tG) /\ D = (AD,tD) /\ H = (AH,tH)` by
     metis_tac[pairTheory.PAIR] >>
   rpt BasicProvers.VAR_EQ_TAC >>
@@ -376,9 +386,9 @@ Proof
   rpt (qpat_x_assum `is_pushout _ _ _ _` kall_tac) >>
   qpat_x_assum `iso _ _ _ _` kall_tac >>
   qpat_x_assum `_ = kk` kall_tac >>
-  qpat_x_assum `g IN _.hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
-  qpat_x_assum `j IN _.hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
-  qpat_x_assum `f IN _.hom _ _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+  qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `g IN _.hom _ _` (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
+  qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `j IN _.hom _ _` (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
+  qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `f IN _.hom _ _` (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
   rpt BasicProvers.VAR_EQ_TAC >>
   rename1 `is_typed_attr_gmor _ _ _ _ AD tD AH tH g0` >>
   rename1 `is_typed_attr_gmor _ _ _ _ AG tG AD tD j0` >>

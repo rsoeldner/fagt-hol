@@ -384,6 +384,8 @@ Theorem fagt_4_11_c10_aux_59:
     is_van_kampen_square (AGraphs_ATG SIG Sd zc TG) A B Cc D m f g n
 Proof
   rpt gen_tac >> strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_16_aux_10, atg_M_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `?AG0 t0. A = (AG0,t0)` by metis_tac[pairTheory.pair_CASES] >>
   `?AG1 t1. B = (AG1,t1)` by metis_tac[pairTheory.pair_CASES] >>
   `?AG2 t2. Cc = (AG2,t2)` by metis_tac[pairTheory.pair_CASES] >>

@@ -99,7 +99,7 @@ QED
 (* aux for 12.2-c5: an injective morphism of AGraphs_ATG, surjective on data, is in M *)
 Theorem fagt_12_2_c5_aux_toM:
   !SIG Sd zc TG P A tP G D tG M.
-    M IN (AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG) /\ M IN agM0 SIG Sd zc TG /\
+    INJ zc SIG.sorts UNIV /\ M IN (AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG) /\ M IN agM0 SIG Sd zc TG /\
     (!s. SURJ (SND (FST (SND M)) s) (A.carrier s) (D.carrier s)) ==>
     M IN atg_M SIG Sd zc TG
 Proof
@@ -137,7 +137,7 @@ QED
 Theorem fagt_12_2_c5:
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) Method mname str
    (X : 's -> 'x set) T0 i0 TX iX v e1 e2 m p tE tC a G D tG.
-    wf_sig SIG /\
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
     is_hom SIG (term_alg SIG (\s. (EMPTY:'x set))) T0 i0 /\
     (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (T0.carrier s)) /\
     is_hom SIG (term_alg SIG X) TX iX /\
@@ -167,6 +167,7 @@ Proof
     fs[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def] >>
   `is_alg SIG D /\ Sd SUBSET SIG.sorts` by fs[fagt_8_4_def] >>
   `str IN SIG.sorts` by fs[SUBSET_DEF] >>
+  `INJ zc SIG.sorts UNIV` by fs[fagt_8_7_atg_def] >>
   rewrite_tac[fagt_12_1_def] >> conj_tac
   >- (strip_tac >> irule fagt_12_2_c2_aux_vac >> asm_rewrite_tac[] >>
       rpt strip_tac >> qpat_x_assum `~_` mp_tac >> simp[] >>
@@ -192,7 +193,9 @@ Proof
      `is_hom SIG T0 D (SND m')` by fs[fagt_8_6_def, fagt_8_4_mor_def] >>
      rw[SURJ_DEF] >- fs[fagt_B_8_def] >>
      `?t. t IN (term_alg SIG (\s. (EMPTY:'x set))).carrier s /\ eval_hom SIG D s t = x` by
-       metis_tac[SURJ_DEF] >>
+       (qpat_x_assum `!s. INJ _ _ _ /\ SURJ _ _ _`
+          (qspec_then `s` (strip_assume_tac o REWRITE_RULE [SURJ_DEF])) >>
+        metis_tac[]) >>
      qexists_tac `i0 s t` >> conj_tac
      >- (fs[fagt_B_8_def] >> metis_tac[])
      >- metis_tac[fagt_12_2_c5_aux_fac]) >>

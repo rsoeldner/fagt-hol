@@ -382,6 +382,7 @@ Theorem fagt_11_15_aux_13:
     INFINITE univ(:'s) /\
     (?io : 'o -> 's. !x y. x IN sig_ops DSIG /\ y IN sig_ops DSIG /\ io x = io y ==> x = y) /\
     wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\
+    (!s. s IN DSIG.sorts ==> zc s = s) /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
@@ -431,6 +432,7 @@ Theorem fagt_11_15:
      (?io : 'o -> 's. !x y. x IN sig_ops DSIG /\ y IN sig_ops DSIG /\
                             io x = io y ==> x = y) /\
      wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\
+     (!s. s IN DSIG.sorts ==> zc s = s) /\
      DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
      DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
      DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>

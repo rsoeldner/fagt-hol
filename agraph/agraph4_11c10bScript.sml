@@ -106,7 +106,7 @@ QED
 (* aux for 4.11-c10: an isomorphism of AGraphs_ATG is one of AGraphs *)
 Theorem fagt_4_11_c10_aux_27:
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) AG1 t1 AG2 t2 x.
-    iso (AGraphs_ATG SIG Sd zc TG) (AG1,t1) (AG2,t2) ((AG1,t1),(x,(AG2,t2))) ==>
+    INJ zc SIG.sorts UNIV /\ iso (AGraphs_ATG SIG Sd zc TG) (AG1,t1) (AG2,t2) ((AG1,t1),(x,(AG2,t2))) ==>
     iso (AGraphs SIG Sd) AG1 AG2 x
 Proof
   rpt gen_tac >> simp[fagt_A_9_def] >> strip_tac >>
@@ -135,6 +135,8 @@ Theorem fagt_4_11_c10_aux_28:
     is_pushout (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (mm,ff) (nn,gg)
 Proof
   rpt strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `(AG0,t0) IN (AGraphs_ATG SIG Sd zc TG).obj /\
    ((AG0,t0),(ff,(AG2,t2))) IN (AGraphs_ATG SIG Sd zc TG).hom (AG0,t0) (AG2,t2)` by
     (qpat_assum `is_pushout _ _ _ _`
@@ -169,7 +171,7 @@ Proof
               CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
   `?xm. x = ((E,te),(xm,(AG3,t3)))` by metis_tac[fagt_4_11_c8_aux_hom] >>
   rpt BasicProvers.VAR_EQ_TAC >>
-  drule fagt_4_11_c10_aux_27 >> strip_tac >>
+  drule_all fagt_4_11_c10_aux_27 >> strip_tac >>
   rpt (qpat_x_assum `(AGraphs_ATG SIG Sd zc TG).comp _ _ _ _ _ = _` mp_tac) >>
   REWRITE_TAC [fagt_4_11_c8_aux_comp, PAIR_EQ] >> rpt strip_tac >>
   qspecl_then [`AGraphs SIG Sd`,`AG0`,`AG1`,`AG2`,`E`,`AG3`,`mm`,`ff`,`n0`,`g0`,`xm`]

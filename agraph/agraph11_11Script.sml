@@ -863,8 +863,10 @@ Proof
   conj_tac >- (rpt strip_tac >> irule fagt_11_11_aux_17 >> asm_rewrite_tac[]) >>
   rpt gen_tac >> strip_tac >>
   rewrite_tac[fagt_4_9_def] >>
+  `INJ zc DSIG.sorts UNIV` by fs[fagt_8_7_atg_def] >>
   qspecl_then [`DSIG`,`Sd`,`zc`,`TG`] strip_assume_tac
     (REWRITE_RULE [GSYM fagt_11_11_aux_33] fagt_4_11_c8) >>
+  pop_assum (fn th => first_assum (strip_assume_tac o MATCH_MP th)) >>
   qspecl_then [`DSIG`,`Sd`,`zc`,`TG`] mp_tac
     (REWRITE_RULE [GSYM fagt_11_11_aux_33] fagt_4_11_c9) >>
   asm_rewrite_tac[] >> strip_tac >>

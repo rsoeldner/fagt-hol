@@ -40,6 +40,8 @@ Proof
   `is_M_typed_mor SIG Sd zc TG (GK,Ad) tK (GR,Ad) tR r` by fs[fagt_9_1_def] >>
   `is_typed_attr_gmor SIG Sd zc TG (GK,Ad) tK (GR,Ad) tR r` by
     fs[fagt_8_10_typed_def] >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `(((GK,Ad),tK),(r,((GR,Ad),tR))) IN
      (AGraphs_ATG SIG Sd zc TG).hom ((GK,Ad),tK) ((GR,Ad),tR)` by
     simp[fagt_4_11_c8_aux_hom] >>
@@ -61,7 +63,7 @@ Proof
   `g' IN (AGraphs_ATG SIG Sd zc TG).hom ((GR,Ad),tR) (H0,tH)` by
     (qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
      first_assum ACCEPT_TAC) >>
-  qpat_x_assum `g' IN _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+  qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `g' IN _` (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
   BasicProvers.VAR_EQ_TAC >>
   metis_tac[]
 QED

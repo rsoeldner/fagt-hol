@@ -697,7 +697,7 @@ Proof
   asm_rewrite_tac[fagt_13_14_def, fagt_13_21_c2_aux_types] >>
   conj_tac
   >- (pop_assum (SUBST1_TAC o SYM) >>
-      qspecl_then [`c1321_sig`,`{0;1}`,`c137_TG`,`c137_I`,`{1}`,`c1321_L`,`c1321_T`,
+      qspecl_then [`c1321_sig`,`{0;1}`,`I`,`c137_TG`,`c137_I`,`{1}`,`c1321_L`,`c1321_T`,
                    `c1321_G 10`,`c1321_N`,`(c1321_mG,c1321_evh)`,
                    `c1321_ty (c1321_G 10) c1321_nC`] mp_tac fagt_13_11 >>
       simp[fagt_13_21_c2_aux_homs] >>

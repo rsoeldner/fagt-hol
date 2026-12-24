@@ -1,6 +1,6 @@
 Theory agraph12_6c1
 
-Ancestors agraph12_5 hlr7_8 agraph12_3c1 agraph12_2c3 agraph12_2c2 agraph11_5 agraph9_19u1 agraph8_10 agraph4_11c9 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_15 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 pred_set
+Ancestors algB_11on agraph12_5 hlr7_8 agraph12_3c1 agraph12_2c3 agraph12_2c2 agraph11_5 agraph9_19u1 agraph8_10 agraph4_11c9 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_15 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 pred_set
 
 (* aux for 12.6-c1: X1 has one Class node v with a cname edge e to the data node ptype *)
 Definition c126_X1_def:
@@ -70,7 +70,7 @@ QED
 (* aux for 12.6-c1: the inclusion is a morphism of AGraphs_ATG and lies in M *)
 Theorem fagt_12_6_c1_aux_x1:
   !SIG Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) A tE X tX.
-    wf_sig SIG /\
+    wf_sig SIG /\ INJ zc SIG.sorts UNIV /\
     ((c122_empty Sd A, A), tE) IN (AGraphs_ATG SIG Sd zc TG).obj /\
     ((X,A),tX) IN (AGraphs_ATG SIG Sd zc TG).obj ==>
     (((c122_empty Sd A, A), tE), (c126_incl Sd A, ((X,A),tX))) IN
@@ -107,10 +107,10 @@ Proof
      `is_hom SIG A (final_alg_on zc SIG) (SND tE) /\ is_hom SIG A (final_alg_on zc SIG) (SND cc)` by
        (qpat_x_assum `tE IN _` mp_tac >> qpat_x_assum `cc IN _` mp_tac >>
         simp[fagt_8_6_def, fagt_8_4_mor_def]) >>
-     metis_tac[fagt_B_11_c1_aux_6]) >>
+     metis_tac[final_alg_on_hom_unique]) >>
   conj_asm1_tac
   >- (simp[fagt_12_2_c2_aux_hom] >> fs[fagt_8_6_def])
-  >> `is_attr_graph SIG Sd zc TG (final_alg_on zc SIG)` by
+  >> `is_attr_graph SIG Sd TG (final_alg_on zc SIG)` by
     (qpat_x_assum `tE IN _` mp_tac >> simp[fagt_8_6_def, fagt_8_4_mor_def]) >>
   simp[fagt_11_5_ag_def, ag919_M_def, fagt_8_10_typed_def, fagt_8_10_def,
        fagt_8_7_def, fagt_8_7_mor_def, fagt_8_7_atg_def] >>
@@ -159,7 +159,7 @@ QED
 (* aux for 12.6-c1: a Class node with a cname edge to m(pt) gives an M'_2 morphism p with p o x1 = m *)
 Theorem fagt_12_6_c1_aux_bwd:
   !SIG Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) A v e pt tL tX G D tG m w n.
-    wf_sig SIG /\
+    wf_sig SIG /\ INJ zc SIG.sorts UNIV /\
     ((c126_X1 Sd A v e pt, A), tX) IN (AGraphs_ATG SIG Sd zc TG).obj /\
     ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj /\
     m IN (AGraphs_ATG SIG Sd zc TG).hom ((c122_empty Sd A, A), tL) ((G,D),tG) /\
@@ -210,7 +210,7 @@ Proof
      simp[FUN_EQ_THM] >> rpt gen_tac >> rw[] >> fs[fagt_B_8_def]) >>
   irule fagt_12_6_c1_aux_uqt >>
   conj_tac >- asm_rewrite_tac[] >>
-  qexistsl_tac [`A`, `((G,D),tG)`, `SIG`, `Sd`, `zc`,`TG`, `tL`] >>
+  qexistsl_tac [`A`, `((G,D),tG)`, `SIG`, `Sd`, `TG`, `tL`, `zc`] >>
   qunabbrev_tac `Lo` >> gvs[]
 QED
 
@@ -218,7 +218,7 @@ QED
 Theorem fagt_12_6_c1:
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) Class cname str
    (X : 's -> 'x set) TX iX v e ptype tL tX Mp G D tG m.
-    wf_sig SIG /\
+    wf_sig SIG /\ INJ zc SIG.sorts UNIV /\
     is_hom SIG (term_alg SIG X) TX iX /\
     (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
     str IN Sd /\ ptype IN X str /\

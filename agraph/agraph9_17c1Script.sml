@@ -1,6 +1,6 @@
 Theory agraph9_17c1
 
-Ancestors agraph9_17u1 agraph11_15 agraph11_11 agraph11_5 agraph10_7 agraph9_16 agraph8_14 agraph8_12 agraph8_11c1 agraph4_11c9 agraph4_11c8 agraph8_10 agraph8_8 agraph8_6 algB_16 algB_15 algB_8 catA_29 catA_1 graph2_2 pred_set
+Ancestors agraph8_7 agraph9_17u1 agraph11_15 agraph11_11 agraph11_5 agraph10_7 agraph9_16 agraph8_14 agraph8_12 agraph8_11c1 agraph4_11c9 agraph4_11c8 agraph8_10 agraph8_8 agraph8_6 algB_16 algB_15 algB_8 catA_29 catA_1 graph2_2 pred_set
 
 (* aux for 9.17-c1: the pushout of f along a coproduct injection is the coproduct A' + B *)
 Theorem fagt_9_17_c1_aux_pocp:
@@ -177,6 +177,10 @@ Theorem fagt_9_17_c1_aux_atg:
     h IN agraphs_atg_M SIG Sd zc TG
 Proof
   rewrite_tac[fagt_11_11_aux_33] >> rpt strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    (qpat_x_assum `f IN atg_M _ _ _ _` mp_tac >>
+     simp[atg_M_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
+     rpt strip_tac >> asm_rewrite_tac[]) >>
   `A IN (AGraphs_ATG SIG Sd zc TG).obj` by metis_tac[fagt_A_29_aux_7] >>
   `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
   qspecl_then [`AGraphs_ATG SIG Sd zc TG`,`\P Q m. m IN atg_M SIG Sd zc TG`,

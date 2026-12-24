@@ -28,8 +28,7 @@ Proof
   `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
   `(AGraphs_ATG SIG Sd zc TG).id G IN (AGraphs_ATG SIG Sd zc TG).hom G G` by
     fs[fagt_2_10_def] >>
-  simp[] >> irule fagt_10_3_c2_aux_isoM >>
-  conj_tac >- first_assum ACCEPT_TAC >>
+  simp[] >> irule fagt_10_3_c2_aux_isoM >> simp[] >>
   qexistsl_tac [`G`,`G`,`(AGraphs_ATG SIG Sd zc TG).id G`] >> fs[fagt_2_10_def]
 QED
 
@@ -46,6 +45,8 @@ Theorem fagt_10_3_c2_aux_dpo:
     f IN atg_M SIG Sd zc TG /\ g IN atg_M SIG Sd zc TG
 Proof
   rpt gen_tac >> strip_tac >> fs[fagt_9_2_def, fagt_9_1_def] >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_9_1_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `((((GK,A0),tK),(l,((GL,A0),tL)))) IN atg_M SIG Sd zc TG /\
    ((((GK,A0),tK),(r,((GR,A0),tR)))) IN atg_M SIG Sd zc TG` by
     simp[fagt_4_11_c8_aux_memM] >>
@@ -71,25 +72,29 @@ Theorem fagt_10_3_c2_aux_span:
   INFINITE univ(:'ena) /\ INFINITE univ(:'eea) ==>
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) ts G0 D' Gn d0 d1.
     attr_derived_span SIG Sd zc TG ts G0 D' Gn d0 d1 ==>
+    INJ zc SIG.sorts UNIV ==>
     G0 IN (AGraphs_ATG SIG Sd zc TG).obj /\ D' IN (AGraphs_ATG SIG Sd zc TG).obj /\
     Gn IN (AGraphs_ATG SIG Sd zc TG).obj /\
     d0 IN (AGraphs_ATG SIG Sd zc TG).hom D' G0 /\ d1 IN (AGraphs_ATG SIG Sd zc TG).hom D' Gn /\
     d0 IN atg_M SIG Sd zc TG /\ d1 IN atg_M SIG Sd zc TG
 Proof
   strip_tac >> ho_match_mp_tac fagt_10_2_ind >> rpt conj_tac
-  >- (rpt gen_tac >> strip_tac >> metis_tac[fagt_10_3_c2_aux_idM])
-  >- (rpt gen_tac >> strip_tac >> rpt conj_tac >>
+  >- (rpt gen_tac >> rpt (disch_then strip_assume_tac) >> metis_tac[fagt_10_3_c2_aux_idM])
+  >- (rpt gen_tac >> rpt (disch_then strip_assume_tac) >> rpt conj_tac >>
       TRY (metis_tac[fagt_10_3_c2_aux_idM]) >>
       irule fagt_10_3_c2_aux_isoM >> metis_tac[])
-  >- (rpt gen_tac >> strip_tac >> drule_all fagt_10_3_c2_aux_dpo >> simp[])
-  >> rpt gen_tac >> strip_tac >>
+  >- (rpt gen_tac >> rpt (disch_then strip_assume_tac) >>
+      drule_all fagt_10_3_c2_aux_dpo >> simp[])
+  >> rpt gen_tac >> rpt (disch_then strip_assume_tac) >>
+  qpat_x_assum `INJ zc _ _ ==> _` (fn th => first_assum (strip_assume_tac o MATCH_MP th)) >>
   drule_all fagt_10_3_c2_aux_dpo >> strip_tac >>
   qpat_assum `is_pullback _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_22_def]) >>
   `d3 IN atg_M SIG Sd zc TG /\ d2 IN atg_M SIG Sd zc TG` by
     (qspecl_then [`SIG`,`Sd`,`zc`,`TG`] mp_tac fagt_4_11_c9 >> ASM_REWRITE_TAC [] >>
      strip_tac >> metis_tac[]) >>
   `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
-  qspecl_then [`SIG`,`Sd`,`zc`,`TG`] strip_assume_tac fagt_4_11_c8 >>
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`] mp_tac fagt_4_11_c8 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
   rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
   TRY (fs[fagt_2_10_def] >> NO_TAC) >> metis_tac[]
 QED
@@ -126,6 +131,8 @@ Theorem fagt_10_3_c2_aux_cmp:
            ?y. y IN (SND DA).carrier s /\ SND m2 s y = a)
 Proof
   rpt gen_tac >> strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_4_11_c8_aux_memM, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `is_typed_attr_gmor SIG Sd zc TG DA' t' GA tG m1 /\
    is_M_typed_mor SIG Sd zc TG DnA tn GA tG mf` by
     fs[fagt_A_22_def, fagt_4_11_c8_aux_hom, fagt_4_11_c8_aux_memM] >>
@@ -142,8 +149,8 @@ Proof
   impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >>
   disch_then (qx_choose_then `xx` strip_assume_tac o
                CONJUNCT1 o SIMP_RULE bool_ss [EXISTS_UNIQUE_THM]) >>
-  qpat_x_assum `xx IN (AGraphs_ATG SIG Sd zc TG).hom _ _`
-    (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+  qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `xx IN (AGraphs_ATG SIG Sd zc TG).hom _ _`
+    (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
   rename1 `is_typed_attr_gmor SIG Sd zc TG AG0 t0 DA tD mu` >>
   qpat_x_assum `xx = _` SUBST_ALL_TAC >>
   qpat_x_assum `_ = ((AG0,t0),f,DA',t')` mp_tac >>
@@ -184,6 +191,7 @@ QED
 (* aux for 10.3-c2: the commuting square of a pullback, componentwise *)
 Theorem fagt_10_3_c2_aux_sq:
   !SIG Sd zc TG DA tD DnA tn DA' t' GA tG m1 mf m2 m3.
+    INJ zc SIG.sorts UNIV /\
     is_pullback (AGraphs_ATG SIG Sd zc TG) ((DA,tD),(DnA,tn),(DA',t'),(GA,tG))
       (((DA',t'),(m1,(GA,tG))), ((DnA,tn),(mf,(GA,tG))))
       (((DA,tD),(m3,(DnA,tn))), ((DA,tD),(m2,(DA',t')))) ==>
@@ -201,7 +209,8 @@ Theorem fagt_10_3_c2_aux_sq:
          SND m3 s y IN (SND DnA).carrier s /\
          SND m1 s (SND m2 s y) = SND mf s (SND m3 s y))
 Proof
-  rpt gen_tac >> simp[fagt_A_22_def, fagt_4_11_c8_aux_hom] >> strip_tac >>
+  rpt gen_tac >> strip_tac >>
+  qpat_assum `INJ _ _ _` (fn th => fs[fagt_A_22_def, MATCH_MP (GEN_ALL fagt_4_11_c8_aux_hom) th]) >>
   qpat_x_assum `_ = _` mp_tac >>
   simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def] >> strip_tac >>
   fs[fagt_8_7_mor_def, fagt_8_6_def, fagt_8_4_mor_def, fagt_8_1_egmor_def, fagt_B_8_def,
@@ -232,6 +241,8 @@ Theorem fagt_10_3_c2_aux_inter:
         IMAGE (SND m1 s) ((SND DA').carrier s) INTER IMAGE (SND mf s) ((SND DnA).carrier s)
 Proof
   rpt gen_tac >> strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_4_11_c8_aux_memM, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`DA`,`tD`,`DnA`,`tn`,`DA'`,`t'`,`GA`,`tG`,`m1`,`mf`,`m2`,`m3`]
     mp_tac fagt_10_3_c2_aux_cmp >>
   impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
@@ -292,9 +303,11 @@ Proof
     (irule (List.nth (CONJUNCTS fagt_10_2_rules, 3)) >> metis_tac[]) >>
   qspecl_then [] mp_tac (INST_TYPE [alpha |-> ``:'o``] fagt_10_3_c2_aux_span) >>
   ASM_REWRITE_TAC [] >> strip_tac >>
-  first_assum (drule_then strip_assume_tac) >>
-  qpat_x_assum `attr_derived_span _ _ _ ts _ _ _ _ _` (fn th =>
-    first_assum (fn h => strip_assume_tac (MATCH_MP h th))) >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_9_2_def, fagt_9_1_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
+  qpat_x_assum `!SIG Sd zc TG ts. _` (fn h =>
+    rpt (qpat_x_assum `attr_derived_span _ _ _ _ _ _ _ _ _ _` (fn th =>
+      qpat_assum `INJ zc _ _` (fn hz => strip_assume_tac (MATCH_MP (MATCH_MP h th) hz))))) >>
   drule_all fagt_10_3_c2_aux_dpo >> strip_tac >>
   `((DA,tD),(m2,(DA',t'))) IN atg_M SIG Sd zc TG /\
    ((DA,tD),(m3,(DnA,tn))) IN atg_M SIG Sd zc TG` by
@@ -305,6 +318,8 @@ Proof
   impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
   ASM_REWRITE_TAC [] >>
   qpat_x_assum `is_pullback _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_22_def]) >>
-  irule (List.nth (CONJUNCTS (Q.SPECL [`SIG`,`Sd`,`zc`,`TG`] fagt_4_11_c8), 2)) >>
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`] mp_tac fagt_4_11_c8 >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (fn th => irule (cj 3 th)) >>
   ASM_REWRITE_TAC [] >> metis_tac[]
 QED

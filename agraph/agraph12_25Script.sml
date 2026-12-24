@@ -1,6 +1,6 @@
 Theory agraph12_25
 
-Ancestors agraph12_25b agraph12_25a agraph12_22 agraph12_24 agraph12_21 agraph12_15 agraph12_14u1 agraph12_5 agraph11_11 agraph11_5 agraph9_4 agraph9_2 agraph8_10 agraph8_8 agraph4_11c8 hlr7_8 pred_set
+Ancestors agraph12_25b agraph12_25a agraph12_22 agraph12_24 agraph12_21 agraph12_15 agraph12_14u1 agraph12_5 agraph11_11 agraph11_5 agraph9_4 agraph9_2 agraph8_10 agraph8_8 agraph8_7 agraph4_11c8 hlr7_8 pred_set
 
 (* aux for 12.25: a nondeletion production has the type conditions on L and R *)
 Theorem fagt_12_25_aux_1:
@@ -91,9 +91,11 @@ Proof
   qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`cl`,`k`,`f1215_creates TG (A0,(GL,tL),(GL,tL),(GR,tR),(AGraphs DSIG Sd).id (GL,A0),r)`,`A'`,`GL'`,`tL'`,
                `AG`,`tG`,`AH`,`tH`,`d0`,`m1`] mp_tac fagt_12_25_aux_10 >>
   (impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC)) >> strip_tac >>
+  `INJ zc DSIG.sorts UNIV` by
+    (qpat_x_assum `is_attr_type_graph _ _ _ _` mp_tac >> simp[fagt_8_7_atg_def]) >>
   `((AG,tG),(d0,(AH,tH))) IN (AGraphs_ATG DSIG Sd zc TG).hom (AG,tG) (AH,tH) /\ ((AG,tG),(d0,(AH,tH))) IN Mp` by
     (conj_tac
-     >- (rewrite_tac[fagt_4_11_c8_aux_hom] >> fs[fagt_8_10_typed_def])
+     >- (qpat_assum `INJ zc _ _` (fn hz => rewrite_tac[MATCH_MP fagt_4_11_c8_aux_hom hz]) >> fs[fagt_8_10_typed_def])
      >> qpat_x_assum `_ SUBSET Mp` mp_tac >> rewrite_tac[SUBSET_DEF] >>
      disch_then irule >>
      asm_rewrite_tac[fagt_11_11_aux_33, fagt_4_11_c8_aux_memM]) >>

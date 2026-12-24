@@ -456,6 +456,8 @@ Proof
       `?G0 tG. G = (G0,tG)` by metis_tac[pairTheory.pair_CASES] >>
       BasicProvers.VAR_EQ_TAC >>
       `is_M_typed_mor SIG Sd zc TG (GK,Ad) tK (GL,Ad) tL l` by fs[fagt_9_1_def] >>
+      `INJ zc SIG.sorts UNIV` by
+        fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
       `is_typed_attr_gmor SIG Sd zc TG (GL,Ad) tL G0 tG m` by
         (qpat_x_assum `_ IN (AGraphs_ATG SIG Sd zc TG).hom _ _` mp_tac >>
          simp[fagt_4_11_c8_aux_hom]) >>
@@ -475,13 +477,15 @@ Proof
       rpt BasicProvers.VAR_EQ_TAC >>
       `is_M_typed_mor SIG Sd zc TG (GK,Ad) tK (GL,Ad) tL l /\
        is_M_typed_mor SIG Sd zc TG (GK,Ad) tK (GR,Ad) tR r` by fs[fagt_9_1_def] >>
+      `INJ zc SIG.sorts UNIV` by
+        fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
       `(GR,Ad) IN (AGraphs SIG Sd).obj /\ r IN (AGraphs SIG Sd).hom (GK,Ad) (GR,Ad)` by
         (fs[fagt_8_10_typed_def, fagt_8_10_def] >>
          fs[fagt_8_6_def, fagt_8_4_mor_def]) >>
       `k IN (AGraphs_ATG SIG Sd zc TG).hom ((GK,Ad),tK) (D0,tD) /\
        f IN (AGraphs_ATG SIG Sd zc TG).hom (D0,tD) (G0,tG)` by fs[fagt_A_17_def] >>
-      qpat_x_assum `k IN _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
-      qpat_x_assum `f IN _` (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+      qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `k IN _` (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
+      qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `f IN _` (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
       rpt BasicProvers.VAR_EQ_TAC >>
       simp[fagt_9_8_atg_def] >>
       irule fagt_9_9_aux_8 >> asm_rewrite_tac[] >> metis_tac[])

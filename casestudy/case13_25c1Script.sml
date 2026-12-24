@@ -8,16 +8,16 @@ Theorem fagt_13_25_c1_aux_rtc:
      (G : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) tG H tH.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) (f1324_U SIG (FST G) tG) /\
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) (f1324_U zc SIG (FST G) tG) /\
     RTC (atgi_bar_step SIG Sd zc TG Ig Mp (f1324_Pbar SIG Sd zc TG Ig A P)) (G,tG) (H,tH) ==>
-    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST H) (SND H) (f1324_U SIG (FST H) tH)
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST H) (SND H) (f1324_U zc SIG (FST H) tH)
 Proof
   rpt strip_tac >>
   `!x y. RTC (atgi_bar_step SIG Sd zc TG Ig Mp (f1324_Pbar SIG Sd zc TG Ig A P)) x y ==>
          is_concrete_clan_morphism SIG Sd zc TG Ig A (FST (FST x)) (SND (FST x))
-           (f1324_U SIG (FST (FST x)) (SND x)) ==>
+           (f1324_U zc SIG (FST (FST x)) (SND x)) ==>
          is_concrete_clan_morphism SIG Sd zc TG Ig A (FST (FST y)) (SND (FST y))
-           (f1324_U SIG (FST (FST y)) (SND y))` by
+           (f1324_U zc SIG (FST (FST y)) (SND y))` by
     (ho_match_mp_tac RTC_INDUCT >> conj_tac >- simp[] >>
      rpt gen_tac >> Cases_on `x` >> Cases_on `x'` >> simp[] >>
      ntac 2 strip_tac >>
@@ -31,7 +31,7 @@ Theorem fagt_13_25_c1_aux_start:
   !SIG Sd zc TG Ig A (G : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) tyG.
     is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) tyG ==>
     is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G)
-      (f1324_U SIG (FST G) (f1324_L SIG Sd zc TG Ig A G tyG))
+      (f1324_U zc SIG (FST G) (f1324_L SIG Sd zc TG Ig A G tyG))
 Proof
   rpt strip_tac >>
   qabbrev_tac `cty = egmor_comp (FST G) tyG (egmor_id (FST G))` >>
@@ -40,7 +40,7 @@ Proof
     metis_tac[fagt_13_24_aux_23] >>
   `f1324_ext (FST G) cty` by
     rw[Abbr `cty`, fagt_13_24_aux_ext_def, egmor_comp_def, egmor_id_def] >>
-  `f1324_U SIG (FST G) (f1324_L SIG Sd zc TG Ig A G tyG) = cty` by
+  `f1324_U zc SIG (FST G) (f1324_L SIG Sd zc TG Ig A G tyG) = cty` by
     (simp[fagt_13_24_aux_L_def] >> metis_tac[fagt_13_24_aux_15]) >>
   pop_assum SUBST1_TAC >>
   irule fagt_13_24_aux_2 >> qexists_tac `tyG` >>
@@ -63,7 +63,7 @@ Proof
   rpt gen_tac >> strip_tac >>
   `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) tyG` by fs[fagt_13_23_def] >>
   fs[fagt_13_24_aux_blang_def] >>
-  `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST H) (SND H) (f1324_U SIG (FST H) tH)` by
+  `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST H) (SND H) (f1324_U zc SIG (FST H) tH)` by
     (irule fagt_13_25_c1_aux_rtc >> simp[] >>
      metis_tac[fagt_13_25_c1_aux_start]) >>
   rpt strip_tac >>

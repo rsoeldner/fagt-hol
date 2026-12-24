@@ -156,6 +156,7 @@ Theorem fagt_10_14:
     Alg2 GL2 tL2 GK2 tK2 GR2 tR2 l2 r2
     G m1 D1 k1 f1 H1 n1 g1 m2 D2 k2 f2 H2 n2 g2.
     INFINITE univ(:'s) /\ wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
+    (!s. s IN SIG.sorts ==> zc s = s) /\
     DISJOINT SIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\

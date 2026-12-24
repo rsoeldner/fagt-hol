@@ -1,6 +1,6 @@
 Theory agraph9_22c1
 
-Ancestors agraph9_21c4 agraph9_21c3 agraph9_21c2 agraph9_21c1 agraph9_22u1 agraph9_17u1 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 catA_3 catA_1 algB_11c1 algB_16 algB_15 algB_14 algB_9 algB_8 algB_7 algB_1 pred_set list rich_list
+Ancestors agraph4_11c8 agraph9_21c4 agraph9_21c3 agraph9_21c2 agraph9_21c1 agraph9_22u1 agraph9_17u1 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 catA_3 catA_1 algB_11c1 algB_16 algB_15 algB_14 algB_9 algB_8 algB_7 algB_1 pred_set list rich_list
 
 (* aux for 9.22-c1: terms are equivalent when the data part h of a morphism evaluates them equally *)
 Definition c922_equiv_def:
@@ -810,7 +810,7 @@ QED
 Theorem fagt_9_22_c1_aux_main:
   !SIG Sd zc TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2
      G1 D1 t1 G2 D2 t2 Sm i1 i2 AG3 m1 m2.
-    wf_sig SIG /\
+    INJ zc SIG.sorts UNIV /\ wf_sig SIG /\
     is_hom SIG (term_alg SIG X1) D1 iX1 /\
     (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (D1.carrier s)) /\
     is_hom SIG (term_alg SIG X2) D2 iX2 /\
@@ -958,7 +958,7 @@ QED
 Theorem fagt_9_22_c1:
   !SIG Sd zc TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2
      G1 D1 t1 G2 D2 t2 Sm i1 i2 AG3 m1 m2.
-    wf_sig SIG /\
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
     is_hom SIG (term_alg SIG X1) D1 iX1 /\
     (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (D1.carrier s)) /\
     is_hom SIG (term_alg SIG X2) D2 iX2 /\
@@ -1001,6 +1001,8 @@ Theorem fagt_9_22_c1:
                  s t t')))
 Proof
   rpt gen_tac >> strip_tac >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_7_atg_def] >>
   irule fagt_9_22_c1_aux_main >>
   rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
   irule fagt_9_22_c1_aux_cop >>

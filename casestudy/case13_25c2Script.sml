@@ -15,7 +15,7 @@ QED
 
 (* aux for 13.25-c2: the inclusion j of ATG-hat into ATG-bar, identities on the carriers *)
 Definition fagt_13_25_c2_aux_j_def:
-  f1325_j SIG Ig A TG =
+  f1325_j zc SIG Ig A TG =
     (egmor_id (concrete_closure Ig A TG),
      (\s x. if x IN (final_alg_on zc SIG).carrier s then x else ARB))
 End
@@ -67,7 +67,7 @@ Theorem fagt_13_25_c2_aux_2:
     is_attr_graph SIG Sd (concrete_closure Ig A TG) (final_alg_on zc SIG)
 Proof
   rpt strip_tac >>
-  `is_attr_graph SIG Sd zc TG (final_alg_on zc SIG)` by fs[fagt_13_1_def, fagt_8_7_atg_def] >>
+  `is_attr_graph SIG Sd TG (final_alg_on zc SIG)` by fs[fagt_13_1_def, fagt_8_7_atg_def] >>
   `!x n. n IN clan Ig x ==> n IN TG.VG` by fs[fagt_13_1_clan_def, fagt_13_1_def] >>
   fs[fagt_8_4_def, fagt_8_1_def] >>
   rw[fagt_13_4_concrete_def, fagt_13_4_def] >> gvs[] >> metis_tac[]
@@ -77,7 +77,7 @@ QED
 Theorem fagt_13_25_c2_aux_3:
   !SIG Sd zc TG Ig A X t.
     is_atgi SIG Sd zc TG Ig A /\ f1324_bty SIG Sd zc TG Ig X t /\
-    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST X) (SND X) (f1324_U SIG (FST X) t) ==>
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST X) (SND X) (f1324_U zc SIG (FST X) t) ==>
     f1325_cty SIG Sd zc TG Ig A X t
 Proof
   rpt strip_tac >>
@@ -139,11 +139,11 @@ QED
 Theorem fagt_13_25_c2_aux_5:
   !SIG Sd zc TG Ig A X t.
     is_atgi SIG Sd zc TG Ig A /\ f1325_cty SIG Sd zc TG Ig A X t ==>
-    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST X) (SND X) (f1324_U SIG (FST X) t)
+    is_concrete_clan_morphism SIG Sd zc TG Ig A (FST X) (SND X) (f1324_U zc SIG (FST X) t)
 Proof
   rpt strip_tac >>
   `f1324_bty SIG Sd zc TG Ig X t` by metis_tac[fagt_13_25_c2_aux_4] >>
-  `is_clan_morphism SIG Sd zc TG Ig A (FST X) (SND X) (f1324_U SIG (FST X) t)` by
+  `is_clan_morphism SIG Sd zc TG Ig A (FST X) (SND X) (f1324_U zc SIG (FST X) t)` by
     metis_tac[fagt_13_24_aux_13] >>
   rw[fagt_13_8_concrete_def] >>
   fs[fagt_13_25_c2_aux_cty_def, fagt_8_4_mor_def, fagt_8_1_egmor_def] >>
@@ -154,7 +154,7 @@ QED
 (* aux for 13.25-c2: j after a typing over ATG-hat is the same typing *)
 Theorem fagt_13_25_c2_aux_6:
   !SIG Sd zc TG Ig A X t.
-    f1325_cty SIG Sd zc TG Ig A X t ==> f1324_comp X (f1325_j SIG Ig A TG) t = t
+    f1325_cty SIG Sd zc TG Ig A X t ==> f1324_comp X (f1325_j zc SIG Ig A TG) t = t
 Proof
   rw[fagt_13_25_c2_aux_cty_def, fagt_8_4_mor_def] >>
   Cases_on `t` >> fs[] >>
@@ -224,7 +224,7 @@ Proof
     (ho_match_mp_tac RTC_INDUCT >> conj_tac >- simp[] >>
      rpt gen_tac >> Cases_on `x` >> Cases_on `x'` >> simp[] >>
      ntac 2 strip_tac >>
-     `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST q) (SND q) (f1324_U SIG (FST q) r)` by
+     `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST q) (SND q) (f1324_U zc SIG (FST q) r)` by
        metis_tac[fagt_13_25_c2_aux_5] >>
      qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ig`,`A`,`Mp`,`P`,`q`,`r`,`q'`,`r'`]
        mp_tac fagt_13_24_aux_25 >> simp[] >> strip_tac >>
@@ -310,27 +310,27 @@ Theorem fagt_13_25_c2:
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     atgi_grammar SIG Sd zc TG Ig A G tyG P ==>
     ?tG' Pc.
-      is_attr_type_graph SIG Sd (concrete_closure Ig A TG) /\
+      is_attr_type_graph SIG Sd zc (concrete_closure Ig A TG) /\
       f1325_cty SIG Sd zc TG Ig A G tG' /\
       (!q. q IN Pc ==> f1325_cprod SIG Sd zc TG Ig A q) /\
-      f1324_comp G (f1325_j SIG Ig A TG) tG' = f1324_L SIG Sd zc TG Ig A G tyG /\
+      f1324_comp G (f1325_j zc SIG Ig A TG) tG' = f1324_L SIG Sd zc TG Ig A G tyG /\
       (!H t'.
          f1325_cty SIG Sd zc TG Ig A H t' ==>
          ((H,t') IN f1325_clang SIG Sd zc TG Ig A Mp G tG' Pc <=>
-          (H,f1324_comp H (f1325_j SIG Ig A TG) t') IN
+          (H,f1324_comp H (f1325_j zc SIG Ig A TG) t') IN
           atgi_bar_language SIG Sd zc TG Ig Mp G (f1324_L SIG Sd zc TG Ig A G tyG)
             (f1324_Pbar SIG Sd zc TG Ig A P))) /\
       (!H tH.
          (H,tH) IN atgi_bar_language SIG Sd zc TG Ig Mp G (f1324_L SIG Sd zc TG Ig A G tyG)
            (f1324_Pbar SIG Sd zc TG Ig A P) ==>
          ?t'. f1325_cty SIG Sd zc TG Ig A H t' /\
-              tH = f1324_comp H (f1325_j SIG Ig A TG) t') /\
+              tH = f1324_comp H (f1325_j zc SIG Ig A TG) t') /\
       (* consequently, for typings kept extensional on the carriers (ENCODING.md point 2) *)
       (f1324_ext (FST G) tyG ==>
        !H tyH t'.
          is_clan_morphism SIG Sd zc TG Ig A (FST H) (SND H) tyH /\ f1324_ext (FST H) tyH /\
          f1325_cty SIG Sd zc TG Ig A H t' /\
-         f1324_comp H (f1325_j SIG Ig A TG) t' = f1324_L SIG Sd zc TG Ig A H tyH ==>
+         f1324_comp H (f1325_j zc SIG Ig A TG) t' = f1324_L SIG Sd zc TG Ig A H tyH ==>
          ((H,tyH) IN atgi_language SIG Sd zc TG Ig A Mp G tyG (f1324_P P) <=>
           (H,t') IN f1325_clang SIG Sd zc TG Ig A Mp G tG' Pc))
 Proof
@@ -340,17 +340,18 @@ Proof
     fs[fagt_13_8_concrete_def, fagt_13_8_def] >>
   qabbrev_tac `bG = f1324_L SIG Sd zc TG Ig A G tyG` >>
   `f1324_bty SIG Sd zc TG Ig G bG` by metis_tac[fagt_13_24_aux_24] >>
-  `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) (f1324_U SIG (FST G) bG)` by
+  `is_concrete_clan_morphism SIG Sd zc TG Ig A (FST G) (SND G) (f1324_U zc SIG (FST G) bG)` by
     metis_tac[fagt_13_25_c1_aux_start] >>
   `f1325_cty SIG Sd zc TG Ig A G bG` by metis_tac[fagt_13_25_c2_aux_3] >>
   qexistsl_tac [`bG`,`f1324_Pbar SIG Sd zc TG Ig A P`] >>
   rpt conj_tac
-  >- metis_tac[fagt_13_25_c2_aux_2, fagt_8_7_atg_def]
+  >- (`INJ zc SIG.sorts UNIV` by fs[fagt_13_1_def, fagt_8_7_atg_def] >>
+      metis_tac[fagt_13_25_c2_aux_2, fagt_8_7_atg_def])
   >- simp[]
   >- (simp[FORALL_PROD] >> metis_tac[fagt_13_25_c2_aux_7])
   >- metis_tac[fagt_13_25_c2_aux_6]
   >- (rpt strip_tac >>
-      `f1324_comp H (f1325_j SIG Ig A TG) t' = t'` by metis_tac[fagt_13_25_c2_aux_6] >>
+      `f1324_comp H (f1325_j zc SIG Ig A TG) t' = t'` by metis_tac[fagt_13_25_c2_aux_6] >>
       simp[fagt_13_25_c2_aux_clang_def, fagt_13_24_aux_blang_def] >>
       metis_tac[fagt_13_25_c2_aux_11])
   >- (rpt strip_tac >> qexists_tac `tH` >>

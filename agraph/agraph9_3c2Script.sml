@@ -199,7 +199,7 @@ Proof
      (((GK,Alg'),tK),k0,AD,tD0) IN
    (AGraphs_ATG SIG Sd zc TG).hom ((GK,Alg'),tK) ((GD,DG),tD)` by
     (irule fagt_9_3_c2_aux_ch >> asm_rewrite_tac[]) >>
-  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
+  qpat_assum `INJ zc _ _` (fn hz => pop_assum (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz])) >>
   rename1 `is_typed_attr_gmor _ _ _ _ (GK,Alg') tK (GD,DG) tD kD0` >>
   `(AGraphs_ATG SIG Sd zc TG).comp ((GD,DG),tD) (AD,tD0) ((GG,DG),tG)
      ((AGraphs_ATG SIG Sd zc TG).comp (AD,tD0) ((GD,DG),tD) ((GG,DG),tG)
@@ -261,11 +261,11 @@ Proof
   (* m_D = k_D from the data part of (1') *)
   `is_typed_attr_gmor SIG Sd zc TG (GD,DG) tD (GG,DG) tG fD` by
     (qpat_assum `(((GD,DG),tD),fD,(GG,DG),tG) IN _` mp_tac >>
-     rewrite_tac[fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ] >>
+     qpat_assum `INJ zc _ _` (fn hz => rewrite_tac[MATCH_MP fagt_4_11_c8_aux_hom hz, pairTheory.PAIR_EQ]) >>
      strip_tac >> asm_rewrite_tac[]) >>
   `is_typed_attr_gmor SIG Sd zc TG (GL,Alg') tL (GG,DG) tG m` by
     (qpat_assum `(((GL,Alg'),tL),m,(GG,DG),tG) IN _` mp_tac >>
-     rewrite_tac[fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ] >>
+     qpat_assum `INJ zc _ _` (fn hz => rewrite_tac[MATCH_MP fagt_4_11_c8_aux_hom hz, pairTheory.PAIR_EQ]) >>
      strip_tac >> asm_rewrite_tac[]) >>
   `(AGraphs SIG Sd).comp (GK,Alg') (GD,DG) (GG,DG) fD kD0 =
    (AGraphs SIG Sd).comp (GK,Alg') (GL,Alg') (GG,DG) m l` by

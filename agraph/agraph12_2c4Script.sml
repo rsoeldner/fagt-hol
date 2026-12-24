@@ -1,6 +1,6 @@
 Theory agraph12_2c4
 
-Ancestors agraph12_2c2 agraph9_3c1 agraph12_1 hlr7_2 agraph11_3 graph2_3 agraph9_21c3 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_15 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 pred_set
+Ancestors agraph4_11c8 algB_11on agraph12_2c2 agraph9_3c1 agraph12_1 hlr7_2 agraph11_3 graph2_3 agraph9_21c3 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_15 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 pred_set
 
 (* aux for 12.2-c4: c122_mor is a morphism of AGraphs_ATG (not necessarily injective) *)
 Theorem fagt_12_2_c4_aux_mk:
@@ -32,9 +32,9 @@ Proof
    (!s x. s IN Sd /\ x IN D.carrier s ==> tG0.fVD x = tG1 s x) /\
    is_alg SIG A /\ is_alg SIG D /\ wf_egraph P` by
     fs[fagt_8_4_mor_def, fagt_8_4_def] >>
-  `tP1 = (\s x. if x IN A.carrier s then s else ARB) /\
-   tG1 = (\s x. if x IN D.carrier s then s else ARB)` by
-    metis_tac[fagt_B_11_c1_aux_6] >>
+  `tP1 = (\s x. if x IN A.carrier s then zc s else ARB) /\
+   tG1 = (\s x. if x IN D.carrier s then zc s else ARB)` by
+    metis_tac[final_alg_on_hom_unique] >>
   `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
            DISJOINT (A.carrier s1) (A.carrier s2)` by fs[fagt_8_4_def] >>
   `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
@@ -75,8 +75,8 @@ Proof
                (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >> simp[])
          >- (simp[] >> fs[] >>
              `f s x IN D.carrier s` by simp[] >>
-             `tG0.fVD (f s x) = s` by (res_tac >> gvs[]) >>
-             `tP0.fVD x = s` by (res_tac >> gvs[]) >>
+             `tG0.fVD (f s x) = zc s` by (res_tac >> gvs[]) >>
+             `tP0.fVD x = zc s` by (res_tac >> gvs[]) >>
              `(c122_mor P G Sd A fV fNA f).fVD x = f s x` by metis_tac[] >>
              simp[]))
      >- fs[fagt_8_1_egmor_def]
@@ -132,7 +132,7 @@ QED
 (* aux for 12.2-c4: an attribute edge typed like e has its target in e's data sort *)
 Theorem fagt_12_2_c4_aux_tgt:
   !SIG Sd zc TG P A tP G D tG e n s.
-    wf_sig SIG /\
+    INJ zc SIG.sorts UNIV /\ wf_sig SIG /\
     ((P,A),tP) IN (AGraphs_ATG SIG Sd zc TG).obj /\
     ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj /\
     e IN P.ENA /\ s IN Sd /\ P.targetNA e IN A.carrier s /\
@@ -150,15 +150,18 @@ Proof
    (!s x. s IN Sd /\ x IN D.carrier s ==> tG0.fVD x = tG1 s x) /\
    is_alg SIG A /\ is_alg SIG D /\ wf_egraph G` by
     fs[fagt_8_4_mor_def, fagt_8_4_def] >>
-  `tP1 = (\s x. if x IN A.carrier s then s else ARB) /\
-   tG1 = (\s x. if x IN D.carrier s then s else ARB)` by
-    metis_tac[fagt_B_11_c1_aux_6] >>
+  `tP1 = (\s x. if x IN A.carrier s then zc s else ARB) /\
+   tG1 = (\s x. if x IN D.carrier s then zc s else ARB)` by
+    metis_tac[final_alg_on_hom_unique] >>
   `!x. x IN G.VD <=> ?s. s IN Sd /\ x IN D.carrier s` by
     (fs[fagt_8_4_def] >> rw[] >> metis_tac[]) >>
   `G.targetNA n IN G.VD` by fs[fagt_8_1_def] >>
   `?s'. s' IN Sd /\ G.targetNA n IN D.carrier s'` by metis_tac[] >>
-  `tG0.fVD (G.targetNA n) = s'` by fs[] >>
-  `tP0.fVD (P.targetNA e) = s` by fs[] >>
+  `Sd SUBSET SIG.sorts` by fs[fagt_8_4_def] >>
+  `zc s' = zc s ==> s' = s` by
+    (fs[INJ_DEF, SUBSET_DEF] >> metis_tac[]) >>
+  `tG0.fVD (G.targetNA n) = zc s'` by fs[] >>
+  `tP0.fVD (P.targetNA e) = zc s` by fs[] >>
   qpat_x_assum `is_egmor G TG tG0`
     (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >>
   qpat_x_assum `is_egmor P TG tP0`
@@ -171,7 +174,7 @@ QED
 Theorem fagt_12_2_c4:
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) Method mname str
    (X : 's -> 'x set) T0 i0 TX iX v e1 e2 m p tE tC a G D tG.
-    wf_sig SIG /\
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
     is_hom SIG (term_alg SIG (\s. (EMPTY:'x set))) T0 i0 /\
     (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'x set))).carrier s) (T0.carrier s)) /\
     is_hom SIG (term_alg SIG X) TX iX /\
@@ -201,6 +204,7 @@ Proof
   `is_attr_graph SIG Sd G D /\ is_attr_graph SIG Sd Cg TX /\
    is_attr_type_graph SIG Sd zc TG` by
     fs[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, fagt_8_4_mor_def, fagt_8_7_atg_def] >>
+  `INJ zc SIG.sorts UNIV` by fs[fagt_8_7_atg_def] >>
   `is_alg SIG D /\ Sd SUBSET SIG.sorts` by fs[fagt_8_4_def] >>
   `str IN SIG.sorts` by fs[SUBSET_DEF] >>
   `TVar str m IN (term_alg SIG X).carrier str /\

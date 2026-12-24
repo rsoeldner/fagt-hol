@@ -253,6 +253,8 @@ Proof
     metis_tac[pairTheory.PAIR] >>
   rpt BasicProvers.VAR_EQ_TAC >>
   fs[fagt_9_2_def, fagt_9_1_def] >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_9_1_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
   `kk IN (AGraphs_ATG SIG Sd zc TG).hom ((GK,A0),tK) (AD,tD) /\
    f IN (AGraphs_ATG SIG Sd zc TG).hom (AD,tD) (AG,tG) /\
    g IN (AGraphs_ATG SIG Sd zc TG).hom (AD,tD) (AH,tH) /\
@@ -260,8 +262,8 @@ Proof
     (rpt (qpat_x_assum `is_pushout _ _ _ _`
             (strip_assume_tac o REWRITE_RULE [fagt_2_16_def])) >>
      asm_rewrite_tac[]) >>
-  rpt (qpat_x_assum `_ IN (AGraphs_ATG _ _ _ _).hom _ _`
-         (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ])) >>
+  rpt (qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `_ IN (AGraphs_ATG _ _ _ _).hom _ _`
+         (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz, pairTheory.PAIR_EQ]))) >>
   rpt BasicProvers.VAR_EQ_TAC >>
   rename1 `is_typed_attr_gmor _ _ _ _ (GK,A0) tK AD tD k0` >>
   rename1 `is_typed_attr_gmor _ _ _ _ AD tD AG tG f0` >>
