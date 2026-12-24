@@ -149,6 +149,18 @@ extensional on their domain as above.
    stronger without it. Decided by Fable under Robert's rule of 2026-12-24;
    this claim only.
 
+9. Existence of general pullbacks in Thm 4.15, non-weak cases of parts
+   2-4: `fagt_4_15` may assume that the base category has all pullbacks
+   for the coslice category (part 2) and for the functor category (part 3),
+   and that `A` and `B` have all pullbacks for the comma category (part 4).
+   The slice category, the product and all weak cases assume nothing. The
+   book's proof takes the general pullbacks of a Def 4.1 cube componentwise
+   (Fact A.37, Fact A.43), which holds only where the componentwise
+   pullbacks exist; Def 4.9 gives pullbacks along M only, and Claims
+   A.37-c2 and A.43-c2 as merged carry the same existence hypotheses. Not
+   shown false without them (no counterexample known). Decided by Fable
+   under Robert's rule of 2026-12-24; this theorem only.
+
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
 
