@@ -107,6 +107,12 @@ extensional on their domain as above.
    AGraphs / AGraphs_ATG, where the proof needs it) and Lem 12.22 (where
    the statement is false without it; this rests on a paper counterexample
    in `docs/DECISIONS.md`, not formalised).
+   Pullbacks in AGraphs and AGraphs_ATG (the data part of a pullback is a
+   sortwise product of carriers, coded in the data element type `'s`) may
+   also assume `INFINITE univ(:'s)`; this covers Claim 4.11-c10 (pushouts
+   along M are VK squares), which is false without it (paper
+   counterexample in `docs/DECISIONS.md`, not formalised), and the items
+   that use it, as for Thm 11.3 and Thm 11.11 already on main.
 6. Graph representatives: a book graph has `s, t : E -> V` and no values
    off `E`; a HOL `graph` has total `s`, `t`, so records that differ only off
    `E` stand for the same book graph (isomorphic in Graphs by identity maps).
