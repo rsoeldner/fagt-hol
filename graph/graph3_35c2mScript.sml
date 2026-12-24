@@ -2,7 +2,7 @@ Theory graph3_35c2m
 
 Ancestors graph3_35c2a graph3_6c5 graph3_8c1 graph3_6u1 graph3_2 graph2_3 graph2_2 graph2_1 graph3_1
 
-(* aux for 3.35-c2: X = one idle process, two resources, a turn at the first; H1, H2 = X with the flag at the first, second resource *)
+(* aux for 3.35-c2: X = idle process, two resources, turn at the first; H1, H2 = X flagged at resource 1, 2 *)
 Definition c2_X_def:
   c2_X = <| V := {0n; 1n; 2n; 3n}; E := {0n; 1n; 2n};
     s := \e. if e = 0 then 0 else if e = 1 then 0 else if e = 2 then 3 else ARB;
