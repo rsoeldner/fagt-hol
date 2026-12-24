@@ -1,6 +1,6 @@
 Theory graph3_34
 
-Ancestors graph3_34b graph3_34a graph3_33u1 graph3_32u1 graph3_30u1 graph3_33 graph3_20 graph3_2 graph3_1 agraph11_17 agraph11_11 hlr7_1c2 hlr6_28 hlr6_26 hlr6_24 hlr6_20 hlr6_19u1 hlr6_6u1 hlr6_4 hlr5_25 hlr5_10u1 hlr5_9 hlr5_4 hlr5_2 hlr5_1 hlr4_4 graph2_2 graph2_1 catA_1 relation pred_set
+Ancestors graph3_34b graph3_34a graph3_33u1 graph3_32u1 graph3_30u1 graph3_33 graph3_20 graph3_2 graph3_1 agraph11_17 agraph11_11 hlr7_1c2 hlr6_28 hlr6_26 hlr6_24 hlr6_20 hlr6_19u1 hlr6_6u1 hlr6_4 hlr6_1 hlr5_25 hlr5_10u1 hlr5_9 hlr5_4 hlr5_2 hlr5_1 hlr4_4 graph2_2 graph2_1 catA_1 relation pred_set
 
 (* aux for 3.34: E'-M' pair factorization in tag_cat Graphs, E' jointly surjective, M' tagged monos *)
 Theorem fagt_3_34_aux_1:
@@ -58,4 +58,44 @@ Proof
      asm_rewrite_tac[]) >>
   qspecl_then [`tag_cat C`,`tag_mono C`,`P`,`E'`,`tag_mono C`] mp_tac fagt_6_28 >>
   impl_tac >- (asm_rewrite_tac[] >> first_assum ACCEPT_TAC) >> simp[]
+QED
+
+(* aux for 3.34: initial pushouts over injective morphisms in the tagged category of graphs *)
+Theorem fagt_3_34_aux_11:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(A : ('v,'e) graph) A' f.
+    mono Graphs A A' f ==>
+    is_initial_pushout (tag_cat Graphs) (tag_mono Graphs) A A' (A,(f,A'))
+      (gbd A A' f) (gctx A A' f)
+      (gbd A A' f,(gmor_id (gbd A A' f),A))
+      (gbd A A' f,(gbu A A' f,gctx A A' f))
+      (gctx A A' f,(gmor_id (gctx A A' f),A'))
+Proof
+  rpt strip_tac >>
+  `wf_graph A /\ wf_graph A'` by fs[fagt_A_12_def, Graphs_def] >>
+  `gmor_inj A A' f` by metis_tac[fagt_2_15_aux_16] >>
+  qspecl_then [`A`,`A'`,`f`] mp_tac fagt_3_34_aux_5 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `(!(X : ('v,'e) graph) Y h. h IN Graphs.hom X Y <=> is_gmor X Y h) /\
+   (!(X : ('v,'e) graph) Y Z g h. Graphs.comp X Y Z g h = gmor_comp X g h)` by
+    simp[Graphs_def] >>
+  irule fagt_11_17_aux_tag >> rpt conj_tac
+  >- (rpt gen_tac >> simp_tac (srw_ss()) [tag_mono_def] >> strip_tac >>
+      `wf_graph D` by
+        (qpat_x_assum `mono Graphs D A m` mp_tac >>
+         simp[fagt_A_12_def, Graphs_def]) >>
+      `gmor_inj D A m` by metis_tac[fagt_2_15_aux_16] >>
+      qspecl_then [`A`,`A'`,`f`,`D`,`E`,`m`,`v`,`n`] mp_tac fagt_3_34_aux_9 >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      `wf_graph E` by
+        (qpat_x_assum `is_pushout Graphs (D,A,E,A') _ _` mp_tac >>
+         rpt (pop_assum kall_tac) >> simp[fagt_2_16_def, Graphs_def]) >>
+      qexistsl_tac [`bs`,`cs`] >> asm_rewrite_tac[] >>
+      `is_gmor (gbd A A' f) D bs /\ is_gmor (gctx A A' f) E cs` by
+        (qpat_x_assum `gmor_inj (gbd A A' f) D bs` mp_tac >>
+         qpat_x_assum `gmor_inj (gctx A A' f) E cs` mp_tac >>
+         rewrite_tac[fagt_2_4_inj_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+      asm_rewrite_tac[] >> metis_tac[fagt_2_15_aux_16])
+  >- (simp_tac (srw_ss()) [tag_mono_def] >> metis_tac[fagt_2_15_aux_16])
+  >- (irule fagt_3_34_aux_6 >> asm_rewrite_tac[])
 QED
