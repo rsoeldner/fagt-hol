@@ -1,6 +1,6 @@
 Theory agraph11_12c
 
-Ancestors agraph11_12b agraph11_12 agraph11_12u1 agraph8_6 agraph8_4 agraph8_1 catA_43c1 catA_4 catA_3 catA_1 algB_9 algB_8 algB_7 algB_1 graph2_2 pred_set pair
+Ancestors agraph11_12b agraph11_12t agraph11_12u1 agraph8_6 agraph8_4 agraph8_1 catA_43c1 catA_4 catA_3 catA_1 algB_9 algB_8 algB_7 algB_1 graph2_2 pred_set pair
 
 (* aux for 11.12: the two functors *)
 Definition ag1112_F_def:
