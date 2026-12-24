@@ -238,3 +238,70 @@ Proof
          asm_rewrite_tac[] >> simp_tac (srw_ss()) []) >>
       asm_rewrite_tac[] >> metis_tac[])
 QED
+
+(* aux for 6.17-c2: M = injective graph morphisms, as morphisms of the tagged category *)
+Definition g617_M_def:
+  g617_M = {h | ?(A : (num,num) graph) f (B : (num,num) graph).
+                  h = (A,(f,B)) /\ gmor_inj A B f}
+End
+
+(* aux for 6.17-c2: the square over the inclusion that adds e4 is an initial pushout *)
+Theorem fagt_6_17_c2_aux_3:
+  !EK.
+    4 NOTIN EK /\
+    gpo (g617_bd {}) (g617_graph EK) (g617_bd {4})
+        (g617_incl (g617_bd {})) (g617_incl (g617_bd {}))
+        (g617_graph (4 INSERT EK))
+        (g617_incl (g617_bd {4})) (g617_incl (g617_graph EK)) ==>
+    is_initial_pushout (tag_cat Graphs) g617_M
+      (g617_graph EK) (g617_graph (4 INSERT EK))
+      (g617_graph EK, (g617_incl (g617_graph EK), g617_graph (4 INSERT EK)))
+      (g617_bd {}) (g617_bd {4})
+      (g617_bd {}, (g617_incl (g617_bd {}), g617_graph EK))
+      (g617_bd {}, (g617_incl (g617_bd {}), g617_bd {4}))
+      (g617_bd {4}, (g617_incl (g617_bd {4}), g617_graph (4 INSERT EK)))
+Proof
+  rpt strip_tac >>
+  `wf_graph (g617_bd {}) /\ wf_graph (g617_graph EK) /\ wf_graph (g617_bd {4}) /\
+   is_gmor (g617_bd {}) (g617_graph EK) (g617_incl (g617_bd {})) /\
+   is_gmor (g617_bd {}) (g617_bd {4}) (g617_incl (g617_bd {})) /\
+   gmor_inj (g617_bd {}) (g617_graph EK) (g617_incl (g617_bd {}))` by
+    (rpt (pop_assum kall_tac) >>
+     simp[fagt_2_1_def, fagt_2_4_def, fagt_2_4_inj_def, g617_bd_def,
+          g617_graph_def, g617_incl_def] >> rw[] >> fs[]) >>
+  irule fagt_11_17_aux_tag >> rpt conj_tac
+  >- (rpt gen_tac >> simp_tac (srw_ss()) [g617_M_def] >> strip_tac >>
+      drule_all fagt_6_17_c2_aux_2 >> strip_tac >>
+      `(!(X : (num,num) graph) Y h. h IN Graphs.hom X Y <=> is_gmor X Y h) /\
+       (!(X : (num,num) graph) Y Z g h. Graphs.comp X Y Z g h = gmor_comp X g h)` by
+        (rpt (pop_assum kall_tac) >> simp[Graphs_def]) >>
+      qexistsl_tac [`bs`,`cs`] >> asm_rewrite_tac[])
+  >- (simp_tac (srw_ss()) [g617_M_def] >> asm_rewrite_tac[])
+  >- (irule fagt_2_17_aux_graphs >> asm_rewrite_tac[])
+QED
+
+(* Claim 6.17-c2 p139 l1 | deps: Thm 6.16, Def 6.1, Ex 6.2, Lem 6.5, Ex 6.13, 6.17-c1 | proof: own *)
+Theorem fagt_6_17_c2:
+  is_initial_pushout (tag_cat Graphs) g617_M
+    (g617_graph {1}) (g617_graph {1;4})
+    (g617_graph {1}, (g617_incl (g617_graph {1}), g617_graph {1;4}))
+    (g617_bd {}) (g617_bd {4})
+    (g617_bd {}, (g617_incl (g617_bd {}), g617_graph {1}))
+    (g617_bd {}, (g617_incl (g617_bd {}), g617_bd {4}))
+    (g617_bd {4}, (g617_incl (g617_bd {4}), g617_graph {1;4})) /\
+  is_initial_pushout (tag_cat Graphs) g617_M
+    (g617_graph {1;3}) (g617_graph {1;3;4})
+    (g617_graph {1;3}, (g617_incl (g617_graph {1;3}), g617_graph {1;3;4}))
+    (g617_bd {}) (g617_bd {4})
+    (g617_bd {}, (g617_incl (g617_bd {}), g617_graph {1;3}))
+    (g617_bd {}, (g617_incl (g617_bd {}), g617_bd {4}))
+    (g617_bd {4}, (g617_incl (g617_bd {4}), g617_graph {1;3;4}))
+Proof
+  `4 INSERT {1n} = {1;4} /\ 4 INSERT {1n;3} = {1;3;4}` by
+    (simp[EXTENSION] >> metis_tac[]) >>
+  conj_tac
+  >- (qspec_then `{1}` mp_tac fagt_6_17_c2_aux_3 >>
+      asm_rewrite_tac[fagt_6_17_c2_aux_po_d] >> simp[])
+  >- (qspec_then `{1;3}` mp_tac fagt_6_17_c2_aux_3 >>
+      asm_rewrite_tac[fagt_6_17_c2_aux_po_k] >> simp[])
+QED
