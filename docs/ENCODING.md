@@ -68,6 +68,12 @@ need.
 `'v`, `'e`. All graphs of one statement share those types; this is the
 "universe as type variable" allowance below.
 
+A book statement "for all graphs G" (resp. typed graphs) ranges over the
+objects of the category: `wf_graph G`, resp. `GG IN (GraphsTG TG).obj`. A
+`graph` record that is not `wf_graph` stands for no book graph; a definition
+or theorem that quantifies over a source graph states this condition wherever
+it is not already implied (by a pushout, a hom-set or an iso in the category).
+
 ### Typed graphs (Def 2.6) and labelled graphs (Def 2.8)
 
 A typed graph is a pair `(G, type)` with `is_gmor G TG type`; a typed graph
@@ -100,6 +106,24 @@ extensional on their domain as above.
    Pushouts in Alg(Sigma) (A.19-c2, and the items that use them) may also
    assume that the declared operation symbols `sig_ops SIG` map one-to-one
    into the carrier type `'a`: the pushout object contains a copy of them.
+   Pushouts in AGraphs and AGraphs_ATG compared with the componentwise
+   construction of Fact 8.12 (Lem 13.13 and the items that use it) may assume
+   `INFINITE univ` on the graph element types `'vg`, `'eg`, `'ena`, `'eea`;
+   Robert approved this on 2026-12-23 for Fact 10.7 (initial pushouts in
+   AGraphs / AGraphs_ATG, where the proof needs it) and Lem 12.22 (where
+   the statement is false without it; this rests on a paper counterexample
+   in `docs/DECISIONS.md`, not formalised).
+   General pullbacks in AGraphs and AGraphs_ATG (not those along M, which
+   Fact 8.14 builds without new data elements): the data part of such a
+   pullback is a sortwise pullback of carriers, whose elements are pairs
+   coded in the data element type (`'vd`; in AGraphs_ATG this is the sort
+   type `'s`). Claim 4.11-c10 (pushouts along M are VK squares) may
+   therefore assume `INFINITE univ(:'s)`, in addition to the four graph
+   element types; so may the items that use it (4.11-c5). Without it the
+   claim is false for `'s = bool` (paper counterexample in
+   `docs/DECISIONS.md`, not formalised). Thm 11.3, Thm 11.11 and Lem 11.15
+   as merged carry the same hypothesis. Decided by Fable under Robert's
+   rule of 2026-12-24.
 6. Graph representatives: a book graph has `s, t : E -> V` and no values
    off `E`; a HOL `graph` has total `s`, `t`, so records that differ only off
    `E` stand for the same book graph (isomorphic in Graphs by identity maps).
@@ -112,6 +136,74 @@ extensional on their domain as above.
    in it, by the identity maps, to an extensional one; (c) the equivalence
    (Def A.47) for the full category. All other statements stay about all
    `wf_graph` graphs.
+7. Finitely many productions in nondeletion layers (Lem 12.25, Thm 12.26):
+   `fagt_12_25` may assume `FINITE P`, and `fagt_12_26` may assume
+   `FINITE {p | p IN P /\ ~del (pl p)}`, which is the same hypothesis when
+   every layer is nondeleting. Nothing is assumed about the number of
+   productions in deletion layers. The book does not state it, but its
+   bound for a nondeletion layer sums over the productions of that layer,
+   and without it both statements are false (a paper counterexample in
+   `docs/DECISIONS.md`, not formalised: productions `p_i` creating `i+1`
+   nodes under a NAC, in one nondeletion layer). Decided by Fable under
+   Robert's rule of 2026-12-24; these two items only.
+8. Reading of "in addition" in Claim 12.16-c2 (ii): the hypotheses of part
+   (i) carry over to part (ii). For each production, its data algebra is a
+   copy of `T_DSIG(X)` for a finite variable family `X` of its own (not
+   shared between productions), and `A_s` is finite wherever `X_s` is not
+   empty, with `A` the data algebra of the start graph. `fagt_12_16_c2` does
+   not assume `FINITE P`; the proof does not use it, so the theorem is
+   stronger without it. Decided by Fable under Robert's rule of 2026-12-24;
+   this claim only.
+
+9. Existence of general pullbacks in Thm 4.15, non-weak cases of parts
+   2-4: `fagt_4_15` may assume that the base category has all pullbacks
+   for the coslice category (part 2) and for the functor category (part 3),
+   and that `A` and `B` have all pullbacks for the comma category (part 4).
+   The slice category, the product and all weak cases assume nothing. The
+   book's proof takes the general pullbacks of a Def 4.1 cube componentwise
+   (Fact A.37, Fact A.43), which holds only where the componentwise
+   pullbacks exist; Def 4.9 gives pullbacks along M only, and Claims
+   A.37-c2 and A.43-c2 as merged carry the same existence hypotheses. Not
+   shown false without them (no counterexample known). Decided by Fable
+   under Robert's rule of 2026-12-24; this theorem only.
+
+10. Tagged categories for morphism classes: Def 4.9 takes M as one set of
+   morphisms, but a morphism of Graphs, GraphsTG or HyperGraphs (maps
+   extended by `ARB` off their domain) lies in many hom-sets, so "all
+   injective morphisms" can contain a morphism that is not mono in another
+   hom-set and Def 4.9 (1) fails (`fagt_4_17_aux_26`). A statement that a
+   category with its injective morphisms is (weak) adhesive HLR may then be
+   made for `tag_cat C` (each morphism carries its domain and codomain) with
+   M the tagged injective morphisms, as Thm 11.11, Thm 3.20 and Claim
+   6.17-c2 already do. The plain category keeps its other statements
+   (e.g. adhesive, Def 4.5). The same holds for Sets, and for any statement
+   about such a pair (C, M) that uses M as a class of the category:
+   coproducts compatible with M (Def 5.14; Claim 5.15-c1, as Lem 11.15 part 1
+   already does) and the instances of the Chapter 5 theorems at it (Thm
+   3.24). Such a statement names the tagged class (`sets_M`, `trg_M`,
+   `trgtg_M TG`). It must not quantify over a set M with
+   `f IN M <=> gmor_inj A B f` (resp. `INJ f A B`) for all hom-sets of the
+   plain category: no such set exists for Sets and Graphs over an infinite
+   type, nor (paper argument) for GraphsTG when TG has a node, so the
+   statement would be vacuous. Decided by Fable under Robert's rule of
+   2026-12-24.
+
+11. Book errors: where a book statement is false as printed, the issue's
+   statement carries the corrected claim (label `book-misprint`, a row in
+   `docs/MISPRINTS.md`, the full note in the issue's section "Book
+   misprints"), and the HOL statement is reviewed against that corrected
+   claim. The correction is the strongest true statement closest to the
+   book's wording. Where the printed claim is refuted in HOL, the
+   refutation is a conjunct of the same theorem or an `aux` theorem named
+   in the MISPRINTS row. Fact 4.20 and Claim 4.11-c4: (ElemNets, M) is a
+   weak adhesive HLR category (Def 4.13) and not an adhesive HLR category
+   (Def 4.9); `fagt_4_20` states both, for `tag_cat ElemNets` with the
+   tagged injective morphisms (difference 10), the weak part under
+   `INFINITE univ` on the place and transition types (difference 5), the
+   negative part for every place type with four distinct elements. The
+   error is that of Lem A.39 (#340): the power set functor preserves
+   pullbacks only along injective maps, so only the weak case of Thm 4.15
+   part 4 applies. Decided by Fable under Robert's rule of 2026-12-24.
 
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
