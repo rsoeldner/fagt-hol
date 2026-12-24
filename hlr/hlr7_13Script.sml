@@ -198,3 +198,65 @@ Proof
     by metis_tac[fagt_7_13_aux_2] >>
   metis_tac[fagt_6_29_u1_comp_def]
 QED
+
+(* aux for 7.13: Acc(PC(a)) is an application condition over R *)
+Theorem fagt_7_13_aux_8:
+  !(C : ('o,'m) cat) M Mp R P Cc a.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    R IN C.obj /\ P IN C.obj /\ Cc IN C.obj /\ a IN C.hom P Cc /\ a IN M ==>
+    acon_over C R (acc_of_con C M Mp R (con_atom P Cc a : ('m,'o,'i) constraint))
+Proof
+  rpt strip_tac >>
+  simp[fagt_7_11_def, acon_over_def, PULL_EXISTS, SF CONJ_ss] >>
+  simp[acc_gluings_def, acc_quotients_def, PULL_EXISTS, SF CONJ_ss] >>
+  rpt gen_tac >> strip_tac >>
+  drule_all fagt_7_13_aux_3 >> simp[fagt_A_17_def] >> strip_tac >>
+  metis_tac[fagt_7_13_aux_1]
+QED
+
+(* aux for 7.13: the induction over the constraint *)
+Theorem fagt_7_13_aux_9:
+  !(C : ('o,'m) cat) M Mp.
+    is_category C /\ is_weak_adhesive_hlr_category C M /\
+    has_binary_coproducts C /\ has_weak_epi_mprime_factorization C Mp /\
+    mprime_comp_decomp_closed C Mp ==>
+    !(c : ('m,'o,'i) constraint) R.
+      con_in_M C M c /\ R IN C.obj ==>
+      acon_over C R (acc_of_con C M Mp R c) /\
+      !H n. H IN C.obj /\ n IN C.hom R H ==>
+            (acon_sat C Mp R H n (acc_of_con C M Mp R c) <=> con_sat C Mp H c)
+Proof
+  rpt gen_tac >> strip_tac >>
+  Induct
+  >- simp[fagt_7_11_def, acon_over_def, fagt_7_6_def, fagt_7_2_def]
+  >- (rpt gen_tac >> simp[con_in_M_def] >> strip_tac >> conj_tac
+      >- (irule fagt_7_13_aux_8 >> simp[])
+      >> rpt strip_tac >> eq_tac
+      >- (strip_tac >> irule fagt_7_13_aux_6 >> simp[fagt_7_2_def] >> metis_tac[])
+      >> strip_tac >> irule fagt_7_13_aux_7 >> fs[fagt_7_2_def])
+  >- (simp[con_in_M_def, fagt_7_11_def, acon_over_def, fagt_7_6_def, fagt_7_2_def] >>
+      metis_tac[])
+  >- (simp[con_in_M_def, fagt_7_11_def, acon_over_def, fagt_7_6_def, fagt_7_2_def,
+           PULL_EXISTS] >> metis_tac[])
+  >> simp[con_in_M_def, fagt_7_11_def, acon_over_def, fagt_7_6_def, fagt_7_2_def,
+          PULL_EXISTS] >> metis_tac[]
+QED
+
+(* Thm 7.13 p157 l32 | deps: Def 7.11, Def 7.2, Def 7.6, Def 7.8, Fact 7.9, Def A.15, Def A.16, Def A.17, Def A.26, 6.29-u1 | proof: book *)
+Theorem fagt_7_13:
+  !(C : ('o,'m) cat) M Mp (c : ('m,'o,'i) constraint) R.
+    is_category C /\
+    (is_adhesive_hlr_category C M \/ is_weak_adhesive_hlr_category C M) /\
+    has_binary_coproducts C /\ has_weak_epi_mprime_factorization C Mp /\
+    mprime_comp_decomp_closed C Mp /\
+    con_in_M C M c /\ R IN C.obj ==>
+    acon_over C R (acc_of_con C M Mp R c) /\
+    !H n. H IN C.obj /\ n IN C.hom R H ==>
+          (acon_sat C Mp R H n (acc_of_con C M Mp R c) <=> con_sat C Mp H c)
+Proof
+  rpt gen_tac >>
+  `(is_adhesive_hlr_category C M \/ is_weak_adhesive_hlr_category C M) <=>
+   is_weak_adhesive_hlr_category C M` by metis_tac[fagt_6_4_aux_adh_weak] >>
+  pop_assum SUBST1_TAC >> strip_tac >>
+  qspecl_then [`C`,`M`,`Mp`] mp_tac fagt_7_13_aux_9 >> simp[]
+QED
