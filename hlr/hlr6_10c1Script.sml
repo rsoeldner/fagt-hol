@@ -443,7 +443,7 @@ Proof
   metis_tac[fagt_6_10_c1_aux_2]
 QED
 
-(* Claim 6.10-c1 p131 l72 | deps: Def 6.9, Def 5.2, Def A.22, Def A.9 | proof: ours (both spans are limits of the zigzag of t) *)
+(* Claim 6.10-c1 p131 l72 | deps: Def 6.9, Def 5.2, Def A.22, Def A.9 | proof: own *)
 Theorem fagt_6_10_c1:
   !C M ts G0 D Gn d0 d1 D' d0' d1'.
     is_category C /\
