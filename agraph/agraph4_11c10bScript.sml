@@ -1,6 +1,6 @@
 Theory agraph4_11c10b
 
-Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair
+Ancestors agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_11c2 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair
 
 (* aux for 4.11-c10: the components of a morphism of AGraphs are morphisms of
    Sets *)
@@ -509,4 +509,52 @@ Proof
                `m`,`f`,`g`,`n`,`ta`,`tb`,`tc`,`td`] mp_tac fagt_A_19_aux_slice_po >>
   impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
   ASM_REWRITE_TAC [GSYM fagt_8_8_def]
+QED
+
+(* aux for 4.11-c10: an isomorphism of Sets is a bijection *)
+Theorem fagt_4_11_c10_aux_38:
+  !(A : 'a set) B i. iso Sets A B i ==> BIJ i A B
+Proof
+  rpt gen_tac >> REWRITE_TAC [fagt_A_9_def] >>
+  simp[Sets_def, FUN_EQ_THM] >> strip_tac >>
+  irule fagt_4_11_c8_aux_bij >> conj_tac >- metis_tac[] >>
+  qexists_tac `j` >> metis_tac[]
+QED
+
+(* aux for 4.11-c10: a map between two pushouts of sets of one span that
+   commutes with the injections is a bijection *)
+Theorem fagt_4_11_c10_aux_39:
+  !(A : 'a set) B Cc D E m f n g n0 g0 x.
+    is_pushout Sets (A,B,Cc,E) (m,f) (n0,g0) /\
+    is_pushout Sets (A,B,Cc,D) (m,f) (n,g) /\
+    x IN Sets.hom E D /\
+    Sets.comp B E D x g0 = g /\ Sets.comp Cc E D x n0 = n ==>
+    BIJ x E D
+Proof
+  rpt strip_tac >> irule fagt_4_11_c10_aux_38 >>
+  qspecl_then [`Sets`,`A`,`B`,`Cc`,`E`,`D`,`m`,`f`,`n0`,`g0`,`n`,`g`]
+    mp_tac (cj 1 fagt_A_18_c1) >>
+  impl_tac >- ASM_REWRITE_TAC [fagt_2_12_c1] >>
+  disch_then (qx_choose_then `y` strip_assume_tac o CONJUNCT1 o
+              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  `x = y` suffices_by (strip_tac >> ASM_REWRITE_TAC []) >>
+  qspecl_then [`Sets`,`A`,`B`,`Cc`,`E`,`m`,`f`,`n0`,`g0`,`D`,`x`,`y`]
+    mp_tac fagt_2_20_aux_1 >>
+  impl_tac >- (ASM_REWRITE_TAC [fagt_2_12_c1] >> simp[Sets_def]) >>
+  REWRITE_TAC []
+QED
+
+(* aux for 4.11-c10: an M-morphism of AGraphs that is bijective on the graph
+   components is an isomorphism *)
+Theorem fagt_4_11_c10_aux_40:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Q x.
+    is_M_attr_mor SIG Sd P Q x /\
+    BIJ (FST x).fVG (FST P).VG (FST Q).VG /\ BIJ (FST x).fEG (FST P).EG (FST Q).EG /\
+    BIJ (FST x).fENA (FST P).ENA (FST Q).ENA /\
+    BIJ (FST x).fEEA (FST P).EEA (FST Q).EEA ==>
+    iso (AGraphs SIG Sd) P Q x
+Proof
+  rpt strip_tac >> irule (cj 1 fagt_8_11_c2) >> ASM_REWRITE_TAC [] >>
+  metis_tac[fagt_8_12_aux_vd]
 QED
