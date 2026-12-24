@@ -1,0 +1,236 @@
+Theory agraph4_11c10
+
+Ancestors agraph4_11c10b agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_14Aux agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_4 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair list
+
+(* aux for 4.11-c10: the mediating map into a pullback of sets *)
+Definition c10_med_def:
+  c10_med (A : 'a set) (f' : 'a -> 'a) (g' : 'a -> 'a) (X : 'x set) h k =
+    (\v. if v IN X then @a. a IN A /\ f' a = h v /\ g' a = k v else ARB)
+End
+
+(* aux for 4.11-c10: its defining properties *)
+Theorem fagt_4_11_c10_aux_51:
+  !(A : 'a set) B C D f g f' g' (X : 'x set) h k.
+    is_pullback Sets (A,B,C,D) (f,g) (f',g') /\
+    (!v. v IN X ==> h v IN B /\ k v IN C /\ g (h v) = f (k v)) ==>
+    (!v. v IN X ==> c10_med A f' g' X h k v IN A /\
+                    f' (c10_med A f' g' X h k v) = h v /\
+                    g' (c10_med A f' g' X h k v) = k v) /\
+    (!v. v NOTIN X ==> c10_med A f' g' X h k v = ARB)
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule fagt_4_2_aux_pb >> strip_tac >>
+  simp[c10_med_def] >> gen_tac >> strip_tac >>
+  SELECT_ELIM_TAC >> simp[] >>
+  `?!a. a IN A /\ f' a = h v /\ g' a = k v` by
+    (first_x_assum irule >> metis_tac[]) >>
+  metis_tac[]
+QED
+
+(* aux for 4.11-c10: what a morphism of AGraphs gives, as rewrites *)
+Theorem fagt_4_11_c10_aux_52:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Q q.
+    q IN (AGraphs SIG Sd).hom P Q ==>
+    is_attr_graph SIG Sd (FST P) (SND P) /\ is_attr_graph SIG Sd (FST Q) (SND Q) /\
+    is_hom SIG (SND P) (SND Q) (SND q) /\
+    (!e. e IN (FST P).EG ==> (FST P).sourceG e IN (FST P).VG) /\
+    (!e. e IN (FST P).EG ==> (FST P).targetG e IN (FST P).VG) /\
+    (!e. e IN (FST P).ENA ==> (FST P).sourceNA e IN (FST P).VG) /\
+    (!e. e IN (FST P).ENA ==> (FST P).targetNA e IN (FST P).VD) /\
+    (!e. e IN (FST P).EEA ==> (FST P).sourceEA e IN (FST P).EG) /\
+    (!e. e IN (FST P).EEA ==> (FST P).targetEA e IN (FST P).VD) /\
+    (!e. e IN (FST P).EG ==> (FST q).fVG ((FST P).sourceG e) = (FST Q).sourceG ((FST q).fEG e)) /\
+    (!e. e IN (FST P).EG ==> (FST q).fVG ((FST P).targetG e) = (FST Q).targetG ((FST q).fEG e)) /\
+    (!e. e IN (FST P).ENA ==> (FST q).fVG ((FST P).sourceNA e) = (FST Q).sourceNA ((FST q).fENA e)) /\
+    (!e. e IN (FST P).ENA ==> (FST q).fVD ((FST P).targetNA e) = (FST Q).targetNA ((FST q).fENA e)) /\
+    (!e. e IN (FST P).EEA ==> (FST q).fEG ((FST P).sourceEA e) = (FST Q).sourceEA ((FST q).fEEA e)) /\
+    (!e. e IN (FST P).EEA ==> (FST q).fVD ((FST P).targetEA e) = (FST Q).targetEA ((FST q).fEEA e))
+Proof
+  rpt gen_tac >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def, fagt_8_4_def, fagt_8_1_def,
+       fagt_8_1_egmor_def] >> strip_tac >> ASM_REWRITE_TAC []
+QED
+
+(* aux for 4.11-c10: a morphism of AGraphs on the data nodes *)
+Theorem fagt_4_11_c10_aux_55:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Q q s x.
+    q IN (AGraphs SIG Sd).hom P Q /\ s IN Sd /\ x IN (SND P).carrier s ==>
+    x IN (FST P).VD /\ (FST q).fVD x = SND q s x
+Proof
+  rpt gen_tac >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def, fagt_8_4_def] >> strip_tac >>
+  simp[] >> metis_tac[]
+QED
+
+(* aux for 4.11-c10: a composition of AGraphs from its components *)
+Theorem fagt_4_11_c10_aux_53:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (X : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) P B q u h.
+    h IN (AGraphs SIG Sd).hom X B /\
+    (!v. v IN (FST X).VG ==> (FST q).fVG ((FST u).fVG v) = (FST h).fVG v) /\
+    (!v. v IN (FST X).EG ==> (FST q).fEG ((FST u).fEG v) = (FST h).fEG v) /\
+    (!v. v IN (FST X).ENA ==> (FST q).fENA ((FST u).fENA v) = (FST h).fENA v) /\
+    (!v. v IN (FST X).EEA ==> (FST q).fEEA ((FST u).fEEA v) = (FST h).fEEA v) /\
+    (!v. v IN (FST X).VD ==> (FST q).fVD ((FST u).fVD v) = (FST h).fVD v) /\
+    (!s v. v IN (SND X).carrier s ==> SND q s (SND u s v) = SND h s v) ==>
+    (AGraphs SIG Sd).comp X P B q u = h
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule fagt_4_11_c10_aux_23 >> REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  simp[fagt_8_6_def, egmor_comp_def] >>
+  CONV_TAC (REWR_CONV PAIR_FST_SND_EQ) >>
+  simp[agraph8_1Theory.egmor_component_equality, FUN_EQ_THM] >>
+  rpt strip_tac >> rw[]
+QED
+
+(* aux for 4.11-c10: existence of the mediating morphism into a commuting
+   square of AGraphs that is a pullback of sets on every component *)
+Theorem fagt_4_11_c10_aux_54:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D f g f' g' X h k.
+    f' IN (AGraphs SIG Sd).hom P B /\ g' IN (AGraphs SIG Sd).hom P Cc /\
+    is_pullback Sets ((FST P).VG,(FST B).VG,(FST Cc).VG,(FST D).VG)
+      ((FST f).fVG,(FST g).fVG) ((FST f').fVG,(FST g').fVG) /\
+    is_pullback Sets ((FST P).EG,(FST B).EG,(FST Cc).EG,(FST D).EG)
+      ((FST f).fEG,(FST g).fEG) ((FST f').fEG,(FST g').fEG) /\
+    is_pullback Sets ((FST P).ENA,(FST B).ENA,(FST Cc).ENA,(FST D).ENA)
+      ((FST f).fENA,(FST g).fENA) ((FST f').fENA,(FST g').fENA) /\
+    is_pullback Sets ((FST P).EEA,(FST B).EEA,(FST Cc).EEA,(FST D).EEA)
+      ((FST f).fEEA,(FST g).fEEA) ((FST f').fEEA,(FST g').fEEA) /\
+    is_pullback Sets ((FST P).VD,(FST B).VD,(FST Cc).VD,(FST D).VD)
+      ((FST f).fVD,(FST g).fVD) ((FST f').fVD,(FST g').fVD) /\
+    (!s. is_pullback Sets
+           ((SND P).carrier s,(SND B).carrier s,(SND Cc).carrier s,(SND D).carrier s)
+           (SND f s,SND g s) (SND f' s,SND g' s)) /\
+    h IN (AGraphs SIG Sd).hom X B /\ k IN (AGraphs SIG Sd).hom X Cc /\
+    (AGraphs SIG Sd).comp X Cc D f k = (AGraphs SIG Sd).comp X B D g h ==>
+    ?x. x IN (AGraphs SIG Sd).hom X P /\
+        (AGraphs SIG Sd).comp X P B f' x = h /\
+        (AGraphs SIG Sd).comp X P Cc g' x = k
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_x_assum `(AGraphs SIG Sd).comp X Cc D f k = _`
+    (strip_assume_tac o MATCH_MP fagt_4_11_c10_aux_24) >>
+  qspecl_then [`SIG`,`Sd`,`X`,`B`,`h`] mp_tac fagt_4_11_c10_aux_23 >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`X`,`Cc`,`k`] mp_tac fagt_4_11_c10_aux_23 >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`X`,`B`,`h`] mp_tac fagt_4_11_c10_aux_52 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`X`,`Cc`,`k`] mp_tac fagt_4_11_c10_aux_52 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`P`,`B`,`f'`] mp_tac fagt_4_11_c10_aux_52 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`P`,`Cc`,`g'`] mp_tac fagt_4_11_c10_aux_52 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`(FST P).VG`,`(FST B).VG`,`(FST Cc).VG`,`(FST D).VG`,
+    `(FST f).fVG`,`(FST g).fVG`,`(FST f').fVG`,`(FST g').fVG`,
+    `(FST X).VG`,`(FST h).fVG`,`(FST k).fVG`] mp_tac fagt_4_11_c10_aux_51 >>
+  impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+  qabbrev_tac `uVG = c10_med (FST P).VG (FST f').fVG (FST g').fVG (FST X).VG (FST h).fVG (FST k).fVG` >>
+  qspecl_then [`(FST P).EG`,`(FST B).EG`,`(FST Cc).EG`,`(FST D).EG`,
+    `(FST f).fEG`,`(FST g).fEG`,`(FST f').fEG`,`(FST g').fEG`,
+    `(FST X).EG`,`(FST h).fEG`,`(FST k).fEG`] mp_tac fagt_4_11_c10_aux_51 >>
+  impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+  qabbrev_tac `uEG = c10_med (FST P).EG (FST f').fEG (FST g').fEG (FST X).EG (FST h).fEG (FST k).fEG` >>
+  qspecl_then [`(FST P).ENA`,`(FST B).ENA`,`(FST Cc).ENA`,`(FST D).ENA`,
+    `(FST f).fENA`,`(FST g).fENA`,`(FST f').fENA`,`(FST g').fENA`,
+    `(FST X).ENA`,`(FST h).fENA`,`(FST k).fENA`] mp_tac fagt_4_11_c10_aux_51 >>
+  impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+  qabbrev_tac `uENA = c10_med (FST P).ENA (FST f').fENA (FST g').fENA (FST X).ENA (FST h).fENA (FST k).fENA` >>
+  qspecl_then [`(FST P).EEA`,`(FST B).EEA`,`(FST Cc).EEA`,`(FST D).EEA`,
+    `(FST f).fEEA`,`(FST g).fEEA`,`(FST f').fEEA`,`(FST g').fEEA`,
+    `(FST X).EEA`,`(FST h).fEEA`,`(FST k).fEEA`] mp_tac fagt_4_11_c10_aux_51 >>
+  impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+  qabbrev_tac `uEEA = c10_med (FST P).EEA (FST f').fEEA (FST g').fEEA (FST X).EEA (FST h).fEEA (FST k).fEEA` >>
+  qspecl_then [`(FST P).VD`,`(FST B).VD`,`(FST Cc).VD`,`(FST D).VD`,
+    `(FST f).fVD`,`(FST g).fVD`,`(FST f').fVD`,`(FST g').fVD`,
+    `(FST X).VD`,`(FST h).fVD`,`(FST k).fVD`] mp_tac fagt_4_11_c10_aux_51 >>
+  impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+  qabbrev_tac `uVD = c10_med (FST P).VD (FST f').fVD (FST g').fVD (FST X).VD (FST h).fVD (FST k).fVD` >>
+  `!e. e IN (FST X).EG ==> uVG ((FST X).sourceG e) = (FST P).sourceG (uEG e)` by
+    (rpt strip_tac >>
+     qspecl_then [`(FST P).VG`,`(FST B).VG`,`(FST Cc).VG`,`(FST D).VG`,
+       `(FST f).fVG`,`(FST g).fVG`,`(FST f').fVG`,`(FST g').fVG`,
+       `uVG ((FST X).sourceG e)`,`(FST P).sourceG (uEG e)`] mp_tac fagt_8_14_aux_pb_inj >>
+     impl_tac >- ASM_SIMP_TAC bool_ss [] >> REWRITE_TAC []) >>
+  `!e. e IN (FST X).EG ==> uVG ((FST X).targetG e) = (FST P).targetG (uEG e)` by
+    (rpt strip_tac >>
+     qspecl_then [`(FST P).VG`,`(FST B).VG`,`(FST Cc).VG`,`(FST D).VG`,
+       `(FST f).fVG`,`(FST g).fVG`,`(FST f').fVG`,`(FST g').fVG`,
+       `uVG ((FST X).targetG e)`,`(FST P).targetG (uEG e)`] mp_tac fagt_8_14_aux_pb_inj >>
+     impl_tac >- ASM_SIMP_TAC bool_ss [] >> REWRITE_TAC []) >>
+  `!e. e IN (FST X).ENA ==> uVG ((FST X).sourceNA e) = (FST P).sourceNA (uENA e)` by
+    (rpt strip_tac >>
+     qspecl_then [`(FST P).VG`,`(FST B).VG`,`(FST Cc).VG`,`(FST D).VG`,
+       `(FST f).fVG`,`(FST g).fVG`,`(FST f').fVG`,`(FST g').fVG`,
+       `uVG ((FST X).sourceNA e)`,`(FST P).sourceNA (uENA e)`] mp_tac fagt_8_14_aux_pb_inj >>
+     impl_tac >- ASM_SIMP_TAC bool_ss [] >> REWRITE_TAC []) >>
+  `!e. e IN (FST X).ENA ==> uVD ((FST X).targetNA e) = (FST P).targetNA (uENA e)` by
+    (rpt strip_tac >>
+     qspecl_then [`(FST P).VD`,`(FST B).VD`,`(FST Cc).VD`,`(FST D).VD`,
+       `(FST f).fVD`,`(FST g).fVD`,`(FST f').fVD`,`(FST g').fVD`,
+       `uVD ((FST X).targetNA e)`,`(FST P).targetNA (uENA e)`] mp_tac fagt_8_14_aux_pb_inj >>
+     impl_tac >- ASM_SIMP_TAC bool_ss [] >> REWRITE_TAC []) >>
+  `!e. e IN (FST X).EEA ==> uEG ((FST X).sourceEA e) = (FST P).sourceEA (uEEA e)` by
+    (rpt strip_tac >>
+     qspecl_then [`(FST P).EG`,`(FST B).EG`,`(FST Cc).EG`,`(FST D).EG`,
+       `(FST f).fEG`,`(FST g).fEG`,`(FST f').fEG`,`(FST g').fEG`,
+       `uEG ((FST X).sourceEA e)`,`(FST P).sourceEA (uEEA e)`] mp_tac fagt_8_14_aux_pb_inj >>
+     impl_tac >- ASM_SIMP_TAC bool_ss [] >> REWRITE_TAC []) >>
+  `!e. e IN (FST X).EEA ==> uVD ((FST X).targetEA e) = (FST P).targetEA (uEEA e)` by
+    (rpt strip_tac >>
+     qspecl_then [`(FST P).VD`,`(FST B).VD`,`(FST Cc).VD`,`(FST D).VD`,
+       `(FST f).fVD`,`(FST g).fVD`,`(FST f').fVD`,`(FST g').fVD`,
+       `uVD ((FST X).targetEA e)`,`(FST P).targetEA (uEEA e)`] mp_tac fagt_8_14_aux_pb_inj >>
+     impl_tac >- ASM_SIMP_TAC bool_ss [] >> REWRITE_TAC []) >>
+  qabbrev_tac `uD = apb_med (SND X) (SND P) (SND f') (SND g') (SND h) (SND k)` >>
+  `is_hom SIG (SND X) (SND P) uD /\
+   (!s y. y IN (SND X).carrier s ==>
+          SND f' s (uD s y) = SND h s y /\ SND g' s (uD s y) = SND k s y)` by
+    (qunabbrev_tac `uD` >> irule fagt_11_9_aux_med >> rpt conj_tac
+     >- (rpt strip_tac >>
+         qspecl_then [`(SND P).carrier s`,`(SND B).carrier s`,`(SND Cc).carrier s`,
+           `(SND D).carrier s`,`SND f s`,`SND g s`,`SND f' s`,`SND g' s`,
+           `(SND X).carrier s`,`SND h s`,`SND k s`] mp_tac fagt_4_11_c10_aux_51 >>
+         impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+         qexists_tac `c10_med ((SND P).carrier s) (SND f' s) (SND g' s) ((SND X).carrier s)
+                        (SND h s) (SND k s) y` >>
+         pop_assum kall_tac >> pop_assum (qspec_then `y` mp_tac) >>
+         ASM_REWRITE_TAC [])
+     >- (rpt strip_tac >>
+         qspecl_then [`(SND P).carrier s`,`(SND B).carrier s`,`(SND Cc).carrier s`,
+           `(SND D).carrier s`,`SND f s`,`SND g s`,`SND f' s`,`SND g' s`,
+           `a`,`a'`] mp_tac fagt_8_14_aux_pb_inj >>
+         impl_tac >- ASM_SIMP_TAC bool_ss [] >> REWRITE_TAC [])
+     >- (qexists_tac `SND B` >> ASM_REWRITE_TAC [])
+     >> qexists_tac `SND Cc` >> ASM_REWRITE_TAC []) >>
+  `!s x. x IN (SND X).carrier s ==> uD s x IN (SND P).carrier s` by
+    metis_tac[fagt_4_11_c10_aux_hom] >>
+  `!s x. s IN Sd /\ x IN (SND X).carrier s ==> uVD x = uD s x` by
+    (rpt strip_tac >>
+     qspecl_then [`(FST P).VD`,`(FST B).VD`,`(FST Cc).VD`,`(FST D).VD`,
+       `(FST f).fVD`,`(FST g).fVD`,`(FST f').fVD`,`(FST g').fVD`,
+       `uVD x`,`uD s x`] mp_tac fagt_8_14_aux_pb_inj >>
+     impl_tac
+     >- (`uD s x IN (SND P).carrier s` by ASM_SIMP_TAC bool_ss [] >>
+         qspecl_then [`SIG`,`Sd`,`X`,`B`,`h`,`s`,`x`] mp_tac fagt_4_11_c10_aux_55 >>
+         impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+         qspecl_then [`SIG`,`Sd`,`X`,`Cc`,`k`,`s`,`x`] mp_tac fagt_4_11_c10_aux_55 >>
+         impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+         qspecl_then [`SIG`,`Sd`,`P`,`B`,`f'`,`s`,`uD s x`] mp_tac fagt_4_11_c10_aux_55 >>
+         impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+         qspecl_then [`SIG`,`Sd`,`P`,`Cc`,`g'`,`s`,`uD s x`] mp_tac fagt_4_11_c10_aux_55 >>
+         impl_tac >- ASM_SIMP_TAC bool_ss [] >> strip_tac >>
+         ASM_SIMP_TAC bool_ss []) >>
+     REWRITE_TAC []) >>
+  qexists_tac `(<| fVG := uVG; fEG := uEG; fENA := uENA; fEEA := uEEA; fVD := uVD |>, uD)` >>
+  rpt conj_tac
+  >- (irule fagt_8_12_aux_homI >> simp[fagt_8_1_egmor_def])
+  >- (irule fagt_4_11_c10_aux_53 >> simp[])
+  >> irule fagt_4_11_c10_aux_53 >> simp[]
+QED
