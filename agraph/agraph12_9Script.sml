@@ -128,3 +128,94 @@ Proof
   >- metis_tac[fagt_7_13_aux_1]
   >> first_x_assum (drule_all_then strip_assume_tac) >> metis_tac[]
 QED
+
+(* aux for 12.9: if n satisfies Acc(PC(a)) then H satisfies PC(a) *)
+Theorem fagt_12_9_aux_3:
+  !DSIG Sd zc TG M Mp R P Cc a H n.
+    (Mp = {M | M IN (AGraphs_ATG DSIG Sd zc TG).hom (FST M) (SND (SND M)) /\
+               inj_amor (FST (FST M)) (FST (SND (SND M))) (FST (SND M))} \/
+     Mp = {M | M IN (AGraphs_ATG DSIG Sd zc TG).hom (FST M) (SND (SND M)) /\
+               INJ (FST (FST (SND M))).fVG (FST (FST (FST M))).VG (FST (FST (SND (SND M)))).VG /\
+               INJ (FST (FST (SND M))).fEG (FST (FST (FST M))).EG (FST (FST (SND (SND M)))).EG /\
+               INJ (FST (FST (SND M))).fENA (FST (FST (FST M))).ENA (FST (FST (SND (SND M)))).ENA /\
+               INJ (FST (FST (SND M))).fEEA (FST (FST (FST M))).EEA (FST (FST (SND (SND M)))).EEA}) /\
+    is_category (AGraphs_ATG DSIG Sd zc TG) /\
+    is_weak_adhesive_hlr_category (AGraphs_ATG DSIG Sd zc TG) M /\
+    mprime_comp_decomp_closed (AGraphs_ATG DSIG Sd zc TG) Mp /\
+    R IN (AGraphs_ATG DSIG Sd zc TG).obj /\ P IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    Cc IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    a IN (AGraphs_ATG DSIG Sd zc TG).hom P Cc /\ a IN M /\
+    H IN (AGraphs_ATG DSIG Sd zc TG).obj /\ n IN (AGraphs_ATG DSIG Sd zc TG).hom R H /\
+    acon_sat (AGraphs_ATG DSIG Sd zc TG) Mp R H n
+      (agraph_acc DSIG Sd zc TG Mp R (con_atom P Cc a)) ==>
+    con_sat (AGraphs_ATG DSIG Sd zc TG) Mp H (con_atom P Cc a)
+Proof
+  rpt gen_tac >> disch_then (fn th => let val (h0,b) = CONJ_PAIR th in
+    assume_tac h0 >> strip_assume_tac b end) >>
+  pop_assum mp_tac >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`M`,`Mp`,`R`,`P`,`Cc`,`a`,`H`,`n`] mp_tac fagt_12_9_aux_2 >>
+  impl_tac >- asm_rewrite_tac[] >> disch_then SUBST1_TAC >>
+  qabbrev_tac `C = AGraphs_ATG DSIG Sd zc TG` >>
+  simp[fagt_7_2_def] >> strip_tac >> rpt strip_tac >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`Mp`,`R`,`P`,`H`,`n`,`p`] mp_tac fagt_12_9_aux_1 >>
+  impl_tac >- (qunabbrev_tac `C` >> asm_rewrite_tac[]) >>
+  qunabbrev_tac `C` >> qabbrev_tac `C = AGraphs_ATG DSIG Sd zc TG` >>
+  strip_tac >>
+  `p0 IN Mp` by metis_tac[fagt_6_29_u1_comp_def] >>
+  first_x_assum (qspecl_then [`Sg`,`s`,`p0`,`m`] mp_tac) >> simp[] >>
+  strip_tac >>
+  drule_all fagt_7_13_aux_3 >>
+  qmatch_goalsub_abbrev_tac `is_pushout C (P,Sg,Cc,T0) (p0,a) (q0,t0)` >>
+  strip_tac >>
+  `T0 IN C.obj /\ q0 IN C.hom Cc T0 /\ t0 IN C.hom Sg T0 /\
+   C.comp P Cc T0 q0 a = C.comp P Sg T0 t0 p0` by fs[fagt_A_17_def] >>
+  qexists_tac `C.comp Cc U H q (C.comp Cc T0 U u q0)` >>
+  rpt conj_tac
+  >- metis_tac[fagt_7_13_aux_1]
+  >- metis_tac[fagt_6_29_u1_comp_def, fagt_7_13_aux_1] >>
+  metis_tac[fagt_7_13_aux_1, fagt_7_13_aux_2]
+QED
+
+(* aux for 12.9: if H satisfies PC(a) then n satisfies Acc(PC(a)) *)
+Theorem fagt_12_9_aux_4:
+  !DSIG Sd zc TG M Mp R P Cc a H n.
+    is_category (AGraphs_ATG DSIG Sd zc TG) /\
+    is_weak_adhesive_hlr_category (AGraphs_ATG DSIG Sd zc TG) M /\
+    has_weak_epi_mprime_factorization (AGraphs_ATG DSIG Sd zc TG) Mp /\
+    mprime_comp_decomp_closed (AGraphs_ATG DSIG Sd zc TG) Mp /\
+    R IN (AGraphs_ATG DSIG Sd zc TG).obj /\ P IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    Cc IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    a IN (AGraphs_ATG DSIG Sd zc TG).hom P Cc /\ a IN M /\
+    H IN (AGraphs_ATG DSIG Sd zc TG).obj /\ n IN (AGraphs_ATG DSIG Sd zc TG).hom R H /\
+    con_sat (AGraphs_ATG DSIG Sd zc TG) Mp H (con_atom P Cc a) ==>
+    acon_sat (AGraphs_ATG DSIG Sd zc TG) Mp R H n
+      (agraph_acc DSIG Sd zc TG Mp R (con_atom P Cc a))
+Proof
+  rpt strip_tac >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`M`,`Mp`,`R`,`P`,`Cc`,`a`,`H`,`n`]
+    (fn th => SUBGOAL_THEN (rand (rator (concl th))) (fn h => ONCE_REWRITE_TAC [MP th h]))
+    (INST_TYPE [gamma |-> ``:'i``] fagt_12_9_aux_2)
+  >- asm_rewrite_tac[] >>
+  qabbrev_tac `C = AGraphs_ATG DSIG Sd zc TG` >>
+  qpat_x_assum `con_sat _ _ _ _` mp_tac >> simp[fagt_7_2_def] >>
+  strip_tac >> rpt gen_tac >> strip_tac >>
+  `C.comp P Sg H m p IN C.hom P H /\ C.comp P Sg H m p IN Mp`
+    by metis_tac[fagt_7_13_aux_1, fagt_6_29_u1_comp_def] >>
+  first_x_assum (drule_all_then strip_assume_tac) >>
+  drule_all fagt_7_13_aux_3 >>
+  qmatch_goalsub_abbrev_tac `is_pushout C (P,Sg,Cc,T0) (p,a) (q0,t0)` >>
+  strip_tac >>
+  `T0 IN C.obj /\ q0 IN C.hom Cc T0 /\ t0 IN C.hom Sg T0` by fs[fagt_A_17_def] >>
+  `?h. h IN C.hom T0 H /\ C.comp Sg T0 H h t0 = m /\ C.comp Cc T0 H h q0 = q`
+    by (fs[fagt_A_17_def, EXISTS_UNIQUE_THM] >> metis_tac[]) >>
+  `?U u q2. U IN C.obj /\ u IN C.hom T0 U /\ q2 IN C.hom U H /\
+            epi C T0 U u /\ q2 IN Mp /\ C.comp T0 U H q2 u = h`
+    by metis_tac[fagt_6_29_u1_epi_def] >>
+  qexistsl_tac [`U`,`u`,`q2`] >> simp[] >>
+  `C.comp Sg T0 U u t0 IN C.hom Sg U /\ C.comp Cc T0 U u q0 IN C.hom Cc U`
+    by metis_tac[fagt_7_13_aux_1] >>
+  `C.comp Sg U H q2 (C.comp Sg T0 U u t0) = m /\
+   C.comp Cc U H q2 (C.comp Cc T0 U u q0) = q`
+    by metis_tac[fagt_7_13_aux_2] >>
+  metis_tac[fagt_6_29_u1_comp_def]
+QED
