@@ -44,7 +44,7 @@ End
 (* aux for 3.36-u1: the nondeletion layer conditions for p with NACs NS *)
 Definition g336_nondel_conds_def:
   g336_nondel_conds TG pl NS cl ((L,tL),(K,tK),(R,tR),l,r) <=>
-    (K = L /\ tK = tL /\ l = gmor_id L) /\
+    (!t. ~g336_deletes ((L,tL),(K,tK),(R,tR),l,r) t) /\
     (?N tN n n'. (N,tN,n) IN NS /\
        is_typed_gmor TG N tN R tR n' /\ gmor_inj N R n' /\
        (!v. v IN L.V ==> n'.fV (n.fV v) = r.fV v) /\
