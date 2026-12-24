@@ -1,6 +1,6 @@
 Theory graph3_33
 
-Ancestors graph3_32u1 graph3_20 hlr7_1c2 hlr6_22 hlr6_20 hlr6_19c1 hlr6_7 hlr6_4 hlr5_27 hlr5_25 hlr5_10u1 hlr5_9 hlr5_4 hlr5_2 hlr5_1 hlr4_13 hlr4_4 agraph11_11 graph3_2 graph3_1 graph2_2 graph2_1 catA_1b catA_1 pred_set
+Ancestors graph3_33t graph3_32u1 graph3_20 hlr7_1c2 hlr6_22 hlr6_20 hlr6_19c1 hlr6_7 hlr6_4 hlr5_27 hlr5_25 hlr5_10u1 hlr5_9 hlr5_4 hlr5_2 hlr5_1 hlr4_13 hlr4_4 agraph11_11 graph3_2 graph3_1 graph2_2 graph2_1 catA_1b catA_1 pred_set
 
 (* aux for 3.33: Lem 6.22 with the squares of its extension diagrams *)
 Theorem fagt_3_33_aux_1:
@@ -423,7 +423,7 @@ QED
 (* aux for 3.33: the lemma for typed graphs *)
 Theorem fagt_3_33_aux_10:
   INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
-  !(TG : ('v,'e) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1
+  !(TG : ('vt,'et) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1
    L2 tL2 K2 tK2 R2 tR2 l2 r2 (G : ('v,'e) graph) tG
    m1 D1 tD1 k1 f1 H1 tH1 n1 g1 m2 D2 tD2 k2 f2 H2 tH2 n2 g2.
     wf_graph TG /\
@@ -462,11 +462,12 @@ Theorem fagt_3_33_aux_10:
         ((P2,tP2),(z2,(H2,tH2)))
 Proof
   strip_tac >> rpt gen_tac >> strip_tac >>
-  mp_tac fagt_3_20_aux_6 >> asm_rewrite_tac[] >> strip_tac >>
-  first_x_assum drule >> strip_tac >>
-  mp_tac fagt_3_20_aux_8 >> asm_rewrite_tac[] >>
+  `is_adhesive_category (GraphsTG TG : (('v,'v,'e,'e) gmor,
+      ('v,'e) graph # ('v,'vt,'e,'et) gmor) cat)`
+    by (irule fagt_3_33_aux_24 >> asm_rewrite_tac[]) >>
+  mp_tac fagt_3_33_aux_25 >> asm_rewrite_tac[] >>
   disch_then (qspec_then `TG` mp_tac) >> asm_rewrite_tac[] >> strip_tac >>
-  mp_tac fagt_3_20_aux_11 >> asm_rewrite_tac[] >>
+  mp_tac fagt_3_33_aux_26 >> asm_rewrite_tac[] >>
   disch_then (qspec_then `TG` mp_tac) >> asm_rewrite_tac[] >> strip_tac >>
   qpat_x_assum `~tparallel_independent _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
                  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _` mp_tac >>
@@ -476,12 +477,12 @@ Proof
     (fn th => rewrite_tac[th]) >>
   qpat_assum `!L tL Kc. _` (fn th => rewrite_tac[th]) >>
   rpt strip_tac >>
-  mp_tac (ISPECL [``GraphsTG (TG : ('v,'e) graph) :
+  mp_tac (ISPECL [``GraphsTG (TG : ('vt,'et) graph) :
                     (('v,'v,'e,'e) gmor,
-                     ('v,'e) graph # ('v,'v,'e,'e) gmor) cat``,
-                  ``tgjs : ('v,'e) graph # ('v,'v,'e,'e) gmor ->
-                           ('v,'e) graph # ('v,'v,'e,'e) gmor ->
-                           ('v,'e) graph # ('v,'v,'e,'e) gmor ->
+                     ('v,'e) graph # ('v,'vt,'e,'et) gmor) cat``,
+                  ``tgjs : ('v,'e) graph # ('v,'vt,'e,'et) gmor ->
+                           ('v,'e) graph # ('v,'vt,'e,'et) gmor ->
+                           ('v,'e) graph # ('v,'vt,'e,'et) gmor ->
                            ('v,'v,'e,'e) gmor -> ('v,'v,'e,'e) gmor -> bool``]
             fagt_3_33_aux_3) >>
   impl_tac
@@ -521,7 +522,8 @@ Proof
     by (qpat_x_assum `mono_dpo _ _ ((K00,K01),(N10,N11),(P10,P11)) _` mp_tac >>
         qpat_x_assum `mono_dpo _ _ ((K00,K01),(N20,N21),(P20,P21)) _` mp_tac >>
         simp[mono_dpo_def, fagt_2_16_def, GraphsTG_def]) >>
-  `is_typed_gmor TG K00 K01 G tG m /\ gmor_inj K00 G m` by metis_tac[] >>
+  `is_typed_gmor TG K00 K01 G tG m /\ gmor_inj K00 G m`
+    by metis_tac[fagt_2_15_aux_19] >>
   `jointly_epi (GraphsTG TG) (L1,tL1) (L2,tL2) (K00,K01) o1 o2`
     by (asm_rewrite_tac[fagt_A_16_def] >>
         simp[GraphsTG_def] >> asm_rewrite_tac[] >> rpt strip_tac >>
@@ -559,7 +561,7 @@ Theorem fagt_3_33:
         [(L2,K2,R2,(K2,(l2,L2)),(K2,(r2,R2)))]
         K G (K,(m,G)) P2 H2 (P2,(z2,H2))) /\
   (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
-  !(TG : ('v,'e) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1
+  !(TG : ('vt,'et) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1
    L2 tL2 K2 tK2 R2 tR2 l2 r2 (G : ('v,'e) graph) tG
    m1 D1 tD1 k1 f1 H1 tH1 n1 g1 m2 D2 tD2 k2 f2 H2 tH2 n2 g2.
     wf_graph TG /\
