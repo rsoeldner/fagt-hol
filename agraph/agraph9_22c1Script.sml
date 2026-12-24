@@ -1,6 +1,6 @@
 Theory agraph9_22c1
 
-Ancestors agraph9_21c4 agraph9_21c3 agraph9_21c2 agraph9_21c1 agraph9_22u1 agraph9_17u1 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 catA_3 catA_1 algB_11c1 algB_16 algB_15 algB_9 algB_8 algB_7 algB_1 pred_set list rich_list
+Ancestors agraph9_21c4 agraph9_21c3 agraph9_21c2 agraph9_21c1 agraph9_22u1 agraph9_17u1 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 catA_3 catA_1 algB_11c1 algB_16 algB_15 algB_14 algB_9 algB_8 algB_7 algB_1 pred_set list rich_list
 
 (* aux for 9.22-c1: terms are equivalent when the data part h of a morphism evaluates them equally *)
 Definition c922_equiv_def:
@@ -267,6 +267,247 @@ Theorem fagt_9_22_c1_aux_shape:
     ?S0 tS f0 C0 tC. M = ((S0,tS),(f0,(C0,tC))) /\ P = (S0,tS) /\ Q = (C0,tC)
 Proof
   rw[fagt_8_8_def, fagt_A_5_def] >> metis_tac[pairTheory.PAIR]
+QED
+
+(* aux for 9.22-c1: a subobject of a slice coproduct that contains both injections is the whole object *)
+Theorem fagt_9_22_c1_aux_sub:
+  !(C : ('o,'m) cat) X P1 t1 P2 t2 S0 tS j1 j2 B inc k1 k2.
+    is_category C /\ X IN C.obj /\
+    is_coproduct (slice_cat C X) ((P1,t1),(P2,t2),(S0,tS))
+      (((P1,t1),(j1,(S0,tS))),((P2,t2),(j2,(S0,tS)))) /\
+    B IN C.obj /\ inc IN C.hom B S0 /\ k1 IN C.hom P1 B /\ k2 IN C.hom P2 B /\
+    C.comp P1 B S0 inc k1 = j1 /\ C.comp P2 B S0 inc k2 = j2 ==>
+    ?h. h IN C.hom S0 B /\ C.comp S0 B S0 inc h = C.id S0
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_coproduct _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_26_def]) >>
+  `P1 IN C.obj /\ P2 IN C.obj /\ S0 IN C.obj /\ t1 IN C.hom P1 X /\ t2 IN C.hom P2 X /\
+   tS IN C.hom S0 X /\ j1 IN C.hom P1 S0 /\ j2 IN C.hom P2 S0 /\
+   C.comp P1 S0 X tS j1 = t1 /\ C.comp P2 S0 X tS j2 = t2` by
+    (qpat_x_assum `_ IN (slice_cat C X).hom (P1,t1) _` mp_tac >>
+     qpat_x_assum `_ IN (slice_cat C X).hom (P2,t2) _` mp_tac >>
+     simp[fagt_A_5_def]) >>
+  qabbrev_tac `tB = C.comp B S0 X tS inc` >>
+  `tB IN C.hom B X` by (qunabbrev_tac `tB` >> irule fagt_9_21_c2_aux_cc >> simp[]) >>
+  `C.comp P1 B X tB k1 = t1 /\ C.comp P2 B X tB k2 = t2` by
+    (qunabbrev_tac `tB` >> conj_tac
+     >- (qspecl_then [`C`,`P1`,`B`,`S0`,`X`,`k1`,`inc`,`tS`] mp_tac fagt_9_21_c2_aux_assoc >>
+         simp[])
+     >- (qspecl_then [`C`,`P2`,`B`,`S0`,`X`,`k2`,`inc`,`tS`] mp_tac fagt_9_21_c2_aux_assoc >>
+         simp[])) >>
+  qpat_assum `!X' f g. _` (qspecl_then [`(B,tB)`,`((P1,t1),(k1,(B,tB)))`,
+                                        `((P2,t2),(k2,(B,tB)))`] mp_tac) >>
+  impl_tac >- simp[fagt_A_5_def] >>
+  disch_then (strip_assume_tac o CONJUNCT1 o SIMP_RULE bool_ss [EXISTS_UNIQUE_THM]) >>
+  `?h0. h0 IN C.hom S0 B /\ C.comp S0 B X tB h0 = tS /\
+        C.comp P1 S0 B h0 j1 = k1 /\ C.comp P2 S0 B h0 j2 = k2` by
+    (rpt (qpat_x_assum `(slice_cat C X).comp _ _ _ h _ = _` mp_tac) >>
+     qpat_x_assum `h IN _` mp_tac >> simp[fagt_A_5_def] >> rpt strip_tac >>
+     gvs[] >> metis_tac[]) >>
+  qexists_tac `h0` >> conj_tac >- first_assum ACCEPT_TAC >>
+  `C.comp S0 B S0 inc h0 IN C.hom S0 S0` by (irule fagt_9_21_c2_aux_cc >> simp[]) >>
+  `C.comp S0 S0 X tS (C.comp S0 B S0 inc h0) = tS` by
+    (qspecl_then [`C`,`S0`,`B`,`S0`,`X`,`h0`,`inc`,`tS`] mp_tac fagt_9_21_c2_aux_assoc >>
+     simp[]) >>
+  `C.comp P1 S0 S0 (C.comp S0 B S0 inc h0) j1 = j1 /\
+   C.comp P2 S0 S0 (C.comp S0 B S0 inc h0) j2 = j2` by
+    (conj_tac
+     >- (qspecl_then [`C`,`P1`,`S0`,`B`,`S0`,`j1`,`h0`,`inc`] mp_tac fagt_9_21_c2_aux_assoc >>
+         simp[])
+     >- (qspecl_then [`C`,`P2`,`S0`,`B`,`S0`,`j2`,`h0`,`inc`] mp_tac fagt_9_21_c2_aux_assoc >>
+         simp[])) >>
+  `C.id S0 IN C.hom S0 S0 /\ C.comp S0 S0 X tS (C.id S0) = tS /\
+   C.comp P1 S0 S0 (C.id S0) j1 = j1 /\ C.comp P2 S0 S0 (C.id S0) j2 = j2` by
+    (qpat_x_assum `is_category C` mp_tac >> simp[fagt_A_1_def]) >>
+  qpat_x_assum `!X' f g. _` (qspecl_then [`(S0,tS)`,`((P1,t1),(j1,(S0,tS)))`,
+                                          `((P2,t2),(j2,(S0,tS)))`] mp_tac) >>
+  impl_tac >- simp[] >>
+  disch_then (strip_assume_tac o CONJUNCT2 o SIMP_RULE bool_ss [EXISTS_UNIQUE_THM]) >>
+  `((S0,tS),(C.comp S0 B S0 inc h0,(S0,tS))) = ((S0,tS),(C.id S0,(S0,tS)))` suffices_by
+    simp[] >>
+  first_x_assum irule >> simp[fagt_A_5_def]
+QED
+
+(* aux for 9.22-c1: the image subalgebra of a homomorphism between algebras of different carrier types *)
+Definition c922_img_def:
+  c922_img SIG (DA : ('t,'o,'s) alg) (DC : ('a,'o,'s) alg) (h : 's -> 't -> 'a) =
+    <| carrier := (\s. IMAGE (h s) (DA.carrier s)) ;
+       opfn := (\op args.
+         if ?w s. op IN SIG.ops (w, s) /\ LENGTH args = LENGTH w /\
+                  (!i. i < LENGTH w ==>
+                       EL i args IN IMAGE (h (EL i w)) (DA.carrier (EL i w)))
+         then DC.opfn op args else ARB) |>
+End
+
+(* aux for 9.22-c1: arguments in the image lift *)
+Theorem fagt_9_22_c1_aux_ilift:
+  !(h : 's -> 't -> 'a) (DA : ('t,'o,'s) alg) w args.
+    LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==> EL i args IN IMAGE (h (EL i w)) (DA.carrier (EL i w))) ==>
+    ?as. LENGTH as = LENGTH w /\
+         (!i. i < LENGTH w ==> EL i as IN DA.carrier (EL i w)) /\
+         args = GENLIST (\i. h (EL i w) (EL i as)) (LENGTH w)
+Proof
+  rw[IN_IMAGE] >>
+  qexists_tac `GENLIST (\i. @a. EL i args = h (EL i w) a /\
+                                a IN DA.carrier (EL i w)) (LENGTH w)` >>
+  simp[EL_GENLIST, LIST_EQ_REWRITE] >> rpt strip_tac >>
+  SELECT_ELIM_TAC >> metis_tac[]
+QED
+
+(* aux for 9.22-c1: the image subalgebra is an algebra *)
+Theorem fagt_9_22_c1_aux_ialg:
+  !SIG (DA : ('t,'o,'s) alg) (DC : ('a,'o,'s) alg) h.
+    is_hom SIG DA DC h ==> is_alg SIG (c922_img SIG DA DC h)
+Proof
+  rpt strip_tac >> simp[fagt_B_7_def, c922_img_def] >> rpt conj_tac
+  >- (fs[fagt_B_8_def, fagt_B_7_def])
+  >- (rpt strip_tac >>
+      `?as. LENGTH as = LENGTH w /\
+            (!i. i < LENGTH w ==> EL i as IN DA.carrier (EL i w)) /\
+            args = GENLIST (\i. h (EL i w) (EL i as)) (LENGTH w)` by
+        (irule fagt_9_22_c1_aux_ilift >> simp[IN_IMAGE]) >>
+      `DA.opfn op as IN DA.carrier s` by
+        (fs[fagt_B_8_def, fagt_B_7_def] >> metis_tac[]) >>
+      `h s (DA.opfn op as) = DC.opfn op args` by
+        (fs[fagt_B_8_def] >> metis_tac[]) >>
+      IF_CASES_TAC >- metis_tac[IN_IMAGE] >> metis_tac[])
+  >- (rpt strip_tac >> IF_CASES_TAC >> simp[] >> metis_tac[])
+QED
+
+(* aux for 9.22-c1: the inclusion of the image subalgebra is a homomorphism *)
+Theorem fagt_9_22_c1_aux_imhom:
+  !SIG (DA : ('t,'o,'s) alg) (DC : ('a,'o,'s) alg) h.
+    is_hom SIG DA DC h ==>
+    is_hom SIG (c922_img SIG DA DC h) DC
+      (\s x. if x IN (c922_img SIG DA DC h).carrier s then x else ARB)
+Proof
+  rpt strip_tac >> drule fagt_9_22_c1_aux_ialg >> strip_tac >>
+  simp[fagt_B_8_def] >> rpt conj_tac
+  >- fs[fagt_B_8_def]
+  >- (simp[c922_img_def] >> fs[fagt_B_8_def] >> metis_tac[])
+  >- (rpt strip_tac >>
+      `(c922_img SIG DA DC h).opfn op args IN (c922_img SIG DA DC h).carrier s` by
+        (fs[fagt_B_7_def] >> metis_tac[]) >>
+      simp[] >>
+      `GENLIST (\i. if EL i args IN (c922_img SIG DA DC h).carrier (EL i w)
+                    then EL i args else ARB) (LENGTH w) = args` by
+        simp[LIST_EQ_REWRITE, EL_GENLIST] >>
+      simp[] >> simp[c922_img_def] >> rw[] >> fs[c922_img_def] >> metis_tac[])
+QED
+
+(* aux for 9.22-c1: a homomorphism with values in the image subalgebra corestricts to it *)
+Theorem fagt_9_22_c1_aux_icor:
+  !SIG (DA : ('t,'o,'s) alg) (DC : ('a,'o,'s) alg) h (D1 : ('b,'o,'s) alg) j.
+    is_hom SIG DA DC h /\ is_hom SIG D1 DC j /\
+    (!s x. x IN D1.carrier s ==> j s x IN IMAGE (h s) (DA.carrier s)) ==>
+    is_hom SIG D1 (c922_img SIG DA DC h) j
+Proof
+  rpt strip_tac >>
+  `is_alg SIG (c922_img SIG DA DC h)` by metis_tac[fagt_9_22_c1_aux_ialg] >>
+  fs[fagt_B_8_def] >> simp[c922_img_def] >> rpt strip_tac >>
+  qmatch_goalsub_abbrev_tac `if P then _ else _` >>
+  `P` by (simp[Abbr`P`] >> qexistsl_tac [`w`,`s`] >> simp[EL_GENLIST]) >>
+  simp[]
+QED
+
+(* aux for 9.22-c1: the variables of declared sorts only *)
+Definition c922_rv_def:
+  c922_rv SIG (X : 's -> 'x set) = \s. if s IN SIG.sorts then X s else {}
+End
+
+(* aux for 9.22-c1: variables outside the sorts do not occur in terms *)
+Theorem fagt_9_22_c1_aux_rv:
+  !SIG (X : 's -> 'x set) t.
+    wf_term SIG (c922_rv SIG X) t <=> wf_term SIG X t
+Proof
+  ntac 2 gen_tac >> Induct_on `t` >> rw[wf_term_def]
+  >- (simp[c922_rv_def] >> rw[] >> fs[]) >>
+  `EVERY (wf_term SIG (c922_rv SIG X)) l = EVERY (wf_term SIG X) l` by
+    (simp[EVERY_MEM] >> metis_tac[]) >>
+  simp[]
+QED
+
+(* aux for 9.22-c1: the term algebra only depends on the variables of declared sorts *)
+Theorem fagt_9_22_c1_aux_rvt:
+  !SIG (X : 's -> 'x set).
+    term_alg SIG (c922_rv SIG X) = term_alg SIG X /\
+    fagt_B_13 SIG (c922_rv SIG X) = fagt_B_13 SIG X
+Proof
+  rpt gen_tac >>
+  `fagt_B_13 SIG (c922_rv SIG X) = fagt_B_13 SIG X` by
+    simp[fagt_B_13_def, FUN_EQ_THM, fagt_9_22_c1_aux_rv] >>
+  simp[fagt_B_15_def]
+QED
+
+(* aux for 9.22-c1: the image of T(X) under a homomorphism lies in the subalgebra generated by the images of the variables *)
+Theorem fagt_9_22_c1_aux_gen:
+  !SIG (X : 's -> 'x set) (Y : 's -> 'y set) (D1 : ('b,'o,'s) alg) (DS : ('a,'o,'s) alg)
+     iX j asg inj.
+    wf_sig SIG /\ is_hom SIG (term_alg SIG X) D1 iX /\ is_hom SIG D1 DS j /\
+    (!s y. y IN Y s ==> asg s y IN DS.carrier s) /\
+    (!s x. s IN SIG.sorts /\ x IN X s ==>
+           inj x IN Y s /\ asg s (inj x) = j s (iX s (TVar s x))) ==>
+    !s t. t IN (term_alg SIG X).carrier s ==>
+          j s (iX s t) IN IMAGE (b16_bar SIG Y DS asg s) ((term_alg SIG Y).carrier s)
+Proof
+  rpt gen_tac >> strip_tac >>
+  qabbrev_tac `q0 = b16_bar SIG Y DS asg` >>
+  `is_alg SIG DS` by fs[fagt_B_8_def] >>
+  `is_hom SIG (term_alg SIG Y) DS q0` by
+    (qunabbrev_tac `q0` >> irule fagt_B_16_aux_hom >> simp[]) >>
+  qabbrev_tac `SA = c922_img SIG (term_alg SIG Y) DS q0` >>
+  `is_alg SIG SA` by metis_tac[fagt_9_22_c1_aux_ialg] >>
+  qabbrev_tac `X' = c922_rv SIG X` >>
+  qabbrev_tac `asg1 = \s x. asg s (inj x)` >>
+  `!s x. x IN X' s ==> s IN SIG.sorts /\ x IN X s` by
+    (simp[Abbr `X'`, c922_rv_def] >> rw[] >> fs[]) >>
+  `!s x. x IN X' s ==> asg1 s x IN SA.carrier s` by
+    (rpt strip_tac >> res_tac >>
+     simp[Abbr `SA`, c922_img_def, Abbr `asg1`] >>
+     qexists_tac `TVar s (inj x)` >>
+     `inj x IN Y s` by metis_tac[] >>
+     simp[Abbr `q0`, b16_bar_def, fagt_B_16_aux_car, fagt_B_13_def, wf_term_def,
+          term_sort_def, fagt_B_14_def]) >>
+  qabbrev_tac `h' = b16_bar SIG X' SA asg1` >>
+  `is_hom SIG (term_alg SIG X') SA h'` by
+    (qunabbrev_tac `h'` >> irule fagt_B_16_aux_hom >> simp[]) >>
+  `is_hom SIG SA DS (\s x. if x IN SA.carrier s then x else ARB)` by
+    (qunabbrev_tac `SA` >> irule fagt_9_22_c1_aux_imhom >> simp[]) >>
+  qabbrev_tac `TX = term_alg SIG X'` >>
+  `is_hom SIG TX D1 iX /\ !s t. t IN (term_alg SIG X).carrier s ==> t IN TX.carrier s` by
+    simp[Abbr `TX`, Abbr `X'`, fagt_9_22_c1_aux_rvt] >>
+  qabbrev_tac `g1 = \s x. if x IN TX.carrier s
+            then (\s x. if x IN SA.carrier s then x else ARB) s (h' s x) else ARB` >>
+  qabbrev_tac `g2 = \s x. if x IN TX.carrier s then j s (iX s x) else ARB` >>
+  `is_hom SIG TX DS g1` by
+    (qunabbrev_tac `g1` >> irule fagt_B_11_c1_aux_8 >> metis_tac[]) >>
+  `is_hom SIG TX DS g2` by
+    (qunabbrev_tac `g2` >> irule fagt_B_11_c1_aux_8 >> metis_tac[]) >>
+  `!s x. x IN X' s ==> TVar s x IN TX.carrier s /\ h' s (TVar s x) = asg1 s x` by
+    (rpt gen_tac >> strip_tac >> res_tac >>
+     simp[Abbr `TX`, Abbr `h'`, b16_bar_def, fagt_B_16_aux_car, fagt_B_13_def,
+          wf_term_def, term_sort_def, fagt_B_14_def]) >>
+  `g1 = b16_bar SIG X' DS asg1` by
+    (irule fagt_B_16_aux_uniq >> conj_tac
+     >- (rpt strip_tac >> res_tac >> simp[Abbr `g1`]) >>
+     `term_alg SIG X' = TX` by simp[Abbr `TX`] >> pop_assum SUBST1_TAC >>
+     conj_tac >> first_assum ACCEPT_TAC) >>
+  `g2 = b16_bar SIG X' DS asg1` by
+    (irule fagt_B_16_aux_uniq >> conj_tac
+     >- (rpt strip_tac >> res_tac >> simp[Abbr `g2`, Abbr `asg1`]) >>
+     `term_alg SIG X' = TX` by simp[Abbr `TX`] >> pop_assum SUBST1_TAC >>
+     conj_tac >> first_assum ACCEPT_TAC) >>
+  rpt strip_tac >>
+  `t IN TX.carrier s` by metis_tac[] >>
+  `h' s t IN SA.carrier s` by
+    (qpat_x_assum `is_hom SIG TX SA h'` mp_tac >>
+     simp[fagt_B_8_def] >> metis_tac[]) >>
+  `g2 s t = g1 s t` by metis_tac[] >>
+  `j s (iX s t) = h' s t` by
+    (pop_assum mp_tac >> simp[Abbr `g1`, Abbr `g2`]) >>
+  pop_assum SUBST1_TAC >>
+  qpat_x_assum `h' s t IN _` mp_tac >> simp[Abbr `SA`, c922_img_def]
 QED
 
 (* Claim 9.22-c1 p196 l40 | deps: Rem 9.21, Def 9.20, Lemma 11.15, Def A.15, Def A.16, Def 5.26 | proof: book *)
