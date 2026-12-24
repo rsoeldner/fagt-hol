@@ -68,6 +68,12 @@ need.
 `'v`, `'e`. All graphs of one statement share those types; this is the
 "universe as type variable" allowance below.
 
+A book statement "for all graphs G" (resp. typed graphs) ranges over the
+objects of the category: `wf_graph G`, resp. `GG IN (GraphsTG TG).obj`. A
+`graph` record that is not `wf_graph` stands for no book graph; a definition
+or theorem that quantifies over a source graph states this condition wherever
+it is not already implied (by a pushout, a hom-set or an iso in the category).
+
 ### Typed graphs (Def 2.6) and labelled graphs (Def 2.8)
 
 A typed graph is a pair `(G, type)` with `is_gmor G TG type`; a typed graph
@@ -172,6 +178,23 @@ extensional on their domain as above.
    6.17-c2 already do. The plain category keeps its other statements
    (e.g. adhesive, Def 4.5). Decided by Fable under Robert's rule of
    2026-12-24.
+
+11. Book errors: where a book statement is false as printed, the issue's
+   statement carries the corrected claim (label `book-misprint`, a row in
+   `docs/MISPRINTS.md`, the full note in the issue's section "Book
+   misprints"), and the HOL statement is reviewed against that corrected
+   claim. The correction is the strongest true statement closest to the
+   book's wording. Where the printed claim is refuted in HOL, the
+   refutation is a conjunct of the same theorem or an `aux` theorem named
+   in the MISPRINTS row. Fact 4.20 and Claim 4.11-c4: (ElemNets, M) is a
+   weak adhesive HLR category (Def 4.13) and not an adhesive HLR category
+   (Def 4.9); `fagt_4_20` states both, for `tag_cat ElemNets` with the
+   tagged injective morphisms (difference 10), the weak part under
+   `INFINITE univ` on the place and transition types (difference 5), the
+   negative part for every place type with four distinct elements. The
+   error is that of Lem A.39 (#340): the power set functor preserves
+   pullbacks only along injective maps, so only the weak case of Thm 4.15
+   part 4 applies. Decided by Fable under Robert's rule of 2026-12-24.
 
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
