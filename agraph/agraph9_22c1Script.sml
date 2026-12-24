@@ -510,6 +510,228 @@ Proof
   qpat_x_assum `h' s t IN _` mp_tac >> simp[Abbr `SA`, c922_img_def]
 QED
 
+(* aux for 9.22-c1: the part of GS reached by f1 and f2, with the data nodes of the subalgebra SA *)
+Definition c922_sub_def:
+  c922_sub Sd GS G1 G2 f1 f2 (SA : ('a,'o,'s) alg) =
+    <| VG := IMAGE f1.fVG G1.VG UNION IMAGE f2.fVG G2.VG ;
+       EG := IMAGE f1.fEG G1.EG UNION IMAGE f2.fEG G2.EG ;
+       VD := BIGUNION (IMAGE SA.carrier Sd) ;
+       ENA := IMAGE f1.fENA G1.ENA UNION IMAGE f2.fENA G2.ENA ;
+       EEA := IMAGE f1.fEEA G1.EEA UNION IMAGE f2.fEEA G2.EEA ;
+       sourceG := GS.sourceG ; targetG := GS.targetG ;
+       sourceNA := GS.sourceNA ; targetNA := GS.targetNA ;
+       sourceEA := GS.sourceEA ; targetEA := GS.targetEA |>
+End
+
+(* aux for 9.22-c1: data nodes reached from G1 lie in the subalgebra *)
+Theorem fagt_9_22_c1_aux_vd:
+  !SIG Sd G1 D1 GS DS f1 h1 (TT : ('t,'o,'s) alg) q0 v.
+    is_attr_gmor SIG Sd G1 D1 GS DS f1 h1 /\
+    (!s x. x IN D1.carrier s ==> h1 s x IN IMAGE (q0 s) (TT.carrier s)) /\
+    v IN G1.VD ==>
+    f1.fVD v IN BIGUNION (IMAGE (c922_img SIG TT DS q0).carrier Sd)
+Proof
+  rw[fagt_8_4_mor_def, fagt_8_4_def] >> gvs[IN_BIGUNION, PULL_EXISTS] >>
+  qexists_tac `x` >> simp[c922_img_def] >>
+  `f1.fVD v = h1 x v` by metis_tac[] >>
+  pop_assum SUBST1_TAC >> first_x_assum drule >> simp[]
+QED
+
+(* aux for 9.22-c1: the subgraph is an E-graph *)
+Theorem fagt_9_22_c1_aux_bwf:
+  !SIG Sd G1 D1 G2 D2 GS DS f1 h1 f2 h2 (TT : ('t,'o,'s) alg) q0.
+    is_attr_gmor SIG Sd G1 D1 GS DS f1 h1 /\ is_attr_gmor SIG Sd G2 D2 GS DS f2 h2 /\
+    (!s x. x IN D1.carrier s ==> h1 s x IN IMAGE (q0 s) (TT.carrier s)) /\
+    (!s x. x IN D2.carrier s ==> h2 s x IN IMAGE (q0 s) (TT.carrier s)) ==>
+    wf_egraph (c922_sub Sd GS G1 G2 f1 f2 (c922_img SIG TT DS q0))
+Proof
+  rpt strip_tac >>
+  `(!v. v IN G1.VD ==> f1.fVD v IN BIGUNION (IMAGE (c922_img SIG TT DS q0).carrier Sd)) /\
+   (!v. v IN G2.VD ==> f2.fVD v IN BIGUNION (IMAGE (c922_img SIG TT DS q0).carrier Sd))` by
+    (conj_tac >> rpt strip_tac >> irule fagt_9_22_c1_aux_vd >> metis_tac[]) >>
+  `wf_egraph G1 /\ wf_egraph G2 /\ is_egmor G1 GS f1 /\ is_egmor G2 GS f2` by
+    fs[fagt_8_4_mor_def, fagt_8_4_def] >>
+  qabbrev_tac `VDB = BIGUNION (IMAGE (c922_img SIG TT DS q0).carrier Sd)` >>
+  rpt (qpat_x_assum `is_attr_gmor _ _ _ _ _ _ _ _` kall_tac) >>
+  fs[fagt_8_1_def, fagt_8_1_egmor_def] >>
+  simp[c922_sub_def] >> rpt strip_tac >> gvs[] >> metis_tac[]
+QED
+
+(* aux for 9.22-c1: the subgraph with the subalgebra is an attributed graph, included in the whole *)
+Theorem fagt_9_22_c1_aux_bobj:
+  !SIG Sd G1 D1 G2 D2 GS DS j1 j2 (TT : ('t,'o,'s) alg) q0.
+    j1 IN (AGraphs SIG Sd).hom (G1,D1) (GS,DS) /\
+    j2 IN (AGraphs SIG Sd).hom (G2,D2) (GS,DS) /\
+    is_hom SIG TT DS q0 /\
+    (!s x. x IN D1.carrier s ==> SND j1 s x IN IMAGE (q0 s) (TT.carrier s)) /\
+    (!s x. x IN D2.carrier s ==> SND j2 s x IN IMAGE (q0 s) (TT.carrier s)) ==>
+    (c922_sub Sd GS G1 G2 (FST j1) (FST j2) (c922_img SIG TT DS q0),
+     c922_img SIG TT DS q0) IN (AGraphs SIG Sd).obj /\
+    (AGraphs SIG Sd).id (c922_sub Sd GS G1 G2 (FST j1) (FST j2) (c922_img SIG TT DS q0),
+                         c922_img SIG TT DS q0) IN
+      (AGraphs SIG Sd).hom (c922_sub Sd GS G1 G2 (FST j1) (FST j2) (c922_img SIG TT DS q0),
+                            c922_img SIG TT DS q0) (GS,DS)
+Proof
+  rpt gen_tac >> strip_tac >>
+  qabbrev_tac `SA = c922_img SIG TT DS q0` >>
+  qabbrev_tac `Bg = c922_sub Sd GS G1 G2 (FST j1) (FST j2) SA` >>
+  `is_attr_gmor SIG Sd G1 D1 GS DS (FST j1) (SND j1) /\
+   is_attr_gmor SIG Sd G2 D2 GS DS (FST j2) (SND j2)` by fs[fagt_8_6_def] >>
+  `wf_egraph Bg` by
+    (qunabbrev_tac `Bg` >> qunabbrev_tac `SA` >>
+     irule fagt_9_22_c1_aux_bwf >> metis_tac[]) >>
+  `is_alg SIG SA /\ is_hom SIG SA DS (\s x. if x IN SA.carrier s then x else ARB)` by
+    metis_tac[fagt_9_22_c1_aux_ialg, fagt_9_22_c1_aux_imhom] >>
+  `is_attr_graph SIG Sd GS DS /\ is_egmor G1 GS (FST j1) /\ is_egmor G2 GS (FST j2)` by
+    fs[fagt_8_4_mor_def] >>
+  `!s x. x IN SA.carrier s ==> x IN DS.carrier s` by
+    (qunabbrev_tac `SA` >> simp[c922_img_def] >>
+     rpt strip_tac >> fs[fagt_B_8_def]) >>
+  `Bg.VD = BIGUNION (IMAGE SA.carrier Sd)` by simp[Abbr `Bg`, c922_sub_def] >>
+  `is_attr_graph SIG Sd Bg SA` by
+    (qpat_x_assum `is_attr_graph SIG Sd GS DS` mp_tac >>
+     simp[fagt_8_4_def] >> strip_tac >> rpt strip_tac >>
+     `DISJOINT (DS.carrier s1) (DS.carrier s2)` by metis_tac[] >>
+     fs[DISJOINT_DEF, EXTENSION] >> metis_tac[]) >>
+  conj_tac >- simp[fagt_8_6_def] >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def] >>
+  conj_tac
+  >- (qpat_x_assum `wf_egraph Bg` mp_tac >>
+      `Bg.sourceG = GS.sourceG /\ Bg.targetG = GS.targetG /\
+       Bg.sourceNA = GS.sourceNA /\ Bg.targetNA = GS.targetNA /\
+       Bg.sourceEA = GS.sourceEA /\ Bg.targetEA = GS.targetEA` by simp[Abbr `Bg`, c922_sub_def] >>
+      `(!v. v IN Bg.VG ==> v IN GS.VG) /\ (!v. v IN Bg.EG ==> v IN GS.EG) /\
+       (!v. v IN Bg.ENA ==> v IN GS.ENA) /\ (!v. v IN Bg.EEA ==> v IN GS.EEA) /\
+       (!v. v IN Bg.VD ==> v IN GS.VD)` by
+        (rpt (qpat_x_assum `is_egmor _ _ _` mp_tac) >>
+         qpat_x_assum `is_attr_graph SIG Sd GS DS` mp_tac >>
+         simp[fagt_8_1_egmor_def, Abbr `Bg`, c922_sub_def, fagt_8_4_def] >> rpt strip_tac >>
+         gvs[PULL_EXISTS] >> metis_tac[]) >>
+      simp[fagt_8_1_def, fagt_8_1_egmor_def, egmor_id_def] >>
+      rpt strip_tac >> rw[] >> metis_tac[]) >>
+  rpt strip_tac >>
+  simp[egmor_id_def] >> rw[] >> metis_tac[]
+QED
+
+(* aux for 9.22-c1: a morphism into the whole corestricts to the subobject and factors through its inclusion *)
+Theorem fagt_9_22_c1_aux_bk:
+  !SIG Sd G1 D1 G2 D2 GS DS j1 j2 (TT : ('t,'o,'s) alg) q0.
+    j1 IN (AGraphs SIG Sd).hom (G1,D1) (GS,DS) /\
+    j2 IN (AGraphs SIG Sd).hom (G2,D2) (GS,DS) /\
+    is_hom SIG TT DS q0 /\
+    (!s x. x IN D1.carrier s ==> SND j1 s x IN IMAGE (q0 s) (TT.carrier s)) /\
+    (!s x. x IN D2.carrier s ==> SND j2 s x IN IMAGE (q0 s) (TT.carrier s)) ==>
+    j1 IN (AGraphs SIG Sd).hom (G1,D1)
+      (c922_sub Sd GS G1 G2 (FST j1) (FST j2) (c922_img SIG TT DS q0), c922_img SIG TT DS q0) /\
+    (AGraphs SIG Sd).comp (G1,D1)
+      (c922_sub Sd GS G1 G2 (FST j1) (FST j2) (c922_img SIG TT DS q0), c922_img SIG TT DS q0)
+      (GS,DS)
+      ((AGraphs SIG Sd).id
+         (c922_sub Sd GS G1 G2 (FST j1) (FST j2) (c922_img SIG TT DS q0), c922_img SIG TT DS q0))
+      j1 = j1
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`G1`,`D1`,`G2`,`D2`,`GS`,`DS`,`j1`,`j2`,`TT`,`q0`]
+    mp_tac fagt_9_22_c1_aux_bobj >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  qabbrev_tac `SA = c922_img SIG TT DS q0` >>
+  qabbrev_tac `Bg = c922_sub Sd GS G1 G2 (FST j1) (FST j2) SA` >>
+  strip_tac >>
+  `is_attr_gmor SIG Sd G1 D1 GS DS (FST j1) (SND j1)` by fs[fagt_8_6_def] >>
+  `is_hom SIG D1 SA (SND j1)` by
+    (qunabbrev_tac `SA` >> irule fagt_9_22_c1_aux_icor >>
+     fs[fagt_8_4_mor_def]) >>
+  `!v. v IN G1.VD ==> (FST j1).fVD v IN Bg.VD` by
+    (rpt strip_tac >>
+     `Bg.VD = BIGUNION (IMAGE (c922_img SIG TT DS q0).carrier Sd)` by
+       simp[Abbr `Bg`, c922_sub_def, Abbr `SA`] >>
+     pop_assum SUBST1_TAC >>
+     irule fagt_9_22_c1_aux_vd >> metis_tac[]) >>
+  `(!v. v IN G1.VG ==> (FST j1).fVG v IN Bg.VG) /\
+   (!v. v IN G1.EG ==> (FST j1).fEG v IN Bg.EG) /\
+   (!v. v IN G1.ENA ==> (FST j1).fENA v IN Bg.ENA) /\
+   (!v. v IN G1.EEA ==> (FST j1).fEEA v IN Bg.EEA)` by
+    (simp[Abbr `Bg`, c922_sub_def] >> metis_tac[]) >>
+  `Bg.sourceG = GS.sourceG /\ Bg.targetG = GS.targetG /\
+   Bg.sourceNA = GS.sourceNA /\ Bg.targetNA = GS.targetNA /\
+   Bg.sourceEA = GS.sourceEA /\ Bg.targetEA = GS.targetEA` by simp[Abbr `Bg`, c922_sub_def] >>
+  `is_attr_graph SIG Sd Bg SA` by
+    (qpat_x_assum `(Bg,SA) IN _` mp_tac >> simp[fagt_8_6_def]) >>
+  `j1 IN (AGraphs SIG Sd).hom (G1,D1) (Bg,SA)` by
+    (simp[fagt_8_6_def, fagt_8_4_mor_def] >>
+     qpat_x_assum `is_attr_gmor _ _ _ _ _ _ _ _` mp_tac >>
+     simp[fagt_8_4_mor_def, fagt_8_1_egmor_def] >> strip_tac >> simp[]) >>
+  conj_tac >- first_assum ACCEPT_TAC >>
+  qspecl_then [`SIG`,`Sd`,`(G1,D1)`,`(GS,DS)`,`j1`] mp_tac fagt_8_12_aux_homarb >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`(G1,D1)`,`(Bg,SA)`,`(GS,DS)`,
+               `(AGraphs SIG Sd).id (Bg,SA)`,`j1`,`j1`] mp_tac fagt_8_12_aux_comp >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  disch_then SUBST1_TAC >>
+  `!s x. x IN D1.carrier s ==> SND j1 s x IN SA.carrier s` by
+    (qpat_x_assum `is_hom SIG D1 SA _` mp_tac >> simp[fagt_B_8_def]) >>
+  simp[fagt_8_6_def, egmor_id_def]
+QED
+
+(* aux for 9.22-c1: a coproduct in AGraphs_ATG is covered by its injections and by the terms over the generators *)
+Theorem fagt_9_22_c1_aux_cover:
+  !SIG Sd TG G1 D1 t1 G2 D2 t2 GS DS tS j1 j2 (TT : ('t,'o,'s) alg) q0.
+    is_coproduct (AGraphs_ATG SIG Sd TG) (((G1,D1),t1),((G2,D2),t2),((GS,DS),tS))
+      ((((G1,D1),t1),(j1,((GS,DS),tS))),(((G2,D2),t2),(j2,((GS,DS),tS)))) /\
+    is_hom SIG TT DS q0 /\
+    (!s x. x IN D1.carrier s ==> SND j1 s x IN IMAGE (q0 s) (TT.carrier s)) /\
+    (!s x. x IN D2.carrier s ==> SND j2 s x IN IMAGE (q0 s) (TT.carrier s)) ==>
+    c922_jsurj G1 G2 GS (FST j1) (FST j2) /\
+    (!s. SURJ (q0 s) (TT.carrier s) (DS.carrier s))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `j1 IN (AGraphs SIG Sd).hom (G1,D1) (GS,DS) /\
+   j2 IN (AGraphs SIG Sd).hom (G2,D2) (GS,DS) /\
+   (TG, final_alg SIG) IN (AGraphs SIG Sd).obj` by
+    (fs[fagt_A_26_def] >> imp_res_tac fagt_9_22_c1_aux_hom >>
+     imp_res_tac fagt_9_22_c1_aux_dhom >> fs[]) >>
+  qabbrev_tac `SA = c922_img SIG TT DS q0` >>
+  qabbrev_tac `Bg = c922_sub Sd GS G1 G2 (FST j1) (FST j2) SA` >>
+  qspecl_then [`SIG`,`Sd`,`G1`,`D1`,`G2`,`D2`,`GS`,`DS`,`j1`,`j2`,`TT`,`q0`]
+    mp_tac fagt_9_22_c1_aux_bobj >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  qspecl_then [`SIG`,`Sd`,`G1`,`D1`,`G2`,`D2`,`GS`,`DS`,`j1`,`j2`,`TT`,`q0`]
+    mp_tac fagt_9_22_c1_aux_bk >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  qspecl_then [`SIG`,`Sd`,`G2`,`D2`,`G1`,`D1`,`GS`,`DS`,`j2`,`j1`,`TT`,`q0`]
+    mp_tac fagt_9_22_c1_aux_bk >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  `c922_sub Sd GS G2 G1 (FST j2) (FST j1) SA = Bg` by
+    (simp[Abbr `Bg`, c922_sub_def, UNION_COMM]) >>
+  simp[] >> rpt (disch_then strip_assume_tac) >>
+  qspecl_then [`AGraphs SIG Sd`,`(TG, final_alg SIG)`,`(G1,D1)`,`t1`,`(G2,D2)`,`t2`,
+               `(GS,DS)`,`tS`,`j1`,`j2`,`(Bg,SA)`,`(AGraphs SIG Sd).id (Bg,SA)`,`j1`,`j2`]
+    mp_tac fagt_9_22_c1_aux_sub >>
+  impl_tac
+  >- (simp[fagt_8_12_aux_cat] >> fs[fagt_8_8_def]) >>
+  strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`(GS,DS)`,`(Bg,SA)`,`(GS,DS)`,
+               `(AGraphs SIG Sd).id (Bg,SA)`,`h`,`(AGraphs SIG Sd).id (GS,DS)`]
+    mp_tac fagt_8_12_aux_comp >>
+  impl_tac >- simp[fagt_8_6_def, egmor_id_def] >>
+  disch_then (fn th => qpat_x_assum `_ = (AGraphs SIG Sd).id (GS,DS)` (mp_tac o REWRITE_RULE [th])) >>
+  `is_attr_gmor SIG Sd GS DS Bg SA (FST h) (SND h)` by fs[fagt_8_6_def] >>
+  pop_assum mp_tac >>
+  simp[fagt_8_4_mor_def, fagt_8_1_egmor_def, fagt_B_8_def] >> strip_tac >>
+  simp[fagt_8_6_def, egmor_id_def] >> strip_tac >>
+  conj_tac
+  >- (`(!v. v IN GS.VG ==> v IN Bg.VG) /\ (!v. v IN GS.EG ==> v IN Bg.EG) /\
+       (!v. v IN GS.ENA ==> v IN Bg.ENA) /\ (!v. v IN GS.EEA ==> v IN Bg.EEA)` by
+        metis_tac[] >>
+      pop_assum mp_tac >> pop_assum mp_tac >> pop_assum mp_tac >> pop_assum mp_tac >>
+      simp[Abbr `Bg`, c922_sub_def, c922_jsurj_def] >> metis_tac[]) >>
+  simp[SURJ_DEF] >> gen_tac >> conj_tac
+  >- (qpat_x_assum `is_hom SIG TT DS q0` mp_tac >> simp[fagt_B_8_def]) >>
+  rpt strip_tac >>
+  `x IN SA.carrier s` by metis_tac[] >>
+  pop_assum mp_tac >> simp[Abbr `SA`, c922_img_def] >> metis_tac[]
+QED
+
 (* Claim 9.22-c1 p196 l40 | deps: Rem 9.21, Def 9.20, Lemma 11.15, Def A.15, Def A.16, Def 5.26 | proof: book *)
 Theorem fagt_9_22_c1:
   !SIG Sd TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2
