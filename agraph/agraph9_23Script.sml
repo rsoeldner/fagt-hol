@@ -1,6 +1,6 @@
 Theory agraph9_23
 
-Ancestors agraph9_23c agraph9_23b agraph9_23a agraph9_22c1 agraph9_17u1 agraph8_12 agraph8_11c4 agraph8_11c1 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_8 catA_1 pred_set
+Ancestors agraph9_23c agraph9_23b agraph9_23a agraph9_22c1 agraph9_17u1 agraph8_12 agraph8_11c4 agraph8_11c1 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_8 catA_1 pred_set pair
 
 (* aux for 9.23: e^1, e^2 jointly surjective on graph nodes and all kinds of edges *)
 Definition f923_jsurj_def:
@@ -94,4 +94,59 @@ Proof
       simp[c922_asg_def, varsum_def, Abbr`v`] >> fs[fagt_8_4_mor_def])
   >- (simp[f923_jsurj_def] >> metis_tac[])
   >> simp[f923_inj_def, INJ_DEF] >> fs[fagt_8_1_egmor_def] >> metis_tac[]
+QED
+
+(* aux for 9.23: the typed factorisation in AGraphs_ATG, typing of AG^0 through m *)
+Theorem fagt_9_23_aux_typed:
+  !SIG Sd zc TG X1 X2 iX1 iX2 G1 D1 t1 G2 D2 t2 AG3 m1 m2 D0 i0.
+    wf_sig SIG /\
+    is_hom SIG (term_alg SIG X1) D1 iX1 /\
+    (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (D1.carrier s)) /\
+    is_hom SIG (term_alg SIG X2) D2 iX2 /\
+    (!s. BIJ (iX2 s) ((term_alg SIG X2).carrier s) (D2.carrier s)) /\
+    is_hom SIG (term_alg SIG (varsum X1 X2)) D0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (varsum X1 X2)).carrier s) (D0.carrier s)) /\
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==> DISJOINT (D0.carrier s1) (D0.carrier s2)) /\
+    m1 IN (AGraphs_ATG SIG Sd zc TG).hom ((G1,D1),t1) AG3 /\
+    m2 IN (AGraphs_ATG SIG Sd zc TG).hom ((G2,D2),t2) AG3 /\
+    f923_varattr Sd X1 iX1 G1 /\ f923_varattr Sd X2 iX2 G2 ==>
+    ?G0 t0 e1 e2 m.
+      ((G0,D0),t0) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+      e1 IN (AGraphs_ATG SIG Sd zc TG).hom ((G1,D1),t1) ((G0,D0),t0) /\
+      e2 IN (AGraphs_ATG SIG Sd zc TG).hom ((G2,D2),t2) ((G0,D0),t0) /\
+      m IN (AGraphs_ATG SIG Sd zc TG).hom ((G0,D0),t0) AG3 /\
+      (AGraphs_ATG SIG Sd zc TG).comp ((G1,D1),t1) ((G0,D0),t0) AG3 m e1 = m1 /\
+      (AGraphs_ATG SIG Sd zc TG).comp ((G2,D2),t2) ((G0,D0),t0) AG3 m e2 = m2 /\
+      f923_jsurj G1 G2 G0 (FST (FST (SND e1))) (FST (FST (SND e2))) /\
+      f923_inj G0 (FST (FST AG3)) (FST (FST (SND m)))
+Proof
+  rpt gen_tac >> PairCases_on `AG3` >>
+  simp[fagt_8_8_def, fagt_A_5_def, PULL_EXISTS, FORALL_PROD, EXISTS_PROD] >>
+  rpt strip_tac >> gvs[] >>
+  `f923_hyp SIG Sd X1 X2 iX1 iX2 G1 D1 G2 D2 AG30 AG31 p_1 p_2 p_1' p_2' D0 i0` by
+    fs[f923_hyp_def, fagt_8_6_def] >>
+  drule fagt_9_23_aux_fact >> strip_tac >>
+  qmatch_asmsub_abbrev_tac `(G1,D1) IN C.obj` >>
+  `is_category C` by simp[Abbr`C`, fagt_8_12_aux_cat] >>
+  qabbrev_tac `TT = (TG, final_alg_on zc SIG)` >>
+  `(G0,D0) IN C.obj /\ (fe1,eD1) IN C.hom (G1,D1) (G0,D0) /\
+   (fe2,eD2) IN C.hom (G2,D2) (G0,D0) /\ (fm,mD) IN C.hom (G0,D0) (AG30,AG31)` by
+    simp[Abbr`C`, fagt_8_6_def] >>
+  `TT IN C.obj` by
+    (qpat_x_assum `(AG32,AG33) IN _` mp_tac >>
+     simp[Abbr`C`, Abbr`TT`, fagt_8_6_def, fagt_8_4_mor_def]) >>
+  qabbrev_tac `t0 = C.comp (G0,D0) (AG30,AG31) TT (AG32,AG33) (fm,mD)` >>
+  `t0 IN C.hom (G0,D0) TT` by (fs[fagt_2_10_def, Abbr`t0`] >> metis_tac[]) >>
+  `C.comp (G1,D1) (G0,D0) TT t0 (fe1,eD1) =
+   C.comp (G1,D1) (AG30,AG31) TT (AG32,AG33) (p_1,p_2) /\
+   C.comp (G2,D2) (G0,D0) TT t0 (fe2,eD2) =
+   C.comp (G2,D2) (AG30,AG31) TT (AG32,AG33) (p_1',p_2')` by
+    (simp[Abbr`t0`] >> fs[fagt_2_10_def] >> metis_tac[]) >>
+  qexistsl_tac [`G0`, `FST t0`, `SND t0`,
+    `FST (C.comp (G1,D1) (AG30,AG31) TT (AG32,AG33) (p_1,p_2))`,
+    `SND (C.comp (G1,D1) (AG30,AG31) TT (AG32,AG33) (p_1,p_2))`, `fe1`, `eD1`,
+    `FST (C.comp (G2,D2) (AG30,AG31) TT (AG32,AG33) (p_1',p_2'))`,
+    `SND (C.comp (G2,D2) (AG30,AG31) TT (AG32,AG33) (p_1',p_2'))`, `fe2`, `eD2`,
+    `fm`, `mD`] >>
+  simp[] >> gvs[]
 QED
