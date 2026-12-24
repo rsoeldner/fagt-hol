@@ -317,8 +317,9 @@ Theorem fagt_12_25_aux_14:
   !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del k G H.
     f1225_layered Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
-    agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
-    (!k. k <= k0 ==> ~del k) /\
+    agraph_nondel_assum DSIG Sd TG Mp /\
+    FINITE {p | p IN P /\ ~del (pl p)} /\
+    ~del k /\
     k <= k0 /\ f1225_derivable Mp DSIG Sd TG Mp P pl NACp k0 G0 k G /\
     f1225_step Mp DSIG Sd TG Mp P pl NACp k G H ==>
     CARD (f1225_pm DSIG Sd TG Mp P pl NACp k H) <
@@ -328,18 +329,23 @@ Proof
   qpat_x_assum `f1225_layered _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [f1225_layered_def, f1225_finitary_def,
        fagt_9_4_grammar_def, fagt_9_4_def]) >>
-  `!p. p IN P ==> f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p /\ pl p <= k0` by
+  `!p. p IN P /\ pl p = k ==> f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p /\ pl p <= k0` by
     (gen_tac >> strip_tac >>
      `?a b c d e f g h i. p = (a,(b,c),(d,e),(f,g),h,i)` by metis_tac[pairTheory.PAIR] >>
      metis_tac[]) >>
   (* 1, 7 *)
   `FINITE (f1225_pm DSIG Sd TG Mp P pl NACp k G)` by
-    (rewrite_tac[f1225_pm_def] >>
-     qspecl_then [`P`,`\p. pl p = k`,`f1225_msat DSIG Sd TG Mp NACp G`]
+    (`f1225_pm DSIG Sd TG Mp P pl NACp k G =
+      {(p,m) | p IN {p | p IN P /\ ~del (pl p)} /\ pl p = k /\
+               m IN f1225_msat DSIG Sd TG Mp NACp G p}` by
+       (rewrite_tac[f1225_pm_def, EXTENSION] >> Cases >>
+        simp[] >> metis_tac[]) >>
+     pop_assum SUBST1_TAC >>
+     qspecl_then [`{p | p IN P /\ ~del (pl p)}`,`\p. pl p = k`,`f1225_msat DSIG Sd TG Mp NACp G`]
        mp_tac fagt_12_25_aux_12 >>
      BETA_TAC >> disch_then irule >> asm_rewrite_tac[] >> gen_tac >> strip_tac >>
      `?a b c d e f g h i. p = (a,(b,c),(d,e),(f,g),h,i)` by metis_tac[pairTheory.PAIR] >>
-     BasicProvers.VAR_EQ_TAC >> rewrite_tac[f1225_msat_def] >> metis_tac[]) >>
+     BasicProvers.VAR_EQ_TAC >> rewrite_tac[f1225_msat_def] >> fs[] >> metis_tac[]) >>
   qpat_x_assum `f1225_step _ _ _ _ _ _ _ _ _ _ _`
     (strip_assume_tac o REWRITE_RULE [f1225_step_def]) >>
   rename1 `(A0,(GL,tL),(GK,tK),(GR,tR),l,r) IN P` >>
@@ -412,6 +418,8 @@ Proof
   (* 1 to 8 *)
   qspecl_then [`DSIG`,`Sd`,`TG`,`P`,`G0`,`Mp`,`pl`,`k0`,`NACp`,`cl`,`dl`,`del`,`k`,`G`,`H`]
     mp_tac fagt_12_25_aux_14 >>
-  impl_tac >- (asm_rewrite_tac[] >> first_assum ACCEPT_TAC) >>
+  `FINITE {p | p IN P /\ ~del (pl p)}` by
+    (irule SUBSET_FINITE >> qexists_tac `P` >> simp[SUBSET_DEF]) >>
+  impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
   disch_then ACCEPT_TAC
 QED
