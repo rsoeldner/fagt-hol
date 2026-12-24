@@ -892,3 +892,75 @@ Proof
   >> simp[b16_bar_def, fagt_B_13_def, wf_term_def, term_sort_def, c1321_X_def,
           c1321_sig_def, fagt_B_14_def]
 QED
+
+(* Claim 13.21-c2 p277 l12 | deps: Def 13.18, Def 13.16, Def 13.14, Ex 13.3, Lem 13.20, Thm 13.22 | proof: own *)
+Theorem fagt_13_21_c2:
+  (* the ATGI of Ex 13.3 with A = {Figure}, Circle in the clan of Figure *)
+  is_atgi c1321_sig {0;1} c137_TG c137_I {1} /\ 2 IN clan c137_I 1 /\
+  (* the data of G and H: the natural numbers (n is n + 2) and the truth values (true is 1) *)
+  is_alg c1321_sig c1321_N /\ c1321_N.carrier 0 = {n + 2 | n IN univ(:num)} /\
+  c1321_N.carrier 1 = {0; 1} /\ c1321_N.opfn 0 [] = 0 + 2 /\
+  (!n. c1321_N.opfn 1 [n + 2] = (n + 1) + 2) /\
+  (!n k. c1321_N.opfn 2 [n + 2; k + 2] = (n + k) + 2) /\
+  c1321_N.opfn 3 [] = 1 /\ c1321_N.opfn 4 [] = 0 /\
+  (* the data of L, K, R: a copy of the term algebra over x1, y1, dx, dy *)
+  (?iX. is_hom c1321_sig (term_alg c1321_sig c1321_X) c1321_T iX /\
+        (!s. BIJ (iX s) ((term_alg c1321_sig c1321_X).carrier s) (c1321_T.carrier s)) /\
+        (!v. v < 4 ==> iX 0 (TVar 0 v) = v + 2)) /\
+  c1321_T.opfn 3 [] = 1 /\ c1321_T.opfn 2 [2; 4] = c1321_add 2 4 /\
+  c1321_T.opfn 2 [3; 5] = c1321_add 3 5 /\
+  (* moveFigure is an abstract production with no NAC, its node typed by Figure *)
+  fagt_13_16 c1321_sig {0;1} c137_TG c137_I {1}
+    (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
+    (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
+    (c1321_ty c1321_L c1321_nA, c1321_ty c1321_K c1321_nA, c1321_ty c1321_R c1321_nA) {} /\
+  (c1321_ty c1321_L c1321_nA).fVG 1 = 1 /\
+  (* (G, type_G) is concretely typed: s is a Screen, c a Circle *)
+  is_concrete_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} (c1321_G 10) c1321_N
+    (c1321_ty (c1321_G 10) c1321_nC) /\
+  (c1321_ty (c1321_G 10) c1321_nC).fVG 0 = 0 /\ (c1321_ty (c1321_G 10) c1321_nC).fVG 1 = 2 /\
+  (* m sends 1 to c, x1 and y1 to 10, dx to 50, dy to 0 *)
+  c1321_mG.fVG 1 = 1 /\ c1321_evh 0 2 = 10 + 2 /\ c1321_evh 0 3 = 10 + 2 /\
+  c1321_evh 0 4 = 50 + 2 /\ c1321_evh 0 5 = 0 + 2 /\
+  (* type_G o m <= type_L *)
+  fagt_13_14 c1321_sig {0;1} c137_TG c137_I {1} c1321_L c1321_T
+    (egmor_comp c1321_L (c1321_ty (c1321_G 10) c1321_nC) c1321_mG) (c1321_ty c1321_L c1321_nA) /\
+  (!Mp.
+     (* m is a consistent match *)
+     fagt_13_18 c1321_sig {0;1} c137_TG c137_I {1} Mp
+       (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
+       (c1321_lG,c1321_idh) (c1321_lG,c1321_idh) (c1321_ty c1321_L c1321_nA) {}
+       (c1321_G 10,c1321_N) (c1321_ty (c1321_G 10) c1321_nC) (c1321_mG,c1321_evh) /\
+     (* (G, type_G) => (H, type_H) *)
+     fagt_13_18_trans c1321_sig {0;1} c137_TG c137_I {1} Mp
+       (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
+       (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
+       (c1321_ty c1321_L c1321_nA) (c1321_ty c1321_R c1321_nA) {}
+       (c1321_G 10,c1321_N) (c1321_ty (c1321_G 10) c1321_nC) (c1321_mG,c1321_evh)
+       (c1321_D,c1321_N) (c1321_G 60,c1321_N) (c1321_kG,c1321_evh)
+       (c1321_dG,c1321_idh) (c1321_dG,c1321_idh) (c1321_nG,c1321_evh)
+       (egmor_comp c1321_D (c1321_ty (c1321_G 10) c1321_nC) c1321_dG)
+       (c1321_ty (c1321_G 60) c1321_nC)) /\
+  (* H is G except x = 60 at c, and c is still a Circle *)
+  (c1321_G 10).targetNA 2 = 10 + 2 /\ (c1321_G 60).targetNA 2 = 60 + 2 /\
+  (!v. c1321_G v = c1321_G 10 with targetNA := (\e. if e = 2 then v + 2 else (c1321_G 10).targetNA e)) /\
+  (c1321_ty (c1321_G 60) c1321_nC).fVG 1 = 2
+Proof
+  rewrite_tac[fagt_13_21_c2_aux_atgi, fagt_13_21_c2_aux_alg, fagt_13_21_c2_aux_iso,
+              fagt_13_21_c2_aux_prod, fagt_13_21_c2_aux_types, fagt_13_21_c2_aux_ref,
+              fagt_13_21_c2_aux_match, fagt_13_21_c2_aux_step] >>
+  simp[c137_clan, fagt_13_21_c2_aux_opfn, fagt_13_21_c2_aux_evV] >>
+  rpt conj_tac
+  >- (simp[c1321_car_def, EXTENSION] >> gen_tac >> eq_tac >> strip_tac >> simp[] >>
+      qexists_tac `x - 2` >> simp[])
+  >- simp[c1321_car_def]
+  >- simp[c1321_L_def, c1321_ty_def, c1321_gr_def, c1321_nA_def]
+  >- simp[c1321_G_def, c1321_ty_def, c1321_gr_def, c1321_nC_def]
+  >- simp[c1321_G_def, c1321_ty_def, c1321_gr_def, c1321_nC_def]
+  >- simp[c1321_mG_def, c1321_L_def, c1321_mg_def, c1321_gr_def]
+  >- simp[c1321_G_def, c1321_gr_def, c1321_tG_def]
+  >- simp[c1321_G_def, c1321_gr_def, c1321_tG_def]
+  >- (simp[c1321_G_def, c1321_gr_def, egraph_component_equality, FUN_EQ_THM, c1321_tG_def] >>
+      rw[])
+  >> simp[c1321_G_def, c1321_ty_def, c1321_gr_def, c1321_nC_def]
+QED
