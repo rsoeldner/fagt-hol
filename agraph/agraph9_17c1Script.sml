@@ -144,3 +144,72 @@ Proof
      impl_tac >- metis_tac[] >> simp[]) >>
   metis_tac[]
 QED
+
+(* aux for 9.17-c1: the claim for one pair of morphisms in AGraphs *)
+Theorem fagt_9_17_c1_aux_ag:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+     B D iA iB A' B' D' iA' iB' f g h.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_coproduct (AGraphs SIG Sd) (A,B,D) (iA,iB) /\
+    is_coproduct (AGraphs SIG Sd) (A',B',D') (iA',iB') /\
+    is_M_attr_mor SIG Sd A A' f /\ is_M_attr_mor SIG Sd B B' g /\
+    h IN (AGraphs SIG Sd).hom D D' /\
+    (AGraphs SIG Sd).comp A D D' h iA = (AGraphs SIG Sd).comp A A' D' iA' f /\
+    (AGraphs SIG Sd).comp B D D' h iB = (AGraphs SIG Sd).comp B B' D' iB' g ==>
+    is_M_attr_mor SIG Sd D D' h
+Proof
+  rpt strip_tac >>
+  qspecl_then [`AGraphs SIG Sd`,`is_M_attr_mor SIG Sd`,`A`,`B`,`D`,`iA`,`iB`,
+               `A'`,`B'`,`D'`,`iA'`,`iB'`,`f`,`g`,`h`]
+    mp_tac fagt_9_17_c1_aux_gen >>
+  impl_tac >> simp[] >>
+  asm_rewrite_tac[fagt_8_12_aux_cat] >>
+  `f IN (AGraphs SIG Sd).hom A A' /\ g IN (AGraphs SIG Sd).hom B B'` by
+    fs[fagt_8_10_def] >>
+  asm_rewrite_tac[] >> rpt conj_tac
+  >- (rpt strip_tac >>
+      qspecl_then [`SIG`,`Sd`,`P`,`Q`,`S'`,`m`,`k`] mp_tac (cj 1 fagt_8_12) >>
+      impl_tac >- asm_rewrite_tac[] >>
+      disch_then (qx_choosel_then [`T'`,`n`,`k'`] assume_tac) >>
+      qspecl_then [`SIG`,`Sd`,`P`,`Q`,`S'`,`m`,`k`,`T'`,`n`,`k'`] mp_tac
+        (cj 2 fagt_8_12) >>
+      impl_tac >- asm_rewrite_tac[] >> metis_tac[])
+  >- (rpt strip_tac >> irule fagt_10_7_aux_nM >> asm_rewrite_tac[] >>
+      metis_tac[]) >>
+  rpt strip_tac >> irule (cj 3 fagt_8_11_c1) >> asm_rewrite_tac[]
+QED
+
+(* aux for 9.17-c1: the claim for one pair of morphisms in AGraphs_ATG *)
+Theorem fagt_9_17_c1_aux_atg:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+     A B D iA iB A' B' D' iA' iB' f g h.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_coproduct (AGraphs_ATG SIG Sd TG) (A,B,D) (iA,iB) /\
+    is_coproduct (AGraphs_ATG SIG Sd TG) (A',B',D') (iA',iB') /\
+    f IN (AGraphs_ATG SIG Sd TG).hom A A' /\ f IN agraphs_atg_M SIG Sd TG /\
+    g IN (AGraphs_ATG SIG Sd TG).hom B B' /\ g IN agraphs_atg_M SIG Sd TG /\
+    h IN (AGraphs_ATG SIG Sd TG).hom D D' /\
+    (AGraphs_ATG SIG Sd TG).comp A D D' h iA =
+      (AGraphs_ATG SIG Sd TG).comp A A' D' iA' f /\
+    (AGraphs_ATG SIG Sd TG).comp B D D' h iB =
+      (AGraphs_ATG SIG Sd TG).comp B B' D' iB' g ==>
+    h IN agraphs_atg_M SIG Sd TG
+Proof
+  rewrite_tac[fagt_11_11_aux_33] >> rpt strip_tac >>
+  `A IN (AGraphs_ATG SIG Sd TG).obj` by metis_tac[fagt_A_29_aux_7] >>
+  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_4_11_c9_aux_cat] >>
+  qspecl_then [`AGraphs_ATG SIG Sd TG`,`\P Q m. m IN atg_M SIG Sd TG`,
+               `A`,`B`,`D`,`iA`,`iB`,`A'`,`B'`,`D'`,`iA'`,`iB'`,`f`,`g`,`h`]
+    mp_tac fagt_9_17_c1_aux_gen >>
+  impl_tac >> simp[] >> asm_rewrite_tac[] >> rpt conj_tac
+  >- (rpt strip_tac >>
+      qspecl_then [`SIG`,`Sd`,`TG`,`P`,`Q`,`S'`,`m`,`k`] mp_tac
+        fagt_4_11_c9_aux_po >>
+      impl_tac >- asm_rewrite_tac[] >> metis_tac[])
+  >- (rpt strip_tac >> irule fagt_4_11_c9_aux_po_cl >> asm_rewrite_tac[] >>
+      metis_tac[]) >>
+  rpt strip_tac >> irule (cj 3 fagt_4_11_c8) >> asm_rewrite_tac[]
+QED
