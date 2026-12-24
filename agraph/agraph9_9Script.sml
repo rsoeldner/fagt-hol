@@ -172,3 +172,52 @@ Proof
       rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> metis_tac[])
   >> simp[ctx_set_def]
 QED
+
+(* aux for 9.9: k is m after l, f is the inclusion *)
+Definition ctx_k_ag_def:
+  ctx_k_ag (Kp : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+           (l : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd))
+           (m : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)) =
+    (egmor_comp (FST Kp) (FST m) (FST l),
+     (\s x. if x IN (SND Kp).carrier s then SND m s (SND l s x) else ARB))
+End
+
+Definition ctx_f_ag_def:
+  ctx_f_ag (Dp : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) =
+    (egmor_id (FST Dp), (\s (x:'vd). if x IN (SND Dp).carrier s then x else ARB))
+End
+
+(* aux for 9.9: k is a morphism into the context graph *)
+Theorem fagt_9_9_aux_5:
+  !(SIG : ('o,'s) alg_sig) Sd L (Kc : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) R G l r m.
+    gluing_condition_AGraphs SIG Sd L Kc R G l r m ==>
+    ctx_ag Kc L G l m IN (AGraphs SIG Sd).obj /\
+    ctx_k_ag Kc l m IN (AGraphs SIG Sd).hom Kc (ctx_ag Kc L G l m)
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_then assume_tac fagt_9_9_aux_4 >>
+  `l IN (AGraphs SIG Sd).hom Kc L /\ m IN (AGraphs SIG Sd).hom L G` by fs[fagt_9_8_def] >>
+  `ctx_k_ag Kc l m = (AGraphs SIG Sd).comp Kc L G m l` by simp[ctx_k_ag_def, fagt_8_6_def] >>
+  `ctx_k_ag Kc l m IN (AGraphs SIG Sd).hom Kc G` by
+    (pop_assum SUBST1_TAC >>
+     qspecl_then [`SIG`,`Sd`] assume_tac fagt_8_12_aux_cat >>
+     `Kc IN (AGraphs SIG Sd).obj /\ L IN (AGraphs SIG Sd).obj /\ G IN (AGraphs SIG Sd).obj` by
+       fs[fagt_9_8_def] >>
+     fs[fagt_2_10_def]) >>
+  `is_attr_graph SIG Sd (FST G) (SND G) /\ is_attr_graph SIG Sd (FST Kc) (SND Kc)` by
+    fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  `is_attr_graph SIG Sd (FST (ctx_ag Kc L G l m)) (SND (ctx_ag Kc L G l m))` by
+    (qpat_x_assum `is_attr_graph _ _ (FST G) _` mp_tac >>
+     asm_rewrite_tac[fagt_8_4_def] >> REWRITE_TAC [ctx_ag_proj] >> strip_tac >>
+     asm_rewrite_tac[]) >>
+  qpat_x_assum `ctx_k_ag Kc l m = _` kall_tac >>
+  conj_tac >- simp[fagt_8_6_def] >>
+  `is_egmor (FST Kc) (FST L) (FST l)` by fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  qpat_x_assum `ctx_k_ag Kc l m IN _` mp_tac >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def] >> strip_tac >>
+  REWRITE_TAC [ctx_ag_proj] >> asm_rewrite_tac[] >>
+  qpat_x_assum `is_egmor _ (FST G) _` mp_tac >>
+  qpat_x_assum `is_egmor _ (FST L) _` mp_tac >>
+  REWRITE_TAC [fagt_8_1_egmor_def, ctx_ag_proj] >>
+  simp[ctx_k_ag_def, egmor_comp_def, ctx_set_def] >> rpt strip_tac >> metis_tac[]
+QED
