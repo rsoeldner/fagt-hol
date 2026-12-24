@@ -122,7 +122,7 @@ Proof
   >- metis_tac[]
 QED
 
-(* Thm 3.34 p61 l15 | deps: 3.30-u1, 3.32-u1, 3.33-u1, Lem 3.33, Thm 4.6, Def 6.20, Def 6.26, Lem 6.22, Thm 6.28 | proof: book *)
+(* Thm 3.34 p61 l15 | deps: 3.30-u1, 3.32-u1, 3.33-u1, Thm 4.6, Def 6.20, Def 6.26, Thm 6.28 | proof: book *)
 Theorem fagt_3_34:
   INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
   !P.
