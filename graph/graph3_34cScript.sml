@@ -1,6 +1,6 @@
 Theory graph3_34c
 
-Ancestors graph3_34 graph3_20 agraph11_11 hlr6_28 hlr6_26 hlr6_24 hlr6_20 hlr5_10u1 hlr5_9 hlr5_4 hlr5_2 hlr5_1 catA_1 relation pred_set
+Ancestors graph3_34 graph3_34a graph3_33u1 graph3_33 graph3_32u1 graph3_30u1 graph3_20 graph3_2 graph3_1 graph2_2 graph2_1 agraph11_11 hlr6_28 hlr6_26 hlr6_24 hlr6_20 hlr5_10u1 hlr5_9 hlr5_4 hlr5_2 hlr5_1 catA_1 relation pred_set
 
 (* aux for 3.34: productions as productions of the tagged category *)
 Definition ptag_def:
@@ -108,4 +108,70 @@ Proof
   >- (asm_rewrite_tac[fagt_3_20_aux_3] >> simp_tac (srw_ss()) [ptag_def] >>
       asm_rewrite_tac[]) >>
   strip_tac >> qexists_tac `X` >> metis_tac[fagt_3_34_aux_12]
+QED
+
+(* aux for 3.34: a transformation by mono double pushouts in Graphs is a graph transformation *)
+Theorem fagt_3_34_aux_14:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !P (G : ('v,'e) graph) H. mstar Graphs P G H ==> gt_star P G H
+Proof
+  strip_tac >> mp_tac fagt_3_20_aux_7 >> asm_rewrite_tac[] >> strip_tac >>
+  gen_tac >> rewrite_tac[mstar_def, gt_star_def] >>
+  match_mp_tac RTC_MONOTONE >> simp_tac (srw_ss()) [] >> rpt strip_tac
+  >- (disj1_tac >> rewrite_tac[gt_direct_def] >> metis_tac[])
+  >- metis_tac[]
+QED
+
+(* Thm 3.34 p61 l15 | deps: 3.30-u1, 3.32-u1, 3.33-u1, Lem 3.33, Thm 4.6, Def 6.20, Def 6.26, Lem 6.22, Thm 6.28 | proof: book *)
+Theorem fagt_3_34:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !P.
+    is_gts P /\
+    (!L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 (K : ('v,'e) graph)
+      o1 D1 k1 f1 P1 n1 g1 o2 D2 k2 f2 P2 n2 g2.
+       (L1,K1,R1,l1,r1) IN P /\ (L2,K2,R2,l2,r2) IN P /\
+       critical_pair L1 K1 R1 l1 r1 L2 K2 R2 l2 r2
+         K o1 D1 k1 f1 P1 n1 g1 o2 D2 k2 f2 P2 n2 g2 ==>
+       fagt_3_33_u1 (ptag P)
+         (L1,K1,R1,(K1,(l1,L1)),(K1,(r1,R1))) (L2,K2,R2,(K2,(l2,L2)),(K2,(r2,R2)))
+         (K,D1,P1) ((L1,(o1,K)),(K1,(k1,D1)),(R1,(n1,P1)),(D1,(f1,K)),(D1,(g1,P1)))
+         (D2,P2) ((L2,(o2,K)),(K2,(k2,D2)),(R2,(n2,P2)),(D2,(f2,K)),(D2,(g2,P2)))) ==>
+    is_locally_confluent_gts P
+Proof
+  strip_tac >> gen_tac >> strip_tac >>
+  mp_tac fagt_3_20_aux_6 >> asm_rewrite_tac[] >> strip_tac >>
+  mp_tac fagt_3_20_aux_7 >> asm_rewrite_tac[] >> strip_tac >>
+  mp_tac fagt_3_20_aux_9 >> asm_rewrite_tac[] >> strip_tac >>
+  mp_tac fagt_3_34_aux_11 >> asm_rewrite_tac[] >> strip_tac >>
+  mp_tac fagt_3_34_aux_14 >> asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`Graphs : (('v,'v,'e,'e) gmor, ('v,'e) graph) cat`,`P`,
+               `gcrit_E : ((('v,'e) graph # ('v,'v,'e,'e) gmor # ('v,'e) graph) #
+                           (('v,'e) graph # ('v,'v,'e,'e) gmor # ('v,'e) graph)) set`]
+    mp_tac fagt_3_34_aux_13 >>
+  impl_tac
+  >- (asm_rewrite_tac[fagt_2_12_c2, fagt_3_34_aux_1] >> rpt conj_tac
+      >- metis_tac[]
+      >- (rpt gen_tac >> strip_tac >>
+          qpat_x_assum `is_gts P` (drule o REWRITE_RULE [is_gts_def]) >>
+          rewrite_tac[fagt_3_1_def] >> metis_tac[])
+      >- (rpt gen_tac >> strip_tac >>
+          rewrite_tac[GSYM fagt_3_33_u1_def] >>
+          first_x_assum irule >> asm_rewrite_tac[fagt_3_32_u1_def] >>
+          `is_gmor L1 K' o1 /\ is_gmor L2 K' o2 /\ wf_graph L1 /\ wf_graph L2 /\
+           wf_graph K'` by
+            (qpat_x_assum `mono_dpo _ _ (K',D1,P1) _` mp_tac >>
+             qpat_x_assum `mono_dpo _ _ (K',D2,P2) _` mp_tac >>
+             rpt (pop_assum kall_tac) >>
+             simp[mono_dpo_def, fagt_2_16_def, Graphs_def]) >>
+          `gjs L1 L2 K' o1 o2` by
+            (qpat_x_assum `_ IN gcrit_E` mp_tac >> simp[gcrit_E_def]) >>
+          simp[fagt_A_16_def, Graphs_def] >> rpt strip_tac >>
+          irule fagt_3_33_aux_6 >> metis_tac[])) >>
+  strip_tac >>
+  rewrite_tac[fagt_3_30_u1_local_def, gt_direct_def] >> rpt strip_tac >>
+  qpat_x_assum `!L Kc R l r G m D k f H n g. dpo_step _ _ _ _ _ _ _ _ _ _ _ _ _ <=> _`
+    (fn th => rule_assum_tac (REWRITE_RULE [th])) >>
+  first_x_assum (qspecl_then [`L`,`K'`,`R`,`l`,`r`,`L'`,`K''`,`R'`,`l'`,`r'`,`G`,
+     `D`,`H1`,`m`,`k`,`n`,`f`,`g`,`D'`,`H2`,`m'`,`k'`,`n'`,`f'`,`g'`] mp_tac) >>
+  impl_tac >- asm_rewrite_tac[] >> metis_tac[]
 QED
