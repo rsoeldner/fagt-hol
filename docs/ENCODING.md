@@ -161,6 +161,18 @@ extensional on their domain as above.
    shown false without them (no counterexample known). Decided by Fable
    under Robert's rule of 2026-12-24; this theorem only.
 
+10. Tagged categories for morphism classes: Def 4.9 takes M as one set of
+   morphisms, but a morphism of Graphs, GraphsTG or HyperGraphs (maps
+   extended by `ARB` off their domain) lies in many hom-sets, so "all
+   injective morphisms" can contain a morphism that is not mono in another
+   hom-set and Def 4.9 (1) fails (`fagt_4_17_aux_26`). A statement that a
+   category with its injective morphisms is (weak) adhesive HLR may then be
+   made for `tag_cat C` (each morphism carries its domain and codomain) with
+   M the tagged injective morphisms, as Thm 11.11, Thm 3.20 and Claim
+   6.17-c2 already do. The plain category keeps its other statements
+   (e.g. adhesive, Def 4.5). Decided by Fable under Robert's rule of
+   2026-12-24.
+
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
 
