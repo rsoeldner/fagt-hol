@@ -38,7 +38,7 @@ Proof
   simp[Abbr `G2`, Abbr `z`, fagt_4_17_u1_inj_def] >> metis_tac[]
 QED
 
-(* Fact 4.17 p90 l17 | deps: Def 4.17-u1, Def 4.9, Def 4.5, Def 4.1, Fact 4.2, Thm 4.6, Claim 4.11-c1, Thm 4.15, Claim 4.26-c1, Fact 4.27, Fact 2.15, Fact 2.17, Fact 2.20, Fact 2.23, Fact 2.27, Claim A.18-c1, Lem A.38, Thm 11.11, Thm 3.20 | proof: own *)
+(* Fact 4.17 p90 l17 | deps: Def 4.17-u1, Def 4.9, Fact 4.2, Claim 4.11-c1, Fact 2.23, Thm 3.20 | proof: own *)
 Theorem fagt_4_17:
   INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
   is_adhesive_hlr_category
