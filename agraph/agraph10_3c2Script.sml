@@ -1,6 +1,6 @@
 Theory agraph10_3c2
 
-Ancestors agraph10_3c1 agraph10_3c5 agraph10_2 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8
+Ancestors agraph8_14 agraph8_14Aux agraph10_2 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8
   agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_2b algB_8 catA_1b catA_1 pred_set
 
 (* aux for 10.3-c2: a two-sided inverse in AGraphs_ATG is in M *)
@@ -102,63 +102,81 @@ Proof
   rw[EXTENSION] >> metis_tac[]
 QED
 
-(* aux for 10.3-c2: setup of the comparison with the componentwise pullback of 10.3-c1 *)
+(* aux for 10.3-c2: in a pullback along M every matching pair is hit, by comparison with Fact 8.14 *)
 Theorem fagt_10_3_c2_aux_cmp:
-  !SIG Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) DA tD DnA tn DA' t' GA tG m1 mf m2 m3.
-    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\ INFINITE univ(:'s) /\
-    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+  !SIG Sd TG (DA : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tD DnA tn DA' t' GA tG
+   m1 mf m2 m3.
     is_pullback (AGraphs_ATG SIG Sd TG) ((DA,tD),(DnA,tn),(DA',t'),(GA,tG))
       (((DA',t'),(m1,(GA,tG))), ((DnA,tn),(mf,(GA,tG))))
-      (((DA,tD),(m3,(DnA,tn))), ((DA,tD),(m2,(DA',t')))) ==>
-    ?(P : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) q1 q2 mu.
-      is_attr_gmor SIG Sd (FST P) (SND P) (FST DA) (SND DA) (FST mu) (SND mu) /\
-      (!p. p IN (FST P).VG ==> (FST m2).fVG ((FST mu).fVG p) = (FST q1).fVG p) /\
-      (!p. p IN (FST P).VD ==> (FST m2).fVD ((FST mu).fVD p) = (FST q1).fVD p) /\
-      (!p. p IN (FST P).EG ==> (FST m2).fEG ((FST mu).fEG p) = (FST q1).fEG p) /\
-      (!p. p IN (FST P).ENA ==> (FST m2).fENA ((FST mu).fENA p) = (FST q1).fENA p) /\
-      (!p. p IN (FST P).EEA ==> (FST m2).fEEA ((FST mu).fEEA p) = (FST q1).fEEA p) /\
-      (!s p. p IN (SND P).carrier s ==> SND m2 s (SND mu s p) = SND q1 s p) /\
-      BIJ (\x. ((FST q1).fVG x, (FST q2).fVG x)) (FST P).VG
-        {(a,b) | a IN (FST DA').VG /\ b IN (FST DnA).VG /\ (FST m1).fVG a = (FST mf).fVG b} /\
-      BIJ (\x. ((FST q1).fVD x, (FST q2).fVD x)) (FST P).VD
-        {(a,b) | a IN (FST DA').VD /\ b IN (FST DnA).VD /\ (FST m1).fVD a = (FST mf).fVD b} /\
-      BIJ (\x. ((FST q1).fEG x, (FST q2).fEG x)) (FST P).EG
-        {(a,b) | a IN (FST DA').EG /\ b IN (FST DnA).EG /\ (FST m1).fEG a = (FST mf).fEG b} /\
-      BIJ (\x. ((FST q1).fENA x, (FST q2).fENA x)) (FST P).ENA
-        {(a,b) | a IN (FST DA').ENA /\ b IN (FST DnA).ENA /\ (FST m1).fENA a = (FST mf).fENA b} /\
-      BIJ (\x. ((FST q1).fEEA x, (FST q2).fEEA x)) (FST P).EEA
-        {(a,b) | a IN (FST DA').EEA /\ b IN (FST DnA).EEA /\ (FST m1).fEEA a = (FST mf).fEEA b} /\
-      !s. BIJ (\x. (SND q1 s x, SND q2 s x)) ((SND P).carrier s)
-            {(a,b) | a IN (SND DA').carrier s /\ b IN (SND DnA).carrier s /\
-                     SND m1 s a = SND mf s b}
+      (((DA,tD),(m3,(DnA,tn))), ((DA,tD),(m2,(DA',t')))) /\
+    ((DnA,tn),(mf,(GA,tG))) IN atg_M SIG Sd TG ==>
+    (!a b. a IN (FST DA').VG /\ b IN (FST DnA).VG /\ (FST m1).fVG a = (FST mf).fVG b ==>
+           ?y. y IN (FST DA).VG /\ (FST m2).fVG y = a) /\
+    (!a b. a IN (FST DA').VD /\ b IN (FST DnA).VD /\ (FST m1).fVD a = (FST mf).fVD b ==>
+           ?y. y IN (FST DA).VD /\ (FST m2).fVD y = a) /\
+    (!a b. a IN (FST DA').EG /\ b IN (FST DnA).EG /\ (FST m1).fEG a = (FST mf).fEG b ==>
+           ?y. y IN (FST DA).EG /\ (FST m2).fEG y = a) /\
+    (!a b. a IN (FST DA').ENA /\ b IN (FST DnA).ENA /\ (FST m1).fENA a = (FST mf).fENA b ==>
+           ?y. y IN (FST DA).ENA /\ (FST m2).fENA y = a) /\
+    (!a b. a IN (FST DA').EEA /\ b IN (FST DnA).EEA /\ (FST m1).fEEA a = (FST mf).fEEA b ==>
+           ?y. y IN (FST DA).EEA /\ (FST m2).fEEA y = a) /\
+    (!s a b. a IN (SND DA').carrier s /\ b IN (SND DnA).carrier s /\ SND m1 s a = SND mf s b ==>
+           ?y. y IN (SND DA).carrier s /\ SND m2 s y = a)
 Proof
   rpt gen_tac >> strip_tac >>
   `is_typed_attr_gmor SIG Sd TG DA' t' GA tG m1 /\
-   is_typed_attr_gmor SIG Sd TG DnA tn GA tG mf` by
-    (fs[fagt_A_22_def, fagt_4_11_c8_aux_hom]) >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`DA'`,`t'`,`DnA`,`tn`,`GA`,`tG`,`m1`,`mf`]
-    mp_tac fagt_10_3_c1 >> ASM_REWRITE_TAC [] >> strip_tac >>
-  qpat_x_assum `is_pullback _ ((P,_),_) _ _`
+   is_M_typed_mor SIG Sd TG DnA tn GA tG mf` by
+    fs[fagt_A_22_def, fagt_4_11_c8_aux_hom, fagt_4_11_c8_aux_memM] >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`DA'`,`t'`,`DnA`,`tn`,`GA`,`tG`,`mf`,`m1`]
+    mp_tac (CONJUNCT2 fagt_8_14) >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qpat_x_assum `is_pullback (AGraphs_ATG SIG Sd TG) ((AG0,t0),_) _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_A_22_def]) >>
   qpat_x_assum `is_pullback _ ((DA,tD),_) _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_A_22_def]) >>
-  first_x_assum (qspecl_then [`(P, ag_comp P tn q2)`,
-     `((P, ag_comp P tn q2),(q2,(DnA,tn)))`,
-     `((P, ag_comp P tn q2),(q1,(DA',t')))`] mp_tac) >>
+  first_x_assum (qspecl_then [`(AG0,t0)`,
+     `((AG0,t0),(g,(DnA,tn)))`,
+     `((AG0,t0),(f,(DA',t')))`] mp_tac) >>
   impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >>
   disch_then (qx_choose_then `xx` strip_assume_tac o
                CONJUNCT1 o SIMP_RULE bool_ss [EXISTS_UNIQUE_THM]) >>
   qpat_x_assum `xx IN (AGraphs_ATG SIG Sd TG).hom _ _`
     (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom]) >>
-  rename1 `is_typed_attr_gmor SIG Sd TG P (ag_comp P tn q2) DA tD mu` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG AG0 t0 DA tD mu` >>
   qpat_x_assum `xx = _` SUBST_ALL_TAC >>
-  qpat_x_assum `_ = ((P,_),q1,DA',t')` mp_tac >>
+  qpat_x_assum `_ = ((AG0,t0),f,DA',t')` mp_tac >>
   simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def] >> strip_tac >>
-  qexistsl_tac [`P`,`q1`,`q2`,`mu`] >> ASM_REWRITE_TAC [] >>
-  `is_attr_gmor SIG Sd (FST P) (SND P) (FST DA) (SND DA) (FST mu) (SND mu)` by
+  `is_attr_gmor SIG Sd (FST AG0) (SND AG0) (FST DA) (SND DA) (FST mu) (SND mu)` by
     fs[fagt_8_7_mor_def, fagt_8_6_def] >>
-  ASM_REWRITE_TAC [] >> rpt conj_tac >> rpt strip_tac >>
-  qpat_x_assum `_ = q1` (SUBST1_TAC o SYM) >> simp[egmor_comp_def]
+  `(!p. p IN (FST AG0).VG ==> (FST m2).fVG ((FST mu).fVG p) = (FST f).fVG p) /\
+   (!p. p IN (FST AG0).VD ==> (FST m2).fVD ((FST mu).fVD p) = (FST f).fVD p) /\
+   (!p. p IN (FST AG0).EG ==> (FST m2).fEG ((FST mu).fEG p) = (FST f).fEG p) /\
+   (!p. p IN (FST AG0).ENA ==> (FST m2).fENA ((FST mu).fENA p) = (FST f).fENA p) /\
+   (!p. p IN (FST AG0).EEA ==> (FST m2).fEEA ((FST mu).fEEA p) = (FST f).fEEA p) /\
+   (!s p. p IN (SND AG0).carrier s ==> SND m2 s (SND mu s p) = SND f s p)` by
+    (qpat_x_assum `_ = f` (SUBST1_TAC o SYM) >> simp[egmor_comp_def]) >>
+  qpat_x_assum `is_attr_gmor _ _ (FST AG0) _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_8_4_mor_def, fagt_8_1_egmor_def, fagt_B_8_def]) >>
+  qpat_x_assum `apb _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [apb_def, epb_def, fagt_8_14_aux_spb]) >>
+  rpt conj_tac >> rpt gen_tac >> strip_tac
+  >- (`?p. p IN (FST AG0).VG /\ (FST f).fVG p = a` by metis_tac[] >>
+      qexists_tac `(FST mu).fVG p` >> metis_tac[])
+  >- (`a IN (FST AG0).VD` by metis_tac[] >>
+      `(FST f).fVD a = a` by
+        (qpat_x_assum `(FST f).fVD = _` (fn th => REWRITE_TAC [th]) >>
+         BETA_TAC >> metis_tac[]) >>
+      qexists_tac `(FST mu).fVD a` >> metis_tac[])
+  >- (`?p. p IN (FST AG0).EG /\ (FST f).fEG p = a` by metis_tac[] >>
+      qexists_tac `(FST mu).fEG p` >> metis_tac[])
+  >- (`?p. p IN (FST AG0).ENA /\ (FST f).fENA p = a` by metis_tac[] >>
+      qexists_tac `(FST mu).fENA p` >> metis_tac[])
+  >- (`?p. p IN (FST AG0).EEA /\ (FST f).fEEA p = a` by metis_tac[] >>
+      qexists_tac `(FST mu).fEEA p` >> metis_tac[])
+  >> `a IN (SND AG0).carrier s` by metis_tac[] >>
+  `SND f s a = a` by
+    (qpat_x_assum `SND f = _` (fn th => REWRITE_TAC [th]) >> BETA_TAC >> metis_tac[]) >>
+  qexists_tac `SND mu s a` >> metis_tac[]
 QED
 
 (* aux for 10.3-c2: the commuting square of a pullback, componentwise *)
@@ -190,23 +208,11 @@ Proof
   TRY (first_x_assum irule >> simp[] >> NO_TAC) >> metis_tac[]
 QED
 
-(* aux for 10.3-c2: every matching pair is hit, from the bijection of 10.3-c1 *)
-Theorem fagt_10_3_c2_aux_hit:
-  !h1 h2 Ps As Bs f1 f2 mu Ds d2 a b.
-    BIJ (\x. (h1 x, h2 x)) Ps {(a,b) | a IN As /\ b IN Bs /\ f1 a = f2 b} /\
-    (!p. p IN Ps ==> mu p IN Ds /\ d2 (mu p) = h1 p) /\
-    a IN As /\ b IN Bs /\ f1 a = f2 b ==> ?y. y IN Ds /\ d2 y = a
-Proof
-  rw[BIJ_DEF, SURJ_DEF] >> first_x_assum (qspec_then `(a,b)` mp_tac) >>
-  simp[] >> metis_tac[]
-QED
-
 (* aux for 10.3-c2: the pullback object is the intersection of the two subobjects *)
 Theorem fagt_10_3_c2_aux_inter:
   !SIG Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
    (DA : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tD DnA tn DA' t' GA tG m1 mf m2 m3.
-    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\ INFINITE univ(:'s) /\
-    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    ((DnA,tn),(mf,(GA,tG))) IN atg_M SIG Sd TG /\
     is_pullback (AGraphs_ATG SIG Sd TG) ((DA,tD),(DnA,tn),(DA',t'),(GA,tG))
       (((DA',t'),(m1,(GA,tG))), ((DnA,tn),(mf,(GA,tG))))
       (((DA,tD),(m3,(DnA,tn))), ((DA,tD),(m2,(DA',t')))) ==>
@@ -230,46 +236,14 @@ Proof
   qspecl_then [`SIG`,`Sd`,`TG`,`DA`,`tD`,`DnA`,`tn`,`DA'`,`t'`,`GA`,`tG`,`m1`,`mf`,`m2`,`m3`]
     mp_tac fagt_10_3_c2_aux_sq >>
   impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
-  qpat_x_assum `is_attr_gmor _ _ _ _ _ _ _ _`
-    (strip_assume_tac o REWRITE_RULE [fagt_8_4_mor_def, fagt_8_1_egmor_def, fagt_B_8_def]) >>
   rpt conj_tac >> TRY gen_tac >>
   irule fagt_10_3_c2_aux_img
-  >- (qexistsl_tac [`(FST m2).fVG`,`(FST m3).fVG`] >> simp[] >> TRY (conj_tac >- metis_tac[]) >>
-      rpt strip_tac >>
-      qspecl_then [`(FST q1).fVG`,`(FST q2).fVG`,`(FST P).VG`,`(FST DA').VG`,`(FST DnA).VG`,
-                      `(FST m1).fVG`,`(FST mf).fVG`,`(FST mu).fVG`,`(FST DA).VG`,`(FST m2).fVG`,
-                      `a`,`b`] mp_tac fagt_10_3_c2_aux_hit >>
-      impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >> simp[])
-  >- (qexistsl_tac [`(FST m2).fVD`,`(FST m3).fVD`] >> simp[] >> TRY (conj_tac >- metis_tac[]) >>
-      rpt strip_tac >>
-      qspecl_then [`(FST q1).fVD`,`(FST q2).fVD`,`(FST P).VD`,`(FST DA').VD`,`(FST DnA).VD`,
-                      `(FST m1).fVD`,`(FST mf).fVD`,`(FST mu).fVD`,`(FST DA).VD`,`(FST m2).fVD`,
-                      `a`,`b`] mp_tac fagt_10_3_c2_aux_hit >>
-      impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >> simp[])
-  >- (qexistsl_tac [`(FST m2).fEG`,`(FST m3).fEG`] >> simp[] >> TRY (conj_tac >- metis_tac[]) >>
-      rpt strip_tac >>
-      qspecl_then [`(FST q1).fEG`,`(FST q2).fEG`,`(FST P).EG`,`(FST DA').EG`,`(FST DnA).EG`,
-                      `(FST m1).fEG`,`(FST mf).fEG`,`(FST mu).fEG`,`(FST DA).EG`,`(FST m2).fEG`,
-                      `a`,`b`] mp_tac fagt_10_3_c2_aux_hit >>
-      impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >> simp[])
-  >- (qexistsl_tac [`(FST m2).fENA`,`(FST m3).fENA`] >> simp[] >> TRY (conj_tac >- metis_tac[]) >>
-      rpt strip_tac >>
-      qspecl_then [`(FST q1).fENA`,`(FST q2).fENA`,`(FST P).ENA`,`(FST DA').ENA`,`(FST DnA).ENA`,
-                      `(FST m1).fENA`,`(FST mf).fENA`,`(FST mu).fENA`,`(FST DA).ENA`,`(FST m2).fENA`,
-                      `a`,`b`] mp_tac fagt_10_3_c2_aux_hit >>
-      impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >> simp[])
-  >- (qexistsl_tac [`(FST m2).fEEA`,`(FST m3).fEEA`] >> simp[] >> TRY (conj_tac >- metis_tac[]) >>
-      rpt strip_tac >>
-      qspecl_then [`(FST q1).fEEA`,`(FST q2).fEEA`,`(FST P).EEA`,`(FST DA').EEA`,`(FST DnA).EEA`,
-                      `(FST m1).fEEA`,`(FST mf).fEEA`,`(FST mu).fEEA`,`(FST DA).EEA`,`(FST m2).fEEA`,
-                      `a`,`b`] mp_tac fagt_10_3_c2_aux_hit >>
-      impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >> simp[])
-  >> qexistsl_tac [`SND m2 s`,`SND m3 s`] >> simp[] >> TRY (conj_tac >- metis_tac[]) >>
-  rpt strip_tac >>
-  qspecl_then [`SND q1 s`,`SND q2 s`,`(SND P).carrier s`,`(SND DA').carrier s`,
-                  `(SND DnA).carrier s`,`SND m1 s`,`SND mf s`,`SND mu s`,`(SND DA).carrier s`,
-                  `SND m2 s`,`a`,`b`] mp_tac fagt_10_3_c2_aux_hit >>
-  impl_tac >- (ASM_REWRITE_TAC [] >> metis_tac[]) >> simp[]
+  >- (qexistsl_tac [`(FST m2).fVG`,`(FST m3).fVG`] >> simp[] >> metis_tac[])
+  >- (qexistsl_tac [`(FST m2).fVD`,`(FST m3).fVD`] >> simp[] >> metis_tac[])
+  >- (qexistsl_tac [`(FST m2).fEG`,`(FST m3).fEG`] >> simp[] >> metis_tac[])
+  >- (qexistsl_tac [`(FST m2).fENA`,`(FST m3).fENA`] >> simp[] >> metis_tac[])
+  >- (qexistsl_tac [`(FST m2).fEEA`,`(FST m3).fEEA`] >> simp[] >> metis_tac[])
+  >> qexistsl_tac [`SND m2 s`,`SND m3 s`] >> simp[] >> metis_tac[]
 QED
 
 (* Claim 10.3-c2 p209 l19 | deps: Def 10.2, Def 8.10, Fact 2.23 | proof: own *)
@@ -277,7 +251,7 @@ Theorem fagt_10_3_c2:
   !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) ts G0 d0
    (DA : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tD DnA tn DA' t' GA tG
    m1 mf m2 m3 A0 GL tL GK tK GR tR l r m k Gn1 n g.
-    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\ INFINITE univ(:'s) /\
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     attr_derived_span SIG Sd TG ts G0 (DA',t') (GA,tG) d0 ((DA',t'),(m1,(GA,tG))) /\
     attr_dpo_step SIG Sd TG A0 (GL,tL) (GK,tK) (GR,tR) l r
