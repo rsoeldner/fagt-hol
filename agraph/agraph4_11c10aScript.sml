@@ -1,4 +1,4 @@
-Theory agraph4_11c10
+Theory agraph4_11c10a
 
 Ancestors catA_3 agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_12 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_1 graph2_2b graph2_2 catA_1b catA_1 pred_set pair
 
