@@ -11,6 +11,7 @@ Definition ag1112_F_def:
                         then ag1112_tom Sd P f else ARB) |>
 End
 
+(* aux for 11.12 *)
 Definition ag1112_G_def:
   ag1112_G SIG Sd =
     <| fobj := (\X. if X IN (ag1112_C SIG Sd).obj then ag1112_from Sd X else ARB);
@@ -76,6 +77,7 @@ Proof
   >> metis_tac[]
 QED
 
+(* aux for 11.12 *)
 Theorem fagt_11_12_aux_22:
   !(SIG : ('o,'s) alg_sig) Sd
      (X : ('eea,'eg,'ena,'s # 'a,'vg) egraph # ('a,'o,'s) alg #
@@ -119,6 +121,7 @@ Proof
   rw[] >> gvs[] >> metis_tac[]
 QED
 
+(* aux for 11.12 *)
 Theorem fagt_11_12_aux_24:
   !(SIG : ('o,'s) alg_sig) Sd (P : ('eea,'eg,'ena,'a,'vg) egraph # ('a,'o,'s) alg).
     ag1112_tom Sd P ((AGraphs SIG Sd).id P) = (ag1112_C SIG Sd).id (ag1112_to Sd P)
@@ -164,6 +167,7 @@ Proof
   ASM_REWRITE_TAC []
 QED
 
+(* aux for 11.12 *)
 Theorem fagt_11_12_aux_26:
   !(SIG : ('o,'s) alg_sig) Sd
      (X : ('eea,'eg,'ena,'s # 'a,'vg) egraph # ('a,'o,'s) alg #
