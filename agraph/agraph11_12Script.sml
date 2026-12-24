@@ -93,7 +93,7 @@ Proof
   simp[fagt_11_12_aux_26]
 QED
 
-(* Fact 11.12 p230 l53 | deps: Def 8.4, Def 8.6, Def 8.10, Constr 11.12-u1, Def A.44, Def 4.9, Fact 8.12, Fact 8.14, Claim 4.11-c10 | proof: own *)
+(* Fact 11.12 p230 l53 | deps: Def 8.6, Def 8.10, Constr 11.12-u1, Def A.44, Def 4.9, Claim 4.11-c10 | proof: own *)
 Theorem fagt_11_12:
   (!(SIG : ('o,'s) alg_sig) Sd.
      Sd SUBSET SIG.sorts ==>
