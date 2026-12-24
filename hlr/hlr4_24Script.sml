@@ -1,6 +1,6 @@
 Theory hlr4_24
 
-Ancestors hlr4_24u1 hlr4_19a hlr4_6 hlr4_13 hlr4_26 agraph11_11 graph2_2 algB_1 catA_1 pred_set
+Ancestors hlr4_24u1 hlr4_19 hlr4_19b hlr4_17a hlr4_19a hlr4_6 hlr4_13 hlr4_26 agraph11_11 graph2_2 algB_1 catA_1 pred_set
 
 (* aux for 4.24: the category Spec of algebraic specifications; objects are pairs (SIG,E), morphisms are the signature morphisms that are specification morphisms *)
 Definition Spec_def:
@@ -283,4 +283,103 @@ Proof
   first_x_assum irule >>
   assume_tac fagt_4_19_aux_6 >>
   fs[fagt_2_10_def, fagt_4_19_aux_1, fagt_4_24_u1_mor_def]
+QED
+
+(* aux for 4.24: a list of common preimages *)
+Theorem fagt_4_24_aux_12:
+  !l1 l2. LENGTH l1 = LENGTH l2 /\
+          (!i. i < LENGTH l1 ==> ?x. P x /\ h1 x = EL i l1 /\ h2 x = EL i l2) ==>
+          ?l. EVERY P l /\ MAP h1 l = l1 /\ MAP h2 l = l2
+Proof
+  Induct >> rw[] >> Cases_on `l2` >> fs[] >>
+  first_x_assum (qspec_then `t` mp_tac) >> simp[] >> impl_tac
+  >- (rpt strip_tac >> first_x_assum (qspec_then `SUC i` mp_tac) >> simp[]) >>
+  strip_tac >> first_x_assum (qspec_then `0` mp_tac) >> simp[] >> strip_tac >>
+  qexists_tac `x::l` >> simp[]
+QED
+
+(* aux for 4.24: the elementwise pullback property of a square of signature morphisms *)
+Definition sig_pb_elem_def:
+  sig_pb_elem A B Cc D p q g f <=>
+    wf_sig A /\ wf_sig B /\ wf_sig Cc /\
+    is_sig_mor A B p /\ is_sig_mor A Cc q /\ is_sig_mor B D g /\ is_sig_mor Cc D f /\
+    (!b c. b IN B.sorts /\ c IN Cc.sorts /\ g.fS b = f.fS c ==>
+           ?a. a IN A.sorts /\ p.fS a = b /\ q.fS a = c) /\
+    (!a1 a2. a1 IN A.sorts /\ a2 IN A.sorts /\ p.fS a1 = p.fS a2 /\ q.fS a1 = q.fS a2 ==>
+             a1 = a2) /\
+    (!b c. b IN sig_ops B /\ c IN sig_ops Cc /\ g.fOP b = f.fOP c ==>
+           ?a. a IN sig_ops A /\ p.fOP a = b /\ q.fOP a = c)
+End
+
+(* aux for 4.24: sorts of terms *)
+Theorem fagt_4_24_aux_13:
+  (!t. wf_term SIG X t ==> term_sort t IN SIG.sorts) /\
+  (!t. term_sort (term_tr f t) = f.fS (term_sort t))
+Proof
+  conj_tac >> Cases >> simp[wf_term_def, term_sort_def, term_tr_def]
+QED
+
+(* aux for 4.24: injective signature morphisms compose and decompose *)
+Theorem fagt_4_24_aux_15:
+  wf_sig A /\ wf_sig B /\ wf_sig Cc /\ is_sig_mor A B f /\ is_sig_mor B Cc g ==>
+  (inj_sig_mor A B f /\ inj_sig_mor B Cc g ==> inj_sig_mor A Cc (Sig.comp A B Cc g f)) /\
+  (inj_sig_mor A Cc (Sig.comp A B Cc g f) ==> inj_sig_mor A B f)
+Proof
+  strip_tac >>
+  `is_sig_mor A Cc (Sig.comp A B Cc g f)` by
+    metis_tac[fagt_4_19_aux_6, fagt_4_19_aux_1, fagt_2_10_def] >>
+  `(!s. s IN A.sorts ==> f.fS s IN B.sorts) /\
+   (!op. op IN sig_ops A ==> f.fOP op IN sig_ops B)` by
+    (fs[fagt_4_19_u1_def, cj 1 fagt_4_19_aux_2] >> metis_tac[]) >>
+  `(!s. s IN A.sorts ==> (Sig.comp A B Cc g f).fS s = g.fS (f.fS s)) /\
+   (!op. op IN sig_ops A ==> (Sig.comp A B Cc g f).fOP op = g.fOP (f.fOP op))` by
+    simp[Sig_def] >>
+  rewrite_tac[fagt_4_19_u1_inj_def] >> asm_rewrite_tac[] >>
+  rpt strip_tac >> metis_tac[]
+QED
+
+(* aux for 4.24: strict morphisms compose and decompose *)
+Theorem fagt_4_24_aux_16:
+  is_spec (SIG,E) /\ is_spec (SIG',E') /\ is_spec (SIG'',E'') /\
+  is_spec_mor (SIG,E) (SIG',E') f /\ is_spec_mor (SIG',E') (SIG'',E'') g ==>
+  (strict_spec_mor (SIG,E) (SIG',E') f /\ strict_spec_mor (SIG',E') (SIG'',E'') g ==>
+   strict_spec_mor (SIG,E) (SIG'',E'') (Sig.comp SIG SIG' SIG'' g f)) /\
+  (strict_spec_mor (SIG,E) (SIG'',E'') (Sig.comp SIG SIG' SIG'' g f) ==>
+   strict_spec_mor (SIG,E) (SIG',E') f)
+Proof
+  strip_tac >>
+  `is_spec_mor (SIG,E) (SIG'',E'') (Sig.comp SIG SIG' SIG'' g f)` by
+    metis_tac[fagt_4_24_u1_aux_8] >>
+  `wf_sig SIG /\ wf_sig SIG' /\ wf_sig SIG'' /\ is_sig_mor SIG SIG' f /\
+   is_sig_mor SIG' SIG'' g` by fs[fagt_4_24_u1_def, fagt_4_24_u1_mor_def] >>
+  drule_all fagt_4_24_aux_15 >> strip_tac >>
+  asm_simp_tac bool_ss [fagt_4_24_u1_strict_def] >>
+  simp[spec_pre_def, SUBSET_DEF] >> rw[] >> fs[fagt_4_24_u1_mor_def, SUBSET_DEF, PULL_EXISTS] >>
+  metis_tac[fagt_4_24_u1_aux_7, fagt_4_24_u1_aux_2]
+QED
+
+(* aux for 4.24: isomorphisms of Spec are strict *)
+Theorem fagt_4_24_aux_17:
+  iso Spec (SIG,E) (SIG',E') i ==> strict_spec_mor (SIG,E) (SIG',E') i
+Proof
+  simp[fagt_A_9_def, fagt_4_24_aux_1, cj 1 fagt_4_24_aux_9] >> strip_tac >>
+  `strict_spec_mor (SIG,E) (SIG,E) (Sig.comp SIG SIG' SIG j i)` by
+    (asm_rewrite_tac[] >> simp[Spec_def] >> metis_tac[fagt_4_24_u1_aux_5]) >>
+  metis_tac[fagt_4_24_aux_16]
+QED
+
+(* aux for 4.24: strict morphisms are stable under pullbacks *)
+Theorem fagt_4_24_aux_18:
+  is_pullback Spec ((S0,E0),(S1,E1),(S2,E2),(S3,E3)) (g2,g1) (f1,f2) /\
+  inj_sig_mor S0 S1 f1 /\ strict_spec_mor (S2,E2) (S3,E3) g2 ==>
+  strict_spec_mor (S0,E0) (S1,E1) f1
+Proof
+  strip_tac >> drule fagt_4_24_aux_11 >> strip_tac >>
+  fs[fagt_2_22_def, fagt_4_24_aux_1, cj 1 fagt_4_24_aux_9] >>
+  asm_simp_tac bool_ss [fagt_4_24_u1_strict_def] >>
+  simp[SUBSET_DEF] >> rw[] >> fs[spec_pre_def] >>
+  fs[fagt_4_24_u1_strict_def, fagt_4_24_u1_mor_def, SUBSET_DEF, PULL_EXISTS, spec_pre_def] >>
+  first_x_assum irule >>
+  `is_eqn S2 (eqn_tr f2 x)` by metis_tac[fagt_4_24_u1_aux_2] >>
+  metis_tac[fagt_4_24_u1_aux_7]
 QED
