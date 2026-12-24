@@ -1,6 +1,6 @@
 Theory agraph12_17c1
 
-Ancestors relation agraph11_5 agraph9_19u1 agraph12_21 agraph12_15 agraph12_6c1 agraph12_3c1 agraph12_2c3 agraph12_2c2 hlr6_21c1 hlr7_8 agraph12_5 agraph9_4 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 numpair arithmetic list pred_set
+Ancestors relation agraph11_5 agraph9_19u1 agraph12_21 agraph12_15 agraph12_6c1 agraph12_3c1 agraph12_2c3 agraph12_2c2 algB_16 algB_15 algB_14 hlr6_21c1 hlr7_8 agraph12_5 agraph9_4 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 numpair arithmetic list pred_set
 
 (* aux for 12.17-c1: the signature NAT of Ex B.3 with the sort nat named 0 *)
 Definition f1217_sig_def:
@@ -309,15 +309,17 @@ Definition f1217_p_def:
      (AGraphs f1217_sig {0}).id (f1217_GL, f1217_T), f1217_r)
 End
 
-(* aux for 12.17-c1: L and N as objects of AGraphs_ATG, and the NAC morphism n *)
+(* aux for 12.17-c1: L as an object of AGraphs_ATG *)
 Definition f1217_Lo_def:
   f1217_Lo = ((f1217_GL, f1217_T), f1217_ty {})
 End
 
+(* aux for 12.17-c1: N as an object of AGraphs_ATG *)
 Definition f1217_No_def:
   f1217_No = ((f1217_GR, f1217_T), f1217_ty {0})
 End
 
+(* aux for 12.17-c1: the NAC morphism n : L -> N *)
 Definition f1217_n_def:
   f1217_n = (f1217_Lo, (f1217_r, f1217_No))
 End
@@ -663,9 +665,147 @@ Proof
   fs[f1217_r_def, f1217_mor_def]
 QED
 
-(* Claim 12.17-c1 p252 l50 | deps: Def 12.15, Def 12.5, Ex B.3 | proof: book *)
+(* aux for 12.17-c1: the variable set {x}, x = 0 of sort nat *)
+Definition f1217_X_def:
+  f1217_X = (\s : num. if s = 0 then {0n} else {})
+End
+
+(* aux for 12.17-c1: the code of a term in the copy *)
+Definition f1217_enc_def:
+  f1217_enc = ext_asg f1217_T (\(s : num) (x : num). 0n)
+End
+
+(* aux for 12.17-c1: the terms of T_NAT({x}) have sort nat *)
+Theorem fagt_12_17_c1_aux_tsort:
+  !t. wf_term f1217_sig f1217_X t ==> term_sort t = 0
+Proof
+  Cases >> simp[wf_term_def, term_sort_def, f1217_sig_def]
+QED
+
+(* aux for 12.17-c1: the terms of T_NAT({x}) *)
+Theorem fagt_12_17_c1_aux_wf:
+  !t. wf_term f1217_sig f1217_X t <=>
+      t = TVar 0 0 \/ t = TConst 0 NAT_zero \/
+      (?a. t = TOp 0 NAT_succ [a] /\ wf_term f1217_sig f1217_X a) \/
+      (?a b. t = TOp 0 NAT_add [a; b] /\ wf_term f1217_sig f1217_X a /\
+             wf_term f1217_sig f1217_X b) \/
+      (?a b. t = TOp 0 NAT_mult [a; b] /\ wf_term f1217_sig f1217_X a /\
+             wf_term f1217_sig f1217_X b)
+Proof
+  Cases >> simp[wf_term_def, fagt_12_17_c1_aux_ops]
+  >- (simp[f1217_sig_def, f1217_X_def] >> rw[] >> gvs[])
+  >- (simp[f1217_sig_def] >> metis_tac[])
+  >> eq_tac
+  >- (strip_tac >> gvs[]
+      >- (Cases_on `l` >> gvs[])
+      >- (Cases_on `l` >> gvs[] >> Cases_on `t` >> gvs[])
+      >> Cases_on `l` >> gvs[] >> Cases_on `t` >> gvs[])
+  >> strip_tac >> gvs[] >> imp_res_tac fagt_12_17_c1_aux_tsort >>
+  simp[f1217_sig_def] >> rpt strip_tac >>
+  `i = 0 \/ i = 1` by decide_tac >> gvs[]
+QED
+
+(* aux for 12.17-c1: the code by cases *)
+Theorem fagt_12_17_c1_aux_enc:
+  f1217_enc (TVar 0 0) = 0 /\ f1217_enc (TConst 0 NAT_zero) = 1 /\
+  (!a. f1217_enc (TOp 0 NAT_succ [a]) = 3 * f1217_enc a + 2) /\
+  (!a b. f1217_enc (TOp 0 NAT_add [a; b]) = 3 * (f1217_enc a *, f1217_enc b) + 3) /\
+  (!a b. f1217_enc (TOp 0 NAT_mult [a; b]) = 3 * (f1217_enc a *, f1217_enc b) + 4)
+Proof
+  simp[f1217_enc_def, fagt_B_14_def, f1217_T_def]
+QED
+
+(* aux for 12.17-c1: the components of a pair are below the codes built from it *)
+Theorem fagt_12_17_c1_aux_lt:
+  !x y. x < 3 * (x *, y) + 3 /\ y < 3 * (x *, y) + 3 /\
+        x < 3 * (x *, y) + 4 /\ y < 3 * (x *, y) + 4
+Proof
+  rpt gen_tac >>
+  `x <= x *, y /\ y <= x *, y` by metis_tac[nfst_le, nsnd_le, nfst_npair, nsnd_npair] >>
+  decide_tac
+QED
+
+(* aux for 12.17-c1: codes of different operations differ *)
+Theorem fagt_12_17_c1_aux_mod:
+  !a p q. 3 * a + 2 <> 3 * p + 3 /\ 3 * a + 2 <> 3 * p + 4 /\ 3 * p + 3 <> 3 * q + 4
+Proof
+  rpt gen_tac >> rpt conj_tac >> strip_tac >>
+  pop_assum (mp_tac o AP_TERM ``\n. n MOD 3``) >> simp[]
+QED
+
+(* aux for 12.17-c1: the code is injective on terms *)
+Theorem fagt_12_17_c1_aux_encinj:
+  !t. wf_term f1217_sig f1217_X t ==>
+      !u. wf_term f1217_sig f1217_X u /\ f1217_enc t = f1217_enc u ==> t = u
+Proof
+  measureInduct_on `f1217_enc t` >> strip_tac >> gen_tac >> strip_tac >>
+  qpat_x_assum `wf_term _ _ t` (strip_assume_tac o ONCE_REWRITE_RULE [fagt_12_17_c1_aux_wf]) >>
+  qpat_x_assum `wf_term _ _ u` (strip_assume_tac o ONCE_REWRITE_RULE [fagt_12_17_c1_aux_wf]) >>
+  gvs[fagt_12_17_c1_aux_enc] >>
+  TRY (metis_tac[fagt_12_17_c1_aux_mod] >> NO_TAC) >>
+  TRY (conj_tac) >> first_x_assum irule >>
+  simp[fagt_12_17_c1_aux_enc, fagt_12_17_c1_aux_lt]
+QED
+
+(* aux for 12.17-c1: every number is the code of a term *)
+Theorem fagt_12_17_c1_aux_encsurj:
+  !n. ?t. wf_term f1217_sig f1217_X t /\ f1217_enc t = n
+Proof
+  completeInduct_on `n` >>
+  Cases_on `n = 0`
+  >- (qexists_tac `TVar 0 0` >> simp[fagt_12_17_c1_aux_enc] >>
+      simp[Once fagt_12_17_c1_aux_wf]) >>
+  Cases_on `n = 1`
+  >- (qexists_tac `TConst 0 NAT_zero` >> simp[fagt_12_17_c1_aux_enc] >>
+      simp[Once fagt_12_17_c1_aux_wf]) >>
+  qabbrev_tac `q = (n - 2) DIV 3` >> qabbrev_tac `r = (n - 2) MOD 3` >>
+  `n = 3 * q + r + 2 /\ r < 3` by
+    (qspec_then `3` mp_tac DIVISION >> simp[] >>
+     disch_then (qspec_then `n - 2` mp_tac) >> simp[Abbr `q`, Abbr `r`]) >>
+  `nfst q <= q /\ nsnd q <= q` by simp[nfst_le, nsnd_le] >>
+  `?a. wf_term f1217_sig f1217_X a /\ f1217_enc a = q` by
+    (first_x_assum irule >> decide_tac) >>
+  `?b. wf_term f1217_sig f1217_X b /\ f1217_enc b = nfst q` by
+    (first_x_assum irule >> decide_tac) >>
+  `?c. wf_term f1217_sig f1217_X c /\ f1217_enc c = nsnd q` by
+    (first_x_assum irule >> decide_tac) >>
+  `r = 0 \/ r = 1 \/ r = 2` by decide_tac
+  >- (qexists_tac `TOp 0 NAT_succ [a]` >> simp[fagt_12_17_c1_aux_enc] >>
+      simp[Once fagt_12_17_c1_aux_wf])
+  >- (qexists_tac `TOp 0 NAT_add [b; c]` >> simp[fagt_12_17_c1_aux_enc] >>
+      simp[Once fagt_12_17_c1_aux_wf])
+  >> qexists_tac `TOp 0 NAT_mult [b; c]` >> simp[fagt_12_17_c1_aux_enc] >>
+  simp[Once fagt_12_17_c1_aux_wf]
+QED
+
+(* aux for 12.17-c1: the copy is isomorphic to T_NAT({x}), the variable x being its element 0 *)
+Theorem fagt_12_17_c1_aux_iso:
+  ?iX. is_hom f1217_sig (term_alg f1217_sig f1217_X) f1217_T iX /\
+       (!s. BIJ (iX s) ((term_alg f1217_sig f1217_X).carrier s) (f1217_T.carrier s)) /\
+       iX 0 (TVar 0 0) = 0
+Proof
+  qexists_tac `b16_bar f1217_sig f1217_X f1217_T (\s x. 0)` >> rpt conj_tac
+  >- (irule fagt_B_16_aux_hom >>
+      simp[fagt_12_17_c1_aux_sig, fagt_12_17_c1_aux_alg, fagt_12_17_c1_aux_car,
+           f1217_X_def] >> rw[])
+  >- (gen_tac >>
+      simp[fagt_B_16_aux_car, fagt_B_13_def, b16_bar_def, fagt_12_17_c1_aux_car,
+           BIJ_DEF, INJ_DEF, SURJ_DEF, GSYM f1217_enc_def] >>
+      Cases_on `s = 0` >> simp[]
+      >- (rpt strip_tac
+          >- metis_tac[fagt_12_17_c1_aux_encinj]
+          >> metis_tac[fagt_12_17_c1_aux_encsurj, fagt_12_17_c1_aux_tsort])
+      >> metis_tac[fagt_12_17_c1_aux_tsort])
+  >> simp[b16_bar_def, fagt_B_13_def, wf_term_def, term_sort_def, f1217_X_def,
+          f1217_sig_def, fagt_B_14_def]
+QED
+
+(* Claim 12.17-c1 p252 l50 | deps: Def 12.15, Def 12.5, Def 12.21, Ex B.3 | proof: book *)
 Theorem fagt_12_17_c1:
   is_typed_attr_grammar ((f1217_sig, {0}, f1217_TG, {f1217_p}), f1217_G 0) /\
+  (?iX. is_hom f1217_sig (term_alg f1217_sig f1217_X) f1217_T iX /\
+        (!s. BIJ (iX s) ((term_alg f1217_sig f1217_X).carrier s) (f1217_T.carrier s)) /\
+        iX 0 (TVar 0 0) = 0) /\
   f1217_cl (TyV 0) = 0 /\ f1217_cl (TyNA 0) = 1 /\
   (!Mp. agraphs_atg_M f1217_sig {0} f1217_TG SUBSET Mp ==>
         f1215_nondel_conds f1217_sig {0} f1217_TG Mp (\p. 0) f1217_NAC f1217_cl f1217_p) /\
@@ -694,6 +834,7 @@ Proof
       conj_tac
       >- (simp[f1217_p_def] >> rpt strip_tac >> gvs[fagt_12_17_c1_aux_prod]) >>
       simp[f1217_G_def] >> irule fagt_12_17_c1_aux_objm >> simp[])
+  >- rewrite_tac[fagt_12_17_c1_aux_iso]
   >- simp[f1217_cl_def]
   >- simp[f1217_cl_def]
   >- simp[fagt_12_17_c1_aux_cond]
