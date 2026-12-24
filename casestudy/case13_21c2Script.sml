@@ -638,3 +638,111 @@ Proof
        c1321_tL_def, c1321_tR_def, c1321_tG_def, fagt_13_21_c2_aux_evV] >>
   simp[SUBSET_DEF, EXTENSION] >> rw[] >> gvs[]
 QED
+
+(* aux for 13.21-c2: the typing with node types nt, by components *)
+Theorem fagt_13_21_c2_aux_tyc:
+  !VG EG ENA EEA tgt nt.
+    (!v. v IN VG ==> (c1321_ty (c1321_gr VG EG ENA EEA tgt) nt).fVG v = nt v) /\
+    (!d. (c1321_ty (c1321_gr VG EG ENA EEA tgt) nt).fVD d = if d < 2 then 1 else 0) /\
+    (!e. e IN EG ==> (c1321_ty (c1321_gr VG EG ENA EEA tgt) nt).fEG e = 0) /\
+    (!e. e IN ENA ==> (c1321_ty (c1321_gr VG EG ENA EEA tgt) nt).fENA e = c1321_na e) /\
+    (!e. e IN EEA ==> (c1321_ty (c1321_gr VG EG ENA EEA tgt) nt).fEEA e = 0)
+Proof
+  simp[c1321_ty_def, c1321_gr_def]
+QED
+
+(* aux for 13.21-c2: a typing restricted along an inclusion is the typing of the smaller graph *)
+Theorem fagt_13_21_c2_aux_tycomp:
+  !VG EG ENA EEA tgt VG' EG' ENA' EEA' tgt' nt fv.
+    VG SUBSET VG' /\ EG SUBSET EG' /\ ENA SUBSET ENA' /\ EEA SUBSET EEA' /\
+    (!x. fv x < 2 <=> x < 2) ==>
+    egmor_comp (c1321_gr VG EG ENA EEA tgt) (c1321_ty (c1321_gr VG' EG' ENA' EEA' tgt') nt)
+      (c1321_mg (c1321_gr VG EG ENA EEA tgt) fv) =
+    c1321_ty (c1321_gr VG EG ENA EEA tgt) nt
+Proof
+  rpt strip_tac >>
+  simp[egmor_comp_def, c1321_ty_def, c1321_gr_def, c1321_mg_def, egmor_component_equality,
+       FUN_EQ_THM] >>
+  fs[SUBSET_DEF] >> rw[] >> metis_tac[]
+QED
+
+(* aux for 13.21-c2: moveFigure is an abstract production without NACs *)
+Theorem fagt_13_21_c2_aux_prod:
+  fagt_13_16 c1321_sig {0;1} c137_TG c137_I {1}
+    (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
+    (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
+    (c1321_ty c1321_L c1321_nA, c1321_ty c1321_K c1321_nA, c1321_ty c1321_R c1321_nA) {}
+Proof
+  simp[fagt_13_16, fagt_13_21_c2_aux_types, fagt_13_21_c2_aux_evV, fagt_13_21_c2_aux_alg] >>
+  qspecl_then [] strip_assume_tac fagt_13_21_c2_aux_homs >>
+  rpt conj_tac
+  >- (qpat_x_assum `_ IN _.hom _ (c1321_L,_)` mp_tac >> simp[fagt_8_6_def])
+  >- (qpat_x_assum `_ IN _.hom _ (c1321_R,_)` mp_tac >> simp[fagt_8_6_def])
+  >- (rewrite_tac[c1321_lG_def, fagt_13_21_c2_aux_fld] >>
+      irule fagt_13_21_c2_aux_tycomp >> simp[])
+  >- (rewrite_tac[c1321_lG_def, fagt_13_21_c2_aux_fld] >>
+      irule fagt_13_21_c2_aux_tycomp >> simp[])
+  >> simp[c1321_lG_def, fagt_13_21_c2_aux_fld, c1321_gr_def, c1321_mg_def]
+QED
+
+(* aux for 13.21-c2: type_G o m refines type_L *)
+Theorem fagt_13_21_c2_aux_ref:
+  egmor_comp c1321_L (c1321_ty (c1321_G 10) c1321_nC) c1321_mG = c1321_ty c1321_L c1321_nC /\
+  fagt_13_14 c1321_sig {0;1} c137_TG c137_I {1} c1321_L c1321_T
+    (egmor_comp c1321_L (c1321_ty (c1321_G 10) c1321_nC) c1321_mG) (c1321_ty c1321_L c1321_nA)
+Proof
+  conj_asm1_tac
+  >- (rewrite_tac[c1321_mG_def, fagt_13_21_c2_aux_fld] >>
+      irule fagt_13_21_c2_aux_tycomp >> simp[fagt_13_21_c2_aux_evV]) >>
+  asm_rewrite_tac[fagt_13_14_def, fagt_13_21_c2_aux_types] >>
+  conj_tac
+  >- (pop_assum (SUBST1_TAC o SYM) >>
+      qspecl_then [`c1321_sig`,`{0;1}`,`c137_TG`,`c137_I`,`{1}`,`c1321_L`,`c1321_T`,
+                   `c1321_G 10`,`c1321_N`,`(c1321_mG,c1321_evh)`,
+                   `c1321_ty (c1321_G 10) c1321_nC`] mp_tac fagt_13_11 >>
+      simp[fagt_13_21_c2_aux_homs] >>
+      qspec_then `10` mp_tac (el 4 (CONJUNCTS fagt_13_21_c2_aux_types)) >>
+      simp[fagt_13_8_concrete_def]) >>
+  simp[fagt_13_21_c2_aux_fld, c1321_ty_def, c1321_gr_def, c1321_nC_def, c1321_nA_def,
+       c137_clan]
+QED
+
+(* aux for 13.21-c2: m is a consistent match *)
+Theorem fagt_13_21_c2_aux_match:
+  !Mp. fagt_13_18 c1321_sig {0;1} c137_TG c137_I {1} Mp
+    (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
+    (c1321_lG,c1321_idh) (c1321_lG,c1321_idh) (c1321_ty c1321_L c1321_nA) {}
+    (c1321_G 10,c1321_N) (c1321_ty (c1321_G 10) c1321_nC) (c1321_mG,c1321_evh)
+Proof
+  gen_tac >> rewrite_tac[fagt_13_18_def, pairTheory.FST, pairTheory.SND, NOT_IN_EMPTY] >>
+  conj_tac >| [ALL_TAC, rewrite_tac[fagt_13_21_c2_aux_ref] >> simp[c1321_K_def, c1321_gr_def]]
+  >- (simp[fagt_9_8_def, fagt_13_21_c2_aux_homs] >>
+      simp[ip_vg_def, ip_eg_def, ip_ena_def, ip_eea_def, dp_vg_def, dp_eg_def,
+           gp_vg_def, gp_eg_def, gp_ena_def, gp_eea_def] >>
+      simp[c1321_lG_def, c1321_mG_def, fagt_13_21_c2_aux_fld, c1321_gr_def, c1321_mg_def] >>
+      rw[] >> gvs[])
+QED
+
+(* aux for 13.21-c2: the step G => H with the typing of H *)
+Theorem fagt_13_21_c2_aux_step:
+  !Mp. fagt_13_18_trans c1321_sig {0;1} c137_TG c137_I {1} Mp
+    (c1321_L,c1321_T) (c1321_K,c1321_T) (c1321_R,c1321_T)
+    (c1321_lG,c1321_idh) (c1321_lG,c1321_idh)
+    (c1321_ty c1321_L c1321_nA) (c1321_ty c1321_R c1321_nA) {}
+    (c1321_G 10,c1321_N) (c1321_ty (c1321_G 10) c1321_nC) (c1321_mG,c1321_evh)
+    (c1321_D,c1321_N) (c1321_G 60,c1321_N) (c1321_kG,c1321_evh)
+    (c1321_dG,c1321_idh) (c1321_dG,c1321_idh) (c1321_nG,c1321_evh)
+    (egmor_comp c1321_D (c1321_ty (c1321_G 10) c1321_nC) c1321_dG)
+    (c1321_ty (c1321_G 60) c1321_nC)
+Proof
+  gen_tac >>
+  simp[fagt_13_18_trans_def, fagt_13_21_c2_aux_match, fagt_13_21_c2_aux_po,
+       fagt_13_21_c2_aux_types] >>
+  `egmor_comp c1321_D (c1321_ty (c1321_G 10) c1321_nC) c1321_dG = c1321_ty c1321_D c1321_nC` by
+    (rewrite_tac[c1321_dG_def, fagt_13_21_c2_aux_fld] >>
+     irule fagt_13_21_c2_aux_tycomp >> simp[]) >>
+  asm_rewrite_tac[] >>
+  simp[c1321_dG_def, c1321_nG_def, fagt_13_21_c2_aux_fld, c1321_gr_def, c1321_mg_def,
+       c1321_ty_def] >>
+  rw[] >> gvs[]
+QED
