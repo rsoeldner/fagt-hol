@@ -348,3 +348,179 @@ Proof
   >- (simp[FUN_EQ_THM] >> rpt gen_tac >> rw[fagt_13_21_c2_aux_alginv])
   >> rpt strip_tac >> fs[fagt_8_1_def]
 QED
+
+(* aux for 13.21-c2: graphs on the nodes s = 0, c = 1: the edge has = 0 from s to c with id = 1, attribute edges 0 width, 1 height at s and 2 x, 3 y, 4 radius, 5 visible at c, with targets tgt *)
+Definition c1321_gr_def:
+  c1321_gr (VG : num set) (EG : num set) (ENA : num set) (EEA : num set) (tgt : num -> num) =
+    <| VG := VG ; EG := EG ; VD := univ(:num) ; ENA := ENA ; EEA := EEA ;
+       sourceG := (\e : num. 0n) ; targetG := (\e : num. 1n) ;
+       sourceNA := (\e : num. if e < 2 then 0n else 1) ; targetNA := tgt ;
+       sourceEA := (\e : num. 0n) ; targetEA := (\e : num. 3n) |>
+End
+
+(* aux for 13.21-c2: attribute values in L: x = x1, y = y1, visible = true *)
+Definition c1321_tL_def:
+  c1321_tL (e : num) = if e = 2 then 2n else if e = 3 then 3 else 1
+End
+
+(* aux for 13.21-c2: attribute values in R: x = x1 + dx, y = y1 + dy, visible = true *)
+Definition c1321_tR_def:
+  c1321_tR (e : num) =
+    if e = 2 then c1321_add 2 4 else if e = 3 then c1321_add 3 5 else 1
+End
+
+(* aux for 13.21-c2: attribute values in G with x = v: width = height = 100, y = 10, radius = 5, visible = true *)
+Definition c1321_tG_def:
+  c1321_tG (v : num) (e : num) =
+    if e < 2 then 102n else if e = 2 then v + 2 else if e = 3 then 12
+    else if e = 4 then 7 else 1
+End
+
+(* aux for 13.21-c2: L and R of moveFigure, the node 1 with visible, x, y; K, the node with visible *)
+Definition c1321_L_def: c1321_L = c1321_gr {1} {} {2;3;5} {} c1321_tL
+End
+Definition c1321_K_def: c1321_K = c1321_gr {1} {} {5} {} c1321_tL
+End
+Definition c1321_R_def: c1321_R = c1321_gr {1} {} {2;3;5} {} c1321_tR
+End
+
+(* aux for 13.21-c2: the graph G with x = v at c, and the context D, G without x and y *)
+Definition c1321_G_def:
+  c1321_G (v : num) = c1321_gr {0;1} {0} {0;1;2;3;4;5} {0} (c1321_tG v)
+End
+Definition c1321_D_def:
+  c1321_D = c1321_gr {0;1} {0} {0;1;4;5} {0} (c1321_tG 10)
+End
+
+(* aux for 13.21-c2: the types of the attribute edges: width, height, x, y, radius, visible go to width1 = 4, height1 = 3, x = 1, y = 2, radius = 5, visible = 0 *)
+Definition c1321_na_def:
+  c1321_na (e : num) =
+    if e = 0 then 4n else if e = 1 then 3 else if e = 2 then 1
+    else if e = 3 then 2 else if e = 4 then 5 else 0
+End
+
+(* aux for 13.21-c2: the typing over Ex 13.3 with node types nt *)
+Definition c1321_ty_def:
+  c1321_ty (X : (num,num,num,num,num) egraph) (nt : num -> num) =
+    <| fVG := (\v. if v IN X.VG then nt v else ARB) ;
+       fVD := (\d : num. if d < 2 then 1n else 0) ;
+       fEG := (\e. if e IN X.EG then 0n else ARB) ;
+       fENA := (\e. if e IN X.ENA then c1321_na e else ARB) ;
+       fEEA := (\e. if e IN X.EEA then 0n else ARB) |>
+End
+
+(* aux for 13.21-c2: the abstract typing, node 1 is a Figure; the concrete one, s is a Screen and c a Circle *)
+Definition c1321_nA_def: c1321_nA = (\v : num. 1n)
+End
+Definition c1321_nC_def: c1321_nC = (\v : num. if v = 0 then 0n else 2)
+End
+
+(* aux for 13.21-c2: l and r, the match m, and the other morphisms of the double pushout *)
+Definition c1321_l_def: c1321_l = (c1321_mg c1321_K (\x. x), c1321_idh)
+End
+Definition c1321_m_def: c1321_m = (c1321_mg c1321_L c1321_evV, c1321_evh)
+End
+Definition c1321_k_def: c1321_k = (c1321_mg c1321_K c1321_evV, c1321_evh)
+End
+Definition c1321_d_def: c1321_d = (c1321_mg c1321_D (\x. x), c1321_idh)
+End
+Definition c1321_m'_def: c1321_m' = (c1321_mg c1321_R c1321_evV, c1321_evh)
+End
+
+(* aux for 13.21-c2: Ex 13.3 with A = {Figure} is an attributed type graph with inheritance *)
+Theorem fagt_13_21_c2_aux_atgi:
+  is_atgi c1321_sig {0;1} c137_TG c137_I {1}
+Proof
+  simp[fagt_13_1_def, fagt_8_7_atg_def, fagt_8_4_def, fagt_2_1_def] >>
+  simp[fagt_B_11_c1_aux_2, fagt_13_21_c2_aux_sig] >>
+  simp[fagt_8_1_def, c137_TG_def, c137_I_def, fagt_B_11_def, c1321_sig_def] >>
+  rw[EXTENSION] >> metis_tac[]
+QED
+
+(* aux for 13.21-c2: the graphs are well formed *)
+Theorem fagt_13_21_c2_aux_wf:
+  wf_egraph c1321_L /\ wf_egraph c1321_K /\ wf_egraph c1321_R /\ wf_egraph c1321_D /\
+  (!v. wf_egraph (c1321_G v))
+Proof
+  simp[fagt_8_1_def, c1321_L_def, c1321_K_def, c1321_R_def, c1321_D_def, c1321_G_def,
+       c1321_gr_def] >> rw[] >> simp[]
+QED
+
+(* aux for 13.21-c2: the graphs have all data elements as data nodes *)
+Theorem fagt_13_21_c2_aux_vd:
+  c1321_L.VD = UNIV /\ c1321_K.VD = UNIV /\ c1321_R.VD = UNIV /\ c1321_D.VD = UNIV /\
+  (!v. (c1321_G v).VD = UNIV)
+Proof
+  simp[c1321_L_def, c1321_K_def, c1321_R_def, c1321_D_def, c1321_G_def, c1321_gr_def]
+QED
+
+(* aux for 13.21-c2: the attribute edge types in the type graph of Ex 13.3 *)
+Theorem fagt_13_21_c2_aux_TG:
+  !e. e < 6 ==>
+      c1321_na e < 10 /\
+      c137_TG.sourceNA (c1321_na e) = (if e < 2 then 0 else if e = 4 then 2 else 1) /\
+      c137_TG.targetNA (c1321_na e) = (if e = 5 then 1 else 0)
+Proof
+  gen_tac >> strip_tac >>
+  `e = 0 \/ e = 1 \/ e = 2 \/ e = 3 \/ e = 4 \/ e = 5` by decide_tac >>
+  asm_rewrite_tac[] >> EVAL_TAC
+QED
+
+(* aux for 13.21-c2: the other components of the type graph of Ex 13.3 *)
+Theorem fagt_13_21_c2_aux_TGc:
+  c137_TG.VG = {0;1;2;3;4} /\ c137_TG.VD = {0;1} /\ c137_TG.EG = {0} /\
+  c137_TG.ENA = count 10 /\ c137_TG.EEA = {0} /\ c137_TG.sourceG 0 = 0 /\
+  c137_TG.targetG 0 = 1 /\ c137_TG.sourceEA 0 = 0 /\ c137_TG.targetEA 0 = 0
+Proof
+  simp[c137_TG_def]
+QED
+
+(* aux for 13.21-c2: such a typing is a clan morphism *)
+Theorem fagt_13_21_c2_aux_clanm:
+  !VG EG ENA EEA tgt A nt.
+    is_alg c1321_sig A /\ A.carrier = c1321_car /\
+    wf_egraph (c1321_gr VG EG ENA EEA tgt) /\
+    (!v. v IN VG ==> nt v < 5) /\ EG SUBSET {0} /\ ENA SUBSET count 6 /\ EEA SUBSET {0} /\
+    (!e. e IN EG ==> nt 0 = 0 /\ 0 < nt 1) /\
+    (!e. e IN ENA ==> (e < 2 ==> nt 0 = 0) /\ (2 <= e ==> 0 < nt 1) /\
+                      (e = 4 ==> nt 1 = 2) /\ (tgt e < 2 <=> e = 5)) ==>
+    is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} (c1321_gr VG EG ENA EEA tgt) A
+      (c1321_ty (c1321_gr VG EG ENA EEA tgt) nt)
+Proof
+  rpt strip_tac >>
+  `clan c137_I 0 = {0} /\ clan c137_I 1 = {1;2;3;4} /\ clan c137_I 2 = {2}` by
+    simp[c137_clan] >>
+  `is_attr_graph c1321_sig {0;1} (c1321_gr VG EG ENA EEA tgt) A` by
+    (irule fagt_13_21_c2_aux_ag >> simp[c1321_gr_def]) >>
+  `!e. e IN ENA ==> e < 6` by fs[SUBSET_DEF] >>
+  `(!e. e IN EG ==> 0 IN VG /\ 1 IN VG) /\
+   (!e. e IN ENA ==> (if e < 2 then 0 else 1) IN VG) /\ (!e. e IN EEA ==> 0 IN EG)` by
+    (fs[fagt_8_1_def, c1321_gr_def] >> metis_tac[]) >>
+  asm_rewrite_tac[fagt_13_8_def, fagt_13_21_c2_aux_atgi] >>
+  qpat_x_assum `wf_egraph _` kall_tac >> qpat_x_assum `is_attr_graph _ _ _ _` kall_tac >>
+  `(!e. e IN EG ==> e = 0) /\ (!e. e IN EEA ==> e = 0)` by fs[SUBSET_DEF] >>
+  qpat_x_assum `EG SUBSET _` kall_tac >> qpat_x_assum `EEA SUBSET _` kall_tac >>
+  qpat_x_assum `ENA SUBSET _` kall_tac >>
+  strip_assume_tac fagt_13_21_c2_aux_TGc >>
+  `(!e. e IN EG ==> nt 1 < 5) /\ (!e. e IN ENA /\ 2 <= e ==> nt 1 < 5)` by
+    (conj_tac >- (rpt strip_tac >> `1 IN VG` by metis_tac[] >> metis_tac[]) >>
+     rpt strip_tac >> `~(e < 2)` by decide_tac >>
+     `(if e < 2 then 0 else 1) IN VG` by metis_tac[] >>
+     `1 IN VG` by (pop_assum mp_tac >> asm_rewrite_tac[]) >> metis_tac[]) >>
+  simp_tac (srw_ss()) [c1321_ty_def, c1321_gr_def] >>
+  rpt conj_tac
+  >- (rpt strip_tac >> res_tac >> simp[])
+  >- rw[]
+  >- simp[]
+  >- (rpt strip_tac >> res_tac >> imp_res_tac fagt_13_21_c2_aux_TG >> simp[])
+  >- simp[]
+  >- (rw[c1321_car_def] >> gvs[])
+  >- (rpt strip_tac >> res_tac >> simp[])
+  >- (rpt strip_tac >> res_tac >> simp[])
+  >- (rpt strip_tac >> res_tac >> imp_res_tac fagt_13_21_c2_aux_TG >>
+      asm_rewrite_tac[] >> rw[] >> gvs[])
+  >- (rpt strip_tac >> res_tac >> imp_res_tac fagt_13_21_c2_aux_TG >>
+      asm_rewrite_tac[] >> rw[] >> gvs[])
+  >- (rpt strip_tac >> res_tac >> gvs[])
+  >> rpt strip_tac >> res_tac >> gvs[]
+QED
