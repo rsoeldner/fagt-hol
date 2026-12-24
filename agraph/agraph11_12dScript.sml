@@ -1,6 +1,6 @@
 Theory agraph11_12d
 
-Ancestors agraph11_12b agraph11_12t agraph11_12u1 agraph8_6 agraph8_4 agraph8_1 catA_43c1 catA_4 catA_3 catA_1 algB_9 algB_8 algB_7 algB_1 graph2_2 pred_set pair list
+Ancestors agraph11_12b agraph8_12 agraph8_11c1 agraph11_12t agraph11_12u1 agraph8_6 agraph8_4 agraph8_1 catA_43c1 catA_4 catA_3 catA_1 algB_9 algB_8 algB_7 algB_1 graph2_2 pred_set pair list
 
 (* aux for 11.12: the objects of ComCat_Id *)
 Theorem fagt_11_12_aux_30:
@@ -224,4 +224,42 @@ Proof
   simp[fagt_11_12_aux_32, egmor_comp_def, egmor_id_def, FUN_EQ_THM] >>
   simp[Abbr `gi`, Abbr `gj`, egmor_component_equality, FUN_EQ_THM] >>
   rpt conj_tac >> rw[] >> gvs[] >> metis_tac[PAIR, FST, SND]
+QED
+
+(* aux for 11.12: ComCat_Id is a category *)
+Theorem fagt_11_12_aux_35:
+  !(SIG : ('o,'s) alg_sig) Sd.
+    is_category (ComCat_Id SIG Sd :
+      (('eea,'vg,'eea,'eg,'eg,'ena,'ena,'s # 'a,'s # 'a,'vg) egmor # ('s -> 'a -> 'a),
+       ('eea,'eg,'ena,'s # 'a,'vg) egraph # ('a,'o,'s) alg #
+       (num -> 's # 'a -> 's # 'a)) cat)
+Proof
+  rpt gen_tac >> rewrite_tac[fagt_2_10_def] >> rpt conj_tac
+  >- (simp[FORALL_PROD] >> rpt strip_tac >>
+      simp[fagt_11_12_aux_32, fagt_11_12_aux_31] >>
+      fs[fagt_11_12_aux_30] >> rpt conj_tac
+      >- (fs[fagt_8_1_def] >> simp[fagt_8_1_egmor_def, egmor_id_def] >> rw[])
+      >- (irule fagt_8_12_aux_idhom >> simp[])
+      >> simp[egmor_id_def])
+  >- (simp[FORALL_PROD] >> rpt gen_tac >> strip_tac >>
+      simp[fagt_11_12_aux_32] >>
+      rpt (qpat_x_assum `_ IN (ComCat_Id _ _).hom _ _` mp_tac) >>
+      simp[fagt_11_12_aux_31] >> rpt strip_tac
+      >- (irule fagt_8_11_c1_aux_egmor >> fs[fagt_11_12_aux_30] >> metis_tac[])
+      >- (irule fagt_8_11_c1_aux_hom >> metis_tac[])
+      >> fs[fagt_11_12_aux_30] >> simp[egmor_comp_def] >>
+      first_x_assum irule >> fs[fagt_B_8_def])
+  >- (simp[FORALL_PROD] >> rpt gen_tac >> strip_tac >>
+      simp[fagt_11_12_aux_32] >>
+      rpt (qpat_x_assum `_ IN (ComCat_Id _ _).hom _ _` mp_tac) >>
+      simp[fagt_11_12_aux_31] >> rpt strip_tac >>
+      fs[fagt_8_1_egmor_def, fagt_B_8_def] >>
+      simp[egmor_comp_def, egmor_component_equality, FUN_EQ_THM] >> rw[])
+  >> simp[FORALL_PROD] >> rpt gen_tac >> strip_tac >>
+  simp[fagt_11_12_aux_32] >>
+  rpt (qpat_x_assum `_ IN (ComCat_Id _ _).hom _ _` mp_tac) >>
+  simp[fagt_11_12_aux_31] >> rpt strip_tac >>
+  fs[fagt_8_1_egmor_def, fagt_B_8_def] >>
+  simp[egmor_comp_def, egmor_id_def, egmor_component_equality, FUN_EQ_THM] >>
+  rw[] >> metis_tac[]
 QED
