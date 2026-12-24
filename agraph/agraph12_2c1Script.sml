@@ -13,6 +13,17 @@ Definition c122a_P_def:
        sourceEA := (\e. ARB); targetEA := (\e. ARB) |>
 End
 
+(* aux for 12.2-c1: node v with attribute edges Es from v to tgt *)
+Definition c122a_C_def:
+  c122a_C (Sd : 's set) (D : ('a,'o,'s) alg) (v : 'vg) (Es : 'ena set) (tgt : 'ena -> 'a) =
+    <| VG := {v}; EG := ({} : 'eg set);
+       VD := BIGUNION (IMAGE D.carrier Sd);
+       ENA := Es; EEA := ({} : 'eea set);
+       sourceG := (\e. ARB); targetG := (\e. ARB);
+       sourceNA := (\e. v); targetNA := tgt;
+       sourceEA := (\e. ARB); targetEA := (\e. ARB) |>
+End
+
 (* aux for 12.2-c1: a morphism of AGraphs_ATG, unpacked with its components *)
 Theorem fagt_12_2_c1_aux_unp:
   !SIG Sd zc TG P A tP G D tG M.
@@ -149,4 +160,94 @@ Proof
       irule fagt_12_2_c1_aux_uniq >> simp[] >>
       qexistsl_tac [`((G,D),tG)`, `SIG`, `Sd`, `T0`, `TG`, `i0`, `tP`, `v`, `zc`] >>
       gvs[])
+QED
+
+(* aux for 12.2-c1: the free extension of an assignment into D, any carrier type *)
+Theorem fagt_12_2_c1_aux_ext:
+  !(SIG:('o,'s) alg_sig) (X:'s -> 'x set) (D:('d,'o,'s) alg) (asg:'s -> 'x -> 'd).
+    wf_sig SIG /\ is_alg SIG D /\ (!s x. x IN X s ==> asg s x IN D.carrier s) ==>
+    is_hom SIG (term_alg SIG X) D (b16_bar SIG X D asg) /\
+    (!s x. x IN X s ==> b16_bar SIG X D asg s (TVar s x) = asg s x)
+Proof
+  rpt gen_tac >> strip_tac >>
+  mp_tac (ISPECL [``X:'s -> 'x set``, ``D:('d,'o,'s) alg``, ``asg:'s -> 'x -> 'd``]
+            (CONJUNCT1 (UNDISCH (ISPEC ``SIG:('o,'s) alg_sig`` fagt_B_16)))) >>
+  impl_tac >- simp[] >> simp[]
+QED
+
+(* aux for 12.2-c1: a node w with matching edges gives an M'_2 morphism from c122a_C *)
+Theorem fagt_12_2_c1_aux_back:
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
+   (X : 's -> 'x set) TX iX v Es tgt srt xv tC G D tG w nE.
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
+    is_hom SIG (term_alg SIG X) TX iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
+    (!s. X s = {xv e | e IN Es /\ srt e = s}) /\
+    (!e1 e2. e1 IN Es /\ e2 IN Es /\ srt e1 = srt e2 /\ xv e1 = xv e2 ==> e1 = e2) /\
+    (!e. e IN Es ==> srt e IN Sd /\ tgt e = iX (srt e) (TVar (srt e) (xv e))) /\
+    ((c122a_C Sd TX v Es tgt, TX), tC) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    w IN G.VG /\ (FST tG).fVG w = (FST tC).fVG v /\ INJ nE Es G.ENA /\
+    (!e. e IN Es ==> G.sourceNA (nE e) = w /\ (FST tG).fENA (nE e) = (FST tC).fENA e) ==>
+    ?q. q IN (AGraphs_ATG SIG Sd zc TG).hom ((c122a_C Sd TX v Es tgt, TX), tC) ((G,D),tG) /\
+        q IN agM2 SIG Sd zc TG /\ (FST (FST (SND q))).fVG v = w
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `Cg = c122a_C Sd TX v Es tgt : ('eea,'eg,'ena,'vd,'vg) egraph` >>
+  `is_attr_graph SIG Sd G D /\ is_attr_graph SIG Sd Cg TX` by
+    fs[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def] >>
+  `INJ zc SIG.sorts UNIV` by fs[fagt_8_7_atg_def] >>
+  `is_alg SIG D /\ Sd SUBSET SIG.sorts` by fs[fagt_8_4_def] >>
+  `Cg.VG = {v} /\ Cg.ENA = Es /\ Cg.sourceNA = (\e. v) /\ Cg.EG = {} /\ Cg.EEA = {} /\
+   Cg.targetNA = tgt` by simp[Abbr `Cg`, c122a_C_def] >>
+  `!e. e IN Es ==> TVar (srt e) (xv e) IN (term_alg SIG X).carrier (srt e)` by
+    (rpt strip_tac >> `srt e IN SIG.sorts` by metis_tac[SUBSET_DEF] >>
+     simp[fagt_B_15_def, fagt_B_13_def, wf_term_def, term_sort_def] >> metis_tac[]) >>
+  `!e. e IN Es ==> tgt e IN TX.carrier (srt e)` by
+    (rpt strip_tac >> `tgt e = iX (srt e) (TVar (srt e) (xv e))` by metis_tac[] >>
+     fs[fagt_B_8_def]) >>
+  `!e. e IN Es ==> nE e IN G.ENA` by fs[INJ_DEF] >>
+  `!e. e IN Es ==> G.targetNA (nE e) IN D.carrier (srt e)` by
+    (rpt strip_tac >>
+     `TG.targetNA ((FST tC).fENA e) = zc (srt e)` by
+       (qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Cg`,`TX`,`tC`,`e`,`srt e`] mp_tac fagt_12_2_c3_aux_ty >>
+        impl_tac >- simp[] >> metis_tac[]) >>
+     qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`G`,`D`,`tG`,`nE e`,`srt e`] mp_tac fagt_12_2_c3_aux_ty >>
+     impl_tac >- simp[] >> metis_tac[]) >>
+  qabbrev_tac `asg = (\(s:'s) (x:'x). G.targetNA (nE (@e. e IN Es /\ srt e = s /\ xv e = x)))` >>
+  `!s x. x IN X s ==> asg s x IN D.carrier s` by
+    (rpt gen_tac >> simp[Abbr `asg`] >> strip_tac >>
+     SELECT_ELIM_TAC >> metis_tac[]) >>
+  `!e. e IN Es ==> asg (srt e) (xv e) = G.targetNA (nE e)` by
+    (rpt strip_tac >> simp[Abbr `asg`] >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  `is_hom SIG (term_alg SIG X) D (b16_bar SIG X D asg) /\
+   (!s x. x IN X s ==> b16_bar SIG X D asg s (TVar s x) = asg s x)` by
+    (irule fagt_12_2_c1_aux_ext >> simp[]) >>
+  qabbrev_tac `h = b16_bar SIG X D asg` >>
+  drule_all fagt_12_2_c2_aux_inv >> strip_tac >>
+  `is_hom SIG TX D (\s x. if x IN TX.carrier s then h s (k s x) else ARB)` by
+    (irule fagt_B_11_c1_aux_8 >> metis_tac[]) >>
+  qabbrev_tac `f = (\s x. if x IN TX.carrier s then h s (k s x) else ARB)` >>
+  `!e. e IN Es ==> f (srt e) (tgt e) = G.targetNA (nE e)` by
+    (rpt strip_tac >> simp[Abbr `f`] >>
+     `xv e IN X (srt e)` by (simp[] >> metis_tac[]) >>
+     metis_tac[]) >>
+  `!s e x. s IN Sd /\ e IN Es /\ x IN TX.carrier (srt e) /\ x IN TX.carrier s ==> s = srt e` by
+    (rpt strip_tac >> CCONTR_TAC >>
+     qpat_x_assum `is_attr_graph SIG Sd Cg TX`
+       (strip_assume_tac o REWRITE_RULE [fagt_8_4_def]) >>
+     `DISJOINT (TX.carrier s) (TX.carrier (srt e))` by metis_tac[] >>
+     fs[DISJOINT_ALT] >> metis_tac[]) >>
+  qspecl_then [`SIG`, `Sd`, `zc`,`TG`, `Cg`, `TX`, `tC`, `G`, `D`, `tG`,
+               `\x. if x = v then w else ARB`,
+               `\e. if e IN Es then nE e else ARB`, `f`]
+    mp_tac fagt_12_2_c3_aux_mk >>
+  impl_tac
+  >- (asm_simp_tac (srw_ss()) [] >> rpt conj_tac >>
+      FIRST [rw[] >> NO_TAC,
+             (fs[INJ_DEF] >> metis_tac[]) >> NO_TAC,
+             (rpt strip_tac >> `s = srt e` by metis_tac[] >> metis_tac[]) >> NO_TAC]) >>
+  strip_tac >>
+  qmatch_asmsub_abbrev_tac `q IN agM2 SIG Sd zc TG` >>
+  qexists_tac `q` >> simp[Abbr `q`, c122_mor_def]
 QED
