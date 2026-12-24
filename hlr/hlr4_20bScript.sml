@@ -130,3 +130,85 @@ Proof
        mp_tac fagt_2_20_aux_1 >>
   asm_rewrite_tac[fagt_4_17_aux_10, fagt_2_12_c1]
 QED
+
+(* aux for 4.20: ElemNets has pushouts, built on places and on transitions *)
+Theorem fagt_4_20_aux_35:
+  !(A : ('p,'t) enet) B Cc f g.
+    INFINITE univ(:'p) /\ INFINITE univ(:'t) /\
+    wf_enet A /\ wf_enet B /\ wf_enet Cc /\
+    is_enmor A B f /\ is_enmor A Cc g ==>
+    ?D f' g'.
+      is_pushout ElemNets (A,B,Cc,D) (f,g) (f',g') /\
+      is_pushout Sets (A.places,B.places,Cc.places,D.places) (f.fP,g.fP) (f'.fP,g'.fP) /\
+      is_pushout Sets (A.trans,B.trans,Cc.trans,D.trans) (f.fT,g.fT) (f'.fT,g'.fT)
+Proof
+  rpt strip_tac >>
+  `?DV cV bV. spo A.places B.places Cc.places f.fP g.fP DV cV bV` by
+    metis_tac[spo_exists] >>
+  `?DE cE bE. spo A.trans B.trans Cc.trans f.fT g.fT DE cE bE` by
+    metis_tac[spo_exists] >>
+  imp_res_tac fagt_4_20_aux_21 >>
+  `is_pushout Sets (A.places,B.places,Cc.places,DV) (f.fP,g.fP) (cV,bV) /\
+   is_pushout Sets (A.trans,B.trans,Cc.trans,DE) (f.fT,g.fT) (cE,bE)` by
+    metis_tac[spo_sets_pushout] >>
+  `cV IN Sets.hom Cc.places DV /\ bV IN Sets.hom B.places DV /\
+   cE IN Sets.hom Cc.trans DE /\ bE IN Sets.hom B.trans DE` by metis_tac[spo_hom] >>
+  `!a. a IN A.places ==> bV (f.fP a) = cV (g.fP a)` by
+    (rpt strip_tac >> irule (GSYM spo_comm) >>
+     qexistsl_tac [`A.places`,`B.places`,`Cc.places`,`DV`] >> asm_rewrite_tac[] >>
+     metis_tac[fagt_4_20_u1_enmor_def]) >>
+  `!a. a IN A.trans ==> bE (f.fT a) = cE (g.fT a)` by
+    (rpt strip_tac >> irule (GSYM spo_comm) >>
+     qexistsl_tac [`A.trans`,`B.trans`,`Cc.trans`,`DE`] >> asm_rewrite_tac[] >>
+     metis_tac[fagt_4_20_u1_enmor_def]) >>
+  `!a. a IN A.trans ==>
+       IMAGE bV (B.pre (f.fT a)) = IMAGE cV (Cc.pre (g.fT a)) /\
+       IMAGE bV (B.post (f.fT a)) = IMAGE cV (Cc.post (g.fT a))` by
+    (gen_tac >> strip_tac >>
+     qspecl_then [`A`,`B`,`f`,`a`] mp_tac fagt_4_20_aux_26 >>
+     qspecl_then [`A`,`Cc`,`g`,`a`] mp_tac fagt_4_20_aux_26 >>
+     asm_rewrite_tac[] >> rpt strip_tac >> asm_rewrite_tac[] >>
+     irule fagt_4_20_aux_33 >> qexists_tac `A.places` >> asm_rewrite_tac[]) >>
+  qspecl_then [`A.trans`,`B.trans`,`Cc.trans`,`f.fT`,`g.fT`,`DE`,`cE`,`bE`,
+               `\b. IMAGE bV (B.pre b)`,`\c. IMAGE cV (Cc.pre c)`]
+    mp_tac fagt_4_17_aux_med >>
+  qspecl_then [`A.trans`,`B.trans`,`Cc.trans`,`f.fT`,`g.fT`,`DE`,`cE`,`bE`,
+               `\b. IMAGE bV (B.post b)`,`\c. IMAGE cV (Cc.post c)`]
+    mp_tac fagt_4_17_aux_med >>
+  asm_simp_tac bool_ss [] >>
+  qabbrev_tac `sD = po_med B.trans Cc.trans DE cE bE
+                      (\c. IMAGE cV (Cc.pre c)) (\b. IMAGE bV (B.pre b))` >>
+  qabbrev_tac `tD = po_med B.trans Cc.trans DE cE bE
+                      (\c. IMAGE cV (Cc.post c)) (\b. IMAGE bV (B.post b))` >>
+  ntac 2 strip_tac >>
+  `!z. z IN DE ==> (?b. b IN B.trans /\ bE b = z) \/ (?c. c IN Cc.trans /\ cE c = z)` by
+    (qpat_x_assum `spo A.trans _ _ _ _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [spo_def]) >> metis_tac[]) >>
+  rpt (qpat_x_assum `Abbrev _` kall_tac) >>
+  rpt (qpat_x_assum `spo _ _ _ _ _ _ _ _` kall_tac) >>
+  rpt (qpat_x_assum `_ IN Sets.hom _ DV`
+         (strip_assume_tac o REWRITE_RULE [cj 3 fagt_4_17_aux_2])) >>
+  rpt (qpat_x_assum `_ IN Sets.hom _ DE`
+         (strip_assume_tac o REWRITE_RULE [cj 3 fagt_4_17_aux_2])) >>
+  `!b. b IN B.trans ==> B.pre b SUBSET B.places /\ B.post b SUBSET B.places` by
+    metis_tac[fagt_4_20_u1_def] >>
+  `!c. c IN Cc.trans ==> Cc.pre c SUBSET Cc.places /\ Cc.post c SUBSET Cc.places` by
+    metis_tac[fagt_4_20_u1_def] >>
+  `!b. b IN B.trans ==> IMAGE bV (B.pre b) SUBSET DV /\ IMAGE bV (B.post b) SUBSET DV` by
+    (rpt strip_tac >> irule fagt_4_20_aux_34 >> qexists_tac `B.places` >>
+     asm_simp_tac bool_ss []) >>
+  `!c. c IN Cc.trans ==> IMAGE cV (Cc.pre c) SUBSET DV /\ IMAGE cV (Cc.post c) SUBSET DV` by
+    (rpt strip_tac >> irule fagt_4_20_aux_34 >> qexists_tac `Cc.places` >>
+     asm_simp_tac bool_ss []) >>
+  `!z. z IN DE ==> sD z SUBSET DV /\ tD z SUBSET DV` by
+    (gen_tac >> strip_tac >>
+     qpat_x_assum `!z. z IN DE ==> _ \/ _` drule >> strip_tac >>
+     pop_assum (SUBST_ALL_TAC o SYM) >> asm_simp_tac bool_ss []) >>
+  qexistsl_tac [`<| places := DV ; trans := DE ; pre := sD ; post := tD |>`,
+                `<| fP := cV ; fT := cE |>`, `<| fP := bV ; fT := bE |>`] >>
+  simp_tac (srw_ss()) [] >> asm_rewrite_tac[] >>
+  irule fagt_4_20_aux_30 >> asm_rewrite_tac[] >>
+  simp_tac (srw_ss()) [fagt_4_20_u1_enmor_def, fagt_4_20_u1_def,
+                       cj 1 fagt_4_20_aux_2] >>
+  asm_simp_tac bool_ss []
+QED
