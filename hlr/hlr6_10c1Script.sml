@@ -171,3 +171,22 @@ Proof
   simp[EL_APPEND2] >>
   first_x_assum irule >> fs[]
 QED
+
+(* aux for 6.10-c1: the span of one direct step is a limit of its zigzag *)
+Theorem fagt_6_10_c1_aux_7:
+  !(C : ('o,'m) cat) M p G D H m k n f g.
+    is_category C /\ is_direct_trans C M p (G,D,H) (m,k,n,f,g) ==>
+    zlim C [(p,(G,D,H),(m,k,n,f,g))] G D H f g (\i. C.id D)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `?L K R l r. p = (L,K,R,l,r)` by metis_tac[pairTheory.PAIR] >>
+  gvs[fagt_5_2_def] >>
+  simp[zlim_def, steps_ok_def, zcone_def, st_G_def, st_D_def, st_H_def,
+       st_f_def, st_g_def] >>
+  rpt strip_tac
+  >- metis_tac[fagt_6_10_c1_aux_3]
+  >- metis_tac[fagt_6_10_c1_aux_3]
+  >- metis_tac[fagt_6_10_c1_aux_3]
+  >- (qexists_tac `x 0` >> metis_tac[fagt_6_10_c1_aux_3])
+  >> metis_tac[fagt_6_10_c1_aux_3]
+QED
