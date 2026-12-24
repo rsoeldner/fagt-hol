@@ -366,3 +366,69 @@ Proof
     ASM_REWRITE_TAC [agraph8_1Theory.egmor_component_equality] >>
   ONCE_REWRITE_TAC [PAIR_FST_SND_EQ] >> ASM_REWRITE_TAC []
 QED
+
+(* aux for 4.11-c10: the VK equivalence of a cube of AGraphs over a pushout
+   along M, on the four graph components *)
+Theorem fagt_4_11_c10_aux_34:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D m f n g
+     A' B' Cc' D' a b c d m' f' n' g'.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'vd) /\
+    is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+    is_M_attr_mor SIG Sd A B m /\
+    is_pullback (AGraphs SIG Sd) (A',Cc',A,Cc) (f,c) (f',a) /\
+    is_pullback (AGraphs SIG Sd) (A',B',A,B) (m,b) (m',a) /\
+    d IN (AGraphs SIG Sd).hom D' D /\ g' IN (AGraphs SIG Sd).hom B' D' /\
+    n' IN (AGraphs SIG Sd).hom Cc' D' /\
+    (AGraphs SIG Sd).comp A' B' D' g' m' = (AGraphs SIG Sd).comp A' Cc' D' n' f' /\
+    (AGraphs SIG Sd).comp Cc' D' D d n' = (AGraphs SIG Sd).comp Cc' Cc D n c /\
+    (AGraphs SIG Sd).comp B' D' D d g' = (AGraphs SIG Sd).comp B' B D g b ==>
+    (is_pushout Sets ((FST A').VG,(FST B').VG,(FST Cc').VG,(FST D').VG)
+       ((FST m').fVG,(FST f').fVG) ((FST n').fVG,(FST g').fVG) <=>
+     is_pullback Sets ((FST Cc').VG,(FST D').VG,(FST Cc).VG,(FST D).VG)
+       ((FST n).fVG,(FST d).fVG) ((FST n').fVG,(FST c).fVG) /\
+     is_pullback Sets ((FST B').VG,(FST D').VG,(FST B).VG,(FST D).VG)
+       ((FST g).fVG,(FST d).fVG) ((FST g').fVG,(FST b).fVG)) /\
+    (is_pushout Sets ((FST A').EG,(FST B').EG,(FST Cc').EG,(FST D').EG)
+       ((FST m').fEG,(FST f').fEG) ((FST n').fEG,(FST g').fEG) <=>
+     is_pullback Sets ((FST Cc').EG,(FST D').EG,(FST Cc).EG,(FST D).EG)
+       ((FST n).fEG,(FST d).fEG) ((FST n').fEG,(FST c).fEG) /\
+     is_pullback Sets ((FST B').EG,(FST D').EG,(FST B).EG,(FST D).EG)
+       ((FST g).fEG,(FST d).fEG) ((FST g').fEG,(FST b).fEG)) /\
+    (is_pushout Sets ((FST A').ENA,(FST B').ENA,(FST Cc').ENA,(FST D').ENA)
+       ((FST m').fENA,(FST f').fENA) ((FST n').fENA,(FST g').fENA) <=>
+     is_pullback Sets ((FST Cc').ENA,(FST D').ENA,(FST Cc).ENA,(FST D).ENA)
+       ((FST n).fENA,(FST d).fENA) ((FST n').fENA,(FST c).fENA) /\
+     is_pullback Sets ((FST B').ENA,(FST D').ENA,(FST B).ENA,(FST D).ENA)
+       ((FST g).fENA,(FST d).fENA) ((FST g').fENA,(FST b).fENA)) /\
+    (is_pushout Sets ((FST A').EEA,(FST B').EEA,(FST Cc').EEA,(FST D').EEA)
+       ((FST m').fEEA,(FST f').fEEA) ((FST n').fEEA,(FST g').fEEA) <=>
+     is_pullback Sets ((FST Cc').EEA,(FST D').EEA,(FST Cc).EEA,(FST D).EEA)
+       ((FST n).fEEA,(FST d).fEEA) ((FST n').fEEA,(FST c).fEEA) /\
+     is_pullback Sets ((FST B').EEA,(FST D').EEA,(FST B).EEA,(FST D).EEA)
+       ((FST g).fEEA,(FST d).fEEA) ((FST g').fEEA,(FST b).fEEA))
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`] mp_tac
+    fagt_4_11_c10_aux_31 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A'`,`Cc'`,`A`,`Cc`,`f`,`c`,`f'`,`a`] mp_tac
+    fagt_4_11_c10_aux_25 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A'`,`B'`,`A`,`B`,`m`,`b`,`m'`,`a`] mp_tac
+    fagt_4_11_c10_aux_25 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qpat_x_assum `is_M_attr_mor SIG Sd A B m`
+    (strip_assume_tac o REWRITE_RULE [fagt_8_10_def]) >>
+  imp_res_tac fagt_4_11_c10_aux_23 >>
+  rpt (qpat_x_assum `(AGraphs SIG Sd).comp _ _ _ _ _ = (AGraphs SIG Sd).comp _ _ _ _ _`
+         (fn th => MAP_EVERY (fn t => assume_tac
+            (REWRITE_RULE [fagt_4_11_c10_aux_29] (BETA_RULE (AP_TERM t th))))
+            [``\(q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST q).fVG``,
+             ``\(q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST q).fEG``,
+             ``\(q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST q).fENA``,
+             ``\(q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST q).fEEA``])) >>
+  rpt conj_tac >> irule fagt_4_11_c10_aux_32 >> ASM_REWRITE_TAC [] >>
+  rpt (first_assum (irule_at Any)) >> ASM_REWRITE_TAC []
+QED
