@@ -243,3 +243,140 @@ Proof
   simp[fetch "hlr4_6" "enmor_component_equality", FUN_EQ_THM] >>
   metis_tac[]
 QED
+
+(* aux for 4.20: sides of a pushout and of a pullback *)
+Theorem fagt_4_20_aux_8:
+  (!C A B Cc D f g f' g'.
+     is_pushout C (A,B,Cc,D) (f,g) (f',g') ==>
+     A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\ D IN C.obj /\
+     f IN C.hom A B /\ g IN C.hom A Cc /\ f' IN C.hom Cc D /\ g' IN C.hom B D /\
+     C.comp A Cc D f' g = C.comp A B D g' f) /\
+  (!C A B Cc D f g f' g'.
+     is_pullback C (A,B,Cc,D) (f,g) (f',g') ==>
+     A IN C.obj /\ B IN C.obj /\ Cc IN C.obj /\ D IN C.obj /\
+     f IN C.hom Cc D /\ g IN C.hom B D /\ f' IN C.hom A B /\ g' IN C.hom A Cc /\
+     C.comp A B D g f' = C.comp A Cc D f g')
+Proof
+  simp[fagt_2_16_def, fagt_2_22_def]
+QED
+
+(* aux for 4.20: a pushout along an injective morphism that is not a van
+   Kampen square: K is a pullback of phi with itself, Sd and Sa are two
+   different subsets of K with the same two projections *)
+Theorem fagt_4_20_aux_9:
+  !(KP : 'p set) P2 Q phi pr1 pr2 Sd Sa S1 S2 SQ.
+    (!p. p IN P2 ==> phi p IN Q) /\
+    (!a. a IN KP ==> pr1 a IN P2 /\ pr2 a IN P2 /\ phi (pr1 a) = phi (pr2 a)) /\
+    (!a1 a2. a1 IN KP /\ a2 IN KP /\ pr1 a1 = pr1 a2 /\ pr2 a1 = pr2 a2 ==>
+             a1 = a2) /\
+    (!b c. b IN P2 /\ c IN P2 /\ phi b = phi c ==>
+           ?a. a IN KP /\ pr1 a = b /\ pr2 a = c) /\
+    Sd SUBSET KP /\ Sa SUBSET KP /\ Sd <> Sa /\
+    IMAGE pr1 Sd = S1 /\ IMAGE pr1 Sa = S1 /\
+    IMAGE pr2 Sd = S2 /\ IMAGE pr2 Sa = S2 /\
+    IMAGE phi S1 = SQ /\ IMAGE phi S2 = SQ ==>
+    ~is_van_kampen_square
+       (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat)
+       (cx_net P2 {} {}) (cx_net P2 {ARB} S1) (cx_net Q {} {})
+       (cx_net Q {ARB} SQ)
+       (cx_mor P2 (\p. p)) (cx_mor P2 phi) (cx_mor P2 phi) (cx_mor Q (\p. p))
+Proof
+  rpt strip_tac >>
+  `S1 SUBSET P2 /\ S2 SUBSET P2` by
+    (rpt (qpat_x_assum `IMAGE _ _ = _` (SUBST_ALL_TAC o SYM)) >>
+     fs[SUBSET_DEF] >> metis_tac[]) >>
+  `is_pushout (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat)
+     (cx_net KP {} {},cx_net KP {ARB} Sd,cx_net P2 {} {},cx_net P2 {ARB} S2)
+     (cx_mor KP (\p. p),cx_mor KP pr2) (cx_mor P2 (\p. p),cx_mor KP pr2)` by
+    (qspecl_then [`KP`,`P2`,`Sd`,`pr2`] mp_tac fagt_4_20_aux_4 >>
+     asm_simp_tac bool_ss []) >>
+  `is_pullback (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat)
+     (cx_net KP {} {},cx_net P2 {} {},cx_net P2 {} {},cx_net Q {} {})
+     (cx_mor P2 phi,cx_mor P2 phi) (cx_mor KP pr2,cx_mor KP pr1)` by
+    (irule fagt_4_20_aux_6 >> asm_simp_tac bool_ss [] >> metis_tac[]) >>
+  `is_pullback (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat)
+     (cx_net KP {} {},cx_net KP {ARB} Sd,cx_net P2 {} {},cx_net P2 {ARB} S1)
+     (cx_mor P2 (\p. p),cx_mor KP pr1) (cx_mor KP (\p. p),cx_mor KP pr1)` by
+    (qspecl_then [`KP`,`P2`,`Sd`,`pr1`] mp_tac fagt_4_20_aux_5 >>
+     asm_simp_tac bool_ss []) >>
+  `is_pullback (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat)
+     (cx_net P2 {} {},cx_net P2 {ARB} S2,cx_net Q {} {},cx_net Q {ARB} SQ)
+     (cx_mor Q (\p. p),cx_mor P2 phi) (cx_mor P2 (\p. p),cx_mor P2 phi)` by
+    (qspecl_then [`P2`,`Q`,`S2`,`phi`] mp_tac fagt_4_20_aux_5 >>
+     asm_simp_tac bool_ss []) >>
+  `is_pushout (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat)
+     (cx_net P2 {} {},cx_net P2 {ARB} S1,cx_net Q {} {},cx_net Q {ARB} SQ)
+     (cx_mor P2 (\p. p),cx_mor P2 phi) (cx_mor Q (\p. p),cx_mor P2 phi)` by
+    (qspecl_then [`P2`,`Q`,`S1`,`phi`] mp_tac fagt_4_20_aux_4 >>
+     asm_simp_tac bool_ss []) >>
+  `!a. a IN KP ==> phi (pr2 a) = phi (pr1 a) /\ pr1 a IN P2 /\ pr2 a IN P2` by
+    metis_tac[] >>
+  `ElemNets.comp (cx_net KP {ARB} Sd) (cx_net P2 {ARB} S2) (cx_net Q {ARB} SQ)
+     (cx_mor P2 phi) (cx_mor KP pr2 : ('p,'p,'t,'t) enmor) =
+   ElemNets.comp (cx_net KP {ARB} Sd) (cx_net P2 {ARB} S1) (cx_net Q {ARB} SQ)
+     (cx_mor P2 phi) (cx_mor KP pr1)` by
+    (simp_tac (srw_ss()) [fagt_4_20_aux_1, fagt_4_20_aux_2, cx_net_def,
+                          cx_mor_def, restrict_def] >>
+     rpt strip_tac >>
+     qpat_x_assum `!a. a IN KP ==> _ /\ _ /\ _`
+       (drule_then strip_assume_tac) >>
+     asm_rewrite_tac[]) >>
+  `~is_pullback (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat)
+     (cx_net KP {ARB} Sd,cx_net P2 {ARB} S2,cx_net P2 {ARB} S1,
+      cx_net Q {ARB} SQ)
+     (cx_mor P2 phi,cx_mor P2 phi) (cx_mor KP pr2,cx_mor KP pr1)` by
+    (rpt (qpat_x_assum `is_pullback _ _ _ _` kall_tac) >>
+     rpt (qpat_x_assum `is_pushout _ _ _ _` kall_tac) >>
+     qpat_x_assum `is_van_kampen_square _ _ _ _ _ _ _ _ _` kall_tac >>
+     qpat_x_assum `ElemNets.comp _ _ _ _ _ = _` kall_tac >>
+     `IMAGE (restrict KP pr1) Sa = S1 /\ IMAGE (restrict KP pr2) Sa = S2` by
+       (`!h : 'p -> 'p. IMAGE (restrict KP h) Sa = IMAGE h Sa` suffices_by
+          asm_simp_tac bool_ss [] >>
+        gen_tac >> irule IMAGE_CONG >>
+        fs[SUBSET_DEF, restrict_def]) >>
+     disch_then (mp_tac o last o CONJUNCTS o REWRITE_RULE [fagt_2_22_def]) >>
+     disch_then (qspecl_then
+       [`cx_net KP {ARB} Sa`,`cx_mor KP pr2`,`cx_mor KP pr1`] mp_tac) >>
+     simp_tac bool_ss [EXISTS_UNIQUE_THM, fagt_4_20_aux_1, fagt_4_20_aux_3] >>
+     asm_simp_tac (srw_ss()) [] >>
+     `enmor_comp (cx_net KP {ARB} Sa) (cx_mor P2 phi)
+        (cx_mor KP pr1 : ('p,'p,'t,'t) enmor) =
+      enmor_comp (cx_net KP {ARB} Sa) (cx_mor P2 phi) (cx_mor KP pr2)` by
+       (simp_tac (srw_ss()) [fagt_4_20_aux_2, cx_net_def, cx_mor_def,
+                             restrict_def] >>
+        rpt strip_tac >>
+        qpat_x_assum `!a. a IN KP ==> _ /\ _ /\ _`
+          (drule_then strip_assume_tac) >>
+        asm_rewrite_tac[]) >>
+     `!p. p IN KP ==> pr1 p IN P2 /\ pr2 p IN P2` by
+       (rpt strip_tac >> res_tac) >>
+     asm_simp_tac bool_ss [] >>
+     DISJ1_TAC >> rpt strip_tac >>
+     `!a. a IN KP ==> x.fP a = a` by
+       (rpt strip_tac >>
+        ntac 2 (qpat_x_assum `enmor_comp _ _ _ = cx_mor _ _` mp_tac) >>
+        simp_tac (srw_ss()) [fagt_4_20_aux_7, cx_net_def, cx_mor_def,
+                             restrict_def] >>
+        rpt strip_tac >>
+        `x.fP a IN KP` by
+          (qpat_x_assum `is_enmor _ _ x` mp_tac >>
+           simp[fagt_4_20_u1_enmor_def, cx_net_def]) >>
+        qpat_x_assum `!a1 a2. _ ==> a1 = a2` irule >>
+        asm_simp_tac bool_ss [] >> metis_tac[]) >>
+     `IMAGE x.fP Sa = Sd` by
+       (qpat_x_assum `is_enmor _ _ x` mp_tac >>
+        simp[fagt_4_20_u1_enmor_def, cx_net_def]) >>
+     `IMAGE x.fP Sa = Sa` by
+       (simp[EXTENSION] >> metis_tac[SUBSET_DEF]) >>
+     metis_tac[]) >>
+  qpat_x_assum `is_van_kampen_square _ _ _ _ _ _ _ _ _`
+    (mp_tac o CONJUNCT2 o REWRITE_RULE [fagt_4_1_def]) >>
+  disch_then (qspecl_then
+    [`cx_net KP {} {}`,`cx_net KP {ARB} Sd`,`cx_net P2 {} {}`,
+     `cx_net P2 {ARB} S2`,
+     `cx_mor KP pr1`,`cx_mor KP pr1`,`cx_mor P2 phi`,`cx_mor P2 phi`,
+     `cx_mor KP (\p. p)`,`cx_mor KP pr2`,`cx_mor KP pr2`,`cx_mor P2 (\p. p)`]
+    mp_tac) >>
+  imp_res_tac fagt_4_20_aux_8 >>
+  asm_simp_tac bool_ss []
+QED
