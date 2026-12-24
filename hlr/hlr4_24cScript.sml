@@ -22,17 +22,17 @@ Theorem fagt_4_24_aux_34:
   INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
   is_pullback Sig ((UA : ('o,'s) alg_sig),UB,UC,UD) (n',g') (m',f') /\
   inj_sig_mor UC UD n' /\ wf_sig UC /\
-  is_spec (UB,EB') /\ is_spec (UC,EC') /\
+  is_spec (UB,FB) /\ is_spec (UC,FC) /\
   is_sig_mor UA VA a /\ strict_spec_mor (VA,EA) (VB,EB) m /\
   Sig.comp UA VA VB m a = Sig.comp UA UB VB b m' /\
-  is_spec_mor (UB,EB') (VB,EB) b /\ is_spec_mor (UA,EA') (UC,EC') f' /\
-  (!e. e IN ED' ==> e IN IMAGE (eqn_tr g') EB' \/ e IN IMAGE (eqn_tr n') EC') /\
-  (!e. is_eqn UA e /\ eqn_tr m' e IN EB' /\ eqn_tr a e IN EA ==> e IN EA') ==>
-  !e. is_eqn UC e /\ eqn_tr n' e IN ED' ==> e IN EC'
+  is_spec_mor (UB,FB) (VB,EB) b /\ is_spec_mor (UA,FA) (UC,FC) f' /\
+  (!e. e IN FD ==> e IN IMAGE (eqn_tr g') FB \/ e IN IMAGE (eqn_tr n') FC) /\
+  (!e. is_eqn UA e /\ eqn_tr m' e IN FB /\ eqn_tr a e IN EA ==> e IN FA) ==>
+  !e. is_eqn UC e /\ eqn_tr n' e IN FD ==> e IN FC
 Proof
   rpt strip_tac >>
-  qpat_x_assum `!e. e IN ED' ==> _` drule >> simp[] >> strip_tac
-  >- (rename1 `eB IN EB'` >>
+  qpat_x_assum `!e. e IN FD ==> _` drule >> simp[] >> strip_tac
+  >- (rename1 `eB IN FB` >>
       `is_eqn UB eB` by fs[fagt_4_24_u1_def] >>
       `?e0. is_eqn UA e0 /\ eqn_tr m' e0 = eB /\ eqn_tr f' e0 = e` by
         (irule fagt_4_24_aux_24 >> asm_rewrite_tac[] >> metis_tac[]) >>
@@ -40,7 +40,7 @@ Proof
         (qspecl_then [`e0`,`UA`,`VA`,`a`,`EA`,`VB`,`EB`,`m`,`UB`,`b`,`m'`] mp_tac
            fagt_4_24_aux_33 >> asm_rewrite_tac[] >> disch_then irule >>
          fs[fagt_4_24_u1_mor_def, SUBSET_DEF, PULL_EXISTS]) >>
-      `e0 IN EA'` by metis_tac[] >>
+      `e0 IN FA` by metis_tac[] >>
       fs[fagt_4_24_u1_mor_def, SUBSET_DEF, PULL_EXISTS] >> metis_tac[])
   >> rename1 `eqn_tr n' e = eqn_tr n' eC` >>
   `is_eqn UC eC` by fs[fagt_4_24_u1_def] >>
@@ -53,12 +53,12 @@ Theorem fagt_4_24_aux_35:
   INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
   is_pullback Sig ((UC : ('o,'s) alg_sig),UD,VC,VD) (n,d) (n',c) /\
   is_pullback Sig (UB,UD,VB,VD) (g,d) (g',b) /\
-  is_spec (UD,ED') /\ is_spec (VB,EB) /\ is_spec (VC,EC) /\
-  is_spec_mor (UD,ED') (VD,ED) d /\
+  is_spec (UD,FD) /\ is_spec (VB,EB) /\ is_spec (VC,EC) /\
+  is_spec_mor (UD,FD) (VD,ED) d /\
   (!e. e IN ED ==> e IN IMAGE (eqn_tr g) EB \/ e IN IMAGE (eqn_tr n) EC) /\
-  (!e. is_eqn UC e /\ eqn_tr n' e IN ED' /\ eqn_tr c e IN EC ==> e IN EC') /\
-  (!e. is_eqn UB e /\ eqn_tr g' e IN ED' /\ eqn_tr b e IN EB ==> e IN EB') ==>
-  !e. e IN ED' ==> e IN IMAGE (eqn_tr g') EB' \/ e IN IMAGE (eqn_tr n') EC'
+  (!e. is_eqn UC e /\ eqn_tr n' e IN FD /\ eqn_tr c e IN EC ==> e IN FC) /\
+  (!e. is_eqn UB e /\ eqn_tr g' e IN FD /\ eqn_tr b e IN EB ==> e IN FB) ==>
+  !e. e IN FD ==> e IN IMAGE (eqn_tr g') FB \/ e IN IMAGE (eqn_tr n') FC
 Proof
   rpt strip_tac >>
   `is_eqn UD e /\ eqn_tr d e IN ED` by
@@ -82,28 +82,28 @@ Theorem fagt_4_24_aux_37:
   INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
   is_pullback Sig ((UA : ('o,'s) alg_sig),UB,UC,UD) (n',g') (m',f') /\
   inj_sig_mor UB UD g' /\ wf_sig UB /\
-  is_spec (UB,EB') /\ is_spec (UC,EC') /\
+  is_spec (UB,FB) /\ is_spec (UC,FC) /\
   is_sig_mor UA VA a /\ strict_spec_mor (VA,EA) (VB,EB) m /\
   Sig.comp UA VA VB m a = Sig.comp UA UB VB b m' /\
-  is_spec_mor (UA,EA') (UB,EB') m' /\
-  (!e. e IN ED' ==> e IN IMAGE (eqn_tr g') EB' \/ e IN IMAGE (eqn_tr n') EC') /\
-  (!e. is_eqn UA e /\ eqn_tr f' e IN EC' /\ eqn_tr a e IN EA ==> e IN EA') ==>
-  !e. is_eqn UB e /\ eqn_tr g' e IN ED' /\ eqn_tr b e IN EB ==> e IN EB'
+  is_spec_mor (UA,FA) (UB,FB) m' /\
+  (!e. e IN FD ==> e IN IMAGE (eqn_tr g') FB \/ e IN IMAGE (eqn_tr n') FC) /\
+  (!e. is_eqn UA e /\ eqn_tr f' e IN FC /\ eqn_tr a e IN EA ==> e IN FA) ==>
+  !e. is_eqn UB e /\ eqn_tr g' e IN FD /\ eqn_tr b e IN EB ==> e IN FB
 Proof
   rpt strip_tac >>
-  qpat_x_assum `!e. e IN ED' ==> _` drule >> simp[] >> strip_tac
+  qpat_x_assum `!e. e IN FD ==> _` drule >> simp[] >> strip_tac
   >- (rename1 `eqn_tr g' e = eqn_tr g' eB` >>
       `is_eqn UB eB` by fs[fagt_4_24_u1_def] >>
       `e = eB` by (irule fagt_4_24_aux_25 >> metis_tac[]) >>
       asm_rewrite_tac[])
-  >> rename1 `eC IN EC'` >>
+  >> rename1 `eC IN FC` >>
   `is_eqn UC eC` by fs[fagt_4_24_u1_def] >>
   `?e0. is_eqn UA e0 /\ eqn_tr m' e0 = e /\ eqn_tr f' e0 = eC` by
     (irule fagt_4_24_aux_24 >> asm_rewrite_tac[] >> metis_tac[]) >>
   `eqn_tr a e0 IN EA` by
     (qspecl_then [`e0`,`UA`,`VA`,`a`,`EA`,`VB`,`EB`,`m`,`UB`,`b`,`m'`] mp_tac
        fagt_4_24_aux_33 >> asm_rewrite_tac[]) >>
-  `e0 IN EA'` by metis_tac[] >>
+  `e0 IN FA` by metis_tac[] >>
   fs[fagt_4_24_u1_mor_def, SUBSET_DEF, PULL_EXISTS] >> metis_tac[]
 QED
 
