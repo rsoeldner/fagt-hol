@@ -212,3 +212,73 @@ Proof
                        cj 1 fagt_4_20_aux_2] >>
   asm_simp_tac bool_ss []
 QED
+
+(* aux for 4.20: the components of an isomorphism of nets *)
+Theorem fagt_4_20_aux_36:
+  !(A : ('p,'t) enet) P d.
+    iso ElemNets A P d ==>
+    iso Sets A.places P.places d.fP /\ iso Sets A.trans P.trans d.fT
+Proof
+  rw[fagt_A_9_def, fagt_4_20_aux_1, fagt_4_17_aux_10] >> fs[ElemNets_def] >>
+  imp_res_tac fagt_4_20_aux_21 >> asm_rewrite_tac[]
+  >- (qexists_tac `j.fP` >> asm_rewrite_tac[] >> metis_tac[fagt_4_20_aux_20])
+  >> qexists_tac `j.fT` >> asm_rewrite_tac[] >> metis_tac[fagt_4_20_aux_20]
+QED
+
+(* aux for 4.20: a pushout in ElemNets is one on places and on transitions *)
+Theorem fagt_4_20_aux_37:
+  !(A : ('p,'t) enet) B Cc D f g f' g'.
+    INFINITE univ(:'p) /\ INFINITE univ(:'t) /\
+    is_pushout ElemNets (A,B,Cc,D) (f,g) (f',g') ==>
+    is_pushout Sets (A.places,B.places,Cc.places,D.places) (f.fP,g.fP) (f'.fP,g'.fP) /\
+    is_pushout Sets (A.trans,B.trans,Cc.trans,D.trans) (f.fT,g.fT) (f'.fT,g'.fT)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `wf_enet A /\ wf_enet B /\ wf_enet Cc /\ is_enmor A B f /\ is_enmor A Cc g` by
+    fs[fagt_2_16_def, fagt_4_20_aux_1] >>
+  qspecl_then [`A`,`B`,`Cc`,`f`,`g`] mp_tac fagt_4_20_aux_35 >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qx_choosel_then [`P`,`p1`,`p2`] strip_assume_tac) >>
+  qspecl_then [`ElemNets`,`A`,`B`,`Cc`,`P`,`D`,`f`,`g`,`p1`,`p2`,`f'`,`g'`]
+    mp_tac (cj 1 fagt_A_18_c1) >>
+  asm_rewrite_tac[fagt_4_20_aux_cat] >>
+  simp_tac bool_ss [EXISTS_UNIQUE_THM] >> strip_tac >>
+  qpat_x_assum `!x x'. _` kall_tac >>
+  imp_res_tac fagt_4_20_aux_36 >>
+  `f'.fP = Sets.comp Cc.places P.places D.places x.fP p1.fP /\
+   g'.fP = Sets.comp B.places P.places D.places x.fP p2.fP /\
+   f'.fT = Sets.comp Cc.trans P.trans D.trans x.fT p1.fT /\
+   g'.fT = Sets.comp B.trans P.trans D.trans x.fT p2.fT` by
+    metis_tac[fagt_4_20_aux_20, fagt_4_20_aux_1] >>
+  asm_rewrite_tac[] >> conj_tac >> irule (cj 2 fagt_A_18_c1) >>
+  asm_rewrite_tac[fagt_2_12_c1]
+QED
+
+(* aux for 4.20: pre and post domains of the pullback net *)
+Theorem fagt_4_20_aux_38:
+  !(B : ('p,'t) enet) (Cc : ('p,'t) enet) (D : ('p,'t) enet)
+     (f : ('p,'p,'t,'t) enmor) (g : ('p,'p,'t,'t) enmor) b c (PV : 'p set)
+     (bV : 'p -> 'p) (cV : 'p -> 'p).
+    wf_enet B /\ wf_enet Cc /\ is_enmor Cc D f /\ is_enmor B D g /\
+    b IN B.trans /\ c IN Cc.trans /\ g.fT b = f.fT c /\
+    (!x y. x IN B.places /\ y IN Cc.places /\ g.fP x = f.fP y ==>
+           ?a. a IN PV /\ bV a = x /\ cV a = y) ==>
+    IMAGE bV {p | p IN PV /\ bV p IN B.pre b /\ cV p IN Cc.pre c} = B.pre b /\
+    IMAGE cV {p | p IN PV /\ bV p IN B.pre b /\ cV p IN Cc.pre c} = Cc.pre c /\
+    IMAGE bV {p | p IN PV /\ bV p IN B.post b /\ cV p IN Cc.post c} = B.post b /\
+    IMAGE cV {p | p IN PV /\ bV p IN B.post b /\ cV p IN Cc.post c} = Cc.post c
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`B`,`D`,`g`,`b`] mp_tac fagt_4_20_aux_26 >>
+  qspecl_then [`Cc`,`D`,`f`,`c`] mp_tac fagt_4_20_aux_26 >>
+  asm_rewrite_tac[] >> ntac 2 strip_tac >>
+  `IMAGE g.fP (B.pre b) = IMAGE f.fP (Cc.pre c) /\
+   IMAGE g.fP (B.post b) = IMAGE f.fP (Cc.post c)` by metis_tac[] >>
+  qspecl_then [`PV`,`B.places`,`Cc.places`,`f.fP`,`g.fP`,`bV`,`cV`,
+               `B.pre b`,`Cc.pre c`] mp_tac fagt_4_20_aux_28 >>
+  qspecl_then [`PV`,`B.places`,`Cc.places`,`f.fP`,`g.fP`,`bV`,`cV`,
+               `B.post b`,`Cc.post c`] mp_tac fagt_4_20_aux_28 >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >> strip_tac >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >> strip_tac >>
+  rpt conj_tac >> first_assum ACCEPT_TAC
+QED
