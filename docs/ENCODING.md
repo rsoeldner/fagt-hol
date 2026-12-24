@@ -125,6 +125,14 @@ extensional on their domain as above.
    counterexample in `docs/DECISIONS.md`, not formalised: productions `p_i`
    creating `i+1` nodes under a NAC, in one layer). Decided by Fable under
    Robert's rule of 2026-12-24; this lemma only.
+8. Reading of "in addition" in Claim 12.16-c2 (ii): the hypotheses of part
+   (i) carry over to part (ii). For each production, its data algebra is a
+   copy of `T_DSIG(X)` for a finite variable family `X` of its own (not
+   shared between productions), and `A_s` is finite wherever `X_s` is not
+   empty, with `A` the data algebra of the start graph. `fagt_12_16_c2` does
+   not assume `FINITE P`; the proof does not use it, so the theorem is
+   stronger without it. Decided by Fable under Robert's rule of 2026-12-24;
+   this claim only.
 
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
