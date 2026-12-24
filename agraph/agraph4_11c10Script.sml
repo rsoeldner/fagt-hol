@@ -39,3 +39,94 @@ Proof
   REWRITE_TAC [FST, SND, PAIR_EQ] >> disch_then irule >>
   ASM_REWRITE_TAC [] >> metis_tac[]
 QED
+
+(* aux for 4.11-c10: the attributed graph with no graph part over an algebra *)
+Definition c10_dg_def:
+  c10_dg Sd (X : ('vd,'o,'s) alg) =
+    (<| VG := EMPTY; EG := EMPTY; VD := BIGUNION (IMAGE X.carrier Sd);
+        ENA := EMPTY; EEA := EMPTY;
+        sourceG := (\e. ARB); targetG := (\e. ARB);
+        sourceNA := (\e. ARB); targetNA := (\e. ARB);
+        sourceEA := (\e. ARB); targetEA := (\e. ARB) |>
+       : ('eea,'eg,'ena,'vd,'vg) egraph, X)
+End
+
+(* aux for 4.11-c10: the morphism out of it given by a homomorphism *)
+Definition c10_dm_def:
+  c10_dm Sd (X : ('vd,'o,'s) alg) (h : 's -> 'vd -> 'vd) =
+    (<| fVG := (\v. ARB); fEG := (\e. ARB); fENA := (\e. ARB); fEEA := (\e. ARB);
+        fVD := (\x. if x IN BIGUNION (IMAGE X.carrier Sd)
+                    then h (@s. s IN Sd /\ x IN X.carrier s) x else ARB) |>
+       : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor, h)
+End
+
+(* aux for 4.11-c10 *)
+Theorem fagt_4_11_c10_aux_2:
+  !(SIG : ('o,'s) alg_sig) Sd (X : ('vd,'o,'s) alg).
+    is_alg SIG X /\ Sd SUBSET SIG.sorts /\
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+             DISJOINT (X.carrier s1) (X.carrier s2)) ==>
+    (c10_dg Sd X : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+      IN (AGraphs SIG Sd).obj
+Proof
+  rw[fagt_8_6_def, c10_dg_def, fagt_8_4_def, fagt_8_1_def]
+QED
+
+(* aux for 4.11-c10 *)
+Theorem fagt_4_11_c10_aux_3:
+  !(SIG : ('o,'s) alg_sig) Sd (X : ('vd,'o,'s) alg) s x.
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+             DISJOINT (X.carrier s1) (X.carrier s2)) /\
+    s IN Sd /\ x IN X.carrier s ==>
+    (@s. s IN Sd /\ x IN X.carrier s) = s
+Proof
+  rpt strip_tac >> SELECT_ELIM_TAC >> conj_tac >- metis_tac[] >>
+  rpt strip_tac >> CCONTR_TAC >>
+  `DISJOINT (X.carrier x') (X.carrier s)` by metis_tac[] >>
+  fs[DISJOINT_DEF, EXTENSION] >> metis_tac[]
+QED
+
+(* aux for 4.11-c10: a homomorphism gives a morphism out of c10_dg *)
+Theorem fagt_4_11_c10_aux_4:
+  !(SIG : ('o,'s) alg_sig) Sd (X : ('vd,'o,'s) alg)
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) h.
+    (c10_dg Sd X : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+      IN (AGraphs SIG Sd).obj /\
+    P IN (AGraphs SIG Sd).obj /\ is_hom SIG X (SND P) h ==>
+    c10_dm Sd X h IN (AGraphs SIG Sd).hom (c10_dg Sd X) P
+Proof
+  rpt strip_tac >>
+  fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+           DISJOINT (X.carrier s1) (X.carrier s2)` by
+    (fs[fagt_8_4_def, c10_dg_def] >> metis_tac[]) >>
+  `!s x. s IN Sd /\ x IN X.carrier s ==> (@s. s IN Sd /\ x IN X.carrier s) = s` by
+    metis_tac[fagt_4_11_c10_aux_3] >>
+  `!s x. x IN X.carrier s ==> h s x IN (SND P).carrier s` by fs[fagt_B_8_def] >>
+  `(FST P).VD = BIGUNION (IMAGE (SND P).carrier Sd)` by fs[fagt_8_4_def] >>
+  simp[c10_dm_def, c10_dg_def, fagt_8_1_egmor_def] >>
+  conj_tac
+  >- (rpt strip_tac >> gvs[] >> metis_tac[]) >>
+  rpt strip_tac >> rw[] >> metis_tac[]
+QED
+
+(* aux for 4.11-c10: a morphism out of c10_dg is given by its homomorphism *)
+Theorem fagt_4_11_c10_aux_5:
+  !(SIG : ('o,'s) alg_sig) Sd (X : ('vd,'o,'s) alg)
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) u.
+    u IN (AGraphs SIG Sd).hom (c10_dg Sd X) P ==>
+    u = c10_dm Sd X (SND u) /\ is_hom SIG X (SND P) (SND u)
+Proof
+  rpt gen_tac >> strip_tac >>
+  fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+           DISJOINT (X.carrier s1) (X.carrier s2)` by
+    (fs[fagt_8_4_def, c10_dg_def] >> metis_tac[]) >>
+  `!s x. s IN Sd /\ x IN X.carrier s ==> (@s. s IN Sd /\ x IN X.carrier s) = s` by
+    metis_tac[fagt_4_11_c10_aux_3] >>
+  conj_tac >- (
+    Cases_on `u` >> fs[c10_dm_def, c10_dg_def, fagt_8_1_egmor_def] >>
+    simp[agraph8_1Theory.egmor_component_equality, FUN_EQ_THM] >>
+    rpt strip_tac >> rw[] >> gvs[] >> metis_tac[]) >>
+  fs[c10_dg_def]
+QED
