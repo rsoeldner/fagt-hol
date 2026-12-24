@@ -296,7 +296,13 @@ Theorem fagt_3_33_aux_7:
       Graphs.comp K1 N1 D1 d1 t1 = k1 /\ Graphs.comp R1 P1 H1 z1 u1 = n1 /\
       is_pushout Graphs (N2,K,D2,G) (v2,d2) (f2,m) /\
       is_pushout Graphs (N2,P2,D2,H2) (w2,d2) (g2,z2) /\
-      Graphs.comp K2 N2 D2 d2 t2 = k2 /\ Graphs.comp R2 P2 H2 z2 u2 = n2
+      Graphs.comp K2 N2 D2 d2 t2 = k2 /\ Graphs.comp R2 P2 H2 z2 u2 = n2 /\
+      is_extension_diagram (tag_cat Graphs) (tag_mono Graphs)
+        [(L1,K1,R1,(K1,(l1,L1)),(K1,(r1,R1)))]
+        K G (K,(m,G)) P1 H1 (P1,(z1,H1)) /\
+      is_extension_diagram (tag_cat Graphs) (tag_mono Graphs)
+        [(L2,K2,R2,(K2,(l2,L2)),(K2,(r2,R2)))]
+        K G (K,(m,G)) P2 H2 (P2,(z2,H2))
 Proof
   strip_tac >>
   mp_tac fagt_3_20_aux_6 >> asm_rewrite_tac[] >> strip_tac >>
@@ -358,9 +364,15 @@ Proof
     by (fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, gimg_def, gimgt_def,
            gmor_id_def, gmor_comp_def, restrict_def] >>
         rpt conj_tac >> rpt strip_tac >> gvs[] >> rw[] >> metis_tac[]) >>
-  asm_rewrite_tac[] >>
-  fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, gimg_def, gimgt_def,
-     gmor_id_def, gmor_comp_def, restrict_def] >>
+  asm_rewrite_tac[] >> rpt conj_tac
+  >- (fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, gimg_def, gimgt_def,
+          gmor_id_def, gmor_comp_def, restrict_def] >>
+       rpt conj_tac >> rpt strip_tac >> gvs[] >> rw[] >> metis_tac[])
+  >- (fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, gimg_def, gimgt_def,
+          gmor_id_def, gmor_comp_def, restrict_def] >>
+       rpt conj_tac >> rpt strip_tac >> gvs[] >> rw[] >> metis_tac[])
+  >> fs[fagt_2_6_mor_def, fagt_2_6_def, fagt_2_4_def, gimg_def, gimgt_def,
+        gmor_id_def, gmor_comp_def, restrict_def] >>
   rpt conj_tac >> rpt strip_tac >> gvs[] >> rw[] >> metis_tac[]
 QED
 
@@ -437,7 +449,17 @@ Theorem fagt_3_33_aux_10:
       is_pushout (GraphsTG TG) ((N2,tN2),(P2,tP2),(D2,tD2),(H2,tH2))
         (w2,d2) (g2,z2) /\
       (GraphsTG TG).comp (K2,tK2) (N2,tN2) (D2,tD2) d2 t2 = k2 /\
-      (GraphsTG TG).comp (R2,tR2) (P2,tP2) (H2,tH2) z2 u2 = n2
+      (GraphsTG TG).comp (R2,tR2) (P2,tP2) (H2,tH2) z2 u2 = n2 /\
+      is_extension_diagram (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+        [((L1,tL1),(K1,tK1),(R1,tR1),
+          ((K1,tK1),(l1,(L1,tL1))),((K1,tK1),(r1,(R1,tR1))))]
+        (K,tK) (G,tG) ((K,tK),(m,(G,tG))) (P1,tP1) (H1,tH1)
+        ((P1,tP1),(z1,(H1,tH1))) /\
+      is_extension_diagram (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+        [((L2,tL2),(K2,tK2),(R2,tR2),
+          ((K2,tK2),(l2,(L2,tL2))),((K2,tK2),(r2,(R2,tR2))))]
+        (K,tK) (G,tG) ((K,tK),(m,(G,tG))) (P2,tP2) (H2,tH2)
+        ((P2,tP2),(z2,(H2,tH2)))
 Proof
   strip_tac >> rpt gen_tac >> strip_tac >>
   mp_tac fagt_3_20_aux_6 >> asm_rewrite_tac[] >> strip_tac >>
@@ -507,4 +529,73 @@ Proof
         qexistsl_tac [`L1`,`L2`,`FST Cc`,`K00`,`o1`,`o2`] >>
         fs[fagt_2_6_mor_def, tgjs_def]) >>
   asm_rewrite_tac[fagt_3_32_u1_t_def]
+QED
+
+(* Lem 3.33 p60 l36 | deps: Def 3.32-u1, Def 3.2, Def 3.15, Thm 4.6, Def 6.7, Def 6.20, Lem 6.22 | proof: book *)
+Theorem fagt_3_33:
+  (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !L1 K1 R1 l1 r1 L2 K2 R2 l2 r2 (G : ('v,'e) graph)
+   m1 D1 k1 f1 H1 n1 g1 m2 D2 k2 f2 H2 n2 g2.
+    dpo_step L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 /\
+    dpo_step L2 K2 R2 l2 r2 G m2 D2 k2 f2 H2 n2 g2 /\
+    ~parallel_independent
+       L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1
+       L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2 ==>
+    ?K o1 N1 t1 v1 P1 u1 w1 o2 N2 t2 v2 P2 u2 w2 m d1 z1 d2 z2.
+      critical_pair L1 K1 R1 l1 r1 L2 K2 R2 l2 r2
+        K o1 N1 t1 v1 P1 u1 w1 o2 N2 t2 v2 P2 u2 w2 /\
+      gmor_inj K G m /\
+      Graphs.comp L1 K G m o1 = m1 /\ Graphs.comp L2 K G m o2 = m2 /\
+      is_pushout Graphs (N1,K,D1,G) (v1,d1) (f1,m) /\
+      is_pushout Graphs (N1,P1,D1,H1) (w1,d1) (g1,z1) /\
+      Graphs.comp K1 N1 D1 d1 t1 = k1 /\ Graphs.comp R1 P1 H1 z1 u1 = n1 /\
+      is_pushout Graphs (N2,K,D2,G) (v2,d2) (f2,m) /\
+      is_pushout Graphs (N2,P2,D2,H2) (w2,d2) (g2,z2) /\
+      Graphs.comp K2 N2 D2 d2 t2 = k2 /\ Graphs.comp R2 P2 H2 z2 u2 = n2 /\
+      is_extension_diagram (tag_cat Graphs) (tag_mono Graphs)
+        [(L1,K1,R1,(K1,(l1,L1)),(K1,(r1,R1)))]
+        K G (K,(m,G)) P1 H1 (P1,(z1,H1)) /\
+      is_extension_diagram (tag_cat Graphs) (tag_mono Graphs)
+        [(L2,K2,R2,(K2,(l2,L2)),(K2,(r2,R2)))]
+        K G (K,(m,G)) P2 H2 (P2,(z2,H2))) /\
+  (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(TG : ('v,'e) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1
+   L2 tL2 K2 tK2 R2 tR2 l2 r2 (G : ('v,'e) graph) tG
+   m1 D1 tD1 k1 f1 H1 tH1 n1 g1 m2 D2 tD2 k2 f2 H2 tH2 n2 g2.
+    wf_graph TG /\
+    tdpo_step TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 /\
+    tdpo_step TG L2 tL2 K2 tK2 R2 tR2 l2 r2 G tG m2 D2 tD2 k2 f2 H2 tH2 n2 g2 /\
+    ~tparallel_independent TG
+       L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1
+       L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 ==>
+    ?K tK o1 N1 tN1 t1 v1 P1 tP1 u1 w1 o2 N2 tN2 t2 v2 P2 tP2 u2 w2
+      m d1 z1 d2 z2.
+      tcritical_pair TG L1 tL1 K1 tK1 R1 tR1 l1 r1
+        L2 tL2 K2 tK2 R2 tR2 l2 r2
+        K tK o1 N1 tN1 t1 v1 P1 tP1 u1 w1 o2 N2 tN2 t2 v2 P2 tP2 u2 w2 /\
+      is_typed_gmor TG K tK G tG m /\ gmor_inj K G m /\
+      (GraphsTG TG).comp (L1,tL1) (K,tK) (G,tG) m o1 = m1 /\
+      (GraphsTG TG).comp (L2,tL2) (K,tK) (G,tG) m o2 = m2 /\
+      is_pushout (GraphsTG TG) ((N1,tN1),(K,tK),(D1,tD1),(G,tG)) (v1,d1) (f1,m) /\
+      is_pushout (GraphsTG TG) ((N1,tN1),(P1,tP1),(D1,tD1),(H1,tH1))
+        (w1,d1) (g1,z1) /\
+      (GraphsTG TG).comp (K1,tK1) (N1,tN1) (D1,tD1) d1 t1 = k1 /\
+      (GraphsTG TG).comp (R1,tR1) (P1,tP1) (H1,tH1) z1 u1 = n1 /\
+      is_pushout (GraphsTG TG) ((N2,tN2),(K,tK),(D2,tD2),(G,tG)) (v2,d2) (f2,m) /\
+      is_pushout (GraphsTG TG) ((N2,tN2),(P2,tP2),(D2,tD2),(H2,tH2))
+        (w2,d2) (g2,z2) /\
+      (GraphsTG TG).comp (K2,tK2) (N2,tN2) (D2,tD2) d2 t2 = k2 /\
+      (GraphsTG TG).comp (R2,tR2) (P2,tP2) (H2,tH2) z2 u2 = n2 /\
+      is_extension_diagram (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+        [((L1,tL1),(K1,tK1),(R1,tR1),
+          ((K1,tK1),(l1,(L1,tL1))),((K1,tK1),(r1,(R1,tR1))))]
+        (K,tK) (G,tG) ((K,tK),(m,(G,tG))) (P1,tP1) (H1,tH1)
+        ((P1,tP1),(z1,(H1,tH1))) /\
+      is_extension_diagram (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+        [((L2,tL2),(K2,tK2),(R2,tR2),
+          ((K2,tK2),(l2,(L2,tL2))),((K2,tK2),(r2,(R2,tR2))))]
+        (K,tK) (G,tG) ((K,tK),(m,(G,tG))) (P2,tP2) (H2,tH2)
+        ((P2,tP2),(z2,(H2,tH2))))
+Proof
+  rewrite_tac[fagt_3_33_aux_7, fagt_3_33_aux_10]
 QED
