@@ -380,3 +380,87 @@ Proof
   imp_res_tac fagt_4_20_aux_8 >>
   asm_simp_tac bool_ss []
 QED
+
+(* aux for 4.20: the class M of injective net morphisms, each with its domain
+   and codomain (morphisms of the tagged category) *)
+Definition enets_M_def:
+  enets_M =
+    {h | ?N1 N2 f. h = (N1,(f,N2)) /\ wf_enet N1 /\ wf_enet N2 /\
+                   inj_enmor N1 N2 f}
+End
+
+(* aux for 4.20: a van Kampen square of the tagged category is one of C *)
+Theorem fagt_4_20_aux_10:
+  !C A B Cc D m f g n.
+    is_van_kampen_square (tag_cat C) A B Cc D (A,(m,B)) (A,(f,Cc)) (B,(g,D))
+      (Cc,(n,D)) ==>
+    is_van_kampen_square C A B Cc D m f g n
+Proof
+  rpt gen_tac >> simp[fagt_4_1_def, fagt_11_11_aux_6] >> strip_tac >>
+  rpt gen_tac >> strip_tac >>
+  first_x_assum (qspecl_then [`A'`,`B'`,`Cc'`,`D'`,`(A',(a,A))`,`(B',(b,B))`,
+    `(Cc',(c,Cc))`,`(D',(d,D))`,`(A',(m',B'))`,`(A',(f',Cc'))`,`(B',(g',D'))`,
+    `(Cc',(n',D'))`] mp_tac) >>
+  simp[fagt_11_11_aux_1, fagt_11_11_aux_6, fagt_11_11_aux_7]
+QED
+
+(* aux for 4.20: four different elements of an infinite type *)
+Theorem fagt_4_20_aux_11:
+  INFINITE univ(:'p) ==>
+  ?(a:'p) b c d. a <> b /\ a <> c /\ a <> d /\ b <> c /\ b <> d /\ c <> d
+Proof
+  strip_tac >>
+  `?b:'p. b NOTIN {ARB}` by
+    metis_tac[IN_INFINITE_NOT_FINITE, FINITE_SING, IN_UNIV] >>
+  `?c:'p. c NOTIN {ARB; b}` by
+    metis_tac[IN_INFINITE_NOT_FINITE, FINITE_INSERT, FINITE_EMPTY, IN_UNIV] >>
+  `?d:'p. d NOTIN {ARB; b; c}` by
+    metis_tac[IN_INFINITE_NOT_FINITE, FINITE_INSERT, FINITE_EMPTY, IN_UNIV] >>
+  qexistsl_tac [`ARB`,`b`,`c`,`d`] >> fs[]
+QED
+
+(* aux for 4.20: in ElemNets a pushout along an injective morphism need not
+   be a van Kampen square *)
+Theorem fagt_4_20_aux_12:
+  INFINITE univ(:'p) ==>
+  ?(A : ('p,'t) enet) B Cc D m f n g.
+    is_pushout ElemNets (A,B,Cc,D) (m,f) (n,g) /\ inj_enmor A B m /\
+    ~is_van_kampen_square ElemNets A B Cc D m f g n
+Proof
+  strip_tac >> drule fagt_4_20_aux_11 >> strip_tac >>
+  qabbrev_tac `pr1 = \x:'p. if x = a \/ x = b then a else b` >>
+  qabbrev_tac `pr2 = \x:'p. if x = a \/ x = c then a else b` >>
+  qexistsl_tac [`cx_net {a;b} {} {}`,`cx_net {a;b} {ARB} {a;b}`,
+                `cx_net {a} {} {}`,`cx_net {a} {ARB} {a}`,
+                `cx_mor {a;b} (\p. p)`,`cx_mor {a;b} (\p. a)`,
+                `cx_mor {a} (\p. p)`,`cx_mor {a;b} (\p. a)`] >>
+  rpt conj_tac
+  >- (qspecl_then [`{a;b}`,`{a}`,`{a;b}`,`\p. a`] mp_tac fagt_4_20_aux_4 >>
+      simp[] >>
+      `IMAGE (\p:'p. a) {a;b} = {a}` by (simp[EXTENSION] >> metis_tac[]) >>
+      simp[])
+  >- (simp[fagt_4_20_u1_inj_def, fagt_4_20_aux_3] >>
+      simp[cx_net_def, cx_mor_def, restrict_def] >> rw[] >> fs[])
+  >> qspecl_then [`{a;b;c;d}`,`{a;b}`,`{a}`,`\p. a`,`pr1`,`pr2`,`{a;d}`,
+                  `{b;c}`,`{a;b}`,`{a;b}`,`{a}`] mp_tac fagt_4_20_aux_9 >>
+  disch_then irule >>
+  simp[Abbr `pr1`, Abbr `pr2`, EXTENSION] >> metis_tac[]
+QED
+
+(* aux for 4.20: with full van Kampen squares (Def 4.9) the fact fails *)
+Theorem fagt_4_20_aux_13:
+  INFINITE univ(:'p) ==>
+  ~is_adhesive_hlr_category
+     (tag_cat (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat))
+     enets_M
+Proof
+  strip_tac >> rewrite_tac[fagt_4_9_def] >>
+  disch_then (assume_tac o last o CONJUNCTS) >>
+  drule fagt_4_20_aux_12 >> strip_tac >>
+  first_x_assum (qspecl_then [`A`,`B`,`Cc`,`D`,`(A,(m,B))`,`(A,(f,Cc))`,
+                              `(B,(g,D))`,`(Cc,(n,D))`] mp_tac) >>
+  simp[fagt_11_11_aux_6, enets_M_def] >>
+  conj_tac
+  >- (DISJ1_TAC >> fs[fagt_2_16_def, fagt_4_20_aux_1])
+  >> metis_tac[fagt_4_20_aux_10]
+QED
