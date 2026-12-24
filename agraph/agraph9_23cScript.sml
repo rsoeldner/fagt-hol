@@ -194,3 +194,57 @@ Proof
   `iX s' (TVar s' x) IN Di.carrier s'` by metis_tac[] >>
   `s' = s` by metis_tac[IN_DISJOINT] >> gvs[] >> metis_tac[]
 QED
+
+(* aux for 9.23: m is a morphism of attributed graphs AG^0 -> AG^3 *)
+Theorem fagt_9_23_aux_m:
+  !SIG Sd X1 X2 iX1 iX2 G1 D1 G2 D2 G3 D3 f1 h1 f2 h2 D0 i0 v G0.
+    f923_hyp SIG Sd X1 X2 iX1 iX2 G1 D1 G2 D2 G3 D3 f1 h1 f2 h2 D0 i0 /\
+    v = c922_asg iX1 iX2 h1 h2 /\
+    G0 = f923_G0 Sd D0 D3 i0 X1 X2 v G1 G2 G3 f1 f2 ==>
+    is_attr_gmor SIG Sd G0 D0 G3 D3
+      (FST (f923_m SIG Sd X1 X2 i0 D0 D3 v G0)) (SND (f923_m SIG Sd X1 X2 i0 D0 D3 v G0))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_attr_graph SIG Sd G0 D0` by metis_tac[fagt_9_23_aux_G0] >>
+  drule_all fagt_9_23_aux_reach >> strip_tac >>
+  `!s y. s IN SIG.sorts /\ y IN varsum X1 X2 s ==> v s y IN D3.carrier s` by
+    (qpat_x_assum `v = _` SUBST_ALL_TAC >> drule fagt_9_23_aux_vals >> simp[]) >>
+  `!d. f923_reach Sd D3 X1 X2 v d ==>
+       ?s. s IN Sd /\ f923_tgt Sd D3 i0 X1 X2 v d IN D0.carrier s /\
+           f923_pull SIG (varsum X1 X2) i0 D0 D3 v s (f923_tgt Sd D3 i0 X1 X2 v d) = d` by
+    (rpt strip_tac >> qpat_x_assum `v = _` SUBST_ALL_TAC >>
+     drule_all fagt_9_23_aux_tgtin >> strip_tac >> qexists_tac `s` >> simp[] >>
+     fs[f923_hyp_def] >>
+     qmatch_goalsub_abbrev_tac `f923_pull _ _ _ _ _ vv s (i0 s (TVar s rr))` >>
+     `f923_pull SIG (varsum X1 X2) i0 D0 D3 vv s (i0 s (TVar s rr)) = vv s rr` by
+       (irule fagt_9_23_aux_pull_var >> simp[]) >>
+     simp[]) >>
+  qpat_x_assum `f923_hyp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _` mp_tac >>
+  simp[f923_hyp_def] >> strip_tac >>
+  `is_attr_graph SIG Sd G3 D3 /\ is_egmor G1 G3 f1 /\ is_egmor G2 G3 f2` by
+    fs[fagt_8_4_mor_def] >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==> DISJOINT (D0.carrier s1) (D0.carrier s2)` by
+    fs[fagt_8_4_def] >>
+  `!d s. f923_reach Sd D3 X1 X2 v d /\ s IN Sd /\
+         f923_tgt Sd D3 i0 X1 X2 v d IN D0.carrier s ==>
+         f923_pull SIG (varsum X1 X2) i0 D0 D3 v s (f923_tgt Sd D3 i0 X1 X2 v d) = d` by
+    (rpt strip_tac >>
+     qpat_x_assum `!d. f923_reach _ _ _ _ _ d ==> ?s. _` drule >> strip_tac >>
+     `s' = s` by
+       (CCONTR_TAC >>
+        qpat_x_assum `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+                              DISJOINT (D0.carrier s1) _` (qspecl_then [`s`,`s'`] mp_tac) >>
+        simp[IN_DISJOINT] >> metis_tac[]) >>
+     gvs[]) >>
+  simp[f923_m_def] >> irule fagt_9_23_aux_lift >> simp[] >>
+  rpt conj_tac >>
+  TRY (irule fagt_9_23_aux_pull_hom >> fs[fagt_8_4_def] >> NO_TAC) >>
+  `wf_egraph G1 /\ wf_egraph G2` by fs[fagt_8_4_mor_def, fagt_8_4_def] >>
+  fs[f923_G0_def, fagt_8_1_egmor_def] >> rw[] >> gvs[] >>
+  TRY (qmatch_goalsub_rename_tac `f923_pull _ _ _ _ _ _ ss (f923_tgt _ _ _ _ _ _ dd)` >>
+       FIRST_ASSUM (fn th => mp_tac (Q.SPECL [`dd`,`ss`] th) >>
+                             impl_tac >- (simp[] >> metis_tac[]) >> simp[]) >>
+       NO_TAC) >>
+  fs[fagt_8_1_def] >> TRY (metis_tac[] >> NO_TAC) >>
+  irule fagt_9_23_aux_pull_hom >> fs[fagt_8_4_def, fagt_8_4_mor_def] >> metis_tac[]
+QED
