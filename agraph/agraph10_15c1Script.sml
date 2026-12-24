@@ -1,6 +1,6 @@
 Theory agraph10_15c1
 
-Ancestors agraph10_14 agraph12_2c3 agraph11_11 agraph11_10 agraph11_9 agraph11_8 agraph11_7 agraph11_5 agraph11_3 agraph11_3c2 agraph11_3c1 agraph11_3c0 agraph9_21c3 agraph9_20 agraph8_8 agraph8_7 agraph8_1 hlr5_29 hlr5_27 hlr4_26 hlr4_1b graph2_3 graph2_2b graph2_2 algB_11_2 algB_9 algB_8 algB_7 catA_3 catA_1 pred_set
+Ancestors agraph10_14 agraph12_2c3 agraph11_11 agraph11_10 agraph11_9 agraph11_8 agraph11_7 agraph11_5 agraph11_3 agraph11_3c2 agraph11_3c1 agraph11_3c0 agraph9_21c3 agraph9_20 agraph8_14 agraph8_8 agraph8_7 agraph8_1 hlr5_29 hlr5_27 hlr4_26 hlr4_1b graph2_3 graph2_2b graph2_2 algB_11_2 algB_9 algB_8 algB_7 catA_3 catA_1 pred_set
 
 (* aux for 10.15-c1: the decomposition property passes to a smaller class M' *)
 Theorem fagt_10_15_c1_aux_mono:
@@ -222,4 +222,106 @@ Proof
   irule (INST_TYPE [``:'c`` |-> ``:'s``] fagt_10_15_c1_aux_fib) >>
   qexistsl_tac [`G1.EEA`,`G2.EEA`,`fG.fEEA`,`t`,`(FST t1).fEEA`,`(FST t2).fEEA`] >>
   asm_simp_tac bool_ss [] >> simp[fcar_def]
+QED
+
+(* aux for 10.15-c1: the first square of the decomposition is a pushout, for M'_2 *)
+Theorem fagt_10_15_c1_aux_po:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('s,'s,'s,'s,'s) egraph) A B Cc D E Fz k l r s u v w.
+    INFINITE univ(:'s) /\ wf_sig SIG /\ is_attr_type_graph SIG Sd TG /\
+    DISJOINT SIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\
+    A IN (AGraphs_ATG SIG Sd TG).obj /\ B IN (AGraphs_ATG SIG Sd TG).obj /\
+    Cc IN (AGraphs_ATG SIG Sd TG).obj /\ D IN (AGraphs_ATG SIG Sd TG).obj /\
+    E IN (AGraphs_ATG SIG Sd TG).obj /\ Fz IN (AGraphs_ATG SIG Sd TG).obj /\
+    k IN (AGraphs_ATG SIG Sd TG).hom A B /\ l IN (AGraphs_ATG SIG Sd TG).hom A Cc /\
+    r IN (AGraphs_ATG SIG Sd TG).hom B E /\ s IN (AGraphs_ATG SIG Sd TG).hom B D /\
+    u IN (AGraphs_ATG SIG Sd TG).hom Cc D /\ v IN (AGraphs_ATG SIG Sd TG).hom E Fz /\
+    w IN (AGraphs_ATG SIG Sd TG).hom D Fz /\
+    (AGraphs_ATG SIG Sd TG).comp A B D s k = (AGraphs_ATG SIG Sd TG).comp A Cc D u l /\
+    l IN agraphs_atg_M SIG Sd TG /\ w IN agM2 SIG Sd TG /\
+    is_pushout (AGraphs_ATG SIG Sd TG) (A,E,Cc,Fz)
+      ((AGraphs_ATG SIG Sd TG).comp A B E r k, l)
+      ((AGraphs_ATG SIG Sd TG).comp Cc D Fz w u, v) /\
+    is_pullback (AGraphs_ATG SIG Sd TG) (B,E,D,Fz) (w,v) (r,s) ==>
+    is_pushout (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (k,l) (u,s)
+Proof
+  rpt gen_tac >> strip_tac >>
+  (* 1 *)
+  qspecl_then [`SIG`,`Sd`,`TG`] mp_tac fagt_11_11_aux_31 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_11_3_aux_cat] >>
+  `is_category (AGSIG_Alg (agsig_G TG) (dsig_lift SIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)` by
+    simp[fagt_11_2_cat_def, fagt_A_3_c6] >>
+  `is_attr_graph_sig (agsig_G TG : ('o + 's agsig_op, 's) alg_sig) (dsig_lift SIG)` by
+    metis_tac[fagt_11_3_c0] >>
+  drule fagt_11_11_aux_18 >> strip_tac >>
+  qabbrev_tac `Fo = (ffun SIG Sd TG).fobj` >>
+  qabbrev_tac `Fm = (ffun SIG Sd TG).fmor` >>
+  `!P. P IN (AGraphs_ATG SIG Sd TG).obj ==> Fo P = fobj SIG TG P` by
+    simp[Abbr `Fo`, ffun_def] >>
+  `!P Q M. P IN (AGraphs_ATG SIG Sd TG).obj /\ Q IN (AGraphs_ATG SIG Sd TG).obj /\
+           M IN (AGraphs_ATG SIG Sd TG).hom P Q ==> Fm P Q M = fmor TG M` by
+    simp[Abbr `Fm`, ffun_def] >>
+  `(AGraphs_ATG SIG Sd TG).comp A B E r k IN (AGraphs_ATG SIG Sd TG).hom A E /\
+   (AGraphs_ATG SIG Sd TG).comp Cc D Fz w u IN (AGraphs_ATG SIG Sd TG).hom Cc Fz` by
+    metis_tac[fagt_8_14_aux_cat_comp] >>
+  (* 2 *)
+  `(AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).comp (Fo A) (Fo B) (Fo D) (Fm B D s) (Fm A B k) =
+   (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).comp (Fo A) (Fo Cc) (Fo D) (Fm Cc D u) (Fm A Cc l)` by
+    (qspecl_then [`AGraphs_ATG SIG Sd TG`,`(AGSIG_Alg (agsig_G TG) (dsig_lift SIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)`,`Fo`,`Fm`,`A`,`B`,`Cc`,`D`,`k`,`s`,`l`,`u`]
+       mp_tac fagt_11_11_aux_20 >>
+     asm_rewrite_tac[]) >>
+  `Fm A B k IN (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).hom (Fo A) (Fo B) /\ Fm A Cc l IN (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).hom (Fo A) (Fo Cc) /\
+   Fm B E r IN (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).hom (Fo B) (Fo E) /\ Fm B D s IN (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).hom (Fo B) (Fo D) /\
+   Fm Cc D u IN (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).hom (Fo Cc) (Fo D) /\ Fm D Fz w IN (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).hom (Fo D) (Fo Fz)` by
+    metis_tac[] >>
+  `(Fo A,(Fm A Cc l,Fo Cc)) IN agsig_M (agsig_G TG) (dsig_lift SIG)` by
+    (`Fm A Cc l = fmor TG l /\ Fo A = fobj SIG TG A /\ Fo Cc = fobj SIG TG Cc` by
+       metis_tac[] >>
+     asm_rewrite_tac[] >>
+     qspecl_then [`SIG`,`Sd`,`TG`,`A`,`Cc`,`l`] mp_tac fagt_11_11_aux_29 >>
+     asm_rewrite_tac[] >> metis_tac[]) >>
+  `!t. t IN (agsig_G TG : ('o + 's agsig_op, 's) alg_sig).sorts /\
+       t NOTIN (dsig_lift SIG).sorts ==>
+       INJ (Fm D Fz w t) ((Fo D).carrier t) ((Fo Fz).carrier t)` by
+    (rpt strip_tac >>
+     `Fm D Fz w = fmor TG w /\ Fo D = fobj SIG TG D /\ Fo Fz = fobj SIG TG Fz` by
+       metis_tac[] >>
+     asm_rewrite_tac[] >>
+     irule fagt_10_15_c1_aux_inj >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `is_pullback (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)) (Fo B,Fo E,Fo D,Fo Fz) (Fm D Fz w,Fm E Fz v) (Fm B E r,Fm B D s)` by
+    (qspecl_then [`AGraphs_ATG SIG Sd TG`,`(AGSIG_Alg (agsig_G TG) (dsig_lift SIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)`,`Fo`,`Fm`,`B`,`E`,`D`,`Fz`,`w`,`v`,`r`,`s`]
+       mp_tac fagt_11_11_aux_26 >>
+     asm_rewrite_tac[]) >>
+  `is_pushout (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)) (Fo A,Fo Cc,Fo E,Fo Fz)
+     (Fm A Cc l, (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).comp (Fo A) (Fo B) (Fo E) (Fm B E r) (Fm A B k))
+     (Fm E Fz v, (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).comp (Fo Cc) (Fo D) (Fo Fz) (Fm D Fz w) (Fm Cc D u))` by
+    (qspecl_then [`AGraphs_ATG SIG Sd TG`,`(AGSIG_Alg (agsig_G TG) (dsig_lift SIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)`,`Fo`,`Fm`,`A`,`E`,`Cc`,`Fz`,
+                  `(AGraphs_ATG SIG Sd TG).comp A B E r k`,`l`,
+                  `(AGraphs_ATG SIG Sd TG).comp Cc D Fz w u`,`v`]
+       mp_tac fagt_11_11_aux_25 >>
+     asm_rewrite_tac[] >>
+     `Fm A E ((AGraphs_ATG SIG Sd TG).comp A B E r k) =
+      (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).comp (Fo A) (Fo B) (Fo E) (Fm B E r) (Fm A B k) /\
+      Fm Cc Fz ((AGraphs_ATG SIG Sd TG).comp Cc D Fz w u) =
+      (AGSIG_Alg (agsig_G TG) (dsig_lift SIG)).comp (Fo Cc) (Fo D) (Fo Fz) (Fm D Fz w) (Fm Cc D u)` by metis_tac[] >>
+     asm_rewrite_tac[] >>
+     metis_tac[fagt_2_27_aux_6]) >>
+  (* 3 *)
+  qspecl_then [`AGraphs_ATG SIG Sd TG`,`(AGSIG_Alg (agsig_G TG) (dsig_lift SIG) :
+         ('s -> 's -> 's, ('s, 'o + 's agsig_op, 's) alg) cat)`,`Fo`,`Fm`,`A`,`B`,`Cc`,`D`,`k`,`l`,`u`,`s`]
+    mp_tac fagt_11_11_aux_23 >>
+  asm_rewrite_tac[] >> disch_then irule >>
+  rewrite_tac[Once fagt_2_27_aux_6] >>
+  qspecl_then [`agsig_G TG`,`dsig_lift SIG`,`Fo A`,`Fo B`,`Fo Cc`,`Fo D`,`Fo E`,`Fo Fz`,
+               `Fm A B k`,`Fm A Cc l`,`Fm B E r`,`Fm B D s`,`Fm Cc D u`,
+               `Fm E Fz v`,`Fm D Fz w`] mp_tac
+    (INST_TYPE [``:'a`` |-> ``:'s``, ``:'o`` |-> ``:'o + 's agsig_op``]
+       fagt_10_15_c1_aux_alg) >>
+  asm_rewrite_tac[]
 QED
