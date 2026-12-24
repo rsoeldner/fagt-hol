@@ -47,8 +47,8 @@ Definition g336_nondel_conds_def:
     (!t. ~g336_deletes ((L,tL),(K,tK),(R,tR),l,r) t) /\
     (?N tN n n'. (N,tN,n) IN NS /\
        is_typed_gmor TG N tN R tR n' /\ gmor_inj N R n' /\
-       (!v. v IN L.V ==> n'.fV (n.fV v) = r.fV v) /\
-       (!e. e IN L.E ==> n'.fE (n.fE e) = r.fE e)) /\
+       (!v. v IN K.V ==> n'.fV (n.fV (l.fV v)) = r.fV v) /\
+       (!e. e IN K.E ==> n'.fE (n.fE (l.fE e)) = r.fE e)) /\
     (!t. g336_item_of L tL t ==>
          cl t <= pl ((L,tL),(K,tK),(R,tR),l,r)) /\
     (!t. g336_creates ((L,tL),(K,tK),(R,tR),l,r) t ==>
