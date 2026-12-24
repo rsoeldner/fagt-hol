@@ -295,3 +295,86 @@ Proof
                    `tC`, `G`, `D`, `tG`, `w`, `nE`] mp_tac fagt_12_2_c1_aux_back >>
       impl_tac >- simp[] >> metis_tac[])
 QED
+
+(* aux for 12.2-c1: the two-edge case, a node with edges of distinct types t1, t2 *)
+Theorem fagt_12_2_c1_aux_two:
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
+   T0 i0 (X : 's -> 'x set) TX iX v e1 e2 s1 s2 x1 x2 tP tC a G D tG Ty t1 t2.
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
+    is_hom SIG (term_alg SIG (\s. (EMPTY:'y set))) T0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'y set))).carrier s) (T0.carrier s)) /\
+    is_hom SIG (term_alg SIG X) TX iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
+    s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 /\ e1 <> e2 /\ t1 <> t2 /\
+    (!s. X s = if s = s1 then {x1} else if s = s2 then {x2} else EMPTY) /\
+    ((c122a_P Sd T0 v, T0), tP) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((c122a_C Sd TX v {e1; e2}
+        (\e. if e = e1 then iX s1 (TVar s1 x1) else iX s2 (TVar s2 x2)), TX), tC) IN
+      (AGraphs_ATG SIG Sd zc TG).obj /\
+    (FST tC).fVG v = Ty /\ (FST tC).fENA e1 = t1 /\ (FST tC).fENA e2 = t2 /\
+    a IN (AGraphs_ATG SIG Sd zc TG).hom ((c122a_P Sd T0 v, T0), tP)
+           ((c122a_C Sd TX v {e1; e2}
+              (\e. if e = e1 then iX s1 (TVar s1 x1) else iX s2 (TVar s2 x2)), TX), tC) /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj ==>
+    (agraph_con_sat SIG Sd zc TG (agM2 SIG Sd zc TG) ((G,D),tG)
+       (con_atom ((c122a_P Sd T0 v, T0), tP)
+          ((c122a_C Sd TX v {e1; e2}
+              (\e. if e = e1 then iX s1 (TVar s1 x1) else iX s2 (TVar s2 x2)), TX), tC) a) <=>
+     !w. w IN G.VG /\ (FST tG).fVG w = Ty ==>
+         ?n1 n2. n1 IN G.ENA /\ G.sourceNA n1 = w /\ (FST tG).fENA n1 = t1 /\
+                 n2 IN G.ENA /\ G.sourceNA n2 = w /\ (FST tG).fENA n2 = t2)
+Proof
+  rpt strip_tac >>
+  qspecl_then [`SIG`, `Sd`, `zc`, `TG`, `T0`, `i0`, `X`, `TX`, `iX`, `v`, `{e1; e2}`,
+               `\e. if e = e1 then iX s1 (TVar s1 x1) else iX s2 (TVar s2 x2)`,
+               `\e. if e = e1 then s1 else s2`, `\e. if e = e1 then x1 else x2`,
+               `tP`, `tC`, `a`, `G`, `D`, `tG`] mp_tac fagt_12_2_c1_aux_gen >>
+  impl_tac
+  >- (simp[] >> rpt conj_tac
+      >- (gen_tac >> simp[EXTENSION] >> rw[] >> metis_tac[])
+      >- (rw[] >> gvs[])
+      >- (rw[] >> simp[])) >>
+  disch_then (fn th => rewrite_tac [th]) >> gvs[] >> eq_tac >> rpt strip_tac
+  >- (first_x_assum drule_all >> strip_tac >>
+      qexistsl_tac [`nE e1`, `nE e2`] >>
+      `nE e1 IN G.ENA /\ nE e2 IN G.ENA` by metis_tac[INJ_DEF, IN_INSERT] >> metis_tac[])
+  >- (first_x_assum drule_all >> strip_tac >>
+      qexists_tac `\e. if e = e1 then n1 else n2` >>
+      simp[INJ_DEF] >> rw[] >> gvs[] >> metis_tac[])
+QED
+
+(* aux for 12.2-c1: the one-edge case *)
+Theorem fagt_12_2_c1_aux_one:
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
+   T0 i0 (X : 's -> 'x set) TX iX v e1 s1 x1 tP tC a G D tG Ty t1.
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
+    is_hom SIG (term_alg SIG (\s. (EMPTY:'y set))) T0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'y set))).carrier s) (T0.carrier s)) /\
+    is_hom SIG (term_alg SIG X) TX iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
+    s1 IN Sd /\ (!s. X s = if s = s1 then {x1} else EMPTY) /\
+    ((c122a_P Sd T0 v, T0), tP) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((c122a_C Sd TX v {e1} (\e. iX s1 (TVar s1 x1)), TX), tC) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    (FST tC).fVG v = Ty /\ (FST tC).fENA e1 = t1 /\
+    a IN (AGraphs_ATG SIG Sd zc TG).hom ((c122a_P Sd T0 v, T0), tP)
+           ((c122a_C Sd TX v {e1} (\e. iX s1 (TVar s1 x1)), TX), tC) /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj ==>
+    (agraph_con_sat SIG Sd zc TG (agM2 SIG Sd zc TG) ((G,D),tG)
+       (con_atom ((c122a_P Sd T0 v, T0), tP)
+          ((c122a_C Sd TX v {e1} (\e. iX s1 (TVar s1 x1)), TX), tC) a) <=>
+     !w. w IN G.VG /\ (FST tG).fVG w = Ty ==>
+         ?n. n IN G.ENA /\ G.sourceNA n = w /\ (FST tG).fENA n = t1)
+Proof
+  rpt strip_tac >>
+  qspecl_then [`SIG`, `Sd`, `zc`, `TG`, `T0`, `i0`, `X`, `TX`, `iX`, `v`, `{e1}`,
+               `\e:'ena. iX s1 (TVar s1 x1)`, `\e:'ena. s1`, `\e:'ena. x1`,
+               `tP`, `tC`, `a`, `G`, `D`, `tG`] mp_tac fagt_12_2_c1_aux_gen >>
+  impl_tac
+  >- (simp[] >> gen_tac >> simp[EXTENSION] >> rw[] >>
+      simp[GSPECIFICATION] >> metis_tac[]) >>
+  disch_then (fn th => rewrite_tac [th]) >> gvs[] >> eq_tac >> rpt strip_tac
+  >- (first_x_assum drule_all >> strip_tac >>
+      qexists_tac `nE e1` >> metis_tac[INJ_DEF, IN_INSERT])
+  >- (first_x_assum drule_all >> strip_tac >>
+      qexists_tac `\e. n` >> gvs[INJ_DEF])
+QED
