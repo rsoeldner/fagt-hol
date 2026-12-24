@@ -275,3 +275,38 @@ Proof
   rpt conj_tac >> irule (cj 2 fagt_A_18_c1) >> ASM_REWRITE_TAC [] >>
   irule spo_sets_pushout >> ASM_REWRITE_TAC []
 QED
+
+(* aux for 4.11-c10: the VK property of Sets (Fact 4.2) with only the
+   hypotheses that the squares do not already give *)
+Theorem fagt_4_11_c10_aux_32:
+  !(A : 'a set) B Cc D m f n g A' B' Cc' D' a b c d m' f' n' g'.
+    INFINITE univ(:'a) /\
+    is_pushout Sets (A,B,Cc,D) (m,f) (n,g) /\ INJ m A B /\
+    is_pullback Sets (A',Cc',A,Cc) (f,c) (f',a) /\
+    is_pullback Sets (A',B',A,B) (m,b) (m',a) /\
+    d IN Sets.hom D' D /\ g' IN Sets.hom B' D' /\ n' IN Sets.hom Cc' D' /\
+    Sets.comp A' B' D' g' m' = Sets.comp A' Cc' D' n' f' /\
+    Sets.comp Cc' D' D d n' = Sets.comp Cc' Cc D n c /\
+    Sets.comp B' D' D d g' = Sets.comp B' B D g b ==>
+    (is_pushout Sets (A',B',Cc',D') (m',f') (n',g') <=>
+     is_pullback Sets (Cc',D',Cc,D) (n,d) (n',c) /\
+     is_pullback Sets (B',D',B,D) (g,d) (g',b))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `mono Sets A B m` by
+    (REWRITE_TAC [fagt_2_15_aux_1] >> ASM_REWRITE_TAC [] >>
+     qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_16_def])) >>
+  qspecl_then [`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`] mp_tac fagt_4_2 >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  REWRITE_TAC [fagt_4_1_def] >> strip_tac >>
+  first_x_assum (qspecl_then [`A'`,`B'`,`Cc'`,`D'`,`a`,`b`,`c`,`d`,`m'`,`f'`,`g'`,`n'`]
+                   match_mp_tac) >>
+  qpat_x_assum `is_pushout Sets (A,B,Cc,D) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_assum `is_pullback Sets (A',Cc',A,Cc) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  qpat_assum `is_pullback Sets (A',B',A,B) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  ASM_REWRITE_TAC [] >> simp[Sets_def]
+QED
