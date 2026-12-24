@@ -263,3 +263,57 @@ Proof
   simp[egmor_comp_def, egmor_id_def, egmor_component_equality, FUN_EQ_THM] >>
   rw[] >> metis_tac[]
 QED
+
+(* aux for 11.12: with disjoint carriers, the identity is an isomorphism from an object
+   of the subcategory *)
+Theorem fagt_11_12_aux_38:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (X : ('eea,'eg,'ena,'s # 'a,'vg) egraph # ('a,'o,'s) alg #
+          (num -> 's # 'a -> 's # 'a)).
+    X IN (ComCat_Id SIG Sd).obj /\
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+             DISJOINT ((FST (SND X)).carrier s1) ((FST (SND X)).carrier s2)) ==>
+    ?Y. Y IN (ag1112_C SIG Sd).obj /\
+        iso (ComCat_Id SIG Sd) Y X ((ComCat_Id SIG Sd).id X) /\
+        (X IN (ag1112_C SIG Sd).obj ==> Y = X)
+Proof
+  rpt gen_tac >> PairCases_on `X` >> simp[] >> strip_tac >>
+  rename1 `(G,D,op) IN _` >>
+  qabbrev_tac `G' = G with <|
+        targetNA := (\a. if a IN G.ENA then G.targetNA a
+                         else (ARB, SND (G.targetNA a)));
+        targetEA := (\a. if a IN G.EEA then G.targetEA a
+                         else (ARB, SND (G.targetEA a))) |>` >>
+  qexists_tac `(G',D,op)` >>
+  `wf_egraph G /\ is_alg SIG D /\ G.VD = {(s,x) | s IN Sd /\ x IN D.carrier s}` by
+    fs[fagt_11_12_aux_30] >>
+  `G'.VD = G.VD /\ G'.VG = G.VG /\ G'.EG = G.EG /\ G'.ENA = G.ENA /\ G'.EEA = G.EEA`
+    by simp[Abbr `G'`] >>
+  `wf_egraph G'` by
+    (qpat_x_assum `wf_egraph G` mp_tac >> simp[fagt_8_1_def] >> simp[Abbr `G'`]) >>
+  `(G',D,op) IN (ComCat_Id SIG Sd).obj` by fs[fagt_11_12_aux_30] >>
+  `(G',D,op) IN (ag1112_C SIG Sd).obj` by
+    (fs[fagt_11_12_aux_9, fagt_11_12_aux_30] >>
+     simp[ag1112_rep_def, Abbr `G'`]) >>
+  `egmor_id G' = egmor_id G` by simp[egmor_id_def] >>
+  `is_hom SIG D D (\s x. if x IN D.carrier s then x else ARB)` by
+    (irule fagt_8_12_aux_idhom >> simp[]) >>
+  `is_egmor G' G (egmor_id G) /\ is_egmor G G' (egmor_id G)` by
+    (qpat_x_assum `wf_egraph G` mp_tac >> qpat_x_assum `wf_egraph G'` kall_tac >>
+     qpat_x_assum `egmor_id G' = _` kall_tac >>
+     simp[fagt_8_1_def, fagt_8_1_egmor_def, egmor_id_def, Abbr `G'`] >>
+     rpt strip_tac >> rw[]) >>
+  `!s x. s IN Sd /\ x IN D.carrier s ==> (egmor_id G).fVD (s,x) = (s,x)` by
+    simp[egmor_id_def] >>
+  rpt conj_tac
+  >- first_assum ACCEPT_TAC
+  >- (simp[fagt_A_9_def, fagt_11_12_aux_32] >>
+      conj_tac >- simp[fagt_11_12_aux_31] >>
+      qexists_tac `(egmor_id G, (\s x. if x IN D.carrier s then x else ARB))` >>
+      simp[fagt_11_12_aux_31, fagt_11_12_aux_32] >>
+      simp[egmor_comp_def, egmor_id_def, egmor_component_equality, FUN_EQ_THM] >>
+      rw[])
+  >> simp[fagt_11_12_aux_9, ag1112_rep_def] >> strip_tac >>
+  simp[Abbr `G'`, egraph_component_equality, FUN_EQ_THM] >>
+  rw[] >> metis_tac[PAIR, FST, SND]
+QED
