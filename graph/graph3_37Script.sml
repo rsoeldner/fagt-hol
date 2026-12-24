@@ -175,7 +175,7 @@ Proof
   disj1_tac >> decide_tac
 QED
 
-(* Thm 3.37 p63 l26 | deps: Def 3.36-u1, Def 3.4, Def 3.47, Def 12.15, Thm 12.26 | proof: own *)
+(* Thm 3.37 p63 l26 | deps: Def 3.36-u1, Def 3.4, Def 3.47, Def 2.16, Fact 3.18 | proof: own *)
 Theorem fagt_3_37:
   !TG P (S : ('v,'e) graph) tS pl k0 NACp cl dl del.
     INFINITE univ(:'v) /\ INFINITE univ(:'e) /\
