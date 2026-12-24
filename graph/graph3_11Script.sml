@@ -335,12 +335,13 @@ Proof
           impl_tac >- first_assum ACCEPT_TAC >> simp_tac std_ss []))
 QED
 
-(* aux for 3.11: the gluing condition yields the pushout in Graphs *)
-Theorem fagt_3_11_aux_bwd:
+(* aux for 3.11: the gluing condition yields the pushout of graphs *)
+Theorem fagt_3_11_aux_gpo:
   !L Kc R l r (G : ('v,'e) graph) m.
     gluing_condition L Kc R l r G m ==>
-    is_pushout Graphs (Kc,L,ctx_graph Kc L G l m,G)
-      (l,ctx_k Kc l m) (ctx_f Kc L G l m,m)
+    wf_graph (ctx_graph Kc L G l m) /\
+    is_gmor Kc (ctx_graph Kc L G l m) (ctx_k Kc l m) /\
+    gpo Kc L (ctx_graph Kc L G l m) l (ctx_k Kc l m) G (ctx_f Kc L G l m) m
 Proof
   rpt strip_tac >>
   `wf_graph G /\ is_gmor L G m /\ is_gmor Kc L l /\ wf_graph L /\ wf_graph Kc /\
@@ -369,7 +370,16 @@ Proof
   `is_gmor Kc (ctx_graph Kc L G l m) (ctx_k Kc l m)` by
     (REWRITE_TAC [fagt_2_4_def, ctx_graph_proj] >>
      simp_tac (srw_ss()) [ctx_k_def, restrict_def] >>
-     fs[fagt_2_4_def, fagt_2_1_def] >> rw[] >> metis_tac[]) >>
+     `!e. e IN Kc.E ==> Kc.s e IN Kc.V /\ Kc.t e IN Kc.V` by
+       (qpat_x_assum `wf_graph Kc` mp_tac >> simp[fagt_2_1_def]) >>
+     `(!e. e IN Kc.E ==> l.fV (Kc.s e) = L.s (l.fE e) /\
+                         l.fV (Kc.t e) = L.t (l.fE e)) /\
+      (!e. e IN L.E ==> m.fV (L.s e) = G.s (m.fE e) /\
+                        m.fV (L.t e) = G.t (m.fE e))` by
+       (qpat_x_assum `is_gmor Kc L l` mp_tac >>
+        qpat_x_assum `is_gmor L G m` mp_tac >>
+        simp_tac std_ss [fagt_2_4_def]) >>
+     rpt strip_tac >> simp[] >> metis_tac[]) >>
   `is_gmor (ctx_graph Kc L G l m) G (ctx_f Kc L G l m)` by
     (REWRITE_TAC [fagt_2_4_def, ctx_graph_proj] >>
      simp_tac (srw_ss()) [ctx_f_def, restrict_def] >>
@@ -377,10 +387,235 @@ Proof
      REWRITE_TAC [fagt_2_1_def, ctx_graph_proj] >>
      simp_tac (srw_ss()) [] >> rpt strip_tac >> rpt IF_CASES_TAC >>
      TRY (metis_tac[]) >> fs[]) >>
-  irule fagt_2_17_aux_graphs >> simp[gpo_def]
+  asm_rewrite_tac[gpo_def]
 QED
 
-(* Fact 3.11 p45 l37 | deps: Def 3.1, Def 3.2, Def 3.7, Def 3.9, Def 3.12-u1, Def 2.16, Fact 2.17, Thm 4.26, Fact 4.16 | proof: book *)
+(* aux for 3.11: the gluing condition yields the pushout in Graphs *)
+Theorem fagt_3_11_aux_bwd:
+  !L Kc R l r (G : ('v,'e) graph) m.
+    gluing_condition L Kc R l r G m ==>
+    is_pushout Graphs (Kc,L,ctx_graph Kc L G l m,G)
+      (l,ctx_k Kc l m) (ctx_f Kc L G l m,m)
+Proof
+  rpt strip_tac >>
+  drule_then strip_assume_tac fagt_3_11_aux_gpo >>
+  `wf_graph L /\ wf_graph Kc /\ is_gmor Kc L l` by
+    fs[fagt_3_9_def, fagt_3_1_def, fagt_2_4_inj_def] >>
+  irule fagt_2_17_aux_graphs >> asm_rewrite_tac[]
+QED
+
+(* aux for 3.11: the step facts and the identification property give the gluing condition *)
+Theorem fagt_3_11_aux_glue:
+  !(L : ('v,'e) graph) Kc D G l k f m.
+    step_facts L Kc D G l k f m /\
+    (!b1 b2. b1 IN L.V /\ b2 IN L.V /\ b1 <> b2 /\ m.fV b1 = m.fV b2 ==>
+             ?a. a IN Kc.V /\ l.fV a = b1) /\
+    (!b1 b2. b1 IN L.E /\ b2 IN L.E /\ b1 <> b2 /\ m.fE b1 = m.fE b2 ==>
+             ?a. a IN Kc.E /\ l.fE a = b1) ==>
+    (FST (identification_points L m) UNION dangling_points L G m)
+      SUBSET FST (gluing_points Kc l) /\
+    SND (identification_points L m) SUBSET SND (gluing_points Kc l)
+Proof
+  rpt gen_tac >> REWRITE_TAC [step_facts_def] >> strip_tac >>
+  `!e. e IN D.E ==> D.s e IN D.V /\ D.t e IN D.V` by fs[fagt_2_1_def] >>
+  `!e. e IN D.E ==> f.fV (D.s e) = G.s (f.fE e) /\
+                    f.fV (D.t e) = G.t (f.fE e)` by fs[fagt_2_4_def] >>
+  simp[identification_points_def, dangling_points_def, gluing_points_def,
+       SUBSET_DEF] >>
+  rpt strip_tac >> metis_tac[]
+QED
+
+(* aux for 3.11: an item of one complement has a partner in the other *)
+Theorem fagt_3_11_aux_partner:
+  !(K : 'a set) L D D' G (l : 'a -> 'a) (m : 'a -> 'a) (k : 'a -> 'a)
+   (f : 'a -> 'a) (k' : 'a -> 'a) (f' : 'a -> 'a).
+    (!z. z IN G ==> (?b. b IN L /\ m b = z) \/ (?c. c IN D' /\ f' c = z)) /\
+    (!b c. b IN L /\ c IN D /\ m b = f c ==> ?a. a IN K /\ l a = b /\ k a = c) /\
+    (!a. a IN K ==> f' (k' a) = m (l a)) /\
+    (!a. a IN K ==> k' a IN D') /\
+    (!c. c IN D ==> f c IN G) ==>
+    !c. c IN D ==> ?c'. c' IN D' /\ f' c' = f c
+Proof
+  rpt strip_tac >>
+  `f c IN G` by (first_x_assum irule >> first_assum ACCEPT_TAC) >>
+  qpat_x_assum `!z. z IN G ==> _` (qspec_then `f c` mp_tac) >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  strip_tac
+  >- (qpat_x_assum `!b c. _` (qspecl_then [`b`,`c`] mp_tac) >>
+      impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+      strip_tac >> qexists_tac `k' a` >> metis_tac[])
+  >- (qexists_tac `c'` >> conj_tac >> first_assum ACCEPT_TAC)
+QED
+
+(* aux for 3.11 *)
+Theorem fagt_3_11_aux_choice:
+  !(D : 'a set) (D' : 'a set) (f : 'a -> 'a) (f' : 'a -> 'a).
+    (!c. c IN D ==> ?c'. c' IN D' /\ f' c' = f c) ==>
+    ?i. !c. c IN D ==> i c IN D' /\ f' (i c) = f c
+Proof
+  rpt strip_tac >> qexists_tac `\c. @c'. c' IN D' /\ f' c' = f c` >>
+  gen_tac >> strip_tac >> BETA_TAC >> SELECT_ELIM_TAC >> metis_tac[]
+QED
+
+(* aux for 3.11: the chosen map is a bijection commuting with the two maps from the interface *)
+Theorem fagt_3_11_aux_bij:
+  !(A : 'a set) (D : 'a set) (D' : 'a set) (l : 'a -> 'a) (m : 'a -> 'a)
+   (k : 'a -> 'a) (f : 'a -> 'a) (k' : 'a -> 'a) (f' : 'a -> 'a) iv.
+    (!x. x IN D ==> iv x IN D' /\ f' (iv x) = f x) /\
+    (!c1 c2. c1 IN D /\ c2 IN D /\ f c1 = f c2 ==> c1 = c2) /\
+    (!c1 c2. c1 IN D' /\ c2 IN D' /\ f' c1 = f' c2 ==> c1 = c2) /\
+    (!c. c IN D' ==> ?c'. c' IN D /\ f c' = f' c) /\
+    (!a. a IN A ==> k a IN D) /\ (!a. a IN A ==> k' a IN D') /\
+    (!a. a IN A ==> f (k a) = m (l a)) /\
+    (!a. a IN A ==> f' (k' a) = m (l a)) /\
+    (!a. a NOTIN A ==> k' a = ARB) ==>
+    (!v1 v2. v1 IN D /\ v2 IN D /\ restrict D iv v1 = restrict D iv v2 ==>
+             v1 = v2) /\
+    (!v2. v2 IN D' ==> ?v1. v1 IN D /\ restrict D iv v1 = v2) /\
+    restrict A (\a. restrict D iv (k a)) = k'
+Proof
+  rpt gen_tac >> strip_tac >>
+  `!x. x IN D ==> restrict D iv x = iv x` by
+    metis_tac[fagt_3_11_aux_restr] >>
+  rpt conj_tac
+  >- (rpt strip_tac >>
+      `iv v1 = iv v2` by metis_tac[] >>
+      `f v1 = f v2` by metis_tac[] >>
+      metis_tac[])
+  >- (rpt strip_tac >>
+      `?c. c IN D /\ f c = f' v2` by metis_tac[] >>
+      qexists_tac `c` >>
+      `iv c IN D' /\ f' (iv c) = f c` by metis_tac[] >>
+      metis_tac[])
+  >- (REWRITE_TAC [FUN_EQ_THM] >> gen_tac >> Cases_on `x IN A`
+      >- (`restrict A (\a. restrict D iv (k a)) x = restrict D iv (k x)` by
+            (qspecl_then [`A`,`\a. restrict D iv (k a)`,`x`] mp_tac
+               fagt_3_11_aux_restr >> asm_simp_tac std_ss []) >>
+          `k x IN D /\ k' x IN D'` by metis_tac[] >>
+          `iv (k x) IN D' /\ f' (iv (k x)) = f (k x)` by metis_tac[] >>
+          `f' (iv (k x)) = f' (k' x)` by metis_tac[] >>
+          `iv (k x) = k' x` by metis_tac[] >>
+          metis_tac[])
+      >- (`k' x = ARB` by metis_tac[] >>
+          asm_simp_tac std_ss [restrict_def]))
+QED
+
+(* aux for 3.11: two pushout complements along an injection are isomorphic *)
+Theorem fagt_3_11_aux_uniq:
+  !(L : ('v,'e) graph) Kc D G l k f m D' k' f'.
+    step_facts L Kc D G l k f m /\ step_facts L Kc D' G l k' f' m ==>
+    ?i. gmor_iso D D' i /\ gmor_comp Kc i k = k' /\ gmor_comp D f' i = f
+Proof
+  rpt gen_tac >> REWRITE_TAC [step_facts_def] >> strip_tac >>
+  `(!a. a IN Kc.V ==> f.fV (k.fV a) = m.fV (l.fV a)) /\
+   (!a. a IN Kc.E ==> f.fE (k.fE a) = m.fE (l.fE a)) /\
+   (!a. a IN Kc.V ==> f'.fV (k'.fV a) = m.fV (l.fV a)) /\
+   (!a. a IN Kc.E ==> f'.fE (k'.fE a) = m.fE (l.fE a))`
+    by metis_tac[fagt_3_18_aux_compeq] >>
+  `(!c. c IN D.V ==> f.fV c IN G.V) /\ (!c. c IN D.E ==> f.fE c IN G.E) /\
+   (!c. c IN D'.V ==> f'.fV c IN G.V) /\ (!c. c IN D'.E ==> f'.fE c IN G.E) /\
+   (!a. a IN Kc.V ==> k.fV a IN D.V) /\ (!a. a IN Kc.E ==> k.fE a IN D.E) /\
+   (!a. a IN Kc.V ==> k'.fV a IN D'.V) /\ (!a. a IN Kc.E ==> k'.fE a IN D'.E) /\
+   (!a. a NOTIN Kc.V ==> k'.fV a = ARB) /\ (!a. a NOTIN Kc.E ==> k'.fE a = ARB)`
+    by (rpt (qpat_x_assum `is_gmor _ _ _` mp_tac) >>
+     simp_tac std_ss [fagt_2_4_def]) >>
+  `!c. c IN D.V ==> ?c'. c' IN D'.V /\ f'.fV c' = f.fV c` by
+    (qspecl_then [`Kc.V`,`L.V`,`D.V`,`D'.V`,`G.V`,`l.fV`,`m.fV`,`k.fV`,`f.fV`,`k'.fV`,`f'.fV`]
+       mp_tac fagt_3_11_aux_partner >>
+     impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+     disch_then ACCEPT_TAC) >>
+  `!c. c IN D.E ==> ?c'. c' IN D'.E /\ f'.fE c' = f.fE c` by
+    (qspecl_then [`Kc.E`,`L.E`,`D.E`,`D'.E`,`G.E`,`l.fE`,`m.fE`,`k.fE`,`f.fE`,`k'.fE`,`f'.fE`]
+       mp_tac fagt_3_11_aux_partner >>
+     impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+     disch_then ACCEPT_TAC) >>
+  `!c. c IN D'.V ==> ?c'. c' IN D.V /\ f.fV c' = f'.fV c` by
+    (qspecl_then [`Kc.V`,`L.V`,`D'.V`,`D.V`,`G.V`,`l.fV`,`m.fV`,`k'.fV`,`f'.fV`,`k.fV`,`f.fV`]
+       mp_tac fagt_3_11_aux_partner >>
+     impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+     disch_then ACCEPT_TAC) >>
+  `!c. c IN D'.E ==> ?c'. c' IN D.E /\ f.fE c' = f'.fE c` by
+    (qspecl_then [`Kc.E`,`L.E`,`D'.E`,`D.E`,`G.E`,`l.fE`,`m.fE`,`k'.fE`,`f'.fE`,`k.fE`,`f.fE`]
+       mp_tac fagt_3_11_aux_partner >>
+     impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+     disch_then ACCEPT_TAC) >>
+  `?iv. !x. x IN D.V ==> iv x IN D'.V /\ f'.fV (iv x) = f.fV x` by
+    (irule fagt_3_11_aux_choice >> first_assum ACCEPT_TAC) >>
+  `?ie. !x. x IN D.E ==> ie x IN D'.E /\ f'.fE (ie x) = f.fE x` by
+    (irule fagt_3_11_aux_choice >> first_assum ACCEPT_TAC) >>
+  qspecl_then [`D`,`D'`,`G`,`f'`,`f`,`iv`,`ie`] mp_tac fagt_3_18_aux_lift >>
+  impl_tac >- (asm_rewrite_tac[]) >>
+  strip_tac >>
+  qexists_tac `<| fV := restrict D.V iv ; fE := restrict D.E ie |>` >>
+  qspecl_then [`Kc.V`,`D.V`,`D'.V`,`l.fV`,`m.fV`,`k.fV`,`f.fV`,`k'.fV`,`f'.fV`,`iv`]
+    mp_tac fagt_3_11_aux_bij >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >> strip_tac >>
+  qspecl_then [`Kc.E`,`D.E`,`D'.E`,`l.fE`,`m.fE`,`k.fE`,`f.fE`,`k'.fE`,`f'.fE`,`ie`]
+    mp_tac fagt_3_11_aux_bij >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >> strip_tac >>
+  asm_rewrite_tac[fagt_2_4_iso_def, fagt_2_4_inj_def, fagt_2_4_surj_def,
+                  gmor_comp_def, gmor_component_equality] >>
+  simp_tac (srw_ss()) [] >> asm_rewrite_tac[]
+QED
+
+(* aux for 3.11: the gluing condition yields the pushout in GraphsTG *)
+Theorem fagt_3_11_aux_tbwd:
+  !TG L tL Kc tK R tR l r (G : ('v,'e) graph) tG m.
+    wf_graph TG /\ wf_graph G /\
+    tgluing_condition TG L tL Kc tK R tR l r G tG m ==>
+    is_pushout (GraphsTG TG)
+      ((Kc,tK),(L,tL),
+       (ctx_graph Kc L G l m,
+        gmor_comp (ctx_graph Kc L G l m) tG (ctx_f Kc L G l m)),(G,tG))
+      (l,ctx_k Kc l m) (ctx_f Kc L G l m,m)
+Proof
+  rpt strip_tac >>
+  `gluing_condition L Kc R l r G m /\ is_typed_gmor TG Kc tK L tL l /\
+   is_typed_gmor TG L tL G tG m /\ is_typed_graph TG G tG /\
+   is_typed_graph TG Kc tK /\ is_typed_graph TG L tL /\
+   wf_graph L /\ wf_graph Kc /\ is_gmor Kc L l /\ is_gmor L G m` by
+    fs[tgluing_condition_def, fagt_3_9_def, is_tprod_def, fagt_3_1_def,
+       fagt_2_6_mor_def] >>
+  drule_then strip_assume_tac fagt_3_11_aux_gpo >>
+  qabbrev_tac `Dc = ctx_graph Kc L G l m` >>
+  qabbrev_tac `kc = ctx_k Kc l m` >>
+  qabbrev_tac `fc = ctx_f Kc L G l m` >>
+  qabbrev_tac `tD = gmor_comp Dc tG fc` >>
+  `is_gmor Dc G fc /\ is_gmor G TG tG` by fs[gpo_def, fagt_2_6_def] >>
+  `is_gmor Dc TG tD` by
+    (qunabbrev_tac `tD` >> REWRITE_TAC [gmor_comp_def] >>
+     irule fagt_2_5 >> metis_tac[]) >>
+  `(!c. c IN Dc.V ==> tD.fV c = tG.fV (fc.fV c)) /\
+   (!c. c IN Dc.E ==> tD.fE c = tG.fE (fc.fE c))` by
+    simp[Abbr `tD`, gmor_comp_def, restrict_def] >>
+  `(!a. a IN Kc.V ==> fc.fV (kc.fV a) = m.fV (l.fV a)) /\
+   (!a. a IN Kc.E ==> fc.fE (kc.fE a) = m.fE (l.fE a))` by
+    (fs[gpo_def, fagt_2_4_def] >> metis_tac[spo_comm]) >>
+  `(!a. a IN Kc.V ==> kc.fV a IN Dc.V /\ l.fV a IN L.V) /\
+   (!a. a IN Kc.E ==> kc.fE a IN Dc.E /\ l.fE a IN L.E)` by
+    (rpt (qpat_x_assum `is_gmor _ _ _` mp_tac) >>
+     simp_tac std_ss [fagt_2_4_def]) >>
+  `(!a. a IN Kc.V ==> tL.fV (l.fV a) = tK.fV a) /\
+   (!a. a IN Kc.E ==> tL.fE (l.fE a) = tK.fE a) /\
+   (!b. b IN L.V ==> tG.fV (m.fV b) = tL.fV b) /\
+   (!b. b IN L.E ==> tG.fE (m.fE b) = tL.fE b)` by fs[fagt_2_6_mor_def] >>
+  `is_typed_gmor TG Kc tK Dc tD kc` by
+    (asm_rewrite_tac[fagt_2_6_mor_def, fagt_2_6_def] >> metis_tac[]) >>
+  `gcompat Kc l kc tL tD` by (REWRITE_TAC [gcompat_def] >> metis_tac[]) >>
+  `is_gmor L TG tL` by fs[fagt_2_6_def] >>
+  `gmed L Dc G fc m tD tL = tG` by
+    (irule fagt_2_17_aux_guniq >>
+     qexistsl_tac [`Kc`,`L`,`Dc`,`G`,`TG`,`l`,`fc`,`kc`,`m`] >>
+     `is_gmor G TG (gmed L Dc G fc m tD tL)` by
+       (irule fagt_2_17_aux_gmed_mor >> asm_rewrite_tac[] >>
+        qexistsl_tac [`Kc`,`l`,`kc`] >> asm_rewrite_tac[]) >>
+     drule_all_then strip_assume_tac gmed_gens >>
+     asm_rewrite_tac[] >> metis_tac[]) >>
+  pop_assum (SUBST1_TAC o SYM) >>
+  irule fagt_2_17_aux_tgpo >> asm_rewrite_tac[]
+QED
+
+(* Fact 3.11 p45 l37 | deps: Def 3.1, Def 3.9, Def 2.4, Def 2.6, Def 2.16, Fact 2.17, Fact 3.18 | proof: own *)
 Theorem fagt_3_11:
   (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
    (!L K R l r (G : ('v,'e) graph) m.
@@ -410,5 +645,51 @@ Theorem fagt_3_11:
       ?i. is_typed_gmor TG D tD D' tD' i /\ gmor_iso D D' i /\
           gmor_comp K i k = k' /\ gmor_comp D f' i = f))
 Proof
-  cheat
+  conj_tac >> strip_tac >> conj_tac >> rpt gen_tac >> strip_tac
+  >- (eq_tac
+      >- (strip_tac >>
+          `gmor_inj K' L l` by fs[fagt_3_1_def] >>
+          qspecl_then [`K'`,`L`,`D`,`G`,`l`,`k`,`f`,`m`] mp_tac
+            fagt_3_11_aux_fwd >>
+          impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+          asm_rewrite_tac[fagt_3_9_def] >>
+          irule fagt_3_11_aux_glue >> metis_tac[])
+      >- (strip_tac >> metis_tac[fagt_3_11_aux_bwd]))
+  >- (`gmor_inj K' L l` by fs[fagt_3_1_def] >>
+      irule fagt_3_11_aux_uniq >> metis_tac[fagt_3_11_aux_fwd])
+  >- (eq_tac
+      >- (strip_tac >>
+          `gmor_inj K' L l` by fs[is_tprod_def] >>
+          qspecl_then [`TG`,`K'`,`tK`,`L`,`tL`,`D`,`tD`,`G`,`tG`,`l`,`k`,`f`,`m`]
+            mp_tac fagt_3_18_aux_tgpo >>
+          impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+          `is_gmor K' D k /\ is_gmor D G f /\ is_gmor L G m` by
+            fs[fagt_2_6_mor_def] >>
+          qspecl_then [`K'`,`L`,`D`,`G`,`l`,`k`,`f`,`m`,`D0`,`f0`,`m0`,`d`]
+            mp_tac fagt_3_11_aux_core >>
+          impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+          asm_rewrite_tac[tgluing_condition_def] >>
+          irule fagt_3_11_aux_glue >> metis_tac[])
+      >- (strip_tac >> metis_tac[fagt_3_11_aux_tbwd]))
+  >- (`gmor_inj K' L l` by fs[is_tprod_def] >>
+      qspecl_then [`TG`,`K'`,`tK`,`L`,`tL`,`D`,`tD`,`G`,`tG`,`l`,`k`,`f`,`m`]
+        mp_tac fagt_3_18_aux_tgpo >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      qspecl_then [`TG`,`K'`,`tK`,`L`,`tL`,`D'`,`tD'`,`G`,`tG`,`l`,`k'`,`f'`,`m`]
+        mp_tac fagt_3_18_aux_tgpo >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      `is_gmor K' D k /\ is_gmor D G f /\ is_gmor L G m /\
+       is_gmor K' D' k' /\ is_gmor D' G f'` by fs[fagt_2_6_mor_def] >>
+      `step_facts L K' D G l k f m` by
+        (irule fagt_3_18_aux_transfer >> asm_rewrite_tac[] >> metis_tac[]) >>
+      `step_facts L K' D' G l k' f' m` by
+        (irule fagt_3_18_aux_transfer >> asm_rewrite_tac[] >> metis_tac[]) >>
+      qspecl_then [`L`,`K'`,`D`,`G`,`l`,`k`,`f`,`m`,`D'`,`k'`,`f'`] mp_tac
+        fagt_3_11_aux_uniq >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      qexists_tac `i` >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      `is_gmor D D' i` by
+        (qpat_x_assum `gmor_iso D D' i` mp_tac >>
+         simp_tac std_ss [fagt_2_4_iso_def, fagt_2_4_inj_def]) >>
+      metis_tac[fagt_3_18_aux_ty])
 QED
