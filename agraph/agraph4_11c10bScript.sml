@@ -631,3 +631,98 @@ Theorem fagt_4_11_c10_aux_44:
 Proof
   rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]
 QED
+
+(* aux for 4.11-c10: one direction of the VK property in AGraphs: if the two
+   front faces are pullbacks, the top is a pushout *)
+Theorem fagt_4_11_c10_aux_45:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D m f n g
+     A' B' Cc' D' a b c d m' f' n' g'.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'vd) /\
+    is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+    is_M_attr_mor SIG Sd A B m /\
+    is_pullback (AGraphs SIG Sd) (A',Cc',A,Cc) (f,c) (f',a) /\
+    is_pullback (AGraphs SIG Sd) (A',B',A,B) (m,b) (m',a) /\
+    d IN (AGraphs SIG Sd).hom D' D /\ g' IN (AGraphs SIG Sd).hom B' D' /\
+    n' IN (AGraphs SIG Sd).hom Cc' D' /\
+    (AGraphs SIG Sd).comp A' B' D' g' m' = (AGraphs SIG Sd).comp A' Cc' D' n' f' /\
+    (AGraphs SIG Sd).comp Cc' D' D d n' = (AGraphs SIG Sd).comp Cc' Cc D n c /\
+    (AGraphs SIG Sd).comp B' D' D d g' = (AGraphs SIG Sd).comp B' B D g b /\
+    is_pullback (AGraphs SIG Sd) (Cc',D',Cc,D) (n,d) (n',c) /\
+    is_pullback (AGraphs SIG Sd) (B',D',B,D) (g,d) (g',b) ==>
+    is_pushout (AGraphs SIG Sd) (A',B',Cc',D') (m',f') (n',g')
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_M_attr_mor SIG Sd A' B' m'` by
+    (irule fagt_4_11_c10_aux_43 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  `is_M_attr_mor SIG Sd Cc D n` by
+    (irule fagt_4_11_c10_aux_41 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  `is_M_attr_mor SIG Sd Cc' D' n'` by
+    (irule fagt_4_11_c10_aux_43 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  `f' IN (AGraphs SIG Sd).hom A' Cc' /\ D' IN (AGraphs SIG Sd).obj` by
+    (qpat_assum `is_pullback _ (A',Cc',A,Cc) _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+     qpat_assum `is_pullback _ (Cc',D',Cc,D) _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+     ASM_REWRITE_TAC []) >>
+  (* the Sets pushouts of the top *)
+  qspecl_then [`SIG`,`Sd`,`Cc'`,`D'`,`Cc`,`D`,`n`,`d`,`n'`,`c`] mp_tac
+    fagt_4_11_c10_aux_25 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`B'`,`D'`,`B`,`D`,`g`,`d`,`g'`,`b`] mp_tac
+    fagt_4_11_c10_aux_25 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`,
+               `A'`,`B'`,`Cc'`,`D'`,`a`,`b`,`c`,`d`,`m'`,`f'`,`n'`,`g'`] mp_tac
+    fagt_4_11_c10_aux_34 >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  ASM_REWRITE_TAC [] >> strip_tac >>
+  (* the constructed pushout of the top span *)
+  qspecl_then [`SIG`,`Sd`,`A'`,`B'`,`Cc'`,`m'`,`f'`] mp_tac (cj 1 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choosel_then [`E`,`n0`,`g0`] strip_assume_tac) >>
+  qspecl_then [`SIG`,`Sd`,`A'`,`B'`,`Cc'`,`m'`,`f'`,`E`,`n0`,`g0`]
+    mp_tac (cj 2 fagt_8_12) >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A'`,`B'`,`Cc'`,`E`,`m'`,`f'`,`n0`,`g0`] mp_tac
+    fagt_4_11_c10_aux_31 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qpat_assum `is_pushout (AGraphs SIG Sd) (A',B',Cc',E) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  first_x_assum (qspecl_then [`D'`,`g'`,`n'`] mp_tac) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choose_then `x` strip_assume_tac o CONJUNCT1 o
+              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  qspecl_then [`SIG`,`Sd`,`E`,`D'`,`x`] mp_tac fagt_4_11_c10_aux_23 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  `BIJ (FST x).fVG (FST E).VG (FST D').VG /\ BIJ (FST x).fEG (FST E).EG (FST D').EG /\
+   BIJ (FST x).fENA (FST E).ENA (FST D').ENA /\
+   BIJ (FST x).fEEA (FST E).EEA (FST D').EEA` by
+    (rpt conj_tac >> irule fagt_4_11_c10_aux_39 >>
+     rpt (first_assum (irule_at Any)) >>
+     ASM_REWRITE_TAC [GSYM fagt_4_11_c10_aux_29]) >>
+  `is_M_attr_mor SIG Sd E D' x` by
+    (REWRITE_TAC [fagt_8_10_def] >> ASM_REWRITE_TAC [] >>
+     rpt conj_tac >> TRY (irule fagt_4_2_aux_bij_inj >> first_assum ACCEPT_TAC) >>
+     rpt strip_tac >>
+     qspecl_then [`(SND Cc').carrier s`,`(SND E).carrier s`,`(SND D').carrier s`,
+                  `SND n' s`,`SND n0 s`,`SND x s`] mp_tac fagt_4_11_c10_aux_44 >>
+     impl_tac >- (
+       rpt conj_tac
+       >- (qpat_x_assum `is_M_attr_mor SIG Sd Cc' D' n'` mp_tac >>
+           simp[fagt_8_10_def])
+       >- (qpat_x_assum `is_M_attr_mor SIG Sd Cc' E n0` mp_tac >>
+           simp[fagt_8_10_def])
+       >> qpat_x_assum `(AGraphs SIG Sd).comp Cc' E D' x n0 = n'`
+            (mp_tac o AP_TERM ``SND : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd) -> 's -> 'vd -> 'vd``) >>
+       REWRITE_TAC [fagt_4_11_c10_aux_6] >>
+       disch_then (SUBST1_TAC o SYM) >> simp[]) >>
+     REWRITE_TAC []) >>
+  `iso (AGraphs SIG Sd) E D' x` by
+    (irule fagt_4_11_c10_aux_40 >> ASM_REWRITE_TAC []) >>
+  qspecl_then [`AGraphs SIG Sd`,`A'`,`B'`,`Cc'`,`E`,`D'`,`m'`,`f'`,`n0`,`g0`,`x`]
+    mp_tac (cj 2 fagt_A_18_c1) >>
+  impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
+  ASM_REWRITE_TAC []
+QED
