@@ -129,7 +129,7 @@ QED
 
 (* aux for 4.19: pullbacks of signatures exist and are pullbacks of hypergraphs *)
 Theorem fagt_4_19_aux_15:
-  !(B : ('s,'o) alg_sig) C D f g.
+  !(B : ('o,'s) alg_sig) C D f g.
     INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
     wf_sig B /\ wf_sig C /\ wf_sig D /\ is_sig_mor C D f /\ is_sig_mor B D g ==>
     ?A f' g'.
@@ -164,7 +164,7 @@ QED
 
 (* aux for 4.19: pushouts of signatures exist and are pushouts of hypergraphs *)
 Theorem fagt_4_19_aux_16:
-  !(A : ('s,'o) alg_sig) B C f g.
+  !(A : ('o,'s) alg_sig) B C f g.
     INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
     wf_sig A /\ wf_sig B /\ wf_sig C /\ is_sig_mor A B f /\ is_sig_mor A C g ==>
     ?D f' g'.
@@ -206,7 +206,7 @@ QED
 
 (* aux for 4.19: a pullback of signatures is a pullback of hypergraphs *)
 Theorem fagt_4_19_aux_17:
-  !(A : ('s,'o) alg_sig) B C D f g f' g'.
+  !(A : ('o,'s) alg_sig) B C D f g f' g'.
     INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
     is_pullback Sig (A,B,C,D) (f,g) (f',g') ==>
     is_pullback HyperGraphs (sig_hg A,sig_hg B,sig_hg C,sig_hg D)
@@ -231,7 +231,7 @@ QED
 
 (* aux for 4.19: a pushout of signatures is a pushout of hypergraphs *)
 Theorem fagt_4_19_aux_18:
-  !(A : ('s,'o) alg_sig) B C D f g f' g'.
+  !(A : ('o,'s) alg_sig) B C D f g f' g'.
     INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
     is_pushout Sig (A,B,C,D) (f,g) (f',g') ==>
     is_pushout HyperGraphs (sig_hg A,sig_hg B,sig_hg C,sig_hg D)
@@ -269,7 +269,7 @@ QED
 
 (* aux for 4.19: the monomorphisms of Sig are the injective morphisms *)
 Theorem fagt_4_19_aux_20:
-  !(A : ('s,'o) alg_sig) B m.
+  !(A : ('o,'s) alg_sig) B m.
     INFINITE univ(:'s) /\ INFINITE univ(:'o) /\ wf_sig A /\ wf_sig B ==>
     (mono Sig A B m <=> inj_sig_mor A B m)
 Proof
