@@ -1,6 +1,6 @@
 Theory agraph10_15c1
 
-Ancestors agraph10_14 agraph12_2c3 agraph11_11 agraph11_10 agraph11_9 agraph11_8 agraph11_7 agraph11_5 agraph11_3 agraph11_3c2 agraph11_3c1 agraph11_3c0 agraph9_21c3 agraph9_20 agraph8_8 hlr5_29 hlr5_27 hlr4_26 hlr4_1b graph2_3 graph2_2b graph2_2 algB_11_2 algB_9 algB_8 algB_7 catA_3 catA_1 pred_set
+Ancestors agraph10_14 agraph12_2c3 agraph11_11 agraph11_10 agraph11_9 agraph11_8 agraph11_7 agraph11_5 agraph11_3 agraph11_3c2 agraph11_3c1 agraph11_3c0 agraph9_21c3 agraph9_20 agraph8_8 agraph8_7 agraph8_1 hlr5_29 hlr5_27 hlr4_26 hlr4_1b graph2_3 graph2_2b graph2_2 algB_11_2 algB_9 algB_8 algB_7 catA_3 catA_1 pred_set
 
 (* aux for 10.15-c1: the decomposition property passes to a smaller class M' *)
 Theorem fagt_10_15_c1_aux_mono:
@@ -154,4 +154,72 @@ Proof
     (CONJUNCT1 (CONJUNCT2 fagt_11_8)) >>
   impl_tac >- asm_rewrite_tac[] >>
   strip_tac >> first_x_assum irule >> first_assum ACCEPT_TAC
+QED
+
+(* aux for 10.15-c1: an injective map restricted to the fibres of a typing is injective *)
+Theorem fagt_10_15_c1_aux_fib:
+  !(c1 : 'a set) (c2 : 'b set) (g : 'a -> 'b) X Y (f : 'a -> 'b) (t : 'c)
+     (ty1 : 'a -> 'c) (ty2 : 'b -> 'c).
+    (!x. x IN c1 <=> x IN X /\ ty1 x = t) /\
+    (!x. x IN c2 <=> x IN Y /\ ty2 x = t) /\
+    (!x. x IN c1 ==> g x = f x) /\
+    INJ f X Y /\ (!x. x IN X ==> ty2 (f x) = ty1 x) ==>
+    INJ g c1 c2
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_x_assum `INJ f X Y` (strip_assume_tac o REWRITE_RULE [INJ_DEF]) >>
+  rewrite_tac[INJ_DEF] >> conj_tac
+  >- (rpt strip_tac >> metis_tac[]) >>
+  rpt strip_tac >> metis_tac[]
+QED
+
+(* aux for 10.15-c1: F of an M'_2 morphism is injective on the sorts of graph nodes and of all edges *)
+Theorem fagt_10_15_c1_aux_inj:
+  !(DSIG : ('o,'s) alg_sig) Sd (TG : ('s,'s,'s,'s,'s) egraph) P Q M t.
+    wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\
+    M IN (AGraphs_ATG DSIG Sd TG).hom P Q /\ M IN agM2 DSIG Sd TG /\
+    t IN (agsig_G TG : ('o + 's agsig_op,'s) alg_sig).sorts /\
+    t NOTIN (dsig_lift DSIG).sorts ==>
+    INJ (fmor TG M t) ((fobj DSIG TG P).carrier t) ((fobj DSIG TG Q).carrier t)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `tgdisj DSIG TG` by simp[tgdisj_def] >>
+  drule_all fagt_11_3_c2_aux_mor >> strip_tac >>
+  gvs[agM2_def] >>
+  rpt (qpat_x_assum `DISJOINT _ (_ UNION _)` kall_tac) >>
+  `!x. x IN TG.VD ==> x IN DSIG.sorts` by metis_tac[fagt_11_3_c1_aux_typ] >>
+  `!x. x IN G1.VG ==> fG.fVG x IN G2.VG` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.EG ==> fG.fEG x IN G2.EG` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.ENA ==> fG.fENA x IN G2.ENA` by fs[fagt_8_1_egmor_def] >>
+  `!x. x IN G1.EEA ==> fG.fEEA x IN G2.EEA` by fs[fagt_8_1_egmor_def] >>
+  `t IN TG.VG \/ t IN TG.EG \/ t IN TG.ENA \/ t IN TG.EEA` by
+    (fs[agsig_G_def, dsig_lift_def] >> metis_tac[])
+  >- (`!x. fmap TG fG fD t x = fG.fVG x` by simp[fmap_def] >>
+      simp[fobj_def, falg_def, fmor_def] >>
+      irule (INST_TYPE [``:'c`` |-> ``:'s``] fagt_10_15_c1_aux_fib) >>
+      qexistsl_tac [`G1.VG`,`G2.VG`,`fG.fVG`,`t`,`(FST t1).fVG`,`(FST t2).fVG`] >>
+      asm_simp_tac bool_ss [] >> simp[fcar_def])
+  >- (`t NOTIN TG.VG` by metis_tac[DISJOINT_DEF, IN_INTER, NOT_IN_EMPTY] >>
+      `!x. fmap TG fG fD t x = fG.fEG x` by simp[fmap_def] >>
+      simp[fobj_def, falg_def, fmor_def] >>
+      irule (INST_TYPE [``:'c`` |-> ``:'s``] fagt_10_15_c1_aux_fib) >>
+      qexistsl_tac [`G1.EG`,`G2.EG`,`fG.fEG`,`t`,`(FST t1).fEG`,`(FST t2).fEG`] >>
+      asm_simp_tac bool_ss [] >> simp[fcar_def])
+  >- (`t NOTIN TG.VG /\ t NOTIN TG.EG` by
+        metis_tac[DISJOINT_DEF, IN_INTER, NOT_IN_EMPTY] >>
+      `!x. fmap TG fG fD t x = fG.fENA x` by simp[fmap_def] >>
+      simp[fobj_def, falg_def, fmor_def] >>
+      irule (INST_TYPE [``:'c`` |-> ``:'s``] fagt_10_15_c1_aux_fib) >>
+      qexistsl_tac [`G1.ENA`,`G2.ENA`,`fG.fENA`,`t`,`(FST t1).fENA`,`(FST t2).fENA`] >>
+      asm_simp_tac bool_ss [] >> simp[fcar_def]) >>
+  `t NOTIN TG.VG /\ t NOTIN TG.EG /\ t NOTIN TG.ENA` by
+    metis_tac[DISJOINT_DEF, IN_INTER, NOT_IN_EMPTY] >>
+  `!x. fmap TG fG fD t x = fG.fEEA x` by simp[fmap_def] >>
+  simp[fobj_def, falg_def, fmor_def] >>
+  irule (INST_TYPE [``:'c`` |-> ``:'s``] fagt_10_15_c1_aux_fib) >>
+  qexistsl_tac [`G1.EEA`,`G2.EEA`,`fG.fEEA`,`t`,`(FST t1).fEEA`,`(FST t2).fEEA`] >>
+  asm_simp_tac bool_ss [] >> simp[fcar_def]
 QED
