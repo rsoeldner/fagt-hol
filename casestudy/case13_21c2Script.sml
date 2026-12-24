@@ -415,16 +415,16 @@ End
 Definition c1321_nC_def: c1321_nC = (\v : num. if v = 0 then 0n else 2)
 End
 
-(* aux for 13.21-c2: l and r, the match m, and the other morphisms of the double pushout *)
-Definition c1321_l_def: c1321_l = (c1321_mg c1321_K (\x. x), c1321_idh)
+(* aux for 13.21-c2: the graph parts of l = r (the inclusion of K), of the match m, of k, of l' = r' (the inclusion of D) and of the comatch m' *)
+Definition c1321_lG_def: c1321_lG = c1321_mg c1321_K (\x. x)
 End
-Definition c1321_m_def: c1321_m = (c1321_mg c1321_L c1321_evV, c1321_evh)
+Definition c1321_mG_def: c1321_mG = c1321_mg c1321_L c1321_evV
 End
-Definition c1321_k_def: c1321_k = (c1321_mg c1321_K c1321_evV, c1321_evh)
+Definition c1321_kG_def: c1321_kG = c1321_mg c1321_K c1321_evV
 End
-Definition c1321_d_def: c1321_d = (c1321_mg c1321_D (\x. x), c1321_idh)
+Definition c1321_dG_def: c1321_dG = c1321_mg c1321_D (\x. x)
 End
-Definition c1321_m'_def: c1321_m' = (c1321_mg c1321_R c1321_evV, c1321_evh)
+Definition c1321_nG_def: c1321_nG = c1321_mg c1321_R c1321_evV
 End
 
 (* aux for 13.21-c2: Ex 13.3 with A = {Figure} is an attributed type graph with inheritance *)
@@ -523,4 +523,118 @@ Proof
       asm_rewrite_tac[] >> rw[] >> gvs[])
   >- (rpt strip_tac >> res_tac >> gvs[])
   >> rpt strip_tac >> res_tac >> gvs[]
+QED
+
+(* aux for 13.21-c2: the match on data nodes *)
+Theorem fagt_13_21_c2_aux_evV:
+  c1321_evV 1 = 1 /\ c1321_evV 2 = 12 /\ c1321_evV 3 = 12 /\
+  c1321_evV (c1321_add 2 4) = 62 /\ c1321_evV (c1321_add 3 5) = 12 /\
+  (!x. c1321_evV x < 2 <=> x < 2) /\ (!x y. ~(c1321_add x y < 2)) /\
+  (!s x. x IN c1321_car s ==> c1321_evV x = c1321_evh s x) /\
+  (!s x. x NOTIN c1321_car s ==> c1321_evh s x = ARB) /\
+  (!s x. x IN c1321_car s ==> c1321_idh s x = x) /\
+  (!s x. x NOTIN c1321_car s ==> c1321_idh s x = ARB) /\
+  c1321_evh 0 2 = 12 /\ c1321_evh 0 3 = 12 /\ c1321_evh 0 4 = 52 /\ c1321_evh 0 5 = 2
+Proof
+  `!x y. 8 <= c1321_add x y` by simp[c1321_add_def] >>
+  `c1321_ev (c1321_add 2 4) = 60 /\ c1321_ev (c1321_add 3 5) = 10` by
+    simp[fagt_13_21_c2_aux_ev] >>
+  rpt conj_tac
+  >- simp[c1321_evV_def]
+  >- simp[c1321_evV_def, fagt_13_21_c2_aux_ev]
+  >- simp[c1321_evV_def, fagt_13_21_c2_aux_ev]
+  >- (`~(c1321_add 2 4 < 2)` by (first_x_assum (qspecl_then [`2`,`4`] mp_tac) >> decide_tac) >>
+      asm_simp_tac std_ss [c1321_evV_def])
+  >- (`~(c1321_add 3 5 < 2)` by (first_x_assum (qspecl_then [`3`,`5`] mp_tac) >> decide_tac) >>
+      asm_simp_tac std_ss [c1321_evV_def])
+  >- rw[c1321_evV_def]
+  >- (rpt gen_tac >> first_x_assum (qspecl_then [`x`,`y`] mp_tac) >> decide_tac)
+  >- (rpt gen_tac >> Cases_on `s = 0` >- (asm_simp_tac (srw_ss()) [c1321_car_def, c1321_evV_def, c1321_evh_def] >> strip_tac >> `~(x < 2)` by decide_tac >> asm_simp_tac std_ss []) >>
+      Cases_on `s = 1` >> asm_simp_tac (srw_ss()) [c1321_car_def, c1321_evV_def, c1321_evh_def] >>
+      strip_tac >> asm_simp_tac (srw_ss()) [])
+  >- (rpt gen_tac >> Cases_on `s = 0` >- (asm_simp_tac (srw_ss()) [c1321_car_def, c1321_evh_def] >> strip_tac >> `~(2 <= x)` by decide_tac >> asm_simp_tac std_ss []) >>
+      Cases_on `s = 1` >> asm_simp_tac (srw_ss()) [c1321_car_def, c1321_evh_def] >>
+      strip_tac >> `~(x < 2)` by decide_tac >> asm_simp_tac std_ss [])
+  >- simp[c1321_idh_def]
+  >- simp[c1321_idh_def]
+  >> simp[c1321_evh_def, fagt_13_21_c2_aux_ev]
+QED
+
+(* aux for 13.21-c2: the components of the graphs *)
+Theorem fagt_13_21_c2_aux_fld:
+  c1321_L = c1321_gr {1} {} {2;3;5} {} c1321_tL /\
+  c1321_K = c1321_gr {1} {} {5} {} c1321_tL /\
+  c1321_R = c1321_gr {1} {} {2;3;5} {} c1321_tR /\
+  c1321_D = c1321_gr {0;1} {0} {0;1;4;5} {0} (c1321_tG 10) /\
+  (!v. c1321_G v = c1321_gr {0;1} {0} {0;1;2;3;4;5} {0} (c1321_tG v))
+Proof
+  simp[c1321_L_def, c1321_K_def, c1321_R_def, c1321_D_def, c1321_G_def]
+QED
+
+(* aux for 13.21-c2: the typings are clan morphisms, the typings of G and H concrete *)
+Theorem fagt_13_21_c2_aux_types:
+  is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} c1321_L c1321_T (c1321_ty c1321_L c1321_nA) /\
+  is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} c1321_K c1321_T (c1321_ty c1321_K c1321_nA) /\
+  is_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} c1321_R c1321_T (c1321_ty c1321_R c1321_nA) /\
+  (!v. is_concrete_clan_morphism c1321_sig {0;1} c137_TG c137_I {1} (c1321_G v) c1321_N
+         (c1321_ty (c1321_G v) c1321_nC))
+Proof
+  rewrite_tac[fagt_13_8_concrete_def, fagt_13_21_c2_aux_fld] >> rpt strip_tac >>
+  TRY (irule fagt_13_21_c2_aux_clanm >>
+       simp[fagt_13_21_c2_aux_alg, c1321_nA_def, c1321_nC_def, DISJ_IMP_THM, FORALL_AND_THM,
+            c1321_tL_def, c1321_tR_def, c1321_tG_def, fagt_13_21_c2_aux_evV] >>
+       simp[fagt_8_1_def, c1321_gr_def] >> NO_TAC) >>
+  fs[c1321_ty_def, c1321_gr_def, c1321_nC_def] >> gvs[]
+QED
+
+(* aux for 13.21-c2: the objects and morphisms of the double pushout *)
+Theorem fagt_13_21_c2_aux_homs:
+  (c1321_L,c1321_T) IN (AGraphs c1321_sig {0;1}).obj /\
+  (c1321_K,c1321_T) IN (AGraphs c1321_sig {0;1}).obj /\
+  (c1321_R,c1321_T) IN (AGraphs c1321_sig {0;1}).obj /\
+  (!v. (c1321_G v,c1321_N) IN (AGraphs c1321_sig {0;1}).obj) /\
+  (c1321_lG,c1321_idh) IN (AGraphs c1321_sig {0;1}).hom (c1321_K,c1321_T) (c1321_L,c1321_T) /\
+  (c1321_lG,c1321_idh) IN (AGraphs c1321_sig {0;1}).hom (c1321_K,c1321_T) (c1321_R,c1321_T) /\
+  (c1321_mG,c1321_evh) IN (AGraphs c1321_sig {0;1}).hom (c1321_L,c1321_T) (c1321_G 10,c1321_N) /\
+  (c1321_kG,c1321_evh) IN (AGraphs c1321_sig {0;1}).hom (c1321_K,c1321_T) (c1321_D,c1321_N)
+Proof
+  rpt conj_tac >> TRY gen_tac >>
+  TRY (simp[fagt_8_6_def] >> irule fagt_13_21_c2_aux_ag >>
+       simp[fagt_13_21_c2_aux_alg, fagt_13_21_c2_aux_wf, fagt_13_21_c2_aux_vd] >> NO_TAC) >>
+  rewrite_tac[c1321_lG_def, c1321_mG_def, c1321_kG_def] >>
+  irule fagt_13_21_c2_aux_homI >>
+  simp[fagt_13_21_c2_aux_alg, fagt_13_21_c2_aux_wf, fagt_13_21_c2_aux_vd,
+       fagt_13_21_c2_aux_hom, fagt_13_21_c2_aux_evV] >>
+  simp[fagt_13_21_c2_aux_fld, c1321_gr_def, DISJ_IMP_THM, FORALL_AND_THM,
+       c1321_tL_def, c1321_tR_def, c1321_tG_def, fagt_13_21_c2_aux_evV]
+QED
+
+(* aux for 13.21-c2: l = r is in M *)
+Theorem fagt_13_21_c2_aux_lM:
+  is_M_attr_mor c1321_sig {0;1} (c1321_K,c1321_T) (c1321_L,c1321_T) (c1321_lG,c1321_idh) /\
+  is_M_attr_mor c1321_sig {0;1} (c1321_K,c1321_T) (c1321_R,c1321_T) (c1321_lG,c1321_idh)
+Proof
+  conj_tac >> rewrite_tac[c1321_lG_def] >> irule fagt_13_21_c2_aux_M >>
+  rewrite_tac[GSYM c1321_lG_def, fagt_13_21_c2_aux_homs, fagt_13_21_c2_aux_alg] >>
+  simp[fagt_13_21_c2_aux_fld, c1321_gr_def]
+QED
+
+(* aux for 13.21-c2: the two squares are pushouts in AGraphs *)
+Theorem fagt_13_21_c2_aux_po:
+  is_pushout (AGraphs c1321_sig {0;1})
+    ((c1321_K,c1321_T),(c1321_L,c1321_T),(c1321_D,c1321_N),(c1321_G 10,c1321_N))
+    ((c1321_lG,c1321_idh),(c1321_kG,c1321_evh)) ((c1321_dG,c1321_idh),(c1321_mG,c1321_evh)) /\
+  is_pushout (AGraphs c1321_sig {0;1})
+    ((c1321_K,c1321_T),(c1321_R,c1321_T),(c1321_D,c1321_N),(c1321_G 60,c1321_N))
+    ((c1321_lG,c1321_idh),(c1321_kG,c1321_evh)) ((c1321_dG,c1321_idh),(c1321_nG,c1321_evh))
+Proof
+  conj_tac >> irule fagt_8_12_aux_po >>
+  rewrite_tac[fagt_13_21_c2_aux_lM, fagt_13_21_c2_aux_homs] >>
+  rewrite_tac[c1321_lG_def, c1321_mG_def, c1321_kG_def, c1321_dG_def, c1321_nG_def] >>
+  irule fagt_13_21_c2_aux_apo >>
+  simp[fagt_13_21_c2_aux_alg, fagt_13_21_c2_aux_wf, fagt_13_21_c2_aux_vd,
+       fagt_13_21_c2_aux_evV] >>
+  simp[fagt_13_21_c2_aux_fld, c1321_gr_def, DISJ_IMP_THM, FORALL_AND_THM,
+       c1321_tL_def, c1321_tR_def, c1321_tG_def, fagt_13_21_c2_aux_evV] >>
+  simp[SUBSET_DEF, EXTENSION] >> rw[] >> gvs[]
 QED
