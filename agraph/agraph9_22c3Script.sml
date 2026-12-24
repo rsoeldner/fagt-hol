@@ -340,11 +340,27 @@ Proof
   irule fagt_9_22_c3_aux_iso >> metis_tac[]
 QED
 
+(* aux for 9.22-c3: the data algebra of a typed attributed graph has disjoint carriers on Sd *)
+Theorem fagt_9_22_c3_aux_disj:
+  !SIG Sd TG G (D : ('s,'o,'s) alg) t.
+    ((G,D),t) IN (AGraphs_ATG SIG Sd TG).obj ==>
+    !s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==> DISJOINT (D.carrier s1) (D.carrier s2)
+Proof
+  rpt gen_tac >> simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, fagt_8_4_mor_def] >>
+  strip_tac >> rpt strip_tac >> simp[DISJOINT_DEF, EXTENSION] >> CCONTR_TAC >> fs[] >>
+  `SND t s1 x IN (final_alg SIG).carrier s1 /\ SND t s2 x IN (final_alg SIG).carrier s2` by
+    fs[fagt_B_8_def] >>
+  `(FST t).fVD x = SND t s1 x /\ (FST t).fVD x = SND t s2 x` by metis_tac[] >>
+  `Sd SUBSET SIG.sorts` by fs[fagt_8_4_def] >>
+  `s1 IN SIG.sorts /\ s2 IN SIG.sorts` by fs[SUBSET_DEF] >>
+  fs[fagt_B_11_def] >> rfs[]
+QED
+
 (* Claim 9.22-c3 p198 l36 | deps: Def 5.27, Def 9.20, Def 8.10, Fact 8.12, Fact 8.14 | proof: book *)
 Theorem fagt_9_22_c3:
   !SIG Sd TG D s0 d att v a1 a2.
     wf_sig SIG /\ is_attr_type_graph SIG Sd TG /\ is_alg SIG D /\
-    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==> DISJOINT (D.carrier s1) (D.carrier s2)) /\
+    (?G t. ((G,D),t) IN (AGraphs_ATG SIG Sd TG).obj) /\
     s0 IN Sd /\ d IN D.carrier s0 /\ att IN TG.ENA /\ TG.targetNA att = s0 /\ a1 <> a2 ==>
     let C = AGraphs_ATG SIG Sd TG;
         E0 = o9c3 Sd D TG att v d {} {};
@@ -366,7 +382,8 @@ Theorem fagt_9_22_c3:
       ~has_M_Mprime_po_pb_decomp C (agraphs_atg_M SIG Sd TG) (agM3p SIG Sd TG)
 Proof
   rpt gen_tac >> strip_tac >>
-  `h9c3 SIG Sd TG D s0 d att` by simp[h9c3_def] >>
+  `h9c3 SIG Sd TG D s0 d att` by
+    (simp[h9c3_def] >> metis_tac[fagt_9_22_c3_aux_disj]) >>
   simp_tac bool_ss [LET_THM] >>
   `is_category (AGraphs_ATG SIG Sd TG)` by
     metis_tac[fagt_4_11_c9_aux_cat, fagt_9_22_c3_aux_obj] >>
