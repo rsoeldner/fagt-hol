@@ -1,6 +1,6 @@
 Theory agraph12_17c1
 
-Ancestors agraph12_21 agraph12_15 agraph12_6c1 agraph12_3c1 agraph12_2c3 agraph12_2c2 hlr6_21c1 hlr7_8 agraph12_5 agraph9_4 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 numpair arithmetic list pred_set
+Ancestors relation agraph12_21 agraph12_15 agraph12_6c1 agraph12_3c1 agraph12_2c3 agraph12_2c2 hlr6_21c1 hlr7_8 agraph12_5 agraph9_4 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 numpair arithmetic list pred_set
 
 (* aux for 12.17-c1: the signature NAT of Ex 9.22 with the sort nat named 0 *)
 Definition f1217_sig_def:
@@ -374,4 +374,201 @@ Proof
   simp[egmor_comp_def, f1217_mor_def, f1217_GL_def, f1217_gr_def, egmor_component_equality,
        FUN_EQ_THM, f1217_idh_def] >>
   strip_tac >> fs[]
+QED
+
+(* aux for 12.17-c1: the identity homomorphism in the form of AGraphs *)
+Theorem fagt_12_17_c1_aux_idheq:
+  f1217_idh = (\s x. if x IN f1217_car s then x else ARB)
+Proof
+  simp[f1217_idh_def, FUN_EQ_THM, f1217_car_def] >> rw[] >> fs[]
+QED
+
+(* aux for 12.17-c1: p is a typed attributed production *)
+Theorem fagt_12_17_c1_aux_prod:
+  is_typed_attr_production f1217_sig {0} f1217_TG f1217_T (f1217_GL, f1217_ty {})
+    (f1217_GL, f1217_ty {}) (f1217_GR, f1217_ty {0})
+    ((AGraphs f1217_sig {0}).id (f1217_GL, f1217_T)) f1217_r
+Proof
+  `is_alg f1217_sig f1217_T /\ f1217_T.carrier = f1217_car` by
+    simp[fagt_12_17_c1_aux_alg, fagt_12_17_c1_aux_carr] >>
+  drule_all fagt_12_17_c1_aux_idh >> strip_tac >>
+  simp[fagt_9_1_def, f1217_GL_def, f1217_GR_def, f1217_r_def] >>
+  rpt conj_tac
+  >- (irule fagt_12_17_c1_aux_morM >> simp[INJ_DEF])
+  >- (irule fagt_12_17_c1_aux_morM >> simp[INJ_DEF])
+  >> simp[f1217_mor_def, fagt_12_17_c1_aux_idheq]
+QED
+
+(* aux for 12.17-c1: the pushout of sets for the node *)
+Theorem fagt_12_17_c1_aux_spo1:
+  spo {0n} {0} {0} (\v. if v = 0 then 0n else ARB) (\v. if v = 0 then 0 else ARB) {0}
+    (\v. if v = 0 then 0 else ARB) (\v. if v = 0 then 0 else ARB)
+Proof
+  simp[spo_def] >> rpt strip_tac >>
+  qmatch_goalsub_abbrev_tac `po_rel _ f f` >>
+  `EQC (po_rel {0} f f) (INL 0) (INR 0)` by
+    (irule EQC_R >> simp[po_rel_def, Abbr `f`]) >>
+  `EQC (po_rel {0} f f) (INR 0) (INL 0)` by (irule EQC_SYM >> simp[]) >>
+  Cases_on `u` >> Cases_on `v` >> gvs[po_ok_def, po_val_def]
+QED
+
+(* aux for 12.17-c1: the pushout of sets for the missing edges *)
+Theorem fagt_12_17_c1_aux_spo0:
+  !f g. spo {} {} {} f g {} (\e : num. (ARB : num)) (\e. ARB)
+Proof
+  simp[spo_def] >> rpt strip_tac >>
+  Cases_on `u` >> Cases_on `v` >> gvs[po_ok_def]
+QED
+
+(* aux for 12.17-c1: the pushout of sets for the attribute edges, the new edge is k *)
+Theorem fagt_12_17_c1_aux_spoE:
+  !f g k. spo {} {0n} (count k) f g (count (k + 1))
+            (\e. if e < k then e else ARB) (\e. if e = 0 then k else ARB)
+Proof
+  rpt gen_tac >>
+  `!u v. EQC (po_rel {} f g) u v ==> u = v` by
+    (ho_match_mp_tac EQC_INDUCTION >> simp[po_rel_def]) >>
+  simp[spo_def] >> conj_tac
+  >- (rw[] >> Cases_on `z = k` >> simp[] >> qexists_tac `z` >> simp[]) >>
+  rpt strip_tac >> eq_tac
+  >- (strip_tac >> `u = v` suffices_by simp[EQC_REFL] >>
+      Cases_on `u` >> Cases_on `v` >> gvs[po_ok_def, po_val_def])
+  >> strip_tac >> res_tac >> gvs[]
+QED
+
+(* aux for 12.17-c1: the componentwise pushout of R <- L -> G_k is G_(k+1) *)
+Theorem fagt_12_17_c1_aux_apo:
+  !k. apo (f1217_GL, f1217_T) (f1217_GR, f1217_T) (f1217_gr (count k) (\e. e), f1217_N)
+          f1217_r (f1217_m k)
+          (f1217_gr (count (k + 1)) (\e. e), f1217_N)
+          (f1217_mor (count k) (\e. e) f1217_idh) (f1217_mor {0} (\e. k) (f1217_evh k))
+Proof
+  gen_tac >>
+  simp[apo_def, f1217_GL_def, f1217_GR_def, f1217_gr_def, f1217_r_def, f1217_m_def,
+       f1217_mor_def, fagt_12_17_c1_aux_spo1, fagt_12_17_c1_aux_spo0,
+       fagt_12_17_c1_aux_spoE, fagt_12_17_c1_aux_carr] >>
+  rpt conj_tac
+  >- simp[f1217_idh_def]
+  >- (simp[FUN_EQ_THM, set_inv_def, f1217_idh_def])
+  >- simp[fagt_12_17_c1_aux_idheq]
+  >- (simp[FUN_EQ_THM, alg_inv_def, fagt_12_17_c1_aux_carr, f1217_car_def, f1217_evh_def,
+           f1217_idh_def] >> rw[] >> gvs[])
+  >> simp[fagt_12_17_c1_aux_evh, f1217_idh_def]
+QED
+
+(* aux for 12.17-c1: morphisms of AGraphs_ATG between the graphs *)
+Theorem fagt_12_17_c1_aux_homm:
+  !A B E tgt E' tgt' fE h.
+    is_alg f1217_sig A /\ A.carrier = f1217_car /\
+    is_alg f1217_sig B /\ B.carrier = f1217_car /\
+    is_hom f1217_sig A B h /\
+    (!e. e IN E ==> fE e IN E' /\ tgt' (fE e) = h 0 (tgt e)) ==>
+    (((f1217_gr E tgt, A), f1217_ty E),
+     (f1217_mor E fE h, ((f1217_gr E' tgt', B), f1217_ty E'))) IN
+    (AGraphs_ATG f1217_sig {0} f1217_TG).hom ((f1217_gr E tgt, A), f1217_ty E)
+      ((f1217_gr E' tgt', B), f1217_ty E')
+Proof
+  rpt strip_tac >> simp[fagt_4_11_c8_aux_hom] >>
+  irule fagt_12_17_c1_aux_mor >> simp[]
+QED
+
+(* aux for 12.17-c1: a match with m(x) not attributed in the graph satisfies the NAC *)
+Theorem fagt_12_17_c1_aux_sat:
+  !Mp E tgt h.
+    is_hom f1217_sig f1217_T f1217_N h /\ (!e. e IN E ==> tgt e <> h 0 0) ==>
+    f1215_nacs_sat f1217_sig {0} f1217_TG Mp f1217_Lo
+      ((f1217_gr E tgt, f1217_N), f1217_ty E)
+      (f1217_Lo, (f1217_mor {} (\e. e) h, ((f1217_gr E tgt, f1217_N), f1217_ty E)))
+      {(f1217_No, f1217_n)}
+Proof
+  rpt strip_tac >>
+  `is_alg f1217_sig f1217_T /\ f1217_T.carrier = f1217_car /\
+   is_alg f1217_sig f1217_N /\ f1217_N.carrier = f1217_car` by
+    simp[fagt_12_17_c1_aux_alg, fagt_12_17_c1_aux_carr] >>
+  `is_hom f1217_sig f1217_T f1217_T f1217_idh /\ is_hom f1217_sig f1217_N f1217_N f1217_idh` by
+    metis_tac[fagt_12_17_c1_aux_idh] >>
+  simp[f1215_nacs_sat_def, fagt_12_5_def, fagt_7_8_nac_def] >>
+  rpt conj_tac
+  >- (simp[f1217_Lo_def, f1217_GL_def] >> irule fagt_12_17_c1_aux_objm >> simp[])
+  >- (irule fagt_12_17_c1_aux_objm >> simp[])
+  >- (simp[f1217_No_def, f1217_GR_def] >> irule fagt_12_17_c1_aux_objm >> simp[])
+  >- (simp[f1217_Lo_def, f1217_GL_def] >> irule fagt_12_17_c1_aux_homm >> simp[])
+  >- (simp[f1217_n_def, f1217_Lo_def, f1217_No_def, f1217_GL_def, f1217_GR_def,
+           f1217_r_def] >>
+      irule fagt_12_17_c1_aux_homm >> simp[] >> simp[f1217_idh_def])
+  >> CCONTR_TAC >> fs[] >>
+  qspecl_then [`E`,`tgt`,`f1217_N`,`h`,`p`] mp_tac fagt_12_17_c1_aux_nac >>
+  asm_rewrite_tac[] >> metis_tac[]
+QED
+
+(* aux for 12.17-c1: the identity of L in AGraphs_ATG *)
+Theorem fagt_12_17_c1_aux_idL:
+  (f1217_Lo, ((AGraphs f1217_sig {0}).id (f1217_GL,f1217_T), f1217_Lo)) =
+  (AGraphs_ATG f1217_sig {0} f1217_TG).id f1217_Lo
+Proof
+  simp[fagt_8_8_def, fagt_A_5_def, f1217_Lo_def]
+QED
+
+(* aux for 12.17-c1: the direct transformation G_k => G_(k+1) by p at m_k *)
+Theorem fagt_12_17_c1_aux_step:
+  !k. ?D kk f n g.
+    attr_dpo_step f1217_sig {0} f1217_TG f1217_T (f1217_GL, f1217_ty {})
+      (f1217_GL, f1217_ty {}) (f1217_GR, f1217_ty {0})
+      ((AGraphs f1217_sig {0}).id (f1217_GL, f1217_T)) f1217_r
+      (f1217_G k) (f1217_m k) D kk f (f1217_G (k + 1)) n g
+Proof
+  gen_tac >>
+  `is_alg f1217_sig f1217_T /\ f1217_T.carrier = f1217_car /\
+   is_alg f1217_sig f1217_N /\ f1217_N.carrier = f1217_car` by
+    simp[fagt_12_17_c1_aux_alg, fagt_12_17_c1_aux_carr] >>
+  `is_hom f1217_sig f1217_T f1217_T f1217_idh /\ is_hom f1217_sig f1217_N f1217_N f1217_idh` by
+    metis_tac[fagt_12_17_c1_aux_idh] >>
+  qabbrev_tac `C = AGraphs_ATG f1217_sig {0} f1217_TG` >>
+  qabbrev_tac `mm = (f1217_Lo, (f1217_m k, f1217_G k))` >>
+  `is_hom f1217_sig f1217_T f1217_N (f1217_evh k)` by simp[fagt_12_17_c1_aux_evh] >>
+  `mm IN C.hom f1217_Lo (f1217_G k)` by
+    (simp[Abbr `mm`, Abbr `C`, f1217_Lo_def, f1217_G_def, f1217_GL_def, f1217_m_def] >>
+     irule fagt_12_17_c1_aux_homm >> simp[]) >>
+  `is_category C` by simp[Abbr `C`, fagt_12_17_c1_aux_cat] >>
+  `f1217_Lo IN C.obj /\ f1217_G k IN C.obj` by
+    (simp[Abbr `C`, f1217_Lo_def, f1217_G_def, f1217_GL_def] >> conj_tac >>
+     irule fagt_12_17_c1_aux_objm >> simp[]) >>
+  qunabbrev_tac `mm` >>
+  qexistsl_tac [`f1217_G k`, `(f1217_Lo, (f1217_m k, f1217_G k))`, `C.id (f1217_G k)`,
+                `f1217_mor {0} (\e. k) (f1217_evh k)`,
+                `(f1217_G k, (f1217_mor (count k) (\e. e) f1217_idh, f1217_G (k + 1)))`] >>
+  simp[fagt_9_2_def, fagt_12_17_c1_aux_prod] >>
+  `((f1217_GL,f1217_T),f1217_ty {}) = f1217_Lo` by simp[f1217_Lo_def] >>
+  asm_rewrite_tac[] >> conj_tac
+  >- (`(f1217_Lo, ((AGraphs f1217_sig {0}).id (f1217_GL,f1217_T), f1217_Lo)) = C.id f1217_Lo` by
+        (qunabbrev_tac `C` >> rewrite_tac[fagt_12_17_c1_aux_idL]) >>
+      pop_assum SUBST1_TAC >> irule e6_po_id_left >> asm_rewrite_tac[]) >>
+  pop_assum kall_tac >>
+  qspecl_then [`f1217_sig`, `{0}`, `f1217_TG`, `(f1217_GL, f1217_T)`, `f1217_ty {}`,
+               `(f1217_GR, f1217_T)`, `f1217_ty {0}`,
+               `(f1217_gr (count k) (\e. e), f1217_N)`, `f1217_ty (count k)`,
+               `f1217_r`, `f1217_m k`,
+               `(f1217_gr (count (k + 1)) (\e. e), f1217_N)`,
+               `f1217_mor (count k) (\e. e) f1217_idh`,
+               `f1217_mor {0} (\e. k) (f1217_evh k)`] mp_tac fagt_8_12_aux_typed >>
+  impl_tac
+  >- (simp[fagt_12_17_c1_aux_apo] >>
+      mp_tac fagt_12_17_c1_aux_prod >> simp[fagt_9_1_def] >> strip_tac >>
+      simp[f1217_GL_def, f1217_m_def] >> irule fagt_12_17_c1_aux_mor >> simp[]) >>
+  strip_tac >>
+  first_x_assum (qspec_then `f1217_ty (count (k + 1))` mp_tac) >>
+  impl_tac
+  >- (`is_typed_attr_gmor f1217_sig {0} f1217_TG (f1217_GR, f1217_T) (f1217_ty {0})
+         (f1217_gr (count (k + 1)) (\e. e), f1217_N) (f1217_ty (count (k + 1)))
+         (f1217_mor {0} (\e. k) (f1217_evh k)) /\
+       is_typed_attr_gmor f1217_sig {0} f1217_TG
+         (f1217_gr (count k) (\e. e), f1217_N) (f1217_ty (count k))
+         (f1217_gr (count (k + 1)) (\e. e), f1217_N) (f1217_ty (count (k + 1)))
+         (f1217_mor (count k) (\e. e) f1217_idh)` by
+        (conj_tac
+         >- (simp[f1217_GR_def] >> irule fagt_12_17_c1_aux_mor >>
+             simp[fagt_12_17_c1_aux_evh])
+         >> irule fagt_12_17_c1_aux_mor >> simp[] >> simp[f1217_idh_def]) >>
+      fs[fagt_8_7_mor_def, fagt_8_7_def]) >>
+  simp[Abbr `C`, f1217_G_def, f1217_Lo_def]
 QED
