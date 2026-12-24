@@ -68,6 +68,12 @@ need.
 `'v`, `'e`. All graphs of one statement share those types; this is the
 "universe as type variable" allowance below.
 
+A book statement "for all graphs G" (resp. typed graphs) ranges over the
+objects of the category: `wf_graph G`, resp. `GG IN (GraphsTG TG).obj`. A
+`graph` record that is not `wf_graph` stands for no book graph; a definition
+or theorem that quantifies over a source graph states this condition wherever
+it is not already implied (by a pushout, a hom-set or an iso in the category).
+
 ### Typed graphs (Def 2.6) and labelled graphs (Def 2.8)
 
 A typed graph is a pair `(G, type)` with `is_gmor G TG type`; a typed graph
