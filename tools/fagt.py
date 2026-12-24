@@ -432,7 +432,8 @@ def cmd_submit(run=run, log_path=LOG, state_path=STATE):
     wt, pick, n = st["worktree"], st["id"], st["issue"]
     nix = ["nix", "develop", REPO, "-c"]
     try:
-        run(nix + ["holbuild", "build"], cwd=wt)
+        # same step limit as CI (build.yml): the 2.5 s default fails merged theories under load
+        run(nix + ["holbuild", "build", "--tactic-timeout", "12.5"], cwd=wt)
         run(nix + ["holbuild", "check"] + _hol_targets(wt), cwd=wt)
         run(["python3", os.path.join(REPO, "tools", "check_theories.py")], cwd=wt)
     except RuntimeError as e:
