@@ -4,9 +4,9 @@ Ancestors agraph11_11 agraph11_3 agraph10_13 agraph10_1 agraph9_20 agraph9_12 ag
 
 (* aux for 10.14: a typed attributed DPO step is a direct transformation of AGraphs_ATG with atg_M *)
 Theorem fagt_10_14_aux_step:
-  !SIG Sd TG Alg GL tL GK tK GR tR l r G m D k f H n g.
-    attr_dpo_step SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r G m D k f H n g ==>
-    is_direct_trans (AGraphs_ATG SIG Sd TG) (atg_M SIG Sd TG)
+  !SIG Sd zc TG Alg GL tL GK tK GR tR l r G m D k f H n g.
+    attr_dpo_step SIG Sd zc TG Alg (GL,tL) (GK,tK) (GR,tR) l r G m D k f H n g ==>
+    is_direct_trans (AGraphs_ATG SIG Sd zc TG) (atg_M SIG Sd zc TG)
       (((GL,Alg),tL),((GK,Alg),tK),((GR,Alg),tR),
        (((GK,Alg),tK),(l,((GL,Alg),tL))), (((GK,Alg),tK),(r,((GR,Alg),tR))))
       (G,D,H)
@@ -91,21 +91,21 @@ QED
 
 (* aux for 10.14: a morphism of AGraphs_ATG carries its endpoints *)
 Theorem fagt_10_14_aux_tag:
-  !SIG Sd TG A B f.
-    f IN (AGraphs_ATG SIG Sd TG).hom A B ==> f = (A,(FST (SND f),B))
+  !SIG Sd zc TG A B f.
+    f IN (AGraphs_ATG SIG Sd zc TG).hom A B ==> f = (A,(FST (SND f),B))
 Proof
   rw[fagt_8_8_def, fagt_A_5_def] >> simp[]
 QED
 
 (* aux for 10.14: a direct transformation of AGraphs_ATG by a typed attributed production is a DPO step *)
 Theorem fagt_10_14_aux_back:
-  !SIG Sd TG Alg GL tL GK tK GR tR l r G m D k f H n g.
-    is_typed_attr_production SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r /\
-    is_direct_trans (AGraphs_ATG SIG Sd TG) (atg_M SIG Sd TG)
+  !SIG Sd zc TG Alg GL tL GK tK GR tR l r G m D k f H n g.
+    is_typed_attr_production SIG Sd zc TG Alg (GL,tL) (GK,tK) (GR,tR) l r /\
+    is_direct_trans (AGraphs_ATG SIG Sd zc TG) (atg_M SIG Sd zc TG)
       (((GL,Alg),tL),((GK,Alg),tK),((GR,Alg),tR),
        (((GK,Alg),tK),(l,((GL,Alg),tL))), (((GK,Alg),tK),(r,((GR,Alg),tR))))
       (G,D,H) (m,k,n,f,g) ==>
-    attr_dpo_step SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r
+    attr_dpo_step SIG Sd zc TG Alg (GL,tL) (GK,tK) (GR,tR) l r
       G (FST (SND m)) D k f H (FST (SND n)) g
 Proof
   rw[fagt_9_2_def, fagt_5_2_def] >>
@@ -115,30 +115,30 @@ QED
 
 (* aux for 10.14: a one-step extension diagram from its two pushouts *)
 Theorem fagt_10_14_aux_ext:
-  !SIG Sd TG Alg GL tL GK tK GR tR l r K0 o1 N t v P u w G m1 D k f H n1 g m d z.
-    attr_dpo_step SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r
+  !SIG Sd zc TG Alg GL tL GK tK GR tR l r K0 o1 N t v P u w G m1 D k f H n1 g m d z.
+    attr_dpo_step SIG Sd zc TG Alg (GL,tL) (GK,tK) (GR,tR) l r
       K0 (FST (SND o1)) N t v P (FST (SND u)) w /\
-    attr_dpo_step SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r
+    attr_dpo_step SIG Sd zc TG Alg (GL,tL) (GK,tK) (GR,tR) l r
       G m1 D k f H n1 g /\
-    o1 IN (AGraphs_ATG SIG Sd TG).hom ((GL,Alg),tL) K0 /\
-    u IN (AGraphs_ATG SIG Sd TG).hom ((GR,Alg),tR) P /\
-    (AGraphs_ATG SIG Sd TG).comp ((GL,Alg),tL) K0 G m o1 =
+    o1 IN (AGraphs_ATG SIG Sd zc TG).hom ((GL,Alg),tL) K0 /\
+    u IN (AGraphs_ATG SIG Sd zc TG).hom ((GR,Alg),tR) P /\
+    (AGraphs_ATG SIG Sd zc TG).comp ((GL,Alg),tL) K0 G m o1 =
       (((GL,Alg),tL),(m1,G)) /\
-    (AGraphs_ATG SIG Sd TG).comp ((GR,Alg),tR) P H z u =
+    (AGraphs_ATG SIG Sd zc TG).comp ((GR,Alg),tR) P H z u =
       (((GR,Alg),tR),(n1,H)) /\
-    (AGraphs_ATG SIG Sd TG).comp ((GK,Alg),tK) N D d t = k /\
-    is_pushout (AGraphs_ATG SIG Sd TG) (N,K0,D,G) (v,d) (f,m) /\
-    is_pushout (AGraphs_ATG SIG Sd TG) (N,P,D,H) (w,d) (g,z) ==>
-    attr_ext_diagram SIG Sd TG [(Alg,(GL,tL),(GK,tK),(GR,tR),l,r)] K0 G m P H z
+    (AGraphs_ATG SIG Sd zc TG).comp ((GK,Alg),tK) N D d t = k /\
+    is_pushout (AGraphs_ATG SIG Sd zc TG) (N,K0,D,G) (v,d) (f,m) /\
+    is_pushout (AGraphs_ATG SIG Sd zc TG) (N,P,D,H) (w,d) (g,z) ==>
+    attr_ext_diagram SIG Sd zc TG [(Alg,(GL,tL),(GK,tK),(GR,tR),l,r)] K0 G m P H z
 Proof
   rpt strip_tac >>
   imp_res_tac fagt_10_14_aux_tag >>
-  `m IN (AGraphs_ATG SIG Sd TG).hom K0 G /\
-   z IN (AGraphs_ATG SIG Sd TG).hom P H /\
-   d IN (AGraphs_ATG SIG Sd TG).hom N D /\
-   P IN (AGraphs_ATG SIG Sd TG).obj /\ H IN (AGraphs_ATG SIG Sd TG).obj` by
+  `m IN (AGraphs_ATG SIG Sd zc TG).hom K0 G /\
+   z IN (AGraphs_ATG SIG Sd zc TG).hom P H /\
+   d IN (AGraphs_ATG SIG Sd zc TG).hom N D /\
+   P IN (AGraphs_ATG SIG Sd zc TG).obj /\ H IN (AGraphs_ATG SIG Sd zc TG).obj` by
     fs[fagt_A_17_def] >>
-  `attr_ext_diagram SIG Sd TG [] P H z P H z` by
+  `attr_ext_diagram SIG Sd zc TG [] P H z P H z` by
     (irule (CONJUNCT1 fagt_10_1_rules) >> asm_rewrite_tac[]) >>
   irule (CONJUNCT2 fagt_10_1_rules) >>
   asm_rewrite_tac[] >>
@@ -151,52 +151,53 @@ QED
 
 (* Lem 10.14 p215 l21 | deps: Thm 11.11, Lem 6.22, Def 5.27, Def 9.20, Def 10.13, Def 10.1, Def 9.12, Def 6.20, Def 6.7 | proof: own *)
 Theorem fagt_10_14:
-  !(SIG : ('o,'s) alg_sig) Sd (TG : ('s,'s,'s,'s,'s) egraph) E' M'
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('s,'s,'s,'s,'s) egraph) E' M'
     Alg1 GL1 tL1 GK1 tK1 GR1 tR1 l1 r1
     Alg2 GL2 tL2 GK2 tK2 GR2 tR2 l2 r2
     G m1 D1 k1 f1 H1 n1 g1 m2 D2 k2 f2 H2 n2 g2.
-    INFINITE univ(:'s) /\ wf_sig SIG /\ is_attr_type_graph SIG Sd TG /\
+    INFINITE univ(:'s) /\ wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
+    (!s. s IN SIG.sorts ==> zc s = s) /\
     DISJOINT SIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\
-    fagt_9_20 SIG Sd TG E' M' /\
-    has_M_Mprime_po_pb_decomp (AGraphs_ATG SIG Sd TG)
-      (agraphs_atg_M SIG Sd TG) M' /\
-    attr_dpo_step SIG Sd TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1
+    fagt_9_20 SIG Sd zc TG E' M' /\
+    has_M_Mprime_po_pb_decomp (AGraphs_ATG SIG Sd zc TG)
+      (agraphs_atg_M SIG Sd zc TG) M' /\
+    attr_dpo_step SIG Sd zc TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1
       G m1 D1 k1 f1 H1 n1 g1 /\
-    attr_dpo_step SIG Sd TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2
+    attr_dpo_step SIG Sd zc TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2
       G m2 D2 k2 f2 H2 n2 g2 /\
-    ~attr_par_indep SIG Sd TG
+    ~attr_par_indep SIG Sd zc TG
        (Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)
        (Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2)
        G (m1,D1,k1,f1,H1,n1,g1) (m2,D2,k2,f2,H2,n2,g2) ==>
     ?K0 o1 N1 t1 v1 P1 u1 w1 o2 N2 t2 v2 P2 u2 w2 m z1 z2.
-      attr_critical_pair SIG Sd TG E' M'
+      attr_critical_pair SIG Sd zc TG E' M'
         (Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)
         (Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2)
         K0 (o1,N1,t1,v1,P1,u1,w1) (o2,N2,t2,v2,P2,u2,w2) /\
-      m IN (AGraphs_ATG SIG Sd TG).hom K0 G /\ m IN M' /\
-      (AGraphs_ATG SIG Sd TG).comp ((GL1,Alg1),tL1) K0 G m
+      m IN (AGraphs_ATG SIG Sd zc TG).hom K0 G /\ m IN M' /\
+      (AGraphs_ATG SIG Sd zc TG).comp ((GL1,Alg1),tL1) K0 G m
         (((GL1,Alg1),tL1),(o1,K0)) = (((GL1,Alg1),tL1),(m1,G)) /\
-      (AGraphs_ATG SIG Sd TG).comp ((GL2,Alg2),tL2) K0 G m
+      (AGraphs_ATG SIG Sd zc TG).comp ((GL2,Alg2),tL2) K0 G m
         (((GL2,Alg2),tL2),(o2,K0)) = (((GL2,Alg2),tL2),(m2,G)) /\
-      attr_ext_diagram SIG Sd TG [(Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)]
+      attr_ext_diagram SIG Sd zc TG [(Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)]
         K0 G m P1 H1 z1 /\
-      attr_ext_diagram SIG Sd TG [(Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2)]
+      attr_ext_diagram SIG Sd zc TG [(Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2)]
         K0 G m P2 H2 z2
 Proof
   rpt strip_tac >>
   (* 2 *)
-  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_11_3_aux_cat] >>
-  `is_adhesive_hlr_category (AGraphs_ATG SIG Sd TG) (agraphs_atg_M SIG Sd TG)` by
+  `is_category (AGraphs_ATG SIG Sd zc TG)` by metis_tac[fagt_11_3_aux_cat] >>
+  `is_adhesive_hlr_category (AGraphs_ATG SIG Sd zc TG) (agraphs_atg_M SIG Sd zc TG)` by
     (irule (CONJUNCT2 fagt_11_11) >> asm_rewrite_tac[]) >>
   full_simp_tac bool_ss [fagt_11_11_aux_33, fagt_9_20_def] >>
   (* 3 *)
   imp_res_tac fagt_10_14_aux_step >>
-  `is_typed_attr_production SIG Sd TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1 /\
-   is_typed_attr_production SIG Sd TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2` by
+  `is_typed_attr_production SIG Sd zc TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1 /\
+   is_typed_attr_production SIG Sd zc TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2` by
     fs[fagt_9_2_def] >>
-  `~is_parallel_independent (AGraphs_ATG SIG Sd TG) (atg_M SIG Sd TG)
+  `~is_parallel_independent (AGraphs_ATG SIG Sd zc TG) (atg_M SIG Sd zc TG)
       (((GL1,Alg1),tL1),((GK1,Alg1),tK1),((GR1,Alg1),tR1),
        (((GK1,Alg1),tK1),(l1,((GL1,Alg1),tL1))),
        (((GK1,Alg1),tK1),(r1,((GR1,Alg1),tR1))))
@@ -207,7 +208,7 @@ Proof
       ((((GL1,Alg1),tL1),(m1,G)), k1, (((GR1,Alg1),tR1),(n1,H1)), f1, g1)
       (D2,H2)
       ((((GL2,Alg2),tL2),(m2,G)), k2, (((GR2,Alg2),tR2),(n2,H2)), f2, g2)` by
-    (qpat_x_assum `~attr_par_indep _ _ _ _ _ _ _ _` mp_tac >>
+    (qpat_x_assum `~attr_par_indep _ _ _ _ _ _ _ _ _` mp_tac >>
      asm_rewrite_tac[fagt_9_12_def, fagt_5_9_par_def]) >>
   (* 4 *)
   drule_all fagt_10_14_aux_gen >>
@@ -216,13 +217,13 @@ Proof
      `t1`,`u1`,`v1`,`w1`,`z1`,`d1`,`t2`,`u2`,`v2`,`w2`,`z2`,`d2`]
     strip_assume_tac) >>
   (* 5 *)
-  `attr_dpo_step SIG Sd TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1
+  `attr_dpo_step SIG Sd zc TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1
      K0 (FST (SND o1)) N1 t1 v1 P1 (FST (SND u1)) w1 /\
-   attr_dpo_step SIG Sd TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2
+   attr_dpo_step SIG Sd zc TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2
      K0 (FST (SND o2)) N2 t2 v2 P2 (FST (SND u2)) w2` by
     (conj_tac >> irule fagt_10_14_aux_back >> asm_rewrite_tac[]) >>
-  `u1 IN (AGraphs_ATG SIG Sd TG).hom ((GR1,Alg1),tR1) P1 /\
-   u2 IN (AGraphs_ATG SIG Sd TG).hom ((GR2,Alg2),tR2) P2` by
+  `u1 IN (AGraphs_ATG SIG Sd zc TG).hom ((GR1,Alg1),tR1) P1 /\
+   u2 IN (AGraphs_ATG SIG Sd zc TG).hom ((GR2,Alg2),tR2) P2` by
     fs[fagt_5_2_def] >>
   `(((GL1,Alg1),tL1),(FST (SND o1),K0)) = o1 /\
    (((GL2,Alg2),tL2),(FST (SND o2),K0)) = o2 /\

@@ -94,8 +94,8 @@ QED
 
 (* aux for 12.16-c2: a morphism of AGraphs_ATG, unpacked *)
 Theorem fagt_12_16_c2_aux_5:
-  !SIG Sd TG P A tP G D tG M.
-    M IN (AGraphs_ATG SIG Sd TG).hom ((P,A),tP) ((G,D),tG) ==>
+  !SIG Sd zc TG P A tP G D tG M.
+    M IN (AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG) ==>
     ?qG qD.
       M = (((P,A),tP),((qG,qD),((G,D),tG))) /\
       is_egmor P G qG /\ is_hom SIG A D qD /\
@@ -109,11 +109,11 @@ QED
 
 (* aux for 12.16-c2: finitely many morphisms between finite graphs when the data part has finitely many homomorphisms *)
 Theorem fagt_12_16_c2_aux_6:
-  !SIG Sd TG P A tP G D tG.
+  !SIG Sd zc TG P A tP G D tG.
     FINITE P.VG /\ FINITE P.EG /\ FINITE P.ENA /\ FINITE P.EEA /\
     FINITE G.VG /\ FINITE G.EG /\ FINITE G.ENA /\ FINITE G.EEA /\
     FINITE {h | is_hom SIG A D h} ==>
-    FINITE ((AGraphs_ATG SIG Sd TG).hom ((P,A),tP) ((G,D),tG))
+    FINITE ((AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG))
 Proof
   rpt strip_tac >>
   qabbrev_tac `FV = {f | (!x. x IN P.VG ==> f x IN G.VG) /\ (!x. x NOTIN P.VG ==> f x = ARB)}` >>
@@ -126,7 +126,7 @@ Proof
     simp[FINITE_CROSS] >>
   `INJ (\M. (SND (FST (SND M)), (FST (FST (SND M))).fVG, (FST (FST (SND M))).fEG,
              (FST (FST (SND M))).fENA, (FST (FST (SND M))).fEEA))
-       ((AGraphs_ATG SIG Sd TG).hom ((P,A),tP) ((G,D),tG))
+       ((AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG))
        ({h | is_hom SIG A D h} CROSS (FV CROSS (FE CROSS (FN CROSS FA))))`
     suffices_by metis_tac[FINITE_INJ] >>
   simp[INJ_DEF] >> conj_tac
@@ -146,16 +146,18 @@ QED
 
 (* aux for 12.16-c2: a pushout along M keeps the carriers of the data algebra finite *)
 Theorem fagt_12_16_c2_aux_7:
-  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc Dd m f n g.
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc Dd m f n g.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    is_pushout (AGraphs_ATG SIG Sd TG) (A,B,Cc,Dd) (m,f) (n,g) /\
-    m IN atg_M SIG Sd TG ==>
+    is_pushout (AGraphs_ATG SIG Sd zc TG) (A,B,Cc,Dd) (m,f) (n,g) /\
+    m IN atg_M SIG Sd zc TG ==>
     !s. FINITE ((SND (FST Cc)).carrier s) <=> FINITE ((SND (FST Dd)).carrier s)
 Proof
   rpt gen_tac >> strip_tac >>
-  `n IN atg_M SIG Sd TG` by metis_tac[fagt_4_11_c9_aux_po_cl] >>
-  `n IN (AGraphs_ATG SIG Sd TG).hom Cc Dd` by fs[fagt_2_16_def] >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[atg_M_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
+  `n IN atg_M SIG Sd zc TG` by metis_tac[fagt_4_11_c9_aux_po_cl] >>
+  `n IN (AGraphs_ATG SIG Sd zc TG).hom Cc Dd` by fs[fagt_2_16_def] >>
   `?P A1 tP Q A2 tQ. Cc = ((P,A1),tP) /\ Dd = ((Q,A2),tQ)` by metis_tac[pairTheory.PAIR] >>
   rpt BasicProvers.VAR_EQ_TAC >>
   `?n0. n = (((P,A1),tP),(n0,((Q,A2),tQ)))` by metis_tac[fagt_4_11_c8_aux_M] >>
@@ -167,43 +169,45 @@ QED
 
 (* aux for 12.16-c2: a direct transformation with a finite right-hand side keeps the graph items finite and the data carriers finite *)
 Theorem fagt_12_16_c2_aux_8:
-  !SIG Sd TG A0 (GL : ('eea,'eg,'ena,'s,'vg) egraph) tL GK tK GR tR l r G m D kk f H n g.
+  !SIG Sd zc TG A0 (GL : ('eea,'eg,'ena,'s,'vg) egraph) tL GK tK GR tR l r G m D kk f H n g.
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-    attr_dpo_step (SIG : ('o,'s) alg_sig) Sd TG A0 (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H n g /\
+    attr_dpo_step (SIG : ('o,'s) alg_sig) Sd zc TG A0 (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H n g /\
     FINITE (f1215_items GR) /\ FINITE (f1215_items (FST (FST G))) ==>
     FINITE (f1215_items (FST (FST H))) /\
     (!s. FINITE ((SND (FST G)).carrier s) <=> FINITE ((SND (FST H)).carrier s))
 Proof
   rpt gen_tac >> strip_tac >> reverse conj_tac
   >- (fs[fagt_9_2_def, fagt_9_1_def] >>
-      `(((GK,A0),tK),(l,((GL,A0),tL))) IN atg_M SIG Sd TG /\
-       (((GK,A0),tK),(r,((GR,A0),tR))) IN atg_M SIG Sd TG` by
+      `(((GK,A0),tK),(l,((GL,A0),tL))) IN atg_M SIG Sd zc TG /\
+       (((GK,A0),tK),(r,((GR,A0),tR))) IN atg_M SIG Sd zc TG` by
         (simp[atg_M_def] >> metis_tac[]) >>
       metis_tac[fagt_12_16_c2_aux_7]) >>
   `?AG tG AD tD AH tH. G = (AG,tG) /\ D = (AD,tD) /\ H = (AH,tH)` by
     metis_tac[pairTheory.PAIR] >>
   rpt BasicProvers.VAR_EQ_TAC >>
   fs[fagt_9_2_def, fagt_9_1_def] >>
-  `kk IN (AGraphs_ATG SIG Sd TG).hom ((GK,A0),tK) (AD,tD) /\
-   f IN (AGraphs_ATG SIG Sd TG).hom (AD,tD) (AG,tG) /\
-   g IN (AGraphs_ATG SIG Sd TG).hom (AD,tD) (AH,tH) /\
-   (((GR,A0),tR),n,AH,tH) IN (AGraphs_ATG SIG Sd TG).hom ((GR,A0),tR) (AH,tH)` by
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
+  `kk IN (AGraphs_ATG SIG Sd zc TG).hom ((GK,A0),tK) (AD,tD) /\
+   f IN (AGraphs_ATG SIG Sd zc TG).hom (AD,tD) (AG,tG) /\
+   g IN (AGraphs_ATG SIG Sd zc TG).hom (AD,tD) (AH,tH) /\
+   (((GR,A0),tR),n,AH,tH) IN (AGraphs_ATG SIG Sd zc TG).hom ((GR,A0),tR) (AH,tH)` by
     (rpt (qpat_x_assum `is_pushout _ _ _ _`
             (strip_assume_tac o REWRITE_RULE [fagt_2_16_def])) >>
      asm_rewrite_tac[]) >>
-  rpt (qpat_x_assum `_ IN (AGraphs_ATG _ _ _).hom _ _`
-         (strip_assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ])) >>
+  rpt (qpat_assum `INJ zc _ _` (fn hz => qpat_x_assum `_ IN (AGraphs_ATG _ _ _ _).hom _ _`
+         (strip_assume_tac o REWRITE_RULE [MATCH_MP fagt_4_11_c8_aux_hom hz, pairTheory.PAIR_EQ]))) >>
   rpt BasicProvers.VAR_EQ_TAC >>
-  rename1 `is_typed_attr_gmor _ _ _ (GK,A0) tK AD tD k0` >>
-  rename1 `is_typed_attr_gmor _ _ _ AD tD AG tG f0` >>
-  rename1 `is_typed_attr_gmor _ _ _ AD tD AH tH g0` >>
-  rename1 `is_typed_attr_gmor _ _ _ (GR,A0) tR AH tH n0` >>
-  rename1 `is_typed_attr_gmor _ _ _ (GL,A0) tL AG tG m0` >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`(GK,A0)`,`tK`,`(GL,A0)`,`tL`,`AD`,`tD`,`l`,`k0`,
+  rename1 `is_typed_attr_gmor _ _ _ _ (GK,A0) tK AD tD k0` >>
+  rename1 `is_typed_attr_gmor _ _ _ _ AD tD AG tG f0` >>
+  rename1 `is_typed_attr_gmor _ _ _ _ AD tD AH tH g0` >>
+  rename1 `is_typed_attr_gmor _ _ _ _ (GR,A0) tR AH tH n0` >>
+  rename1 `is_typed_attr_gmor _ _ _ _ (GL,A0) tL AG tG m0` >>
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`(GK,A0)`,`tK`,`(GL,A0)`,`tL`,`AD`,`tD`,`l`,`k0`,
                `AG`,`tG`,`f0`,`m0`] mp_tac fagt_12_22_aux_6 >>
   impl_tac >- asm_rewrite_tac[] >>
-  qspecl_then [`SIG`,`Sd`,`TG`,`(GK,A0)`,`tK`,`(GR,A0)`,`tR`,`AD`,`tD`,`r`,`k0`,
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`(GK,A0)`,`tK`,`(GR,A0)`,`tR`,`AD`,`tD`,`r`,`k0`,
                `AH`,`tH`,`g0`,`n0`] mp_tac fagt_12_22_aux_6 >>
   impl_tac >- asm_rewrite_tac[] >>
   rpt (qpat_x_assum `is_pushout _ _ _ _` kall_tac) >>
@@ -222,8 +226,8 @@ QED
 
 (* aux for 12.16-c2: every derivable graph has finitely many graph items, and its data carriers are finite where those of the start graph are *)
 Theorem fagt_12_16_c2_aux_9:
-  !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) Mp P pl NACp k0 G0 k G.
-    f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G ==>
+  !(DSIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) Mp P pl NACp k0 G0 k G.
+    f1215_derivable DSIG Sd zc TG Mp P pl NACp k0 G0 k G ==>
     INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
     INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
     (!Alg GL tL GK tK GR tR l r.
@@ -237,9 +241,9 @@ Proof
   >- (strip_tac >> strip_tac >>
       qpat_x_assum `_ ==> _` mp_tac >> impl_tac >- asm_rewrite_tac[] >> strip_tac >>
       fs[f1215_step_def] >>
-      rename1 `attr_dpo_step _ _ _ A1 (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H1 n g` >>
+      rename1 `attr_dpo_step _ _ _ _ A1 (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H1 n g` >>
       `FINITE (f1215_items GR)` by metis_tac[] >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`A1`,`GL`,`tL`,`GK`,`tK`,`GR`,`tR`,`l`,`r`,
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`A1`,`GL`,`tL`,`GK`,`tK`,`GR`,`tR`,`l`,`r`,
                    `G`,`m`,`D`,`kk`,`f`,`H1`,`n`,`g`] mp_tac fagt_12_16_c2_aux_8 >>
       impl_tac >- asm_rewrite_tac[] >> metis_tac[])
   >- (strip_tac >> strip_tac >> fs[])
@@ -256,10 +260,10 @@ QED
 
 (* aux for 12.16-c2: part (ii) with the graph items as one set *)
 Theorem fagt_12_16_c2_aux_11:
-  !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) P G0 Mp pl k0 NACp del.
+  !(DSIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) P G0 Mp pl k0 NACp del.
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-     wf_sig DSIG /\ is_typed_attr_grammar ((DSIG,Sd,TG,P),G0) /\
+     wf_sig DSIG /\ is_typed_attr_grammar ((DSIG,Sd,zc,TG,P),G0) /\
      FINITE (f1215_items (FST (FST G0))) /\
      (!Alg GL tL GK tK GR tR l r.
         (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P ==>
@@ -269,7 +273,7 @@ Theorem fagt_12_16_c2_aux_11:
           (!s. BIJ (iX s) ((term_alg DSIG X).carrier s) (Alg.carrier s)) /\
           FINITE {(s,x) | x IN X s} /\
           (!s. X s <> {} ==> FINITE ((SND (FST G0)).carrier s))) ==>
-     f1215_finitary ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp del
+     f1215_finitary ((DSIG,Sd,zc,TG,P),G0) Mp pl k0 NACp del
 Proof
   rpt gen_tac >> strip_tac >> simp[f1215_finitary_def] >>
   conj_tac >- (irule fagt_12_16_c2_aux_10 >> first_assum ACCEPT_TAC) >>
@@ -281,7 +285,7 @@ Proof
   qpat_x_assum `!Alg GL tL GK tK GR tR l r. _` drule >> strip_tac >>
   rename1 `is_hom DSIG (term_alg DSIG X) A1 iX` >>
   irule SUBSET_FINITE_I >>
-  qexists_tac `(AGraphs_ATG DSIG Sd TG).hom ((GL,A1),tL) G` >>
+  qexists_tac `(AGraphs_ATG DSIG Sd zc TG).hom ((GL,A1),tL) G` >>
   reverse conj_tac >- simp[SUBSET_DEF] >>
   `?GG DD tG. G = ((GG,DD),tG)` by metis_tac[pairTheory.PAIR] >>
   rpt BasicProvers.VAR_EQ_TAC >>
@@ -303,12 +307,12 @@ Theorem fagt_12_16_c2:
             is_hom SIG (term_alg SIG X) A (b16_bar SIG X A asg) /\
             (!s x. x IN X s ==> b16_bar SIG X A asg s (TVar s x) = asg s x))) /\
   (* ii *)
-  (!(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+  (!(DSIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph)
     P GG0 A tG0 Mp pl k0 NACp del.
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
      wf_sig DSIG /\
-     is_typed_attr_grammar ((DSIG,Sd,TG,P),((GG0,A),tG0)) /\
+     is_typed_attr_grammar ((DSIG,Sd,zc,TG,P),((GG0,A),tG0)) /\
      FINITE GG0.VG /\ FINITE GG0.EG /\ FINITE GG0.ENA /\ FINITE GG0.EEA /\
      (!Alg GL tL GK tK GR tR l r.
         (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P ==>
@@ -320,7 +324,7 @@ Theorem fagt_12_16_c2:
           (!s. BIJ (iX s) ((term_alg DSIG X).carrier s) (Alg.carrier s)) /\
           FINITE {(s,x) | x IN X s} /\
           (!s. X s <> {} ==> FINITE (A.carrier s))) ==>
-     f1215_finitary ((DSIG,Sd,TG,P),((GG0,A),tG0)) Mp pl k0 NACp del)
+     f1215_finitary ((DSIG,Sd,zc,TG,P),((GG0,A),tG0)) Mp pl k0 NACp del)
 Proof
   conj_tac
   >- (rpt gen_tac >> strip_tac >> rpt conj_tac

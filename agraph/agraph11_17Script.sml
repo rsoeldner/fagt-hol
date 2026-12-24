@@ -1165,20 +1165,21 @@ QED
 
 (* aux for 11.17: the AGraphs_ATG part *)
 Theorem fagt_11_17_aux_p2:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) A A' f.
-    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+  !(DSIG : ('o, 's) alg_sig) Sd zc (TG : ('s, 's, 's, 's, 's) egraph) A A' f.
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\
+    (!s. s IN DSIG.sorts ==> zc s = s) /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\
-    A IN (AGraphs_ATG DSIG Sd TG).obj /\ A' IN (AGraphs_ATG DSIG Sd TG).obj /\
-    f IN (AGraphs_ATG DSIG Sd TG).hom A A' ==>
+    A IN (AGraphs_ATG DSIG Sd zc TG).obj /\ A' IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    f IN (AGraphs_ATG DSIG Sd zc TG).hom A A' ==>
     ?B Cc b u c.
-      is_initial_pushout (AGraphs_ATG DSIG Sd TG) (agraphs_atg_M DSIG Sd TG)
+      is_initial_pushout (AGraphs_ATG DSIG Sd zc TG) (agraphs_atg_M DSIG Sd zc TG)
         A A' f B Cc b u c
 Proof
   rpt gen_tac >> strip_tac >>
-  `is_category (AGraphs_ATG DSIG Sd TG)` by metis_tac[fagt_11_3_aux_cat] >>
-  qspecl_then [`DSIG`,`Sd`,`TG`] mp_tac fagt_11_11_aux_31 >>
+  `is_category (AGraphs_ATG DSIG Sd zc TG)` by metis_tac[fagt_11_3_aux_cat] >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`] mp_tac fagt_11_11_aux_31 >>
   impl_tac >- asm_rewrite_tac[] >> strip_tac >>
   drule fagt_11_17_aux_teq >> strip_tac >>
   `is_attr_graph_sig (agsig_G TG : ('o + 's agsig_op, 's) alg_sig)
@@ -1191,16 +1192,16 @@ Proof
   `is_weak_adhesive_hlr_category D (agsig_M (agsig_G TG) (dsig_lift DSIG))` by
     (irule fagt_6_4_aux_adh_weak >> qunabbrev_tac `D` >>
      irule fagt_11_11_aux_17 >> asm_rewrite_tac[]) >>
-  qspecl_then [`AGraphs_ATG DSIG Sd TG`,`D`,`(ffun DSIG Sd TG).fobj`,
-               `\P Q h. ((ffun DSIG Sd TG).fobj P,
-                         ((ffun DSIG Sd TG).fmor P Q h,(ffun DSIG Sd TG).fobj Q))`,
-               `agraphs_atg_M DSIG Sd TG`,
+  qspecl_then [`AGraphs_ATG DSIG Sd zc TG`,`D`,`(ffun DSIG Sd zc TG).fobj`,
+               `\P Q h. ((ffun DSIG Sd zc TG).fobj P,
+                         ((ffun DSIG Sd zc TG).fmor P Q h,(ffun DSIG Sd zc TG).fobj Q))`,
+               `agraphs_atg_M DSIG Sd zc TG`,
                `agsig_M (agsig_G TG : ('o + 's agsig_op, 's) alg_sig) (dsig_lift DSIG)`,
                `A`,`A'`,`f`] mp_tac fagt_11_17_aux_back >>
   impl_tac >| [ALL_TAC, disch_then ACCEPT_TAC] >>
   asm_rewrite_tac[] >> conj_tac
   >- (rpt strip_tac >>
-      qspecl_then [`DSIG`,`Sd`,`TG`,`P`,`Q`,`h`] mp_tac fagt_11_11_aux_29 >>
+      qspecl_then [`DSIG`,`Sd`,`zc`,`TG`,`P`,`Q`,`h`] mp_tac fagt_11_11_aux_29 >>
       impl_tac >- asm_rewrite_tac[] >> disch_then SUBST1_TAC >>
       asm_simp_tac (srw_ss()) [ffun_def]) >>
   rpt strip_tac >> qunabbrev_tac `D` >>
@@ -1216,15 +1217,16 @@ Theorem fagt_11_17:
      ?B Cc b u c.
        is_initial_pushout (tag_cat (AGSIG_Alg GSIG DSIG)) (agsig_M GSIG DSIG)
          A A' f B Cc b u c) /\
-  (!(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph) A A' f.
-     INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+  (!(DSIG : ('o, 's) alg_sig) Sd zc (TG : ('s, 's, 's, 's, 's) egraph) A A' f.
+     INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\
+     (!s. s IN DSIG.sorts ==> zc s = s) /\
      DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
      DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
      DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA /\
-     A IN (AGraphs_ATG DSIG Sd TG).obj /\ A' IN (AGraphs_ATG DSIG Sd TG).obj /\
-     f IN (AGraphs_ATG DSIG Sd TG).hom A A' ==>
+     A IN (AGraphs_ATG DSIG Sd zc TG).obj /\ A' IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+     f IN (AGraphs_ATG DSIG Sd zc TG).hom A A' ==>
      ?B Cc b u c.
-       is_initial_pushout (AGraphs_ATG DSIG Sd TG) (agraphs_atg_M DSIG Sd TG)
+       is_initial_pushout (AGraphs_ATG DSIG Sd zc TG) (agraphs_atg_M DSIG Sd zc TG)
          A A' f B Cc b u c)
 Proof
   conj_tac

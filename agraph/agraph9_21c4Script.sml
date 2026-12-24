@@ -180,63 +180,64 @@ QED
 
 (* Claim 9.21-c4 p196 l1 | deps: Def 8.7, Def 8.8, Constr 9.21-c2, Claim 9.21-c3 | proof: own *)
 Theorem fagt_9_21_c4:
-  !SIG Sd TG A tA C tC f KT e m K' e' m'.
-    ((A, tA), (f, (C, tC))) IN (AGraphs_ATG SIG Sd TG).hom (A, tA) (C, tC) /\
-    img_fact SIG Sd TG A tA C tC f = (KT, e, m) /\
-    e' IN agE0 SIG Sd TG /\ m' IN agM0 SIG Sd TG /\
-    e' IN (AGraphs_ATG SIG Sd TG).hom (A, tA) K' /\
-    m' IN (AGraphs_ATG SIG Sd TG).hom K' (C, tC) /\
-    (AGraphs_ATG SIG Sd TG).comp (A, tA) K' (C, tC) m' e' =
+  !SIG Sd zc TG A tA C tC f KT e m K' e' m'.
+    INJ zc SIG.sorts UNIV /\
+    ((A, tA), (f, (C, tC))) IN (AGraphs_ATG SIG Sd zc TG).hom (A, tA) (C, tC) /\
+    img_fact SIG Sd zc TG A tA C tC f = (KT, e, m) /\
+    e' IN agE0 SIG Sd zc TG /\ m' IN agM0 SIG Sd zc TG /\
+    e' IN (AGraphs_ATG SIG Sd zc TG).hom (A, tA) K' /\
+    m' IN (AGraphs_ATG SIG Sd zc TG).hom K' (C, tC) /\
+    (AGraphs_ATG SIG Sd zc TG).comp (A, tA) K' (C, tC) m' e' =
       ((A, tA), (f, (C, tC))) ==>
-    ?!i. iso (AGraphs_ATG SIG Sd TG) KT K' i /\
-         (AGraphs_ATG SIG Sd TG).comp (A, tA) KT K' i e = e' /\
-         (AGraphs_ATG SIG Sd TG).comp KT K' (C, tC) m' i = m
+    ?!i. iso (AGraphs_ATG SIG Sd zc TG) KT K' i /\
+         (AGraphs_ATG SIG Sd zc TG).comp (A, tA) KT K' i e = e' /\
+         (AGraphs_ATG SIG Sd zc TG).comp KT K' (C, tC) m' i = m
 Proof
   rpt gen_tac >> strip_tac >>
   drule_all fagt_9_21_c2 >> strip_tac >>
   drule_all fagt_9_21_c3 >> strip_tac >>
-  `mono (AGraphs_ATG SIG Sd TG) KT (C,tC) m /\
-   epi (AGraphs_ATG SIG Sd TG) (A,tA) KT e` by metis_tac[] >>
+  `mono (AGraphs_ATG SIG Sd zc TG) KT (C,tC) m /\
+   epi (AGraphs_ATG SIG Sd zc TG) (A,tA) KT e` by metis_tac[] >>
   `f IN (AGraphs SIG Sd).hom A C /\ A IN (AGraphs SIG Sd).obj /\
    C IN (AGraphs SIG Sd).obj /\
-   tC IN (AGraphs SIG Sd).hom C (TG, final_alg SIG)` by
+   tC IN (AGraphs SIG Sd).hom C (TG, final_alg_on zc SIG)` by
     (qpat_x_assum `((A,tA),_) IN _` mp_tac >> simp[fagt_8_8_def, fagt_A_5_def]) >>
-  `(TG, final_alg SIG) IN (AGraphs SIG Sd).obj` by
+  `(TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by
     (qpat_x_assum `tC IN _` mp_tac >> simp[fagt_8_6_def, fagt_8_4_mor_def]) >>
-  `is_category (AGraphs_ATG SIG Sd TG)` by
+  `is_category (AGraphs_ATG SIG Sd zc TG)` by
     (simp[fagt_8_8_def] >> irule fagt_9_21_c4_aux_slice >> simp[fagt_8_12_aux_cat]) >>
   `?K'0 K'1. K' = (K'0,K'1)` by metis_tac[pairTheory.PAIR] >>
   pop_assum SUBST_ALL_TAC >>
   `?e0. e' = ((A,tA),(e0,(K'0,K'1)))` by
-    (qpat_x_assum `e' IN (AGraphs_ATG _ _ _).hom _ _` mp_tac >>
+    (qpat_x_assum `e' IN (AGraphs_ATG _ _ _ _).hom _ _` mp_tac >>
      simp[fagt_8_8_def, fagt_A_5_def] >> metis_tac[]) >>
   `?m0. m' = ((K'0,K'1),(m0,(C,tC)))` by
-    (qpat_x_assum `m' IN (AGraphs_ATG _ _ _).hom _ _` mp_tac >>
+    (qpat_x_assum `m' IN (AGraphs_ATG _ _ _ _).hom _ _` mp_tac >>
      simp[fagt_8_8_def, fagt_A_5_def] >> metis_tac[]) >>
   qpat_x_assum `e' = _` SUBST_ALL_TAC >>
   qpat_x_assum `m' = _` SUBST_ALL_TAC >>
   `e0 IN (AGraphs SIG Sd).hom A K'0 /\ K'0 IN (AGraphs SIG Sd).obj /\
-   K'1 IN (AGraphs SIG Sd).hom K'0 (TG, final_alg SIG)` by
-    (qpat_x_assum `((A,tA),(e0,_)) IN (AGraphs_ATG _ _ _).hom _ _` mp_tac >>
+   K'1 IN (AGraphs SIG Sd).hom K'0 (TG, final_alg_on zc SIG)` by
+    (qpat_x_assum `((A,tA),(e0,_)) IN (AGraphs_ATG _ _ _ _).hom _ _` mp_tac >>
      simp[fagt_8_8_def, fagt_A_5_def]) >>
   `m0 IN (AGraphs SIG Sd).hom K'0 C /\
-   (AGraphs SIG Sd).comp K'0 C (TG, final_alg SIG) tC m0 = K'1` by
-    (qpat_x_assum `((K'0,K'1),(m0,_)) IN (AGraphs_ATG _ _ _).hom _ _` mp_tac >>
+   (AGraphs SIG Sd).comp K'0 C (TG, final_alg_on zc SIG) tC m0 = K'1` by
+    (qpat_x_assum `((K'0,K'1),(m0,_)) IN (AGraphs_ATG _ _ _ _).hom _ _` mp_tac >>
      simp[fagt_8_8_def, fagt_A_5_def]) >>
   `(AGraphs SIG Sd).comp A K'0 C m0 e0 = f` by
-    (qpat_x_assum `(AGraphs_ATG _ _ _).comp _ (K'0,K'1) _ _ _ = _` mp_tac >>
+    (qpat_x_assum `(AGraphs_ATG _ _ _ _).comp _ (K'0,K'1) _ _ _ = _` mp_tac >>
      simp[fagt_8_8_def, fagt_A_5_def]) >>
   `surj_amor A K'0 e0` by
-    (qpat_x_assum `((A,tA),(e0,_)) IN agE0 _ _ _` mp_tac >> simp[agE0_def]) >>
+    (qpat_x_assum `((A,tA),(e0,_)) IN agE0 _ _ _ _` mp_tac >> simp[agE0_def]) >>
   `inj_amor K'0 C m0` by
-    (qpat_x_assum `((K'0,K'1),(m0,_)) IN agM0 _ _ _` mp_tac >> simp[agM0_def]) >>
-  qpat_x_assum `img_fact _ _ _ _ _ _ _ _ = _` mp_tac >>
+    (qpat_x_assum `((K'0,K'1),(m0,_)) IN agM0 _ _ _ _` mp_tac >> simp[agM0_def]) >>
+  qpat_x_assum `img_fact _ _ _ _ _ _ _ _ _ = _` mp_tac >>
   simp[fagt_9_21_c2_def, LET_THM] >> strip_tac >>
   qpat_x_assum `_ = KT` (SUBST_ALL_TAC o SYM) >>
   qpat_x_assum `_ = e` (SUBST_ALL_TAC o SYM) >>
   qpat_x_assum `_ = m` (SUBST_ALL_TAC o SYM) >>
   qabbrev_tac `K0 = img_K SIG Sd A C f` >>
-  qabbrev_tac `T0 = (TG, final_alg SIG)` >>
+  qabbrev_tac `T0 = (TG, final_alg_on zc SIG)` >>
   qabbrev_tac `tK = (AGraphs SIG Sd).comp K0 C T0 tC ((AGraphs SIG Sd).id K0)` >>
   `K0 IN (AGraphs SIG Sd).obj` by metis_tac[fagt_9_21_c2_aux_obj] >>
   `(AGraphs SIG Sd).id K0 IN (AGraphs SIG Sd).hom K0 C` by
@@ -253,13 +254,13 @@ Proof
                   `(AGraphs SIG Sd).id K0`,`tC`]
        mp_tac fagt_9_21_c2_aux_assoc >>
      simp[fagt_8_12_aux_cat, Abbr `tK`]) >>
-  `iso (AGraphs_ATG SIG Sd TG) (K'0,K'1) (K0,tK) ((K'0,K'1),(m0,(K0,tK)))` by
-    (qspecl_then [`SIG`,`Sd`,`TG`,`K'0`,`K'1`,`K0`,`tK`,`m0`] mp_tac
+  `iso (AGraphs_ATG SIG Sd zc TG) (K'0,K'1) (K0,tK) ((K'0,K'1),(m0,(K0,tK)))` by
+    (qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`K'0`,`K'1`,`K0`,`tK`,`m0`] mp_tac
        (CONJUNCT2 fagt_8_11_c2) >>
      disch_then irule >>
-     `is_attr_type_graph SIG Sd TG` by
+     `is_attr_type_graph SIG Sd zc TG` by
        (qpat_x_assum `T0 IN _` mp_tac >>
-        simp[Abbr `T0`, fagt_8_6_def, fagt_8_7_atg_def]) >>
+        simp[Abbr `T0`, fagt_8_6_def, fagt_8_7_atg_def] >> fs[]) >>
      qpat_x_assum `surj_amor K'0 K0 m0` mp_tac >>
      qpat_x_assum `inj_amor K'0 K0 m0` mp_tac >>
      simp[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_10_def,
