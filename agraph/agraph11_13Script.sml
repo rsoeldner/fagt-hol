@@ -1,0 +1,28 @@
+Theory agraph11_13
+
+Ancestors agraph11_11 agraph11_5 agraph9_19u1 agraph8_10 agraph8_8 agraph8_7 catA_1 pred_set
+
+(* Fact 11.13 p232 l6 | deps: Def 8.10, Thm 4.15, Fact 11.12, Def 8.8, Def A.5, Def 4.9, Thm 11.11 | proof: own *)
+Theorem fagt_11_13:
+  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph).
+     AGraphs_ATG SIG Sd TG = slice_cat (AGraphs SIG Sd) (TG, final_alg SIG)) /\
+  (!(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) P Q N.
+     is_attr_type_graph SIG Sd TG /\
+     N IN (AGraphs_ATG SIG Sd TG).hom P Q ==>
+     (N IN agraphs_atg_M SIG Sd TG <=>
+      is_M_attr_mor SIG Sd (FST P) (FST Q) (FST (SND N)))) /\
+  (!(DSIG : ('o,'s) alg_sig) Sd (TG : ('s,'s,'s,'s,'s) egraph).
+     INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+     DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+     DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
+     is_adhesive_hlr_category (AGraphs_ATG DSIG Sd TG) (agraphs_atg_M DSIG Sd TG))
+Proof
+  rpt conj_tac
+  >- simp[fagt_8_8_def]
+  >- (rpt strip_tac >>
+      fs[fagt_8_8_def, fagt_A_5_def, fagt_11_5_ag_def, ag919_M_def,
+         fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def] >>
+      eq_tac >> rpt strip_tac >> gvs[] >> metis_tac[])
+  >- (rpt strip_tac >> irule (CONJUNCT2 fagt_11_11) >> asm_rewrite_tac[])
+QED
