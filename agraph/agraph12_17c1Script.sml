@@ -2,7 +2,7 @@ Theory agraph12_17c1
 
 Ancestors relation agraph11_5 agraph9_19u1 agraph12_21 agraph12_15 agraph12_6c1 agraph12_3c1 agraph12_2c3 agraph12_2c2 hlr6_21c1 hlr7_8 agraph12_5 agraph9_4 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 numpair arithmetic list pred_set
 
-(* aux for 12.17-c1: the signature NAT of Ex 9.22 with the sort nat named 0 *)
+(* aux for 12.17-c1: the signature NAT of Ex B.3 with the sort nat named 0 *)
 Definition f1217_sig_def:
   f1217_sig =
     <| sorts := {0n};
@@ -10,7 +10,7 @@ Definition f1217_sig_def:
          if s = 0n then
            if w = [] then {NAT_zero}
            else if w = [0n] then {NAT_succ}
-           else if w = [0n; 0n] then {NAT_add}
+           else if w = [0n; 0n] then {NAT_add; NAT_mult}
            else EMPTY
          else EMPTY |>
 End
@@ -24,18 +24,20 @@ Definition f1217_N_def:
            (NAT_zero, []) => 0n
          | (NAT_succ, [x]) => x + 1
          | (NAT_add, [x; y]) => x + y
+         | (NAT_mult, [x; y]) => x * y
          | _ => ARB) |>
 End
 
-(* aux for 12.17-c1: a copy of T_NAT({x}) on the numbers, x = 0, zero = 1, succ t = 2t+2, add t u = 2<t,u>+3 *)
+(* aux for 12.17-c1: a copy of T_NAT({x}) on the numbers, x = 0, zero = 1, succ t = 3t+2, add t u = 3<t,u>+3, mult t u = 3<t,u>+4 *)
 Definition f1217_T_def:
   f1217_T =
     <| carrier := (\s. if s = 0n then (UNIV : num set) else {}) ;
        opfn := (\op args.
          case (op, args) of
            (NAT_zero, []) => 1n
-         | (NAT_succ, [x]) => 2 * x + 2
-         | (NAT_add, [x; y]) => 2 * (x *, y) + 3
+         | (NAT_succ, [x]) => 3 * x + 2
+         | (NAT_add, [x; y]) => 3 * (x *, y) + 3
+         | (NAT_mult, [x; y]) => 3 * (x *, y) + 4
          | _ => ARB) |>
 End
 
@@ -44,11 +46,13 @@ Definition f1217_ev_def:
   f1217_ev (k : num) (n : num) =
     if n = 0 then k
     else if n = 1 then 0
-    else if EVEN n then f1217_ev k ((n - 2) DIV 2) + 1
-    else f1217_ev k (nfst ((n - 3) DIV 2)) + f1217_ev k (nsnd ((n - 3) DIV 2))
+    else if (n - 2) MOD 3 = 0 then f1217_ev k ((n - 2) DIV 3) + 1
+    else if (n - 2) MOD 3 = 1 then
+      f1217_ev k (nfst ((n - 2) DIV 3)) + f1217_ev k (nsnd ((n - 2) DIV 3))
+    else f1217_ev k (nfst ((n - 2) DIV 3)) * f1217_ev k (nsnd ((n - 2) DIV 3))
 Termination
   WF_REL_TAC `measure SND` >> rw[] >>
-  TRY (irule LESS_EQ_LESS_TRANS >> qexists_tac `(n - 3) DIV 2` >>
+  TRY (irule LESS_EQ_LESS_TRANS >> qexists_tac `(n - 2) DIV 3` >>
        simp[nsnd_le, nfst_le, DIV_LT_X] >> NO_TAC) >>
   simp[DIV_LT_X]
 End
@@ -73,7 +77,7 @@ QED
 Theorem fagt_12_17_c1_aux_ops:
   !op w s. op IN f1217_sig.ops (w,s) <=>
            s = 0 /\ (w = [] /\ op = NAT_zero \/ w = [0] /\ op = NAT_succ \/
-                     w = [0;0] /\ op = NAT_add)
+                     w = [0;0] /\ (op = NAT_add \/ op = NAT_mult))
 Proof
   rw[f1217_sig_def] >> metis_tac[]
 QED
@@ -121,13 +125,17 @@ Proof
   >- (Cases_on `args` >> fs[] >>
       simp[f1217_evh_def, f1217_T_def, f1217_N_def] >>
       CONV_TAC (LAND_CONV (ONCE_REWRITE_CONV [f1217_ev_def])) >>
-      simp[EVEN_ADD, EVEN_MULT] >>
-      `(2 * h) DIV 2 = h` by simp[] >> simp[])
+      `(3 * h) MOD 3 = 0 /\ (3 * h) DIV 3 = h` by simp[] >> simp[])
+  >- (Cases_on `args` >> fs[] >> Cases_on `t` >> fs[] >>
+      simp[f1217_evh_def, f1217_T_def, f1217_N_def] >>
+      CONV_TAC (LAND_CONV (ONCE_REWRITE_CONV [f1217_ev_def])) >>
+      `(3 * h *, h' + 1) MOD 3 = 1 /\ (3 * h *, h' + 1) DIV 3 = h *, h'` by
+        simp[] >>
+      simp[GENLIST_CONS])
   >> Cases_on `args` >> fs[] >> Cases_on `t` >> fs[] >>
   simp[f1217_evh_def, f1217_T_def, f1217_N_def] >>
   CONV_TAC (LAND_CONV (ONCE_REWRITE_CONV [f1217_ev_def])) >>
-  simp[EVEN_ADD, EVEN_MULT] >>
-  `(2 * h *, h') DIV 2 = h *, h'` by simp[] >>
+  `(3 * h *, h' + 2) MOD 3 = 2 /\ (3 * h *, h' + 2) DIV 3 = h *, h'` by simp[] >>
   simp[GENLIST_CONS]
 QED
 
