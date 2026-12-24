@@ -1,6 +1,6 @@
 Theory agraph9_23c
 
-Ancestors agraph9_23b agraph9_23a agraph9_22c1 agraph9_17u1 agraph8_11c4 agraph8_11c1 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 pred_set list
+Ancestors agraph9_23b agraph9_23a agraph9_22c1 agraph9_17u1 agraph8_11c4 agraph8_11c1 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_15 algB_14 algB_11c1 algB_8 algB_7 algB_1 pred_set list
 
 (* aux for 9.23: the data of Fact 9.23 in AGraphs; D0 with i0 is the copy of T(X1+X2) *)
 Definition f923_hyp_def:
@@ -247,4 +247,78 @@ Proof
        NO_TAC) >>
   fs[fagt_8_1_def] >> TRY (metis_tac[] >> NO_TAC) >>
   irule fagt_9_23_aux_pull_hom >> fs[fagt_8_4_def, fagt_8_4_mor_def] >> metis_tac[]
+QED
+
+(* aux for 9.23: on data, m after e^i is h^i *)
+Theorem fagt_9_23_aux_dcomp:
+  !SIG (X : 's -> 'x set) iX (Di : ('a,'o,'s) alg) (D0 : ('a,'o,'s) alg) D3 i0
+   (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) v inj hi.
+    wf_sig SIG /\ is_hom SIG (term_alg SIG X) Di iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (Di.carrier s)) /\
+    is_hom SIG (term_alg SIG (varsum X1 X2)) D0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (varsum X1 X2)).carrier s) (D0.carrier s)) /\
+    is_hom SIG Di D3 hi /\
+    (!s y. s IN SIG.sorts /\ y IN varsum X1 X2 s ==> v s y IN D3.carrier s) /\
+    (!s x. s IN SIG.sorts /\ x IN X s ==>
+           inj x IN varsum X1 X2 s /\ v s (inj x) = hi s (iX s (TVar s x))) ==>
+    !s x. x IN Di.carrier s ==>
+          f923_pull SIG (varsum X1 X2) i0 D0 D3 v s
+            (f923_eD SIG X iX Di D0 i0 X1 X2 v inj s x) = hi s x
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_alg SIG D3` by fs[fagt_B_8_def] >>
+  qabbrev_tac `mD = f923_pull SIG (varsum X1 X2) i0 D0 D3 v` >>
+  qabbrev_tac `eD = f923_eD SIG X iX Di D0 i0 X1 X2 v inj` >>
+  `is_hom SIG Di D0 eD` by
+    (simp[Abbr`eD`] >> irule fagt_9_23_aux_ehom >> simp[] >> metis_tac[]) >>
+  `is_hom SIG D0 D3 mD` by (simp[Abbr`mD`] >> irule fagt_9_23_aux_pull_hom >> simp[]) >>
+  `is_hom SIG Di D3 (\s x. if x IN Di.carrier s then mD s (eD s x) else ARB)` by
+    metis_tac[fagt_B_11_c1_aux_8] >>
+  `!s x. s IN SIG.sorts /\ x IN X s ==>
+         mD s (eD s (iX s (TVar s x))) = hi s (iX s (TVar s x))` by
+    (rpt strip_tac >>
+     `inj x IN varsum X1 X2 s /\ v s (inj x) = hi s (iX s (TVar s x))` by metis_tac[] >>
+     simp[Abbr`eD`, f923_eD_def] >>
+     qmatch_goalsub_abbrev_tac `f923_pull _ _ _ _ _ asg` >>
+     `f923_pull SIG X iX Di D0 asg s (iX s (TVar s x)) = asg s x` by
+       (irule fagt_9_23_aux_pull_var >> simp[]) >>
+     simp[Abbr`asg`] >>
+     `f923_rep X1 X2 v s (v s (inj x)) IN varsum X1 X2 s /\
+      v s (f923_rep X1 X2 v s (v s (inj x))) = v s (inj x)` by
+       (irule fagt_9_23_aux_rep >> metis_tac[]) >>
+     `mD s (i0 s (TVar s (f923_rep X1 X2 v s (v s (inj x))))) =
+      v s (f923_rep X1 X2 v s (v s (inj x)))` by
+       (qunabbrev_tac `mD` >> irule fagt_9_23_aux_pull_var >> simp[]) >>
+     metis_tac[]) >>
+  `(\s x. if x IN Di.carrier s then mD s (eD s x) else ARB) =
+   f923_pull SIG X iX Di D3 (\s x. hi s (iX s (TVar s x)))` by
+    (irule fagt_9_23_aux_pull_uniq >> simp[] >> rpt strip_tac >>
+     `TVar s x IN (term_alg SIG X).carrier s` by simp[fagt_9_23_aux_tvar] >>
+     `iX s (TVar s x) IN Di.carrier s` by fs[fagt_B_8_def] >> simp[]) >>
+  `hi = f923_pull SIG X iX Di D3 (\s x. hi s (iX s (TVar s x)))` by
+    (irule fagt_9_23_aux_pull_uniq >> simp[]) >>
+  `(\s x. if x IN Di.carrier s then mD s (eD s x) else ARB) = hi` by metis_tac[] >>
+  rpt strip_tac >>
+  qpat_x_assum `(\s x. _) = hi` (mp_tac o Q.SPECL [`s`,`x`] o REWRITE_RULE [FUN_EQ_THM]) >>
+  simp[]
+QED
+
+(* aux for 9.23: composing two morphisms of attributed graphs in AGraphs *)
+Theorem fagt_9_23_aux_comp:
+  !SIG Sd Gi (Di : ('a,'o,'s) alg) G0 D0 G3 D3 fe eD fm mD fi hi.
+    is_attr_gmor SIG Sd Gi Di G0 D0 fe eD /\ is_attr_gmor SIG Sd G0 D0 G3 D3 fm mD /\
+    is_attr_gmor SIG Sd Gi Di G3 D3 fi hi /\
+    (!s x. x IN Di.carrier s ==> mD s (eD s x) = hi s x) /\
+    (!a. a IN Gi.VG ==> fm.fVG (fe.fVG a) = fi.fVG a) /\
+    (!a. a IN Gi.EG ==> fm.fEG (fe.fEG a) = fi.fEG a) /\
+    (!a. a IN Gi.ENA ==> fm.fENA (fe.fENA a) = fi.fENA a) /\
+    (!a. a IN Gi.EEA ==> fm.fEEA (fe.fEEA a) = fi.fEEA a) ==>
+    (AGraphs SIG Sd).comp (Gi,Di) (G0,D0) (G3,D3) (fm,mD) (fe,eD) = (fi,hi)
+Proof
+  rpt strip_tac >>
+  `is_attr_graph SIG Sd Gi Di` by fs[fagt_8_4_mor_def] >>
+  fs[fagt_8_4_mor_def] >>
+  simp[fagt_8_6_def, egmor_comp_def, egmor_component_equality, FUN_EQ_THM] >>
+  fs[fagt_8_1_egmor_def, fagt_B_8_def] >> rw[] >> gvs[] >>
+  fs[fagt_8_4_def] >> gvs[] >> metis_tac[]
 QED
