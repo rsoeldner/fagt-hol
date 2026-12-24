@@ -653,3 +653,97 @@ Proof
   disch_then (mp_tac o AP_TERM ``\(m : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST m).fEG ARB``) >>
   BETA_TAC >> REWRITE_TAC [cj 4 fagt_4_11_c10_aux_11]
 QED
+
+(* aux for 4.11-c10: what membership in a hom-set of AGraphs gives on data
+   nodes and attribute edges *)
+Theorem fagt_4_11_c10_aux_14:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Q q.
+    q IN (AGraphs SIG Sd).hom P Q ==>
+    (!x. x IN (FST P).VD <=> ?s. s IN Sd /\ x IN (SND P).carrier s) /\
+    (!x. x IN (FST Q).VD <=> ?s. s IN Sd /\ x IN (SND Q).carrier s) /\
+    (!s1 s2 x. s1 IN Sd /\ s2 IN Sd /\ x IN (SND P).carrier s1 /\
+               x IN (SND P).carrier s2 ==> s1 = s2) /\
+    (!s1 s2 x. s1 IN Sd /\ s2 IN Sd /\ x IN (SND Q).carrier s1 /\
+               x IN (SND Q).carrier s2 ==> s1 = s2) /\
+    (!s x. s IN Sd /\ x IN (SND P).carrier s ==>
+           (FST q).fVD x = SND q s x /\ SND q s x IN (SND Q).carrier s) /\
+    (!e. e IN (FST P).ENA ==>
+         (FST q).fENA e IN (FST Q).ENA /\
+         (FST P).sourceNA e IN (FST P).VG /\ (FST P).targetNA e IN (FST P).VD /\
+         (FST q).fVG ((FST P).sourceNA e) = (FST Q).sourceNA ((FST q).fENA e) /\
+         (FST q).fVD ((FST P).targetNA e) = (FST Q).targetNA ((FST q).fENA e)) /\
+    (!e. e IN (FST P).EEA ==>
+         (FST q).fEEA e IN (FST Q).EEA /\
+         (FST P).sourceEA e IN (FST P).EG /\ (FST P).targetEA e IN (FST P).VD /\
+         (FST q).fEG ((FST P).sourceEA e) = (FST Q).sourceEA ((FST q).fEEA e) /\
+         (FST q).fVD ((FST P).targetEA e) = (FST Q).targetEA ((FST q).fEEA e))
+Proof
+  rpt gen_tac >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def, fagt_8_4_def, fagt_8_1_def,
+       fagt_8_1_egmor_def] >> strip_tac >>
+  `!s x. x IN (SND P).carrier s ==> SND q s x IN (SND Q).carrier s` by
+    metis_tac[fagt_4_11_c10_aux_hom] >>
+  rpt conj_tac
+  >- (simp[] >> metis_tac[])
+  >- (simp[] >> metis_tac[])
+  >- (rpt strip_tac >> CCONTR_TAC >>
+      `DISJOINT ((SND P).carrier s1) ((SND P).carrier s2)` by metis_tac[] >>
+      fs[DISJOINT_DEF, EXTENSION] >> metis_tac[])
+  >- (rpt strip_tac >> CCONTR_TAC >>
+      `DISJOINT ((SND Q).carrier s1) ((SND Q).carrier s2)` by metis_tac[] >>
+      fs[DISJOINT_DEF, EXTENSION] >> metis_tac[])
+  >> metis_tac[]
+QED
+
+(* aux for 4.11-c10: the data nodes of a pullback of AGraphs are a pullback
+   of sets, when pairs of data elements can be coded *)
+Theorem fagt_4_11_c10_aux_15:
+  !(p : 'vd # 'vd -> 'vd) (SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D f g f' g'.
+    pb_inj p /\
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (f,g) (f',g') ==>
+    !b c. b IN (FST B).VD /\ c IN (FST Cc).VD /\
+          (FST g).fVD b = (FST f).fVD c ==>
+          ?!a. a IN (FST A).VD /\ (FST f').fVD a = b /\ (FST g').fVD a = c
+Proof
+  rpt gen_tac >> strip_tac >> rpt gen_tac >> strip_tac >>
+  qspecl_then [`p`,`SIG`,`Sd`,`A`,`B`,`Cc`,`D`,`f`,`g`,`f'`,`g'`] mp_tac
+    fagt_4_11_c10_aux_8 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qpat_x_assum `is_pullback _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`f'`] mp_tac fagt_4_11_c10_aux_14 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`Cc`,`g'`] mp_tac fagt_4_11_c10_aux_14 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`B`,`D`,`g`] mp_tac fagt_4_11_c10_aux_14 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`Cc`,`D`,`f`] mp_tac fagt_4_11_c10_aux_14 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  CONV_TAC (HO_REWR_CONV EXISTS_UNIQUE_THM) >> conj_tac
+  >- (`?s. s IN Sd /\ b IN (SND B).carrier s` by metis_tac[] >>
+      `?s'. s' IN Sd /\ c IN (SND Cc).carrier s'` by metis_tac[] >>
+      `SND g s b IN (SND D).carrier s /\ SND f s' c IN (SND D).carrier s' /\
+       SND g s b = SND f s' c` by metis_tac[] >>
+      `s' = s` by metis_tac[] >>
+      `?!a. a IN (SND A).carrier s /\ SND f' s a = b /\ SND g' s a = c` by
+        metis_tac[] >>
+      pop_assum (strip_assume_tac o CONJUNCT1 o
+                 CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+      qexists_tac `a` >> metis_tac[]) >>
+  rpt strip_tac >>
+  `?s1. s1 IN Sd /\ a IN (SND A).carrier s1` by metis_tac[] >>
+  `?s2. s2 IN Sd /\ a' IN (SND A).carrier s2` by metis_tac[] >>
+  `SND f' s1 a IN (SND B).carrier s1 /\ SND f' s2 a' IN (SND B).carrier s2 /\
+   SND f' s1 a = b /\ SND f' s2 a' = b /\
+   SND g' s1 a = c /\ SND g' s2 a' = c` by metis_tac[] >>
+  `s2 = s1` by metis_tac[] >>
+  `c IN (SND Cc).carrier s1` by metis_tac[] >>
+  `SND g s1 b = SND f s1 c` by metis_tac[] >>
+  `?!a. a IN (SND A).carrier s1 /\ SND f' s1 a = b /\ SND g' s1 a = c` by
+    metis_tac[] >>
+  pop_assum (assume_tac o CONJUNCT2 o
+             CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  first_x_assum irule >> metis_tac[]
+QED
