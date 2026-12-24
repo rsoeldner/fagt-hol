@@ -308,7 +308,7 @@ Theorem fagt_12_16_c2:
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
      wf_sig DSIG /\
-     is_typed_attr_grammar ((DSIG,Sd,TG,P),((GG0,A),tG0)) /\ FINITE P /\
+     is_typed_attr_grammar ((DSIG,Sd,TG,P),((GG0,A),tG0)) /\
      FINITE GG0.VG /\ FINITE GG0.EG /\ FINITE GG0.ENA /\ FINITE GG0.EEA /\
      (!Alg GL tL GK tK GR tR l r.
         (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P ==>
