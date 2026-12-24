@@ -325,5 +325,73 @@ Theorem fagt_3_20:
          L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1
          L2 tL2 K2 tK2 R2 tR2 l2 r2 m2' D2' tD2' k2' f2' H2 tH2 n2' g2')
 Proof
-  cheat
+  rpt conj_tac
+  >- (strip_tac >>
+      mp_tac fagt_3_20_aux_7 >> mp_tac fagt_3_20_aux_9 >>
+      mp_tac fagt_3_20_aux_10 >> asm_rewrite_tac[] >>
+      rpt (disch_then (fn th => PURE_REWRITE_TAC[th])) >>
+      rpt strip_tac >>
+      qspec_then `Graphs : (('v,'v,'e,'e) gmor, ('v,'e) graph) cat` mp_tac
+        fagt_3_20_aux_5 >>
+      impl_tac >- (rewrite_tac[fagt_2_12_c2] >> mp_tac fagt_3_20_aux_6 >>
+                   asm_rewrite_tac[] >> strip_tac >> asm_rewrite_tac[]) >>
+      disch_then (qspecl_then [`L1`,`K1`,`R1`,`l1`,`r1`,`L2`,`K2`,`R2`,`l2`,`r2`,`G`,`D1`,`H1`,`D2`,`H2`,`m1`,`k1`,`n1`,`f1`,`g1`,`m2`,`k2`,`n2`,`f2`,`g2`,`i`,`j`] mp_tac o cj 1) >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      qexistsl_tac [`G'`,`D1'`,`D2'`,`m1'`,`k1'`,`n1'`,`f1'`,`g1'`,`m2'`,`k2'`,`n2'`,`f2'`,`g2'`] >>
+      asm_rewrite_tac[] >> metis_tac[])
+  >- (strip_tac >>
+      mp_tac fagt_3_20_aux_7 >> mp_tac fagt_3_20_aux_9 >>
+      mp_tac fagt_3_20_aux_10 >> asm_rewrite_tac[] >>
+      rpt (disch_then (fn th => PURE_REWRITE_TAC[th])) >>
+      rpt strip_tac >>
+      qspec_then `Graphs : (('v,'v,'e,'e) gmor, ('v,'e) graph) cat` mp_tac
+        fagt_3_20_aux_5 >>
+      impl_tac >- (rewrite_tac[fagt_2_12_c2] >> mp_tac fagt_3_20_aux_6 >>
+                   asm_rewrite_tac[] >> strip_tac >> asm_rewrite_tac[]) >>
+      disch_then (qspecl_then [`L1`,`K1`,`R1`,`l1`,`r1`,`L2`,`K2`,`R2`,`l2`,`r2`,`G`,`D1`,`H1`,`D2`,`G'`,`m1`,`k1`,`n1`,`f1`,`g1`,`m2`,`k2`,`n2`,`f2`,`g2`,`i`,`j`] mp_tac o cj 2) >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      qexistsl_tac [`H2`,`D2'`,`D1'`,`m2'`,`k2'`,`n2'`,`f2'`,`g2'`,`m1'`,`k1'`,`n1'`,`f1'`,`g1'`] >>
+      asm_rewrite_tac[] >> metis_tac[])
+  >- (strip_tac >> rpt gen_tac >>
+      disch_then (CONJUNCTS_THEN2 assume_tac mp_tac) >>
+      mp_tac fagt_3_20_aux_8 >> mp_tac fagt_3_20_aux_11 >>
+      mp_tac fagt_3_20_aux_12 >> asm_rewrite_tac[] >>
+      rpt (disch_then (fn th => first_assum (fn w =>
+             PURE_REWRITE_TAC[MATCH_MP th w]))) >>
+      strip_tac >>
+      qspec_then `GraphsTG TG : (('v,'v,'e,'e) gmor,
+        ('v,'e) graph # ('v,'v,'e,'e) gmor) cat` mp_tac fagt_3_20_aux_5 >>
+      impl_tac >- (rewrite_tac[fagt_2_12_c3] >> mp_tac fagt_3_20_aux_6 >>
+                   asm_rewrite_tac[] >> strip_tac >>
+                   first_x_assum drule >> strip_tac >>
+                   asm_rewrite_tac[]) >>
+      disch_then (qspecl_then [`(L1,tL1)`,`(K1,tK1)`,`(R1,tR1)`,`l1`,`r1`,
+        `(L2,tL2)`,`(K2,tK2)`,`(R2,tR2)`,`l2`,`r2`,`(G,tG)`,`(D1,tD1)`,
+        `(H1,tH1)`,`(D2,tD2)`,`(H2,tH2)`,`m1`,`k1`,`n1`,`f1`,`g1`,
+        `m2`,`k2`,`n2`,`f2`,`g2`,`i`,`j`] mp_tac o cj 1) >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      map_every PairCases_on [`G'`,`D1'`,`D2'`] >>
+      qexistsl_tac [`G'0`,`G'1`,`D1'0`,`D1'1`,`D2'0`,`D2'1`,`m1'`,`k1'`,`n1'`,`f1'`,`g1'`,`m2'`,`k2'`,`n2'`,`f2'`,`g2'`] >>
+      asm_rewrite_tac[] >> metis_tac[])
+  >> strip_tac >> rpt gen_tac >>
+      disch_then (CONJUNCTS_THEN2 assume_tac mp_tac) >>
+      mp_tac fagt_3_20_aux_8 >> mp_tac fagt_3_20_aux_11 >>
+      mp_tac fagt_3_20_aux_12 >> asm_rewrite_tac[] >>
+      rpt (disch_then (fn th => first_assum (fn w =>
+             PURE_REWRITE_TAC[MATCH_MP th w]))) >>
+      strip_tac >>
+      qspec_then `GraphsTG TG : (('v,'v,'e,'e) gmor,
+        ('v,'e) graph # ('v,'v,'e,'e) gmor) cat` mp_tac fagt_3_20_aux_5 >>
+      impl_tac >- (rewrite_tac[fagt_2_12_c3] >> mp_tac fagt_3_20_aux_6 >>
+                   asm_rewrite_tac[] >> strip_tac >>
+                   first_x_assum drule >> strip_tac >>
+                   asm_rewrite_tac[]) >>
+  disch_then (qspecl_then [`(L1,tL1)`,`(K1,tK1)`,`(R1,tR1)`,`l1`,`r1`,
+    `(L2,tL2)`,`(K2,tK2)`,`(R2,tR2)`,`l2`,`r2`,`(G,tG)`,`(D1,tD1)`,
+    `(H1,tH1)`,`(D2,tD2)`,`(G',tG')`,`m1`,`k1`,`n1`,`f1`,`g1`,
+    `m2`,`k2`,`n2`,`f2`,`g2`,`i`,`j`] mp_tac o cj 2) >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  map_every PairCases_on [`H2`,`D2'`,`D1'`] >>
+  qexistsl_tac [`H20`,`H21`,`D2'0`,`D2'1`,`D1'0`,`D1'1`,`m2'`,`k2'`,`n2'`,`f2'`,`g2'`,`m1'`,`k1'`,`n1'`,`f1'`,`g1'`] >>
+  asm_rewrite_tac[] >> metis_tac[]
 QED
