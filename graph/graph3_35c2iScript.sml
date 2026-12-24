@@ -84,7 +84,8 @@ Proof
   assume_tac fagt_3_6_u1_aux_TG_wf >>
   qspecl_then [`ME_TG`,`L`,`tL`,`K0`,`tK`,`R`,`tR`,`l`,`r`,`G`,`tG`,`m`,
     `D`,`tD`,`k`,`f`,`H`,`tH`,`n`,`g`,`D'`,`tD'`,`k'`,`f'`,`H'`,`tH'`,`n'`,`g'`] mp_tac
-    (UNDISCH_ALL (Q.INST_TYPE [`:'v` |-> `:num`, `:'e` |-> `:num`] fagt_3_13_aux_tuniq)) >>
+    (MATCH_MP (Q.INST_TYPE [`:'v` |-> `:num`, `:'e` |-> `:num`] fagt_3_13_aux_tuniq)
+       (CONJ INFINITE_NUM_UNIV INFINITE_NUM_UNIV)) >>
   simp[] >> strip_tac >>
   qexists_tac `j` >> simp[fagt_2_15_aux_21]
 QED

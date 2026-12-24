@@ -91,8 +91,8 @@ Theorem fagt_3_35_c2_aux_ncp:
 Proof
   strip_tac >>
   `is_tlocally_confluent_gts ME_TG ME_prods` suffices_by simp[fagt_3_35_c2_aux_nlc] >>
-  `INFINITE univ(:num)` by simp[] >>
-  match_mp_tac (UNDISCH_ALL (Q.INST_TYPE [`:'v` |-> `:num`, `:'e` |-> `:num`] fagt_3_34_typed)) >>
+  match_mp_tac (MATCH_MP (Q.INST_TYPE [`:'v` |-> `:num`, `:'e` |-> `:num`] fagt_3_34_typed)
+                 (CONJ INFINITE_NUM_UNIV INFINITE_NUM_UNIV)) >>
   conj_tac >- ACCEPT_TAC fagt_3_6_u1_aux_is_tgts >>
   first_assum ACCEPT_TAC
 QED
