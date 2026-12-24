@@ -42,6 +42,8 @@ faithfully; `statement_public` carries the correction unless the last column say
 | #309 | 3.27-c1 | "direct typed graph production" | "transformation" |
 | #332 | 4.18 | "Fact 4.15 item 3" | "Theorem 4.15, item 3" |
 | #340 | A.39 | claim P preserves pullbacks (false: uniqueness fails) | book error (counterexample in issue: only a weak pullback); statement_public: P preserves pullbacks along injective maps (f_1 or f_2 injective) |
+| #341 | 4.20 | (ElemNets, M) is an adhesive HLR category (false: the proof uses Lem A.39 for all pullbacks) | book error: a pushout along M that is not a VK square (`fagt_4_20_aux_12`); statement in the issue: weak adhesive HLR category, but not an adhesive HLR category (`fagt_4_20` states both) |
+| #342 | 4.11-c4 | ElemNets listed among the adhesive HLR categories | book error, same as 4.20 (#341); statement in the issue: weak adhesive HLR category, but not adhesive HLR |
 | #343 | A.40 | λ_i ≥ 0; "λ_j^1 ≠ o" | λ_i > 0 (corrected in statement_public); ≠ 0 |
 | #353 | A.24 | "Remark 4.21"; ⊆ P_A^{n+m}; g(t_C)=T; missing T-subscripts; [l] for [s] | Remark 4.22; ∈; g(t_C)=t; f'_T, g'_T; [s] |
 | #369 | 8.12 | t_1, t_2 | t^1, t^2 |
