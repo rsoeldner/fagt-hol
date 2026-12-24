@@ -150,3 +150,52 @@ Proof
     `fm`, `mD`] >>
   simp[] >> gvs[]
 QED
+
+(* Fact 9.23 p199 l29 | deps: Def 9.20, Def 9.19-u1, Def 8.1, Def 8.4, Def 8.7, Def B.15, Fact B.16 | proof: book *)
+Theorem fagt_9_23:
+  !SIG Sd zc TG (X1 : 's -> 'x1 set) (X2 : 's -> 'x2 set) iX1 iX2 D1 D2 D0 i0.
+    wf_sig SIG /\
+    is_hom SIG (term_alg SIG X1) D1 iX1 /\
+    (!s. BIJ (iX1 s) ((term_alg SIG X1).carrier s) (D1.carrier s)) /\
+    is_hom SIG (term_alg SIG X2) D2 iX2 /\
+    (!s. BIJ (iX2 s) ((term_alg SIG X2).carrier s) (D2.carrier s)) /\
+    is_hom SIG (term_alg SIG (varsum X1 X2)) D0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (varsum X1 X2)).carrier s) (D0.carrier s)) /\
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==> DISJOINT (D0.carrier s1) (D0.carrier s2)) ==>
+    (!G1 G2 AG3 m1 m2.
+       m1 IN (AGraphs SIG Sd).hom (G1,D1) AG3 /\ m2 IN (AGraphs SIG Sd).hom (G2,D2) AG3 /\
+       f923_varattr Sd X1 iX1 G1 /\ f923_varattr Sd X2 iX2 G2 ==>
+       ?G0 e1 e2 m.
+         (G0,D0) IN (AGraphs SIG Sd).obj /\
+         e1 IN (AGraphs SIG Sd).hom (G1,D1) (G0,D0) /\
+         e2 IN (AGraphs SIG Sd).hom (G2,D2) (G0,D0) /\
+         m IN (AGraphs SIG Sd).hom (G0,D0) AG3 /\
+         (AGraphs SIG Sd).comp (G1,D1) (G0,D0) AG3 m e1 = m1 /\
+         (AGraphs SIG Sd).comp (G2,D2) (G0,D0) AG3 m e2 = m2 /\
+         f923_jsurj G1 G2 G0 (FST e1) (FST e2) /\ f923_inj G0 (FST AG3) (FST m)) /\
+    (!G1 t1 G2 t2 AG3 m1 m2.
+       m1 IN (AGraphs_ATG SIG Sd zc TG).hom ((G1,D1),t1) AG3 /\
+       m2 IN (AGraphs_ATG SIG Sd zc TG).hom ((G2,D2),t2) AG3 /\
+       f923_varattr Sd X1 iX1 G1 /\ f923_varattr Sd X2 iX2 G2 ==>
+       ?G0 t0 e1 e2 m.
+         ((G0,D0),t0) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+         e1 IN (AGraphs_ATG SIG Sd zc TG).hom ((G1,D1),t1) ((G0,D0),t0) /\
+         e2 IN (AGraphs_ATG SIG Sd zc TG).hom ((G2,D2),t2) ((G0,D0),t0) /\
+         m IN (AGraphs_ATG SIG Sd zc TG).hom ((G0,D0),t0) AG3 /\
+         (AGraphs_ATG SIG Sd zc TG).comp ((G1,D1),t1) ((G0,D0),t0) AG3 m e1 = m1 /\
+         (AGraphs_ATG SIG Sd zc TG).comp ((G2,D2),t2) ((G0,D0),t0) AG3 m e2 = m2 /\
+         f923_jsurj G1 G2 G0 (FST (FST (SND e1))) (FST (FST (SND e2))) /\
+         f923_inj G0 (FST (FST AG3)) (FST (FST (SND m))))
+Proof
+  rpt gen_tac >> strip_tac >> conj_tac
+  >- (rpt gen_tac >> PairCases_on `AG3` >> PairCases_on `m1` >> PairCases_on `m2` >>
+      simp[fagt_8_6_def] >> strip_tac >>
+      `f923_hyp SIG Sd X1 X2 iX1 iX2 G1 D1 G2 D2 AG30 AG31 m10 m11 m20 m21 D0 i0` by
+        simp[f923_hyp_def] >>
+      drule fagt_9_23_aux_fact >> strip_tac >>
+      qexistsl_tac [`G0`, `(fe1,eD1)`, `(fe2,eD2)`, `(fm,mD)`] >>
+      fs[fagt_8_6_def])
+  >> rpt strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`X1`,`X2`,`iX1`,`iX2`,`G1`,`D1`,`t1`,`G2`,`D2`,`t2`,
+               `AG3`,`m1`,`m2`,`D0`,`i0`] mp_tac fagt_9_23_aux_typed >> simp[]
+QED
