@@ -2,7 +2,7 @@ Theory hlr4_24a
 
 Ancestors hlr4_24u1 hlr5_29 hlr4_4 hlr4_19 hlr4_19b hlr4_17a hlr4_19a hlr4_6 hlr4_13 hlr4_26 agraph11_11 graph2_2 algB_1 catA_1 pred_set list
 
-(* aux for 4.24: the category Spec of algebraic specifications; objects are pairs (SIG,E), morphisms are the signature morphisms that are specification morphisms *)
+(* aux for 4.24: the category Spec; objects are pairs (SIG,E), morphisms the specification morphisms *)
 Definition Spec_def:
   Spec =
     <| obj := {SP | is_spec SP} ;
