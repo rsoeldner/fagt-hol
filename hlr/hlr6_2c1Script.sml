@@ -42,8 +42,7 @@ End
 
 (* Claim 6.2-c1 p126 l21 | deps: Def 6.1, Def 2.1, Def 2.4 | proof: elsewhere *)
 Theorem fagt_6_2_c1:
-  (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
-   !(A : ('v,'e) graph) A' f.
+  (!(A : ('v,'e) graph) A' f.
      wf_graph A /\ wf_graph A' /\ gmor_inj A A' f ==>
      (gbd A A' f).V =
        {a | a IN A.V /\
@@ -56,11 +55,12 @@ Theorem fagt_6_2_c1:
      (gctx A A' f).E = {x | x IN A'.E /\ !a. a IN A.E ==> f.fE a <> x} /\
      (gctx A A' f).s = A'.s /\ (gctx A A' f).t = A'.t /\
      (!a. a IN (gbd A A' f).V ==> (gbu A A' f).fV a = f.fV a) /\
-     is_initial_pushout (tag_cat Graphs) trg_M A A' (A,(f,A'))
+     (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+      is_initial_pushout (tag_cat Graphs) trg_M A A' (A,(f,A'))
        (gbd A A' f) (gctx A A' f)
        (gbd A A' f,(gmor_id (gbd A A' f),A))
        (gbd A A' f,(gbu A A' f,gctx A A' f))
-       (gctx A A' f,(gmor_id (gctx A A' f),A'))) /\
+       (gctx A A' f,(gmor_id (gctx A A' f),A')))) /\
   (gbd e62_A e62_A' (gmor_id e62_A)).V = {3} /\
   (gbd e62_A e62_A' (gmor_id e62_A)).E = {} /\
   (gctx e62_A e62_A' (gmor_id e62_A)).V = {3; 4} /\
@@ -80,6 +80,7 @@ Proof
           e62_A_def, e62_A'_def] >> rw[] >> gvs[]) >>
   rpt conj_tac
   >- (rpt strip_tac >> TRY (irule fagt_6_2_c1_aux_2 >> asm_rewrite_tac[] >> NO_TAC) >>
+      TRY (simp[gbd_def, gctx_def] >> NO_TAC) >>
       `!a. a IN A.V ==> f.fV a IN A'.V` by fs[fagt_2_4_inj_def, fagt_2_4_def] >>
       TRY (fs[gbu_def, restrict_def] >> NO_TAC) >>
       simp[gbd_def, gctx_def, EXTENSION] >>
