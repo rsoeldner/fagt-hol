@@ -130,3 +130,131 @@ Proof
     rpt strip_tac >> rw[] >> gvs[] >> metis_tac[]) >>
   fs[c10_dg_def]
 QED
+
+(* aux for 4.11-c10 *)
+Theorem fagt_4_11_c10_aux_6:
+  (!(SIG : ('o,'s) alg_sig) Sd (X : ('vd,'o,'s) alg)
+      (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) u v.
+     u IN (AGraphs SIG Sd).hom (c10_dg Sd X) P /\
+     v IN (AGraphs SIG Sd).hom (c10_dg Sd X) P /\ SND u = SND v ==> u = v) /\
+  (!(SIG : ('o,'s) alg_sig) Sd
+      (P : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) Q R a b.
+     SND ((AGraphs SIG Sd).comp P Q R a b) =
+     (\s x. if x IN (SND P).carrier s then SND a s (SND b s x) else ARB)) /\
+  (!Sd (X : ('vd,'o,'s) alg).
+     SND (c10_dg Sd X : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) = X) /\
+  (!Sd (X : ('vd,'o,'s) alg) h.
+     SND (c10_dm Sd X h :
+          ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)) = h)
+Proof
+  rpt conj_tac
+  >- metis_tac[fagt_4_11_c10_aux_5]
+  >> simp[fagt_8_6_def, c10_dg_def, c10_dm_def]
+QED
+
+(* aux for 4.11-c10 *)
+Theorem fagt_4_11_c10_aux_hom:
+  !SIG A B h. is_hom SIG A B h ==>
+    (!s x. x IN A.carrier s ==> h s x IN B.carrier s) /\
+    (!s x. x NOTIN A.carrier s ==> h s x = ARB)
+Proof
+  simp[fagt_B_8_def]
+QED
+
+(* aux for 4.11-c10: the data part of a pullback of AGraphs is a pullback for
+   test algebras with disjoint attribute carriers *)
+Theorem fagt_4_11_c10_aux_7:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D f g f' g' X h k.
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (f,g) (f',g') /\
+    is_alg SIG (X : ('vd,'o,'s) alg) /\
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+             DISJOINT (X.carrier s1) (X.carrier s2)) /\
+    is_hom SIG X (SND B) h /\ is_hom SIG X (SND Cc) k /\
+    (!s x. x IN X.carrier s ==> SND g s (h s x) = SND f s (k s x)) ==>
+    ?!x. is_hom SIG X (SND A) x /\
+         (!s e. e IN X.carrier s ==> SND f' s (x s e) = h s e) /\
+         (!s e. e IN X.carrier s ==> SND g' s (x s e) = k s e)
+Proof
+  rpt gen_tac >> strip_tac >>
+  qpat_x_assum `is_pullback _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  `is_category (AGraphs SIG Sd :
+     (('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd),
+      ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) cat)` by
+    simp[fagt_8_12_aux_cat] >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  `Sd SUBSET SIG.sorts` by
+    (qpat_x_assum `A IN _` mp_tac >> simp[fagt_8_6_def, fagt_8_4_def]) >>
+  qabbrev_tac `XG = (c10_dg Sd X : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)` >>
+  `XG IN (AGraphs SIG Sd).obj` by
+    (simp[Abbr`XG`] >> irule fagt_4_11_c10_aux_2 >> ASM_REWRITE_TAC []) >>
+  `!P hh. P IN (AGraphs SIG Sd).obj /\ is_hom SIG X (SND P) hh ==>
+          c10_dm Sd X hh IN (AGraphs SIG Sd).hom XG P` by
+    (rpt strip_tac >> simp[Abbr`XG`] >> irule fagt_4_11_c10_aux_4 >> fs[]) >>
+  `!s x. x NOTIN X.carrier s ==> h s x = ARB /\ k s x = ARB` by
+    metis_tac[fagt_4_11_c10_aux_hom] >>
+  `!P (u:('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)) v.
+      u IN (AGraphs SIG Sd).hom XG P /\ v IN (AGraphs SIG Sd).hom XG P /\
+      SND u = SND v ==> u = v` by
+    (simp[Abbr`XG`] >> metis_tac[cj 1 fagt_4_11_c10_aux_6]) >>
+  `SND XG = X` by simp[Abbr`XG`, fagt_4_11_c10_aux_6] >>
+  `c10_dm Sd X h IN (AGraphs SIG Sd).hom XG B /\
+   c10_dm Sd X k IN (AGraphs SIG Sd).hom XG Cc` by
+    (conj_tac >> first_x_assum irule >> ASM_REWRITE_TAC []) >>
+  qpat_x_assum `!X h k. _ ==> ?!x. _`
+    (qspecl_then [`XG`,`c10_dm Sd X h`,`c10_dm Sd X k`] mp_tac) >>
+  impl_tac
+  >- (ASM_REWRITE_TAC [] >>
+      qpat_assum `!P u v. _ ==> u = v` irule >>
+      conj_tac >- (simp[fagt_4_11_c10_aux_6, FUN_EQ_THM] >> rw[]) >>
+      qexists_tac `D` >> conj_tac >>
+      qpat_assum `!A B Cc g f. _ ==> (AGraphs SIG Sd).comp A B Cc g f IN _` irule >>
+      ASM_REWRITE_TAC []) >>
+  disch_then (strip_assume_tac o CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  CONV_TAC (HO_REWR_CONV EXISTS_UNIQUE_THM) >> conj_tac
+  >- (qexists_tac `SND x` >>
+      `is_hom SIG X (SND A) (SND x)` by
+        (qunabbrev_tac `XG` >> metis_tac[fagt_4_11_c10_aux_5]) >>
+      `!s e. e IN X.carrier s ==> SND x s e IN (SND A).carrier s` by
+        metis_tac[fagt_4_11_c10_aux_hom] >>
+      ASM_REWRITE_TAC [] >>
+      `SND ((AGraphs SIG Sd).comp XG A B f' x) = h /\
+       SND ((AGraphs SIG Sd).comp XG A Cc g' x) = k` by
+        (ASM_REWRITE_TAC [] >> REWRITE_TAC [fagt_4_11_c10_aux_6]) >>
+      pop_assum mp_tac >> pop_assum mp_tac >>
+      simp[fagt_4_11_c10_aux_6, FUN_EQ_THM] >> metis_tac[]) >>
+  rpt strip_tac >>
+  `c10_dm Sd X x' IN (AGraphs SIG Sd).hom XG A /\
+   c10_dm Sd X x'' IN (AGraphs SIG Sd).hom XG A` by
+    (conj_tac >> qpat_assum `!P hh. _` irule >> ASM_REWRITE_TAC []) >>
+  `!s e. e NOTIN X.carrier s ==> x' s e = ARB /\ x'' s e = ARB` by
+    metis_tac[fagt_4_11_c10_aux_hom] >>
+  `!s e. e IN X.carrier s ==> x' s e IN (SND A).carrier s /\
+                              x'' s e IN (SND A).carrier s` by
+    metis_tac[fagt_4_11_c10_aux_hom] >>
+  `!P (q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)) y hh.
+      P IN (AGraphs SIG Sd).obj /\ q IN (AGraphs SIG Sd).hom A P /\
+      is_hom SIG X (SND A) y /\ is_hom SIG X (SND P) hh /\
+      (!s e. e IN X.carrier s ==> SND q s (y s e) = hh s e) ==>
+      (AGraphs SIG Sd).comp XG A P q (c10_dm Sd X y) = c10_dm Sd X hh` by
+    (rpt strip_tac >>
+     qpat_assum `!P u v. _ ==> u = v` irule >>
+     conj_tac
+     >- (simp[fagt_4_11_c10_aux_6, FUN_EQ_THM] >> rw[] >>
+         metis_tac[fagt_4_11_c10_aux_hom]) >>
+     qexists_tac `P` >> conj_tac
+     >- (qpat_assum `!A B Cc g f. _ ==> (AGraphs SIG Sd).comp A B Cc g f IN _` irule >>
+         ASM_REWRITE_TAC [] >> qpat_assum `!P hh. _` irule >> ASM_REWRITE_TAC []) >>
+     qpat_assum `!P hh. _` irule >> ASM_REWRITE_TAC []) >>
+  `(AGraphs SIG Sd).comp XG A B f' (c10_dm Sd X x') = c10_dm Sd X h /\
+   (AGraphs SIG Sd).comp XG A B f' (c10_dm Sd X x'') = c10_dm Sd X h /\
+   (AGraphs SIG Sd).comp XG A Cc g' (c10_dm Sd X x') = c10_dm Sd X k /\
+   (AGraphs SIG Sd).comp XG A Cc g' (c10_dm Sd X x'') = c10_dm Sd X k` by
+    (rpt conj_tac >> first_x_assum irule >> ASM_REWRITE_TAC []) >>
+  qpat_x_assum `!a1 a2. _ ==> a1 = a2`
+    (qspecl_then [`c10_dm Sd X x'`,`c10_dm Sd X x''`] mp_tac) >>
+  ASM_REWRITE_TAC [] >> strip_tac >>
+  pop_assum (mp_tac o AP_TERM ``SND : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd) -> 's -> 'vd -> 'vd``) >>
+  REWRITE_TAC [fagt_4_11_c10_aux_6]
+QED
