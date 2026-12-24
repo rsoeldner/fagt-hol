@@ -105,7 +105,8 @@ extensional on their domain as above.
    `INFINITE univ` on the graph element types `'vg`, `'eg`, `'ena`, `'eea`;
    Robert approved this on 2026-12-23 for Fact 10.7 (initial pushouts in
    AGraphs / AGraphs_ATG, where the proof needs it) and Lem 12.22 (where
-   the statement is false without it).
+   the statement is false without it; this rests on a paper counterexample
+   in `docs/DECISIONS.md`, not formalised).
 6. Graph representatives: a book graph has `s, t : E -> V` and no values
    off `E`; a HOL `graph` has total `s`, `t`, so records that differ only off
    `E` stand for the same book graph (isomorphic in Graphs by identity maps).
@@ -118,6 +119,12 @@ extensional on their domain as above.
    in it, by the identity maps, to an extensional one; (c) the equivalence
    (Def A.47) for the full category. All other statements stay about all
    `wf_graph` graphs.
+7. Finitely many productions on Lem 12.25: `fagt_12_25` may assume
+   `FINITE P`. The book does not state it, but its bound sums over the
+   productions of a layer, and without it the statement is false (a paper
+   counterexample in `docs/DECISIONS.md`, not formalised: productions `p_i`
+   creating `i+1` nodes under a NAC, in one layer). Decided by Fable under
+   Robert's rule of 2026-12-24; this lemma only.
 
 Nothing else. A statement that needs more (another hypothesis, a weaker
 conclusion, a different object) goes to `needs-human`.
