@@ -182,29 +182,35 @@ Theorem fagt_3_13_aux_uniq:
     dpo_step L K0 R l r G m D k f H n g /\
     dpo_step L K0 R l r G m D' k' f' H' n' g' ==>
     ?i j. gmor_iso D D' i /\ gmor_iso H H' j /\
-          gmor_comp K0 i k = k' /\ gmor_comp R j n = n'
+          gmor_comp K0 i k = k' /\ gmor_comp D f' i = f /\
+          gmor_comp R j n = n' /\ gmor_comp D j g = gmor_comp D g' i
 Proof
   rpt strip_tac >>
   imp_res_tac fagt_3_13_aux_step >>
-  `?i. gmor_iso D D' i /\ gmor_comp K0 i k = k'` by
+  `?i. gmor_iso D D' i /\ gmor_comp K0 i k = k' /\ gmor_comp D f' i = f` by
     (metis_tac[fagt_3_11]) >>
   pop_assum strip_assume_tac >>
   `iso Graphs D D' i` by metis_tac[fagt_2_15_aux_18] >>
   `is_category Graphs` by simp[fagt_2_12_c2] >>
   `Graphs.comp K0 D D' i k = k'` by
     (qpat_x_assum `gmor_comp K0 i k = k'` (SUBST1_TAC o SYM) >> simp[Graphs_def]) >>
-  `?x. iso Graphs H H' x /\ Graphs.comp R H H' x n = n'` by
+  `?x. iso Graphs H H' x /\ Graphs.comp R H H' x n = n' /\
+       Graphs.comp D H H' x g = Graphs.comp D D' H' g' i` by
     (qspecl_then [`Graphs`,`K0`,`R`,`D`,`D'`,`H`,`H'`,`r`,`k`,`k'`,`g`,`n`,`g'`,`n'`,`i`]
        mp_tac fagt_3_13_aux_unique >>
      impl_tac >- asm_rewrite_tac[fagt_2_12_c2] >>
      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[]) >>
+  `gmor_comp R x n = n' /\ gmor_comp D x g = gmor_comp D g' i` by
+    (qpat_x_assum `Graphs.comp R H H' x n = n'` (SUBST1_TAC o SYM) >>
+     qpat_x_assum `Graphs.comp D H H' x g = _` mp_tac >> simp[Graphs_def]) >>
   qexistsl_tac [`i`,`x`] >> rpt conj_tac
   >- first_assum ACCEPT_TAC
   >- (`wf_graph H /\ wf_graph H'` by simp[] >>
       metis_tac[fagt_2_15_aux_18])
   >- first_assum ACCEPT_TAC
-  >- (qpat_x_assum `Graphs.comp R H H' x n = n'` (SUBST1_TAC o SYM) >>
-      simp[Graphs_def])
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
+  >- first_assum ACCEPT_TAC
 QED
 
 (* aux for 3.13: facts read off one typed direct step in GraphsTG *)
@@ -227,7 +233,8 @@ Theorem fagt_3_13_aux_tuniq:
     tdpo_step TG L tL K0 tK R tR l r G tG m D' tD' k' f' H' tH' n' g' ==>
     ?i j. is_typed_gmor TG D tD D' tD' i /\ gmor_iso D D' i /\
           is_typed_gmor TG H tH H' tH' j /\ gmor_iso H H' j /\
-          gmor_comp K0 i k = k' /\ gmor_comp R j n = n'
+          gmor_comp K0 i k = k' /\ gmor_comp D f' i = f /\
+          gmor_comp R j n = n' /\ gmor_comp D j g = gmor_comp D g' i
 Proof
   rpt strip_tac >>
   imp_res_tac fagt_3_13_aux_tstep >>
@@ -235,7 +242,7 @@ Proof
   `is_typed_gmor TG L tL G tG m` by
     (fs[tdpo_step_def, GraphsTG_def]) >>
   `?i. is_typed_gmor TG D tD D' tD' i /\ gmor_iso D D' i /\
-       gmor_comp K0 i k = k'` by
+       gmor_comp K0 i k = k' /\ gmor_comp D f' i = f` by
     (`INFINITE univ(:'v) /\ INFINITE univ(:'e)` by asm_rewrite_tac[] >>
      metis_tac[fagt_3_11]) >>
   pop_assum strip_assume_tac >>
@@ -252,7 +259,9 @@ Proof
   `(GraphsTG TG).comp (K0,tK) (D,tD) (D',tD') i k = k'` by
     (qpat_x_assum `gmor_comp K0 i k = k'` (SUBST1_TAC o SYM) >> simp[GraphsTG_def]) >>
   `?x. iso (GraphsTG TG) (H,tH) (H',tH') x /\
-       (GraphsTG TG).comp (R,tR) (H,tH) (H',tH') x n = n'` by
+       (GraphsTG TG).comp (R,tR) (H,tH) (H',tH') x n = n' /\
+       (GraphsTG TG).comp (D,tD) (H,tH) (H',tH') x g =
+       (GraphsTG TG).comp (D,tD) (D',tD') (H',tH') g' i` by
     (qspecl_then [`GraphsTG TG`,`(K0,tK)`,`(R,tR)`,`(D,tD)`,`(D',tD')`,`(H,tH)`,`(H',tH')`,
                   `r`,`k`,`k'`,`g`,`n`,`g'`,`n'`,`i`] mp_tac fagt_3_13_aux_unique >>
      impl_tac >- asm_rewrite_tac[fagt_2_12_c3] >>
@@ -261,8 +270,11 @@ Proof
   `is_typed_gmor TG D tD D' tD' i /\ gmor_iso D D' i` by metis_tac[fagt_2_15_aux_21] >>
   `is_typed_gmor TG H tH H' tH' x /\ gmor_iso H H' x` by metis_tac[fagt_2_15_aux_21] >>
   asm_rewrite_tac[] >>
-  qpat_x_assum `(GraphsTG TG).comp (R,tR) (H,tH) (H',tH') x n = n'` (SUBST1_TAC o SYM) >>
-  simp[GraphsTG_def]
+  conj_tac
+  >- (qpat_x_assum `(GraphsTG TG).comp (R,tR) _ _ x n = n'` (SUBST1_TAC o SYM) >>
+      simp[GraphsTG_def])
+  >- (qpat_x_assum `(GraphsTG TG).comp (D,tD) (H,tH) _ x g = _` mp_tac >>
+      simp[GraphsTG_def])
 QED
 
 (* Fact 3.13 p46 l38 | deps: Def 3.1, Def 3.2, Def 3.7, Fact 3.11, Fact 2.17, Fact 2.20, Def 3.12-u1 | proof: own *)
@@ -275,7 +287,8 @@ Theorem fagt_3_13:
         dpo_step L K0 R l r G m D k f H n g /\
         dpo_step L K0 R l r G m D' k' f' H' n' g' ==>
         ?i j. gmor_iso D D' i /\ gmor_iso H H' j /\
-              gmor_comp K0 i k = k' /\ gmor_comp R j n = n')) /\
+              gmor_comp K0 i k = k' /\ gmor_comp D f' i = f /\
+              gmor_comp R j n = n' /\ gmor_comp D j g = gmor_comp D g' i)) /\
   (!TG L tL K0 tK R tR l r (G : ('v,'e) graph) tG m.
      wf_graph TG /\ is_tprod TG L tL K0 tK R tR l r /\
      is_typed_graph TG G tG /\ wf_graph G /\ is_typed_gmor TG L tL G tG m /\
@@ -286,7 +299,8 @@ Theorem fagt_3_13:
         tdpo_step TG L tL K0 tK R tR l r G tG m D' tD' k' f' H' tH' n' g' ==>
         ?i j. is_typed_gmor TG D tD D' tD' i /\ gmor_iso D D' i /\
               is_typed_gmor TG H tH H' tH' j /\ gmor_iso H H' j /\
-              gmor_comp K0 i k = k' /\ gmor_comp R j n = n'))
+              gmor_comp K0 i k = k' /\ gmor_comp D f' i = f /\
+              gmor_comp R j n = n' /\ gmor_comp D j g = gmor_comp D g' i))
 Proof
   strip_tac >> conj_tac
   >- (rpt strip_tac
