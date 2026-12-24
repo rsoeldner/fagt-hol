@@ -208,7 +208,7 @@ extensional on their domain as above.
 12. Normalised attributed type graphs: Thm 11.3 and the items stated through
    its signature and functors (11.3-c0 to c6, Constr 11.3-u1, Claim 11.6-c1,
    the AGraphs_ATG parts of Thm 11.11, Lem 11.15 and Lem 11.17, and items
-   that inherit their hypotheses) take `TG : ('s,'s,'s,'s,'s) egraph` over
+   that inherit their hypotheses, on main 9.5-c1, 10.14 and 10.15-c1) take `TG : ('s,'s,'s,'s,'s) egraph` over
    the sort type `'s` of DSIG and may assume
    `DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA)` and
    that `TG.VG`, `TG.EG`, `TG.ENA`, `TG.EEA` are pairwise disjoint. The
