@@ -130,12 +130,16 @@ extensional on their domain as above.
    in it, by the identity maps, to an extensional one; (c) the equivalence
    (Def A.47) for the full category. All other statements stay about all
    `wf_graph` graphs.
-7. Finitely many productions on Lem 12.25: `fagt_12_25` may assume
-   `FINITE P`. The book does not state it, but its bound sums over the
-   productions of a layer, and without it the statement is false (a paper
-   counterexample in `docs/DECISIONS.md`, not formalised: productions `p_i`
-   creating `i+1` nodes under a NAC, in one layer). Decided by Fable under
-   Robert's rule of 2026-12-24; this lemma only.
+7. Finitely many productions in nondeletion layers (Lem 12.25, Thm 12.26):
+   `fagt_12_25` may assume `FINITE P`, and `fagt_12_26` may assume
+   `FINITE {p | p IN P /\ ~del (pl p)}`, which is the same hypothesis when
+   every layer is nondeleting. Nothing is assumed about the number of
+   productions in deletion layers. The book does not state it, but its
+   bound for a nondeletion layer sums over the productions of that layer,
+   and without it both statements are false (a paper counterexample in
+   `docs/DECISIONS.md`, not formalised: productions `p_i` creating `i+1`
+   nodes under a NAC, in one nondeletion layer). Decided by Fable under
+   Robert's rule of 2026-12-24; these two items only.
 8. Reading of "in addition" in Claim 12.16-c2 (ii): the hypotheses of part
    (i) carry over to part (ii). For each production, its data algebra is a
    copy of `T_DSIG(X)` for a finite variable family `X` of its own (not
