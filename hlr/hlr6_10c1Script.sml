@@ -367,3 +367,74 @@ Proof
   impl_tac >- metis_tac[fagt_6_10_c1_aux_1, fagt_6_10_c1_aux_2] >>
   metis_tac[]
 QED
+
+(* aux for 6.10-c1: every span composed in any bracketing is a limit of the zigzag *)
+Theorem fagt_6_10_c1_aux_10:
+  !C M ts G0 D Gn d0 d1.
+    bspan C M ts G0 D Gn d0 d1 ==>
+    is_category C ==> ?pr. zlim C ts G0 D Gn d0 d1 pr
+Proof
+  Induct_on `bspan` >> rpt strip_tac
+  >- (qexists_tac `\i. C.id D` >> irule fagt_6_10_c1_aux_7 >> metis_tac[])
+  >> fs[] >> metis_tac[fagt_6_10_c1_aux_9]
+QED
+
+(* aux for 6.10-c1: two limits of the same zigzag are isomorphic over both legs *)
+Theorem fagt_6_10_c1_aux_11:
+  !(C : ('o,'m) cat) ts G0 D Gn d0 d1 pr D' d0' d1' pr'.
+    is_category C /\
+    zlim C ts G0 D Gn d0 d1 pr /\ zlim C ts G0 D' Gn d0' d1' pr' ==>
+    ?i. iso C D D' i /\ C.comp D D' G0 d0' i = d0 /\ C.comp D D' Gn d1' i = d1
+Proof
+  rpt strip_tac >>
+  `D IN C.obj /\ D' IN C.obj /\ zcone C ts D pr /\ zcone C ts D' pr' /\ steps_ok C ts /\
+   ts <> []`
+    by fs[zlim_def] >>
+  `0 < LENGTH ts /\ LENGTH ts - 1 < LENGTH ts`
+    by (Cases_on `ts` >> fs[]) >>
+  `?i. i IN C.hom D D' /\ !k. k < LENGTH ts ==> C.comp D D' (st_D (EL k ts)) (pr' k) i = pr k`
+    by (qpat_x_assum `zlim C ts G0 D' _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        metis_tac[]) >>
+  `?j. j IN C.hom D' D /\ !k. k < LENGTH ts ==> C.comp D' D (st_D (EL k ts)) (pr k) j = pr' k`
+    by (qpat_x_assum `zlim C ts G0 D _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        metis_tac[]) >>
+  `!k. k < LENGTH ts ==> st_D (EL k ts) IN C.obj /\ pr k IN C.hom D (st_D (EL k ts)) /\
+                         pr' k IN C.hom D' (st_D (EL k ts))`
+    by fs[steps_ok_def, zcone_def] >>
+  `C.comp D D' D j i = C.id D`
+    by (qpat_x_assum `zlim C ts G0 D _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        qpat_x_assum `!X u v. _ ==> u = v` irule >> qexists_tac `D` >> rename1 `_` >>
+        `C.comp D D' D j i IN C.hom D D /\ C.id D IN C.hom D D`
+          by metis_tac[fagt_6_10_c1_aux_1, fagt_6_10_c1_aux_3] >>
+        simp[] >> rpt strip_tac >> rename1 `k < LENGTH ts` >>
+        `st_D (EL k ts) IN C.obj /\ pr k IN C.hom D (st_D (EL k ts)) /\ pr' k IN C.hom D' (st_D (EL k ts))` by metis_tac[] >>
+        `C.comp D D (st_D (EL k ts)) (pr k) (C.id D) = pr k`
+          by metis_tac[fagt_6_10_c1_aux_3] >>
+        `C.comp D D (st_D (EL k ts)) (pr k) (C.comp D D' D j i) =
+         C.comp D D' (st_D (EL k ts)) (C.comp D' D (st_D (EL k ts)) (pr k) j) i`
+          by metis_tac[fagt_6_10_c1_aux_2] >>
+        simp[]) >>
+  `C.comp D' D D' i j = C.id D'`
+    by (qpat_x_assum `zlim C ts G0 D' _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+        qpat_x_assum `!X u v. _ ==> u = v` irule >> qexists_tac `D'` >>
+        `C.comp D' D D' i j IN C.hom D' D' /\ C.id D' IN C.hom D' D'`
+          by metis_tac[fagt_6_10_c1_aux_1, fagt_6_10_c1_aux_3] >>
+        simp[] >> rpt strip_tac >> rename1 `k < LENGTH ts` >>
+        `st_D (EL k ts) IN C.obj /\ pr k IN C.hom D (st_D (EL k ts)) /\ pr' k IN C.hom D' (st_D (EL k ts))` by metis_tac[] >>
+        `C.comp D' D' (st_D (EL k ts)) (pr' k) (C.id D') = pr' k`
+          by metis_tac[fagt_6_10_c1_aux_3] >>
+        `C.comp D' D' (st_D (EL k ts)) (pr' k) (C.comp D' D D' i j) =
+         C.comp D' D (st_D (EL k ts)) (C.comp D D' (st_D (EL k ts)) (pr' k) i) j`
+          by metis_tac[fagt_6_10_c1_aux_2] >>
+        simp[]) >>
+  qexists_tac `i` >> rpt conj_tac
+  >- (simp[fagt_A_9_def] >> metis_tac[])
+  >> qpat_x_assum `zlim C ts G0 D' _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+  qpat_x_assum `zlim C ts G0 D _ _ _ _` (strip_assume_tac o REWRITE_RULE [zlim_def]) >>
+  `st_f (EL 0 ts) IN C.hom (st_D (EL 0 ts)) (st_G (EL 0 ts)) /\
+   st_g (EL (LENGTH ts - 1) ts) IN C.hom (st_D (EL (LENGTH ts - 1) ts)) (st_H (EL (LENGTH ts - 1) ts)) /\
+   st_G (EL 0 ts) IN C.obj /\ st_H (EL (LENGTH ts - 1) ts) IN C.obj`
+    by fs[steps_ok_def] >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  metis_tac[fagt_6_10_c1_aux_2]
+QED
