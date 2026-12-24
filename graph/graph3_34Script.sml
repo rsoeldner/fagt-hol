@@ -1,6 +1,6 @@
 Theory graph3_34
 
-Ancestors graph3_33u1 graph3_33 graph3_20 agraph11_11 hlr6_28 hlr5_25 graph2_2 catA_1 pred_set
+Ancestors graph3_34a graph3_33u1 graph3_33 graph3_20 agraph11_11 hlr6_28 hlr5_25 graph2_2 catA_1 pred_set
 
 (* aux for 3.34: E'-M' pair factorization in tag_cat Graphs, E' jointly surjective, M' tagged monos *)
 Theorem fagt_3_34_aux_1:
