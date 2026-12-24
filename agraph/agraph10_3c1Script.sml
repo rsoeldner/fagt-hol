@@ -385,8 +385,8 @@ Proof
   fs[fagt_8_6_def, fagt_8_7_atg_def]
 QED
 
-(* Claim 10.3-c1 p209 l17 | deps: Fact 2.23, Def 8.10, Constr 10.3-c3, Constr 10.3-c4, Claim 10.3-c5 | proof: own *)
-Theorem fagt_10_3_c1:
+(* aux for 10.3-c1: the coded pullback, its components and projections *)
+Theorem fagt_10_3_c1_aux_main:
   !SIG Sd TG pv pe pn pa pd A tA B tB C tC f g.
     pb_inj pv /\ pb_inj pe /\ pb_inj pn /\ pb_inj pa /\ pb_inj pd /\
     is_typed_attr_gmor SIG Sd TG A tA C tC f /\
@@ -451,4 +451,58 @@ Proof
        pb_proj1_def, pb_proj2_def, pb_alg_proj1_def, pb_alg_proj2_def] >>
   rpt IF_CASES_TAC >> fs[] >>
   first_x_assum (qspec_then `(a,b)` mp_tac) >> simp[]
+QED
+
+(* aux for 10.3-c1: a component coded by an injection is in bijection with its pair set *)
+Theorem fagt_10_3_c1_aux_bij:
+  !(p : 'a # 'a -> 'a) S X h1 h2.
+    pb_inj p /\ X = IMAGE p S /\
+    (!a b. (a,b) IN S ==> h1 (p (a,b)) = a /\ h2 (p (a,b)) = b) ==>
+    BIJ (\x. (h1 x, h2 x)) X S
+Proof
+  rpt strip_tac >> gvs[BIJ_DEF, INJ_DEF, SURJ_DEF, PULL_EXISTS, pairTheory.FORALL_PROD] >>
+  rpt strip_tac >> gvs[] >> metis_tac[]
+QED
+
+(* Claim 10.3-c1 p209 l17 | deps: Fact 2.23, Def 8.10, Constr 10.3-c3, Constr 10.3-c4, Claim 10.3-c5 | proof: own *)
+Theorem fagt_10_3_c1:
+  !SIG Sd TG (A : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg) tA B tB C tC f g.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\ INFINITE univ(:'s) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
+    is_typed_attr_gmor SIG Sd TG A tA C tC f /\
+    is_typed_attr_gmor SIG Sd TG B tB C tC g ==>
+    ?P q1 q2.
+      is_pullback (AGraphs_ATG SIG Sd TG)
+        ((P, ag_comp P tB q2), (B,tB), (A,tA), (C,tC))
+        (((A,tA),(f,(C,tC))), ((B,tB),(g,(C,tC))))
+        (((P, ag_comp P tB q2), (q2, (B,tB))), ((P, ag_comp P tB q2), (q1, (A,tA)))) /\
+      BIJ (\x. ((FST q1).fVG x, (FST q2).fVG x)) (FST P).VG
+        {(a,b) | a IN (FST A).VG /\ b IN (FST B).VG /\ (FST f).fVG a = (FST g).fVG b} /\
+      BIJ (\x. ((FST q1).fVD x, (FST q2).fVD x)) (FST P).VD
+        {(a,b) | a IN (FST A).VD /\ b IN (FST B).VD /\ (FST f).fVD a = (FST g).fVD b} /\
+      BIJ (\x. ((FST q1).fEG x, (FST q2).fEG x)) (FST P).EG
+        {(a,b) | a IN (FST A).EG /\ b IN (FST B).EG /\ (FST f).fEG a = (FST g).fEG b} /\
+      BIJ (\x. ((FST q1).fENA x, (FST q2).fENA x)) (FST P).ENA
+        {(a,b) | a IN (FST A).ENA /\ b IN (FST B).ENA /\ (FST f).fENA a = (FST g).fENA b} /\
+      BIJ (\x. ((FST q1).fEEA x, (FST q2).fEEA x)) (FST P).EEA
+        {(a,b) | a IN (FST A).EEA /\ b IN (FST B).EEA /\ (FST f).fEEA a = (FST g).fEEA b} /\
+      !s. BIJ (\x. (SND q1 s x, SND q2 s x)) ((SND P).carrier s)
+            {(a,b) | a IN (SND A).carrier s /\ b IN (SND B).carrier s /\
+                     SND f s a = SND g s b}
+Proof
+  rpt gen_tac >> strip_tac >>
+  `?pv : 'vg # 'vg -> 'vg. pb_inj pv` by metis_tac[pb_exists_p] >>
+  `?pe : 'eg # 'eg -> 'eg. pb_inj pe` by metis_tac[pb_exists_p] >>
+  `?pn : 'ena # 'ena -> 'ena. pb_inj pn` by metis_tac[pb_exists_p] >>
+  `?pa : 'eea # 'eea -> 'eea. pb_inj pa` by metis_tac[pb_exists_p] >>
+  `?pd : 's # 's -> 's. pb_inj pd` by metis_tac[pb_exists_p] >>
+  qspecl_then [`SIG`,`Sd`,`TG`,`pv`,`pe`,`pn`,`pa`,`pd`,`A`,`tA`,`B`,`tB`,`C`,`tC`,`f`,`g`]
+    mp_tac fagt_10_3_c1_aux_main >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qexistsl_tac [`cpb_obj SIG pv pe pn pa pd A B f g`,
+                `cpb_p1 SIG pv pe pn pa pd A B f g`, `cpb_p2 SIG pv pe pn pa pd A B f g`] >>
+  ASM_REWRITE_TAC [] >> rpt conj_tac >> TRY gen_tac >>
+  irule fagt_10_3_c1_aux_bij >> simp[] >>
+  FIRST [qexists_tac `pv`, qexists_tac `pe`, qexists_tac `pn`, qexists_tac `pa`,
+         qexists_tac `pd`] >> simp[] >> metis_tac[]
 QED
