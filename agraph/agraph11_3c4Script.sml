@@ -144,34 +144,36 @@ QED
 
 (* Claim 11.3-c4 p223 l3 | deps: Def 8.8, Def B.9, Claim 11.3-c3 | proof: book *)
 Theorem fagt_11_3_c4:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
-    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG ==>
+  !(DSIG : ('o, 's) alg_sig) Sd (zc : 's -> 's) (TG : ('s, 's, 's, 's, 's) egraph).
+    INFINITE univ(:'s) /\ wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) ==>
     (!A B h. h IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).hom A B ==>
-       gmor DSIG TG A B h IN (AGraphs_ATG DSIG Sd TG).hom
+       gmor DSIG TG A B h IN (AGraphs_ATG DSIG Sd zc TG).hom
                                (gobj DSIG TG A) (gobj DSIG TG B)) /\
     (!A. A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj ==>
        gmor DSIG TG A A ((AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).id A) =
-       (AGraphs_ATG DSIG Sd TG).id (gobj DSIG TG A)) /\
+       (AGraphs_ATG DSIG Sd zc TG).id (gobj DSIG TG A)) /\
     (!A B C h k.
        h IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).hom A B /\
        k IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).hom B C ==>
        gmor DSIG TG A C ((AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).comp A B C k h) =
-       (AGraphs_ATG DSIG Sd TG).comp (gobj DSIG TG A) (gobj DSIG TG B)
+       (AGraphs_ATG DSIG Sd zc TG).comp (gobj DSIG TG A) (gobj DSIG TG B)
          (gobj DSIG TG C) (gmor DSIG TG B C k) (gmor DSIG TG A B h))
 Proof
   rpt gen_tac >> strip_tac >>
-  drule fagt_11_3_c3_aux_tag >> strip_tac >>
-  drule fagt_11_3_c3_aux_atg >> strip_tac >>
+  `!(s:'s) x (s':'s) (x':'s). (tagp (s,x) = tagp (s',x') <=> s = s' /\ x = x') /\
+     tsrt (tagp (s,x)) = s /\ telt (tagp (s,x)) = x` by metis_tac[fagt_11_3_c3_aux_tag] >>
+  qspecl_then [`DSIG`,`Sd`,`zc`,`TG`] mp_tac fagt_11_3_c3_aux_atg >> impl_tac >- simp[] >>
+  strip_tac >>
   `!A. A IN (AGSIG_Alg (agsig_G TG) (dsig_lift DSIG)).obj ==>
-       is_typed_attr_graph DSIG Sd TG (finv_G TG A, finv_D DSIG A)
+       is_typed_attr_graph DSIG Sd zc TG (finv_G TG A, finv_D DSIG A)
          (finv_t DSIG TG A)` by metis_tac[fagt_11_3_c3] >>
   fs[fagt_11_2_cat_def, fagt_B_9_def] >> rpt conj_tac
   >- (rpt strip_tac >>
       `is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) A /\
        is_alg (agsig_union (agsig_G TG) (dsig_lift DSIG)) B /\
        !s x. x IN A.carrier s ==> h s x IN B.carrier s` by fs[fagt_B_8_def] >>
-      `is_typed_attr_graph DSIG Sd TG (finv_G TG A, finv_D DSIG A) (finv_t DSIG TG A) /\
-       is_typed_attr_graph DSIG Sd TG (finv_G TG B, finv_D DSIG B) (finv_t DSIG TG B)` by
+      `is_typed_attr_graph DSIG Sd zc TG (finv_G TG A, finv_D DSIG A) (finv_t DSIG TG A) /\
+       is_typed_attr_graph DSIG Sd zc TG (finv_G TG B, finv_D DSIG B) (finv_t DSIG TG B)` by
         metis_tac[] >>
       `is_egmor (finv_G TG A) (finv_G TG B) (ginv_G TG A h)` by
         metis_tac[fagt_11_3_c4_aux_egmor] >>

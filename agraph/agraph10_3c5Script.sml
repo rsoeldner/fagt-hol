@@ -284,9 +284,9 @@ QED
 
 (* Claim 10.3-c5 p209 l17 | deps: Def 8.8, Def 8.10, Constr 10.3-c3, Constr 10.3-c4 | proof: own *)
 Theorem fagt_10_3_c5:
-  !SIG Sd TG A tA B tB C tC f g.
-    is_typed_attr_gmor SIG Sd TG A tA C tC f /\
-    is_typed_attr_gmor SIG Sd TG B tB C tC g ==>
+  !SIG Sd zc TG A tA B tB C tC f g.
+    is_typed_attr_gmor SIG Sd zc TG A tA C tC f /\
+    is_typed_attr_gmor SIG Sd zc TG B tB C tC g ==>
     (FST (pb_obj SIG A B f g)).VD =
       BIGUNION (IMAGE (SND (pb_obj SIG A B f g)).carrier Sd) /\
     (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
@@ -294,7 +294,7 @@ Theorem fagt_10_3_c5:
                 ((SND (pb_obj SIG A B f g)).carrier s2)) /\
     is_attr_graph SIG Sd (FST (pb_obj SIG A B f g)) (SND (pb_obj SIG A B f g)) /\
     is_attr_gmor SIG Sd (FST (pb_obj SIG A B f g)) (SND (pb_obj SIG A B f g))
-      TG (final_alg SIG)
+      TG (final_alg_on zc SIG)
       (FST (ag_comp (pb_obj SIG A B f g) tA (pb_p1 SIG A B f g)))
       (SND (ag_comp (pb_obj SIG A B f g) tA (pb_p1 SIG A B f g))) /\
     ag_comp (pb_obj SIG A B f g) tB (pb_p2 SIG A B f g) =
@@ -306,7 +306,7 @@ Theorem fagt_10_3_c5:
     ag_comp (pb_obj SIG A B f g) f (pb_p1 SIG A B f g) =
       ag_comp (pb_obj SIG A B f g) g (pb_p2 SIG A B f g) /\
     !X tX h1 h2.
-      is_attr_gmor SIG Sd (FST X) (SND X) TG (final_alg SIG) (FST tX) (SND tX) /\
+      is_attr_gmor SIG Sd (FST X) (SND X) TG (final_alg_on zc SIG) (FST tX) (SND tX) /\
       is_attr_gmor SIG Sd (FST X) (SND X) (FST A) (SND A) (FST h1) (SND h1) /\
       is_attr_gmor SIG Sd (FST X) (SND X) (FST B) (SND B) (FST h2) (SND h2) /\
       ag_comp X tA h1 = tX /\ ag_comp X tB h2 = tX /\
@@ -332,7 +332,7 @@ Proof
   >- fs[fagt_8_4_def]
   >- fs[fagt_8_4_def]
   >- simp[]
-  >- (qspecl_then [`SIG`,`Sd`,`pb_obj SIG A B f g`,`A`,`(TG, final_alg SIG)`,
+  >- (qspecl_then [`SIG`,`Sd`,`pb_obj SIG A B f g`,`A`,`(TG, final_alg_on zc SIG)`,
                    `pb_p1 SIG A B f g`,`tA`] mp_tac fagt_10_3_c5_aux_comp >>
       simp[])
   >- (rpt (qpat_x_assum `ag_comp _ _ _ = tA` (SUBST1_TAC o SYM)) >>

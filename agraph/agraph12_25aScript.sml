@@ -159,23 +159,23 @@ QED
 
 (* aux for 12.25: the typed version, the factor is a typed attributed graph morphism *)
 Theorem fagt_12_25_aux_5:
-  !SIG Sd TG P tP Q tQ R tR d m.
-    is_M_typed_mor SIG Sd TG Q tQ R tR d /\
-    is_typed_attr_gmor SIG Sd TG P tP R tR m /\
+  !SIG Sd zc TG P tP Q tQ R tR d m.
+    is_M_typed_mor SIG Sd zc TG Q tQ R tR d /\
+    is_typed_attr_gmor SIG Sd zc TG P tP R tR m /\
     (!x. x IN f1215_items (FST P) ==>
          ?y. y IN f1215_items (FST Q) /\ f1215_img (FST d) y = f1215_img (FST m) x) ==>
-    ?e. is_typed_attr_gmor SIG Sd TG P tP Q tQ e /\
+    ?e. is_typed_attr_gmor SIG Sd zc TG P tP Q tQ e /\
         (AGraphs SIG Sd).comp P Q R d e = m
 Proof
   rpt gen_tac >> strip_tac >>
   fs[fagt_8_10_typed_def] >>
-  rpt (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _`
+  rpt (qpat_x_assum `is_typed_attr_gmor _ _ _ _ _ _ _ _ _`
          (strip_assume_tac o REWRITE_RULE [fagt_8_7_mor_def])) >>
   drule_all fagt_12_25_aux_4 >> strip_tac >>
   qexists_tac `e` >> asm_rewrite_tac[fagt_8_7_mor_def] >>
-  `tR IN (AGraphs SIG Sd).hom R (TG,final_alg SIG) /\ d IN (AGraphs SIG Sd).hom Q R` by
+  `tR IN (AGraphs SIG Sd).hom R (TG,final_alg_on zc SIG) /\ d IN (AGraphs SIG Sd).hom Q R` by
     fs[fagt_8_7_def] >>
-  qspecl_then [`SIG`,`Sd`,`P`,`Q`,`R`,`(TG,final_alg SIG)`,`e`,`d`,`tR`]
+  qspecl_then [`SIG`,`Sd`,`P`,`Q`,`R`,`(TG,final_alg_on zc SIG)`,`e`,`d`,`tR`]
     mp_tac fagt_8_11_c1_aux_comp_assoc >>
   asm_rewrite_tac[]
 QED

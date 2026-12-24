@@ -4,9 +4,9 @@ Ancestors agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agr
 
 (* the class M of Def 8.10 in AGraphs_ATG *)
 Definition atg_M_def:
-  atg_M SIG Sd TG =
+  atg_M SIG Sd zc TG =
     {m | ?AG1 t1 AG2 t2 f. m = ((AG1,t1),(f,(AG2,t2))) /\
-                           is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f}
+                           is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f}
 End
 
 (* aux for 4.11-c8 *)
@@ -149,11 +149,12 @@ QED
 
 (* aux for 4.11-c8 *)
 Theorem fagt_4_11_c8_aux_hom:
-  f IN (AGraphs_ATG SIG Sd TG).hom (AG1,t1) (AG2,t2) <=>
+  INJ zc SIG.sorts UNIV ==>
+  (f IN (AGraphs_ATG SIG Sd zc TG).hom (AG1,t1) (AG2,t2) <=>
   ?m. f = ((AG1,t1),(m,(AG2,t2))) /\
-      is_typed_attr_gmor SIG Sd TG AG1 t1 AG2 t2 m
+      is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG2 t2 m)
 Proof
-  simp[fagt_8_8_def, fagt_A_5_def, fagt_8_7_mor_def, fagt_8_7_def,
+  strip_tac >> simp[fagt_8_8_def, fagt_A_5_def, fagt_8_7_mor_def, fagt_8_7_def,
        fagt_8_7_atg_def] >>
   eq_tac >> rpt strip_tac >> gvs[] >>
   fs[fagt_8_6_def, fagt_8_4_mor_def] >> metis_tac[]
@@ -161,15 +162,15 @@ QED
 
 (* aux for 4.11-c8 *)
 Theorem fagt_4_11_c8_aux_memM:
-  ((AG1,t1),(f,(AG2,t2))) IN atg_M SIG Sd TG <=>
-  is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 f
+  ((AG1,t1),(f,(AG2,t2))) IN atg_M SIG Sd zc TG <=>
+  is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 f
 Proof
   simp[atg_M_def] >> eq_tac >> rpt strip_tac >> gvs[]
 QED
 
 (* aux for 4.11-c8 *)
 Theorem fagt_4_11_c8_aux_comp:
-  (AGraphs_ATG SIG Sd TG).comp (A,t1) (B,t2) (C,t3) ((B,t2),(n,(C,t3))) ((A,t1),(m,(B,t2))) =
+  (AGraphs_ATG SIG Sd zc TG).comp (A,t1) (B,t2) (C,t3) ((B,t2),(n,(C,t3))) ((A,t1),(m,(B,t2))) =
   ((A,t1),((AGraphs SIG Sd).comp A B C n m,(C,t3)))
 Proof
   simp[fagt_8_8_def, fagt_A_5_def]
@@ -177,33 +178,33 @@ QED
 
 (* aux for 4.11-c8 *)
 Theorem fagt_4_11_c8_aux_memM_comp:
-  (AGraphs_ATG SIG Sd TG).comp (A,t1) (B,t2) (C,t3) ((B,t2),(n,(C,t3))) ((A,t1),(m,(B,t2)))
-    IN atg_M SIG Sd TG <=>
-  is_M_typed_mor SIG Sd TG A t1 C t3 ((AGraphs SIG Sd).comp A B C n m)
+  (AGraphs_ATG SIG Sd zc TG).comp (A,t1) (B,t2) (C,t3) ((B,t2),(n,(C,t3))) ((A,t1),(m,(B,t2)))
+    IN atg_M SIG Sd zc TG <=>
+  is_M_typed_mor SIG Sd zc TG A t1 C t3 ((AGraphs SIG Sd).comp A B C n m)
 Proof
   REWRITE_TAC [fagt_4_11_c8_aux_comp, fagt_4_11_c8_aux_memM]
 QED
 
 (* aux for 4.11-c8 *)
 Theorem fagt_4_11_c8_aux_M:
-  f IN atg_M SIG Sd TG /\ f IN (AGraphs_ATG SIG Sd TG).hom (AG1,t1) (AG2,t2) ==>
-  ?m. f = ((AG1,t1),(m,(AG2,t2))) /\ is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 m
+  INJ zc SIG.sorts UNIV /\ f IN atg_M SIG Sd zc TG /\ f IN (AGraphs_ATG SIG Sd zc TG).hom (AG1,t1) (AG2,t2) ==>
+  ?m. f = ((AG1,t1),(m,(AG2,t2))) /\ is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 m
 Proof
-  simp[atg_M_def, fagt_4_11_c8_aux_hom] >> rpt strip_tac >> gvs[] >>
-  metis_tac[]
+  simp[atg_M_def] >> rpt strip_tac >> gvs[] >>
+  imp_res_tac fagt_4_11_c8_aux_hom >> gvs[] >> metis_tac[]
 QED
 
 (* aux for 4.11-c8 *)
 Theorem fagt_4_11_c8_aux_slice_iso:
-  iso (AGraphs_ATG SIG Sd TG) (AG1,t1) (AG2,t2) i ==>
-  ?m. i = ((AG1,t1),(m,(AG2,t2))) /\ is_M_typed_mor SIG Sd TG AG1 t1 AG2 t2 m
+  INJ zc SIG.sorts UNIV /\ iso (AGraphs_ATG SIG Sd zc TG) (AG1,t1) (AG2,t2) i ==>
+  ?m. i = ((AG1,t1),(m,(AG2,t2))) /\ is_M_typed_mor SIG Sd zc TG AG1 t1 AG2 t2 m
 Proof
   simp[fagt_A_9_def] >> strip_tac >>
   `?m. i = ((AG1,t1),(m,(AG2,t2))) /\
-       is_typed_attr_gmor SIG Sd TG AG1 t1 AG2 t2 m` by
+       is_typed_attr_gmor SIG Sd zc TG AG1 t1 AG2 t2 m` by
     metis_tac[fagt_4_11_c8_aux_hom] >>
   `?m'. j = ((AG2,t2),(m',(AG1,t1))) /\
-        is_typed_attr_gmor SIG Sd TG AG2 t2 AG1 t1 m'` by
+        is_typed_attr_gmor SIG Sd zc TG AG2 t2 AG1 t1 m'` by
     metis_tac[fagt_4_11_c8_aux_hom] >>
   qexists_tac `m` >> simp[fagt_8_10_typed_def] >>
   `m IN (AGraphs SIG Sd).hom AG1 AG2` by
@@ -218,70 +219,70 @@ QED
 
 (* Claim 4.11-c8 p87 l31 | deps: Def 4.9, Def 8.4, Def 8.7, Def 8.8, Def 8.10, Claim 8.11-c1, Claim 8.11-c2 | proof: own *)
 Theorem fagt_4_11_c8:
-  !(SIG : ('s,'o) alg_sig) Sd TG.
-    (!A B f. A IN (AGraphs_ATG SIG Sd TG).obj /\ B IN (AGraphs_ATG SIG Sd TG).obj /\
-       f IN (AGraphs_ATG SIG Sd TG).hom A B /\ f IN atg_M SIG Sd TG ==>
-       mono (AGraphs_ATG SIG Sd TG) A B f) /\
+  !(SIG : ('s,'o) alg_sig) Sd zc TG. INJ zc SIG.sorts UNIV ==>
+    (!A B f. A IN (AGraphs_ATG SIG Sd zc TG).obj /\ B IN (AGraphs_ATG SIG Sd zc TG).obj /\
+       f IN (AGraphs_ATG SIG Sd zc TG).hom A B /\ f IN atg_M SIG Sd zc TG ==>
+       mono (AGraphs_ATG SIG Sd zc TG) A B f) /\
     (!A B A' B' f i j.
-       A IN (AGraphs_ATG SIG Sd TG).obj /\ B IN (AGraphs_ATG SIG Sd TG).obj /\
-       A' IN (AGraphs_ATG SIG Sd TG).obj /\ B' IN (AGraphs_ATG SIG Sd TG).obj /\
-       f IN (AGraphs_ATG SIG Sd TG).hom A B /\ f IN atg_M SIG Sd TG /\
-       iso (AGraphs_ATG SIG Sd TG) A' A i /\ iso (AGraphs_ATG SIG Sd TG) B B' j ==>
-       (AGraphs_ATG SIG Sd TG).comp A' B B' j
-         ((AGraphs_ATG SIG Sd TG).comp A' A B f i) IN atg_M SIG Sd TG) /\
+       A IN (AGraphs_ATG SIG Sd zc TG).obj /\ B IN (AGraphs_ATG SIG Sd zc TG).obj /\
+       A' IN (AGraphs_ATG SIG Sd zc TG).obj /\ B' IN (AGraphs_ATG SIG Sd zc TG).obj /\
+       f IN (AGraphs_ATG SIG Sd zc TG).hom A B /\ f IN atg_M SIG Sd zc TG /\
+       iso (AGraphs_ATG SIG Sd zc TG) A' A i /\ iso (AGraphs_ATG SIG Sd zc TG) B B' j ==>
+       (AGraphs_ATG SIG Sd zc TG).comp A' B B' j
+         ((AGraphs_ATG SIG Sd zc TG).comp A' A B f i) IN atg_M SIG Sd zc TG) /\
     (!A B Cc f g.
-       A IN (AGraphs_ATG SIG Sd TG).obj /\ B IN (AGraphs_ATG SIG Sd TG).obj /\
-       Cc IN (AGraphs_ATG SIG Sd TG).obj /\
-       f IN (AGraphs_ATG SIG Sd TG).hom A B /\ g IN (AGraphs_ATG SIG Sd TG).hom B Cc /\
-       f IN atg_M SIG Sd TG /\ g IN atg_M SIG Sd TG ==>
-       (AGraphs_ATG SIG Sd TG).comp A B Cc g f IN atg_M SIG Sd TG) /\
+       A IN (AGraphs_ATG SIG Sd zc TG).obj /\ B IN (AGraphs_ATG SIG Sd zc TG).obj /\
+       Cc IN (AGraphs_ATG SIG Sd zc TG).obj /\
+       f IN (AGraphs_ATG SIG Sd zc TG).hom A B /\ g IN (AGraphs_ATG SIG Sd zc TG).hom B Cc /\
+       f IN atg_M SIG Sd zc TG /\ g IN atg_M SIG Sd zc TG ==>
+       (AGraphs_ATG SIG Sd zc TG).comp A B Cc g f IN atg_M SIG Sd zc TG) /\
     (!A B Cc f g.
-       A IN (AGraphs_ATG SIG Sd TG).obj /\ B IN (AGraphs_ATG SIG Sd TG).obj /\
-       Cc IN (AGraphs_ATG SIG Sd TG).obj /\
-       f IN (AGraphs_ATG SIG Sd TG).hom A B /\ g IN (AGraphs_ATG SIG Sd TG).hom B Cc /\
-       (AGraphs_ATG SIG Sd TG).comp A B Cc g f IN atg_M SIG Sd TG /\
-       g IN atg_M SIG Sd TG ==>
-       f IN atg_M SIG Sd TG)
+       A IN (AGraphs_ATG SIG Sd zc TG).obj /\ B IN (AGraphs_ATG SIG Sd zc TG).obj /\
+       Cc IN (AGraphs_ATG SIG Sd zc TG).obj /\
+       f IN (AGraphs_ATG SIG Sd zc TG).hom A B /\ g IN (AGraphs_ATG SIG Sd zc TG).hom B Cc /\
+       (AGraphs_ATG SIG Sd zc TG).comp A B Cc g f IN atg_M SIG Sd zc TG /\
+       g IN atg_M SIG Sd zc TG ==>
+       f IN atg_M SIG Sd zc TG)
 Proof
-  rpt gen_tac >> rpt conj_tac
+  rpt gen_tac >> strip_tac >> rpt conj_tac
   >- (rpt gen_tac >> strip_tac >> `?Ag At. A = (Ag,At)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Bg Bt. B = (Bg,Bt)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >>
-      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_M_typed_mor SIG Sd TG Ag At Bg Bt m` by
+      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_M_typed_mor SIG Sd zc TG Ag At Bg Bt m` by
         metis_tac[fagt_4_11_c8_aux_M] >>
       gvs[] >> metis_tac[fagt_8_11_c1])
   >- (rpt gen_tac >> strip_tac >>
       `?Ag At. A = (Ag,At)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Bg Bt. B = (Bg,Bt)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Apg Apt. A' = (Apg,Apt)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Bpg Bpt. B' = (Bpg,Bpt)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >>
-      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_M_typed_mor SIG Sd TG Ag At Bg Bt m` by
+      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_M_typed_mor SIG Sd zc TG Ag At Bg Bt m` by
         metis_tac[fagt_4_11_c8_aux_M] >>
-      `?m1. i = ((Apg,Apt),(m1,(Ag,At))) /\ is_M_typed_mor SIG Sd TG Apg Apt Ag At m1` by
+      `?m1. i = ((Apg,Apt),(m1,(Ag,At))) /\ is_M_typed_mor SIG Sd zc TG Apg Apt Ag At m1` by
         metis_tac[fagt_4_11_c8_aux_slice_iso] >>
-      `?m2. j = ((Bg,Bt),(m2,(Bpg,Bpt))) /\ is_M_typed_mor SIG Sd TG Bg Bt Bpg Bpt m2` by
+      `?m2. j = ((Bg,Bt),(m2,(Bpg,Bpt))) /\ is_M_typed_mor SIG Sd zc TG Bg Bt Bpg Bpt m2` by
         metis_tac[fagt_4_11_c8_aux_slice_iso] >>
       gvs[] >>
-      `is_M_typed_mor SIG Sd TG Apg Apt Bg Bt ((AGraphs SIG Sd).comp Apg Ag Bg m m1)` by
+      `is_M_typed_mor SIG Sd zc TG Apg Apt Bg Bt ((AGraphs SIG Sd).comp Apg Ag Bg m m1)` by
         metis_tac[fagt_8_11_c1] >>
-      `is_M_typed_mor SIG Sd TG Apg Apt Bpg Bpt
+      `is_M_typed_mor SIG Sd zc TG Apg Apt Bpg Bpt
          ((AGraphs SIG Sd).comp Apg Bg Bpg m2 ((AGraphs SIG Sd).comp Apg Ag Bg m m1))` by
         metis_tac[fagt_8_11_c1] >>
       simp[fagt_8_8_def, fagt_A_5_def, atg_M_def] >> metis_tac[])
   >- (rpt gen_tac >> strip_tac >>
       `?Ag At. A = (Ag,At)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Bg Bt. B = (Bg,Bt)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Ccg Cct. Cc = (Ccg,Cct)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >>
-      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_M_typed_mor SIG Sd TG Ag At Bg Bt m` by
+      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_M_typed_mor SIG Sd zc TG Ag At Bg Bt m` by
         metis_tac[fagt_4_11_c8_aux_M] >>
-      `?n. g = ((Bg,Bt),(n,(Ccg,Cct))) /\ is_M_typed_mor SIG Sd TG Bg Bt Ccg Cct n` by
+      `?n. g = ((Bg,Bt),(n,(Ccg,Cct))) /\ is_M_typed_mor SIG Sd zc TG Bg Bt Ccg Cct n` by
         metis_tac[fagt_4_11_c8_aux_M] >>
       gvs[] >>
-      `is_M_typed_mor SIG Sd TG Ag At Ccg Cct ((AGraphs SIG Sd).comp Ag Bg Ccg n m)` by
+      `is_M_typed_mor SIG Sd zc TG Ag At Ccg Cct ((AGraphs SIG Sd).comp Ag Bg Ccg n m)` by
         metis_tac[fagt_8_11_c1] >>
       simp[fagt_8_8_def, fagt_A_5_def, atg_M_def] >> metis_tac[])
   >- (rpt gen_tac >> strip_tac >>
       `?Ag At. A = (Ag,At)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Bg Bt. B = (Bg,Bt)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >> `?Ccg Cct. Cc = (Ccg,Cct)` by metis_tac[pairTheory.pair_CASES] >> gvs[] >>
-      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_typed_attr_gmor SIG Sd TG Ag At Bg Bt m` by
+      `?m. f = ((Ag,At),(m,(Bg,Bt))) /\ is_typed_attr_gmor SIG Sd zc TG Ag At Bg Bt m` by
         metis_tac[fagt_4_11_c8_aux_hom] >>
-      `?n. g = ((Bg,Bt),(n,(Ccg,Cct))) /\ is_M_typed_mor SIG Sd TG Bg Bt Ccg Cct n` by
+      `?n. g = ((Bg,Bt),(n,(Ccg,Cct))) /\ is_M_typed_mor SIG Sd zc TG Bg Bt Ccg Cct n` by
         metis_tac[fagt_4_11_c8_aux_M] >>
       gvs[] >>
       `is_M_attr_mor SIG Sd Ag Ccg ((AGraphs SIG Sd).comp Ag Bg Ccg n m)` by
-        (qpat_x_assum `(AGraphs_ATG _ _ _).comp _ _ _ _ _ IN _`
+        (qpat_x_assum `(AGraphs_ATG _ _ _ _).comp _ _ _ _ _ IN _`
            (assume_tac o REWRITE_RULE [fagt_4_11_c8_aux_memM_comp]) >>
          fs[fagt_8_10_typed_def]) >>
       `is_M_attr_mor SIG Sd Bg Ccg n` by fs[fagt_8_10_typed_def] >>

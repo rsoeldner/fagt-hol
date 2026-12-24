@@ -91,7 +91,7 @@ End
 
 (* aux for 9.8 *)
 Definition fagt_9_8_atg_def:
-  gluing_condition_AGraphs_ATG SIG Sd TG Lt Kt Rt Gt lt rt mt <=>
+  gluing_condition_AGraphs_ATG SIG Sd zc TG Lt Kt Rt Gt lt rt mt <=>
     gluing_condition_AGraphs SIG Sd
       (FST Lt) (FST Kt) (FST Rt) (FST Gt)
       (FST (SND lt)) (FST (SND rt)) (FST (SND mt))

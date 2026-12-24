@@ -805,44 +805,44 @@ QED
 
 (* aux for 8.12: part 2, the typing morphism and the slice pushout *)
 Theorem fagt_8_12_aux_typed:
-  !(SIG : ('o,'s) alg_sig) Sd TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+  !(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
      t0 AG1 t1 AG2 t2 f g AG3 f' g'.
-     is_M_typed_mor SIG Sd TG AG0 t0 AG1 t1 f /\
-     is_typed_attr_gmor SIG Sd TG AG0 t0 AG2 t2 g /\
+     is_M_typed_mor SIG Sd zc TG AG0 t0 AG1 t1 f /\
+     is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG2 t2 g /\
      apo AG0 AG1 AG2 f g AG3 f' g' ==>
-     (?!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG) /\
-            (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1 /\
-            (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2) /\
-     (!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG) /\
-           (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1 /\
-           (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2 ==>
-           is_pushout (AGraphs_ATG SIG Sd TG)
+     (?!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
+            (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1 /\
+            (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2) /\
+     (!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
+           (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1 /\
+           (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2 ==>
+           is_pushout (AGraphs_ATG SIG Sd zc TG)
              ((AG0,t0),(AG1,t1),(AG2,t2),(AG3,t3))
              (((AG0,t0),(f,(AG1,t1))), ((AG0,t0),(g,(AG2,t2))))
              (((AG2,t2),(f',(AG3,t3))), ((AG1,t1),(g',(AG3,t3)))))
 Proof
   rpt gen_tac >> strip_tac >>
-  `is_M_attr_mor SIG Sd AG0 AG1 f /\ is_typed_attr_gmor SIG Sd TG AG0 t0 AG1 t1 f` by
+  `is_M_attr_mor SIG Sd AG0 AG1 f /\ is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG1 t1 f` by
     fs[fagt_8_10_typed_def] >>
   `g IN (AGraphs SIG Sd).hom AG0 AG2 /\ f IN (AGraphs SIG Sd).hom AG0 AG1 /\
-   (AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g = t0 /\
-   (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f = t0 /\
-   t0 IN (AGraphs SIG Sd).hom AG0 (TG, final_alg SIG) /\
-   t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg SIG) /\
-   t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg SIG) /\
-   (TG, final_alg SIG) IN (AGraphs SIG Sd).obj` by
+   (AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g = t0 /\
+   (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f = t0 /\
+   t0 IN (AGraphs SIG Sd).hom AG0 (TG, final_alg_on zc SIG) /\
+   t1 IN (AGraphs SIG Sd).hom AG1 (TG, final_alg_on zc SIG) /\
+   t2 IN (AGraphs SIG Sd).hom AG2 (TG, final_alg_on zc SIG) /\
+   (TG, final_alg_on zc SIG) IN (AGraphs SIG Sd).obj` by
     (fs[fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >> simp[fagt_8_6_def]) >>
   `is_pushout (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (f,g) (f',g')` by
     metis_tac[fagt_8_12_aux_po] >>
-  `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg SIG) t2 g =
-   (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg SIG) t1 f` by simp[] >>
-  `?!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG) /\
-         (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1 /\
-         (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2` by
+  `(AGraphs SIG Sd).comp AG0 AG2 (TG, final_alg_on zc SIG) t2 g =
+   (AGraphs SIG Sd).comp AG0 AG1 (TG, final_alg_on zc SIG) t1 f` by simp[] >>
+  `?!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
+         (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1 /\
+         (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2` by
     (qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
      first_x_assum irule >> simp[]) >>
   simp[] >> rpt strip_tac >>
-  qspecl_then [`AGraphs SIG Sd`,`(TG, final_alg SIG)`,`AG0`,`AG1`,`AG2`,`AG3`,`f`,`g`,`g'`,`f'`,
+  qspecl_then [`AGraphs SIG Sd`,`(TG, final_alg_on zc SIG)`,`AG0`,`AG1`,`AG2`,`AG3`,`f`,`g`,`g'`,`f'`,
                `t0`,`t1`,`t2`] mp_tac fagt_A_19_aux_slice >>
   impl_tac >- simp[fagt_8_12_aux_cat] >>
   strip_tac >>
@@ -891,23 +891,23 @@ Theorem fagt_8_12:
          (AGraphs SIG Sd).comp AG2 AG3 X i f' = k /\
          (AGraphs SIG Sd).comp AG1 AG3 X i g' = h) /\
   (* 2: in AGraphs_ATG, with t3 uniquely induced by t1 and t2 *)
-  (!(SIG : ('o,'s) alg_sig) Sd TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+  (!(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
      t0 AG1 t1 AG2 t2 f g AG3 f' g'.
-     is_M_typed_mor SIG Sd TG AG0 t0 AG1 t1 f /\
-     is_typed_attr_gmor SIG Sd TG AG0 t0 AG2 t2 g /\
+     is_M_typed_mor SIG Sd zc TG AG0 t0 AG1 t1 f /\
+     is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG2 t2 g /\
      apo AG0 AG1 AG2 f g AG3 f' g' ==>
-     ?!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG) /\
-           (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1 /\
-           (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2) /\
-  (!(SIG : ('o,'s) alg_sig) Sd TG (AG0 : ('eea,'eg,'ena,'s,'vg) egraph # ('s,'o,'s) alg)
+     ?!t3. t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
+           (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1 /\
+           (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2) /\
+  (!(SIG : ('o,'s) alg_sig) Sd zc TG (AG0 : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
      t0 AG1 t1 AG2 t2 f g AG3 f' g' t3.
-     is_M_typed_mor SIG Sd TG AG0 t0 AG1 t1 f /\
-     is_typed_attr_gmor SIG Sd TG AG0 t0 AG2 t2 g /\
+     is_M_typed_mor SIG Sd zc TG AG0 t0 AG1 t1 f /\
+     is_typed_attr_gmor SIG Sd zc TG AG0 t0 AG2 t2 g /\
      apo AG0 AG1 AG2 f g AG3 f' g' /\
-     t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg SIG) /\
-     (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg SIG) t3 g' = t1 /\
-     (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg SIG) t3 f' = t2 ==>
-     is_pushout (AGraphs_ATG SIG Sd TG)
+     t3 IN (AGraphs SIG Sd).hom AG3 (TG, final_alg_on zc SIG) /\
+     (AGraphs SIG Sd).comp AG1 AG3 (TG, final_alg_on zc SIG) t3 g' = t1 /\
+     (AGraphs SIG Sd).comp AG2 AG3 (TG, final_alg_on zc SIG) t3 f' = t2 ==>
+     is_pushout (AGraphs_ATG SIG Sd zc TG)
        ((AG0,t0),(AG1,t1),(AG2,t2),(AG3,t3))
        (((AG0,t0),(f,(AG1,t1))), ((AG0,t0),(g,(AG2,t2))))
        (((AG2,t2),(f',(AG3,t3))), ((AG1,t1),(g',(AG3,t3)))))

@@ -1,6 +1,6 @@
 Theory agraph11_3c0
 
-Ancestors agraph8_7 agraph8_4 agraph8_1 algB_11_2 algB_11_1 algB_11 algB_7 algB_1 pred_set list
+Ancestors algB_11on agraph8_7 agraph8_4 agraph8_1 algB_11_2 algB_11_1 algB_11 algB_7 algB_1 pred_set list
 
 (* aux for 11.3-c0: the fresh symbols src_e, tar_e, one per edge kind *)
 Datatype:
@@ -44,8 +44,8 @@ QED
 
 (* Claim 11.3-c0 p223 l3 | deps: Def 8.1, Def 8.7, Def 11.1, Def 11.2, Def B.11 | proof: book *)
 Theorem fagt_11_3_c0:
-  !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
-    wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+  !(DSIG : ('o, 's) alg_sig) Sd zc (TG : ('s, 's, 's, 's, 's) egraph).
+    wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) ==>
     is_attr_graph_sig (agsig_G TG : ('o + 's agsig_op, 's) alg_sig) (dsig_lift DSIG) /\
     is_well_structured (agsig_G TG : ('o + 's agsig_op, 's) alg_sig) (dsig_lift DSIG) /\
@@ -56,8 +56,10 @@ Proof
   rpt gen_tac >> strip_tac >>
   `wf_egraph TG /\ Sd SUBSET DSIG.sorts /\ TG.VD = Sd` by
     (fs[fagt_8_7_atg_def, fagt_8_4_def] >>
-     simp[EXTENSION, IN_BIGUNION, fagt_B_11_def, PULL_EXISTS] >>
-     fs[SUBSET_DEF] >> metis_tac[IN_SING]) >>
+     `!s. s IN Sd ==> (final_alg_on zc DSIG).carrier s = {s}` by
+       (rpt strip_tac >> `s IN DSIG.sorts` by fs[SUBSET_DEF] >> simp[final_alg_on_carrier]) >>
+     fs[SUBSET_DEF] >>
+     simp[EXTENSION, IN_BIGUNION, PULL_EXISTS] >> metis_tac[IN_SING]) >>
   `!w s op. op IN (agsig_G TG : ('o + 's agsig_op, 's) alg_sig).ops (w, s) ==>
      ?e. w = [e] /\ (e IN TG.EG \/ e IN TG.ENA \/ e IN TG.EEA)` by
     (simp[fagt_11_3_c0_aux_ops] >> rw[] >> simp[]) >>

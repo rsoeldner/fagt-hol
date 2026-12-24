@@ -12,7 +12,7 @@ End
 (* Constr 11.3-u1 p223 l36 | deps: Thm 11.3, Def 11.1, Def 8.1, Def 8.7, Def B.11 | proof: book *)
 Theorem fagt_11_3_u1_thm:
   !(DSIG : ('o, 's) alg_sig) Sd (TG : ('s, 's, 's, 's, 's) egraph).
-    wf_sig DSIG /\ is_attr_type_graph DSIG Sd TG /\
+    wf_sig DSIG /\ is_attr_type_graph DSIG Sd zc TG /\ (!s. s IN DSIG.sorts ==> zc s = s) /\
     DISJOINT DSIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) ==>
     is_attr_graph_sig (FST (fagt_11_3_u1 DSIG TG)) (SND (fagt_11_3_u1 DSIG TG)) /\
     is_well_structured (FST (fagt_11_3_u1 DSIG TG)) (SND (fagt_11_3_u1 DSIG TG))

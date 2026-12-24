@@ -22,8 +22,8 @@ QED
 
 (* aux for 9.3-c3: values of K's node attribute edges are values of L's node attribute edges *)
 Theorem fagt_9_3_c3_aux_na:
-  !SIG Sd TG Alg GL tL GK tK GR tR l r e.
-    is_typed_attr_production SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r /\
+  !SIG Sd zc TG A0 GL tL GK tK GR tR l r e.
+    is_typed_attr_production SIG Sd zc TG A0 (GL,tL) (GK,tK) (GR,tR) l r /\
     e IN GK.ENA ==>
     ?e'. e' IN GL.ENA /\ GL.targetNA e' = (FST l).fVD (GK.targetNA e)
 Proof
@@ -33,8 +33,8 @@ QED
 
 (* aux for 9.3-c3: values of K's edge attribute edges are values of L's edge attribute edges *)
 Theorem fagt_9_3_c3_aux_ea:
-  !SIG Sd TG Alg GL tL GK tK GR tR l r e.
-    is_typed_attr_production SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r /\
+  !SIG Sd zc TG A0 GL tL GK tK GR tR l r e.
+    is_typed_attr_production SIG Sd zc TG A0 (GL,tL) (GK,tK) (GR,tR) l r /\
     e IN GK.EEA ==>
     ?e'. e' IN GL.EEA /\ GL.targetEA e' = (FST l).fVD (GK.targetEA e)
 Proof
@@ -45,8 +45,8 @@ QED
 
 (* aux for 9.3-c3: l_D, r_D are identities, so l, r fix the data nodes of K *)
 Theorem fagt_9_3_c3_aux_vd:
-  !SIG Sd TG Alg GL tL GK tK GR tR l r x.
-    is_typed_attr_production SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r /\
+  !SIG Sd zc TG A0 GL tL GK tK GR tR l r x.
+    is_typed_attr_production SIG Sd zc TG A0 (GL,tL) (GK,tK) (GR,tR) l r /\
     x IN GK.VD ==> (FST l).fVD x = x /\ (FST r).fVD x = x
 Proof
   rw[fagt_9_1_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_10_def,
@@ -64,8 +64,8 @@ End
 
 (* aux for 9.3-c3: var(K) is contained in var(L) *)
 Theorem fagt_9_3_c3_aux_KL:
-  !SIG Sd TG X iX Alg GL tL GK tK GR tR l r.
-    is_typed_attr_production SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r ==>
+  !SIG Sd zc TG X iX A0 GL tL GK tK GR tR l r.
+    is_typed_attr_production SIG Sd zc TG A0 (GL,tL) (GK,tK) (GR,tR) l r ==>
     avars SIG X iX GK SUBSET avars SIG X iX GL
 Proof
   rpt strip_tac >> simp[avars_def, SUBSET_DEF, PULL_EXISTS] >> rpt strip_tac >>
@@ -84,9 +84,9 @@ QED
 
 (* aux for 9.3-c3: a production read right to left is a production *)
 Theorem fagt_9_3_c3_aux_swap:
-  !SIG Sd TG Alg GL tL GK tK GR tR l r.
-    is_typed_attr_production SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r ==>
-    is_typed_attr_production SIG Sd TG Alg (GR,tR) (GK,tK) (GL,tL) r l
+  !SIG Sd zc TG A0 GL tL GK tK GR tR l r.
+    is_typed_attr_production SIG Sd zc TG A0 (GL,tL) (GK,tK) (GR,tR) l r ==>
+    is_typed_attr_production SIG Sd zc TG A0 (GR,tR) (GK,tK) (GL,tL) r l
 Proof
   simp[fagt_9_1_def]
 QED
@@ -100,32 +100,32 @@ QED
 
 (* aux for 9.3-c3: a match assigns a data value to every variable of X *)
 Theorem fagt_9_3_c3_aux_match:
-  !SIG Sd TG X iX Alg GL tL G m s x.
-    is_hom SIG (term_alg SIG X) Alg iX /\
-    m IN (AGraphs_ATG SIG Sd TG).hom ((GL,Alg),tL) G /\
+  !SIG Sd zc TG X iX A0 GL tL G m s x.
+    is_hom SIG (term_alg SIG X) A0 iX /\
+    m IN (AGraphs_ATG SIG Sd zc TG).hom ((GL,A0),tL) G /\
     s IN SIG.sorts /\ x IN X s ==>
     SND (FST (SND m)) s (iX s (TVar s x)) IN (SND (FST G)).carrier s
 Proof
   rpt strip_tac >>
   `TVar s x IN (term_alg SIG X).carrier s` by
     simp[fagt_B_15_def, fagt_B_13_def, wf_term_def, term_sort_def] >>
-  `iX s (TVar s x) IN Alg.carrier s` by fs[fagt_B_8_def] >>
+  `iX s (TVar s x) IN A0.carrier s` by fs[fagt_B_8_def] >>
   fs[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, fagt_8_4_mor_def] >>
   gvs[] >> fs[fagt_B_8_def]
 QED
 
 (* Claim 9.3-c3 p183 l7 | deps: Def 9.1, Def 9.2, Def 8.1 | proof: book *)
 Theorem fagt_9_3_c3:
-  !SIG Sd TG X iX Alg GL tL GK tK GR tR l r.
-    is_typed_attr_production SIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r /\
-    is_hom SIG (term_alg SIG X) Alg iX /\
-    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (Alg.carrier s)) ==>
+  !SIG Sd zc TG X iX A0 GL tL GK tK GR tR l r.
+    is_typed_attr_production SIG Sd zc TG A0 (GL,tL) (GK,tK) (GR,tR) l r /\
+    is_hom SIG (term_alg SIG X) A0 iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (A0.carrier s)) ==>
     avars SIG X iX GK SUBSET avars SIG X iX GL /\
     (!s v. (s,v) IN avars SIG X iX GL ==> v IN X s) /\
     avars SIG X iX GK SUBSET avars SIG X iX GR /\
     (!s v. (s,v) IN avars SIG X iX GR ==> v IN X s) /\
     (!G m s x.
-       m IN (AGraphs_ATG SIG Sd TG).hom ((GL,Alg),tL) G /\ s IN SIG.sorts /\ x IN X s ==>
+       m IN (AGraphs_ATG SIG Sd zc TG).hom ((GL,A0),tL) G /\ s IN SIG.sorts /\ x IN X s ==>
        SND (FST (SND m)) s (iX s (TVar s x)) IN (SND (FST G)).carrier s)
 Proof
   rpt gen_tac >> strip_tac >> rpt conj_tac
