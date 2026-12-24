@@ -118,3 +118,19 @@ Proof
   irule fagt_4_20_aux_46 >> asm_rewrite_tac[] >>
   qexistsl_tac [`A`,`f`,`f0`,`m0`] >> asm_rewrite_tac[]
 QED
+
+(* Fact 4.20 p91 l26 | deps: Def 4.20-u1, Def 4.9, Def 4.13, Def 4.1 | proof: own *)
+Theorem fagt_4_20:
+  (INFINITE univ(:'p) /\ INFINITE univ(:'t) ==>
+   is_weak_adhesive_hlr_category
+     (tag_cat (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat))
+     enets_M) /\
+  ((?(a:'p) b c d. a <> b /\ a <> c /\ a <> d /\ b <> c /\ b <> d /\ c <> d) ==>
+   ~is_adhesive_hlr_category
+      (tag_cat (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat))
+      enets_M)
+Proof
+  conj_tac
+  >- metis_tac[fagt_4_20_aux_weak]
+  >> disch_then (ACCEPT_TAC o MATCH_MP fagt_4_20_aux_13)
+QED

@@ -422,12 +422,12 @@ QED
 (* aux for 4.20: in ElemNets a pushout along an injective morphism need not
    be a van Kampen square *)
 Theorem fagt_4_20_aux_12:
-  INFINITE univ(:'p) ==>
+  (?(a:'p) b c d. a <> b /\ a <> c /\ a <> d /\ b <> c /\ b <> d /\ c <> d) ==>
   ?(A : ('p,'t) enet) B Cc D m f n g.
     is_pushout ElemNets (A,B,Cc,D) (m,f) (n,g) /\ inj_enmor A B m /\
     ~is_van_kampen_square ElemNets A B Cc D m f g n
 Proof
-  strip_tac >> drule fagt_4_20_aux_11 >> strip_tac >>
+  strip_tac >>
   qabbrev_tac `pr1 = \x:'p. if x = a \/ x = b then a else b` >>
   qabbrev_tac `pr2 = \x:'p. if x = a \/ x = c then a else b` >>
   qexistsl_tac [`cx_net {a;b} {} {}`,`cx_net {a;b} {ARB} {a;b}`,
@@ -449,14 +449,17 @@ QED
 
 (* aux for 4.20: with full van Kampen squares (Def 4.9) the fact fails *)
 Theorem fagt_4_20_aux_13:
-  INFINITE univ(:'p) ==>
+  (?(a:'p) b c d. a <> b /\ a <> c /\ a <> d /\ b <> c /\ b <> d /\ c <> d) ==>
   ~is_adhesive_hlr_category
      (tag_cat (ElemNets : (('p,'p,'t,'t) enmor, ('p,'t) enet) cat))
      enets_M
 Proof
   strip_tac >> rewrite_tac[fagt_4_9_def] >>
   disch_then (assume_tac o last o CONJUNCTS) >>
-  drule fagt_4_20_aux_12 >> strip_tac >>
+  `?(A : ('p,'t) enet) B Cc D m f n g.
+     is_pushout ElemNets (A,B,Cc,D) (m,f) (n,g) /\ inj_enmor A B m /\
+     ~is_van_kampen_square ElemNets A B Cc D m f g n` by
+    (irule fagt_4_20_aux_12 >> metis_tac[]) >>
   first_x_assum (qspecl_then [`A`,`B`,`Cc`,`D`,`(A,(m,B))`,`(A,(f,Cc))`,
                               `(B,(g,D))`,`(Cc,(n,D))`] mp_tac) >>
   simp[fagt_11_11_aux_6, enets_M_def] >>
