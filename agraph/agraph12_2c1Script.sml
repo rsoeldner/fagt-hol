@@ -251,3 +251,47 @@ Proof
   qmatch_asmsub_abbrev_tac `q IN agM2 SIG Sd zc TG` >>
   qexists_tac `q` >> simp[Abbr `q`, c122_mor_def]
 QED
+
+(* aux for 12.2-c1: PC(a) for a one-node premise and a conclusion adding attribute edges Es *)
+Theorem fagt_12_2_c1_aux_gen:
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
+   T0 i0 (X : 's -> 'x set) TX iX v Es tgt srt xv tP tC a G D tG.
+    wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
+    is_hom SIG (term_alg SIG (\s. (EMPTY:'y set))) T0 i0 /\
+    (!s. BIJ (i0 s) ((term_alg SIG (\s. (EMPTY:'y set))).carrier s) (T0.carrier s)) /\
+    is_hom SIG (term_alg SIG X) TX iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
+    (!s. X s = {xv e | e IN Es /\ srt e = s}) /\
+    (!e1 e2. e1 IN Es /\ e2 IN Es /\ srt e1 = srt e2 /\ xv e1 = xv e2 ==> e1 = e2) /\
+    (!e. e IN Es ==> srt e IN Sd /\ tgt e = iX (srt e) (TVar (srt e) (xv e))) /\
+    ((c122a_P Sd T0 v, T0), tP) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((c122a_C Sd TX v Es tgt, TX), tC) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    a IN (AGraphs_ATG SIG Sd zc TG).hom ((c122a_P Sd T0 v, T0), tP)
+                                         ((c122a_C Sd TX v Es tgt, TX), tC) /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj ==>
+    (agraph_con_sat SIG Sd zc TG (agM2 SIG Sd zc TG) ((G,D),tG)
+       (con_atom ((c122a_P Sd T0 v, T0), tP) ((c122a_C Sd TX v Es tgt, TX), tC) a) <=>
+     !w. w IN G.VG /\ (FST tG).fVG w = (FST tC).fVG v ==>
+         ?nE. INJ nE Es G.ENA /\
+              !e. e IN Es ==> G.sourceNA (nE e) = w /\ (FST tG).fENA (nE e) = (FST tC).fENA e)
+Proof
+  rpt strip_tac >>
+  qspecl_then [`SIG`, `Sd`, `zc`, `TG`, `T0`, `i0`, `v`, `tP`, `c122a_C Sd TX v Es tgt : ('eea,'eg,'ena,'vd,'vg) egraph`,
+               `TX`, `tC`, `a`, `G`, `D`, `tG`] mp_tac fagt_12_2_c1_aux_core >>
+  impl_tac >- simp[c122a_C_def] >>
+  strip_tac >> eq_tac >> rpt strip_tac
+  >- (`!w. w IN G.VG /\ (FST tG).fVG w = (FST tC).fVG v ==>
+         ?q. q IN (AGraphs_ATG SIG Sd zc TG).hom ((c122a_C Sd TX v Es tgt,TX),tC) ((G,D),tG) /\
+             q IN agM2 SIG Sd zc TG /\ (FST (FST (SND q))).fVG v = w` by
+        (qpat_x_assum `_ <=> _` (fn th => qpat_x_assum `agraph_con_sat _ _ _ _ _ _ _`
+           (fn th2 => ACCEPT_TAC (EQ_MP th th2)))) >>
+      pop_assum drule_all >> strip_tac >>
+      drule fagt_12_2_c1_aux_unp >> strip_tac >> gvs[] >>
+      qexists_tac `m0.fENA` >>
+      fs[agM2_def, c122a_C_def, fagt_8_1_egmor_def] >> metis_tac[])
+  >- (qpat_x_assum `_ <=> _` (fn th => rewrite_tac [th]) >> rpt strip_tac >>
+      qpat_x_assum `!w. _ ==> ?nE. _` drule_all >> strip_tac >>
+      qspecl_then [`SIG`, `Sd`, `zc`, `TG`, `X`, `TX`, `iX`, `v`, `Es`, `tgt`, `srt`, `xv`,
+                   `tC`, `G`, `D`, `tG`, `w`, `nE`] mp_tac fagt_12_2_c1_aux_back >>
+      impl_tac >- simp[] >> metis_tac[])
+QED
