@@ -303,12 +303,11 @@ Theorem fagt_12_16_c2:
             is_hom SIG (term_alg SIG X) A (b16_bar SIG X A asg) /\
             (!s x. x IN X s ==> b16_bar SIG X A asg s (TVar s x) = asg s x))) /\
   (* ii *)
-  (!(DSIG : ('o,'s) alg_sig) (X : 's -> 'x set) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
+  (!(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
     P GG0 A tG0 Mp pl k0 NACp del.
      INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
      INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\
-     wf_sig DSIG /\ FINITE {(s,x) | x IN X s} /\
-     (!s. X s <> {} ==> FINITE (A.carrier s)) /\
+     wf_sig DSIG /\
      is_typed_attr_grammar ((DSIG,Sd,TG,P),((GG0,A),tG0)) /\ FINITE P /\
      FINITE GG0.VG /\ FINITE GG0.EG /\ FINITE GG0.ENA /\ FINITE GG0.EEA /\
      (!Alg GL tL GK tK GR tR l r.
@@ -316,8 +315,11 @@ Theorem fagt_12_16_c2:
         FINITE GL.VG /\ FINITE GL.EG /\ FINITE GL.ENA /\ FINITE GL.EEA /\
         FINITE GK.VG /\ FINITE GK.EG /\ FINITE GK.ENA /\ FINITE GK.EEA /\
         FINITE GR.VG /\ FINITE GR.EG /\ FINITE GR.ENA /\ FINITE GR.EEA /\
-        ?iX. is_hom DSIG (term_alg DSIG X) Alg iX /\
-             (!s. BIJ (iX s) ((term_alg DSIG X).carrier s) (Alg.carrier s))) ==>
+        ?(X : 's -> 'x set) iX.
+          is_hom DSIG (term_alg DSIG X) Alg iX /\
+          (!s. BIJ (iX s) ((term_alg DSIG X).carrier s) (Alg.carrier s)) /\
+          FINITE {(s,x) | x IN X s} /\
+          (!s. X s <> {} ==> FINITE (A.carrier s))) ==>
      f1215_finitary ((DSIG,Sd,TG,P),((GG0,A),tG0)) Mp pl k0 NACp del)
 Proof
   conj_tac
