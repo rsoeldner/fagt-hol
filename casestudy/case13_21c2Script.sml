@@ -746,3 +746,149 @@ Proof
        c1321_ty_def] >>
   rw[] >> gvs[]
 QED
+
+(* aux for 13.21-c2: the variables x1 = 0, y1 = 1, dx = 2, dy = 3 of sort nat *)
+Definition c1321_X_def:
+  c1321_X = (\s : num. if s = 0 then {0n; 1; 2; 3} else {})
+End
+
+(* aux for 13.21-c2: the code of a term in the copy *)
+Definition c1321_enc_def:
+  c1321_enc = ext_asg c1321_T (\(s : num) (x : num). x + 2)
+End
+
+(* aux for 13.21-c2: the terms over the variables *)
+Theorem fagt_13_21_c2_aux_wft:
+  !t. wf_term c1321_sig c1321_X t <=>
+      (?v. t = TVar 0 v /\ v < 4) \/ t = TConst 0 0 \/ t = TConst 1 3 \/ t = TConst 1 4 \/
+      (?a. t = TOp 0 1 [a] /\ wf_term c1321_sig c1321_X a /\ term_sort a = 0) \/
+      (?a b. t = TOp 0 2 [a; b] /\ wf_term c1321_sig c1321_X a /\ term_sort a = 0 /\
+             wf_term c1321_sig c1321_X b /\ term_sort b = 0)
+Proof
+  Cases >> simp[wf_term_def, fagt_13_21_c2_aux_ops]
+  >- (simp[c1321_sig_def, c1321_X_def] >> rw[] >> gvs[])
+  >- (simp[c1321_sig_def] >> metis_tac[])
+  >> eq_tac
+  >- (strip_tac >> gvs[]
+      >- (Cases_on `l` >> gvs[])
+      >> Cases_on `l` >> gvs[] >> Cases_on `t` >> gvs[] >>
+      first_assum (qspec_then `0` mp_tac) >> first_x_assum (qspec_then `1` mp_tac) >>
+      simp[])
+  >> strip_tac >> gvs[] >> simp[c1321_sig_def] >> rpt strip_tac >>
+  `i = 0 \/ i = 1` by decide_tac >> gvs[]
+QED
+
+(* aux for 13.21-c2: the code by cases *)
+Theorem fagt_13_21_c2_aux_enc:
+  (!v. c1321_enc (TVar 0 v) = v + 2) /\ c1321_enc (TConst 0 0) = 6 /\
+  c1321_enc (TConst 1 3) = 1 /\ c1321_enc (TConst 1 4) = 0 /\
+  (!a. 2 <= c1321_enc a ==> c1321_enc (TOp 0 1 [a]) = 2 * (c1321_enc a - 2) + 7) /\
+  (!a b. 2 <= c1321_enc a /\ 2 <= c1321_enc b ==>
+         c1321_enc (TOp 0 2 [a; b]) = c1321_add (c1321_enc a) (c1321_enc b))
+Proof
+  simp[c1321_enc_def, fagt_B_14_def, fagt_13_21_c2_aux_opfn]
+QED
+
+(* aux for 13.21-c2: the code of a term is an element of its sort *)
+Theorem fagt_13_21_c2_aux_encin:
+  !t. wf_term c1321_sig c1321_X t ==>
+      c1321_enc t IN c1321_car (term_sort t) /\ (term_sort t = 0 \/ term_sort t = 1) /\
+      (term_sort t = 0 ==> 2 <= c1321_enc t)
+Proof
+  gen_tac >> strip_tac >>
+  qspecl_then [`c1321_sig`,`c1321_X`,`c1321_T`,`\(s : num) (x : num). x + 2`,`t`] mp_tac
+    fagt_B_16_aux_ext_in >>
+  impl_tac >- (simp[fagt_13_21_c2_aux_alg, c1321_X_def, c1321_car_def] >> rw[]) >>
+  simp[GSYM c1321_enc_def, fagt_13_21_c2_aux_alg] >>
+  imp_res_tac fagt_B_16_aux_sort >> fs[c1321_sig_def] >> simp[c1321_car_def]
+QED
+
+(* aux for 13.21-c2: codes of different shapes differ *)
+Theorem fagt_13_21_c2_aux_mod:
+  !a p q. 2 * a + 7 <> 2 * p + 8 /\ 2 * a + 7 <> 6 /\ 2 * p + 8 <> 6 /\
+          (2 * a + 7 = 2 * q + 7 <=> a = q) /\ (2 * p + 8 = 2 * q + 8 <=> p = q)
+Proof
+  rpt gen_tac >> rpt conj_tac >> TRY decide_tac >> strip_tac >>
+  pop_assum (mp_tac o AP_TERM ``\n. n MOD 2``) >> simp[]
+QED
+
+(* aux for 13.21-c2: the code is injective on terms *)
+Theorem fagt_13_21_c2_aux_encinj:
+  !t. wf_term c1321_sig c1321_X t ==>
+      !u. wf_term c1321_sig c1321_X u /\ c1321_enc t = c1321_enc u ==> t = u
+Proof
+  measureInduct_on `c1321_enc t` >> strip_tac >> gen_tac >> strip_tac >>
+  qpat_x_assum `wf_term _ _ t` (strip_assume_tac o ONCE_REWRITE_RULE [fagt_13_21_c2_aux_wft]) >>
+  qpat_x_assum `wf_term _ _ u` (strip_assume_tac o ONCE_REWRITE_RULE [fagt_13_21_c2_aux_wft]) >>
+  imp_res_tac fagt_13_21_c2_aux_encin >>
+  gvs[fagt_13_21_c2_aux_enc, c1321_add_def, fagt_13_21_c2_aux_mod] >>
+  TRY (conj_tac) >> first_x_assum irule >>
+  simp[fagt_13_21_c2_aux_enc, c1321_add_def] >>
+  TRY (`c1321_enc a - 2 <= (c1321_enc a - 2) *, (c1321_enc b - 2) /\
+        c1321_enc b - 2 <= (c1321_enc a - 2) *, (c1321_enc b - 2)` by
+         metis_tac[nfst_le, nsnd_le, nfst_npair, nsnd_npair]) >>
+  TRY decide_tac >>
+  `c1321_enc a - 2 = c1321_enc a' - 2 /\ c1321_enc b - 2 = c1321_enc b' - 2` by
+    metis_tac[npair_11] >>
+  `(c1321_enc a - 2) *, (c1321_enc b - 2) = (c1321_enc a' - 2) *, (c1321_enc b' - 2)` by
+    asm_rewrite_tac[] >>
+  decide_tac
+QED
+
+(* aux for 13.21-c2: every element is the code of a term of its sort *)
+Theorem fagt_13_21_c2_aux_encsurj:
+  !n. (2 <= n ==> ?t. wf_term c1321_sig c1321_X t /\ term_sort t = 0 /\ c1321_enc t = n) /\
+      (n < 2 ==> ?t. wf_term c1321_sig c1321_X t /\ term_sort t = 1 /\ c1321_enc t = n)
+Proof
+  completeInduct_on `n` >> reverse conj_tac
+  >- (strip_tac >> `n = 0 \/ n = 1` by decide_tac
+      >- (qexists_tac `TConst 1 4` >>
+          simp[fagt_13_21_c2_aux_enc, term_sort_def, Once fagt_13_21_c2_aux_wft])
+      >> qexists_tac `TConst 1 3` >>
+      simp[fagt_13_21_c2_aux_enc, term_sort_def, Once fagt_13_21_c2_aux_wft]) >>
+  strip_tac >>
+  Cases_on `n < 6`
+  >- (qexists_tac `TVar 0 (n - 2)` >>
+      simp[fagt_13_21_c2_aux_enc, term_sort_def, Once fagt_13_21_c2_aux_wft]) >>
+  Cases_on `n = 6`
+  >- (qexists_tac `TConst 0 0` >>
+      simp[fagt_13_21_c2_aux_enc, term_sort_def, Once fagt_13_21_c2_aux_wft]) >>
+  qabbrev_tac `q = (n - 7) DIV 2` >> qabbrev_tac `r = (n - 7) MOD 2` >>
+  `n = 2 * q + r + 7 /\ r < 2` by
+    (qspec_then `2` mp_tac DIVISION >> simp[] >>
+     disch_then (qspec_then `n - 7` mp_tac) >> simp[Abbr `q`, Abbr `r`]) >>
+  `nfst q <= q /\ nsnd q <= q` by simp[nfst_le, nsnd_le] >>
+  `?a. wf_term c1321_sig c1321_X a /\ term_sort a = 0 /\ c1321_enc a = q + 2` by
+    (first_x_assum (qspec_then `q + 2` mp_tac) >> simp[]) >>
+  `?b. wf_term c1321_sig c1321_X b /\ term_sort b = 0 /\ c1321_enc b = nfst q + 2` by
+    (first_x_assum (qspec_then `nfst q + 2` mp_tac) >> simp[]) >>
+  `?c. wf_term c1321_sig c1321_X c /\ term_sort c = 0 /\ c1321_enc c = nsnd q + 2` by
+    (first_x_assum (qspec_then `nsnd q + 2` mp_tac) >> simp[]) >>
+  `r = 0 \/ r = 1` by decide_tac
+  >- (qexists_tac `TOp 0 1 [a]` >>
+      simp[fagt_13_21_c2_aux_enc, term_sort_def, Once fagt_13_21_c2_aux_wft])
+  >> qexists_tac `TOp 0 2 [b; c]` >>
+  simp[fagt_13_21_c2_aux_enc, term_sort_def, c1321_add_def, Once fagt_13_21_c2_aux_wft]
+QED
+
+(* aux for 13.21-c2: the copy is isomorphic to the term algebra over x1, y1, dx, dy, the variables being its elements 2, 3, 4, 5 *)
+Theorem fagt_13_21_c2_aux_iso:
+  ?iX. is_hom c1321_sig (term_alg c1321_sig c1321_X) c1321_T iX /\
+       (!s. BIJ (iX s) ((term_alg c1321_sig c1321_X).carrier s) (c1321_T.carrier s)) /\
+       (!v. v < 4 ==> iX 0 (TVar 0 v) = v + 2)
+Proof
+  qexists_tac `b16_bar c1321_sig c1321_X c1321_T (\s x. x + 2)` >> rpt conj_tac
+  >- (irule fagt_B_16_aux_hom >>
+      simp[fagt_13_21_c2_aux_sig, fagt_13_21_c2_aux_alg, c1321_X_def, c1321_car_def] >> rw[])
+  >- (gen_tac >>
+      simp[fagt_B_16_aux_car, fagt_B_13_def, b16_bar_def, fagt_13_21_c2_aux_alg,
+           BIJ_DEF, INJ_DEF, SURJ_DEF, GSYM c1321_enc_def] >>
+      rpt conj_tac
+      >- metis_tac[fagt_13_21_c2_aux_encin]
+      >- metis_tac[fagt_13_21_c2_aux_encinj]
+      >- metis_tac[fagt_13_21_c2_aux_encin]
+      >> simp[c1321_car_def] >> rw[] >> gvs[] >>
+      metis_tac[fagt_13_21_c2_aux_encsurj, DECIDE ``(x = 0 \/ x = 1) ==> x < 2n``])
+  >> simp[b16_bar_def, fagt_B_13_def, wf_term_def, term_sort_def, c1321_X_def,
+          c1321_sig_def, fagt_B_14_def]
+QED
