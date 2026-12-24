@@ -1,6 +1,6 @@
-Theory hlr4_24
+Theory hlr4_24a
 
-Ancestors hlr4_24u1 hlr4_19 hlr4_19b hlr4_17a hlr4_19a hlr4_6 hlr4_13 hlr4_26 agraph11_11 graph2_2 algB_1 catA_1 pred_set list
+Ancestors hlr4_24u1 hlr5_29 hlr4_4 hlr4_19 hlr4_19b hlr4_17a hlr4_19a hlr4_6 hlr4_13 hlr4_26 agraph11_11 graph2_2 algB_1 catA_1 pred_set list
 
 (* aux for 4.24: the category Spec of algebraic specifications; objects are pairs (SIG,E), morphisms are the signature morphisms that are specification morphisms *)
 Definition Spec_def:
@@ -532,4 +532,94 @@ Proof
         (fs[DISJOINT_ALT] >> metis_tac[]) >>
       fs[sig_pb_elem_def] >> metis_tac[])
   >> fs[sig_pb_elem_def] >> metis_tac[]
+QED
+
+(* aux for 4.24: membership in the tagged injective signature morphisms *)
+Theorem fagt_4_24_aux_27:
+  wf_sig A /\ wf_sig B ==> ((A,(m,B)) IN sig_M <=> inj_sig_mor A B m)
+Proof
+  simp[sig_M_def]
+QED
+
+(* aux for 4.24: injective morphisms of Sig under pushouts and pullbacks *)
+Theorem fagt_4_24_aux_23:
+  INFINITE univ(:'s) /\ INFINITE univ(:'o) ==>
+  (!(A : ('o,'s) alg_sig) B Cc D m f n g.
+     is_pushout Sig (A,B,Cc,D) (m,f) (n,g) /\ inj_sig_mor A B m ==>
+     inj_sig_mor Cc D n /\ is_pullback Sig (A,B,Cc,D) (n,g) (m,f)) /\
+  (!(A : ('o,'s) alg_sig) B Cc D f g f' g'.
+     is_pullback Sig (A,B,Cc,D) (f,g) (f',g') /\ inj_sig_mor Cc D f ==>
+     inj_sig_mor A B f')
+Proof
+  strip_tac >>
+  `is_adhesive_hlr_category (tag_cat (Sig : (('o,'o,'s,'s) sig_mor, ('o,'s) alg_sig) cat)) sig_M` by
+    simp[fagt_4_19] >>
+  drule fagt_5_29_aux_adh_weak >> strip_tac >>
+  `is_category (tag_cat (Sig : (('o,'o,'s,'s) sig_mor, ('o,'s) alg_sig) cat))` by
+    simp[fagt_11_11_aux_3, fagt_4_19_aux_6] >>
+  qpat_x_assum `is_adhesive_hlr_category _ _`
+    (fn th => assume_tac (cj 7 (REWRITE_RULE [fagt_4_9_def] th)) >>
+              assume_tac (cj 8 (REWRITE_RULE [fagt_4_9_def] th))) >>
+  rpt conj_tac >> rpt gen_tac >> strip_tac
+  >- (`wf_sig A /\ wf_sig B /\ wf_sig Cc /\ wf_sig D` by
+        (qpat_x_assum `is_pushout Sig _ _ _` mp_tac >>
+         simp[fagt_2_16_def, fagt_4_19_aux_1]) >>
+      `is_pushout (tag_cat Sig) (A,B,Cc,D) ((A,(m,B)),(A,(f,Cc))) ((Cc,(n,D)),(B,(g,D)))` by
+        asm_rewrite_tac[fagt_11_11_aux_6] >>
+      `(A,(m,B)) IN sig_M` by metis_tac[fagt_4_24_aux_27] >>
+      conj_tac
+      >- (`(Cc,(n,D)) IN sig_M` by
+            (qpat_x_assum `!A B Cc D m f n g. is_pushout _ _ _ _ /\ _ ==> _` drule >>
+             asm_rewrite_tac[] >> strip_tac) >>
+          metis_tac[fagt_4_24_aux_27])
+      >> `is_pullback (tag_cat Sig) (A,B,Cc,D) ((Cc,(n,D)),(B,(g,D))) ((A,(m,B)),(A,(f,Cc)))` by
+           (irule (cj 1 fagt_4_26) >> asm_rewrite_tac[] >> qexists_tac `sig_M` >>
+            asm_rewrite_tac[]) >>
+      metis_tac[fagt_11_11_aux_7])
+  >> `wf_sig A /\ wf_sig B /\ wf_sig Cc /\ wf_sig D` by
+       (qpat_x_assum `is_pullback Sig _ _ _` mp_tac >>
+        simp[fagt_2_22_def, fagt_4_19_aux_1]) >>
+  `is_pullback (tag_cat Sig) (A,B,Cc,D) ((Cc,(f,D)),(B,(g,D))) ((A,(f',B)),(A,(g',Cc)))` by
+    asm_rewrite_tac[fagt_11_11_aux_7] >>
+  `(Cc,(f,D)) IN sig_M` by metis_tac[fagt_4_24_aux_27] >>
+  `(A,(f',B)) IN sig_M` by
+    (qpat_x_assum `!A B Cc D f g f' g'. is_pullback _ _ _ _ /\ _ ==> _` drule >>
+     asm_rewrite_tac[] >> strip_tac) >>
+  metis_tac[fagt_4_24_aux_27]
+QED
+
+(* aux for 4.24: equations with a common translation over a pullback of Sig have a common preimage *)
+Theorem fagt_4_24_aux_24:
+  INFINITE univ(:'s) /\ INFINITE univ(:'o) /\
+  is_pullback Sig ((S0 : ('o,'s) alg_sig),S1,S2,S3) (g2,g1) (f1,f2) /\
+  is_eqn S1 e1 /\ is_eqn S2 e2 /\ eqn_tr g1 e1 = eqn_tr g2 e2 ==>
+  ?e0. is_eqn S0 e0 /\ eqn_tr f1 e0 = e1 /\ eqn_tr f2 e0 = e2
+Proof
+  strip_tac >> irule fagt_4_24_aux_22 >> asm_rewrite_tac[] >>
+  qexistsl_tac [`S1`,`S2`,`S3`,`g2`,`g1`] >> asm_rewrite_tac[] >>
+  irule fagt_4_24_aux_20 >> asm_rewrite_tac[]
+QED
+
+(* aux for 4.24: translation along an injective morphism is injective on equations *)
+Theorem fagt_4_24_aux_25:
+  wf_sig (S1 : ('o,'s) alg_sig) /\ inj_sig_mor S1 (S2 : ('o,'s) alg_sig) g /\
+  is_eqn S1 e /\ is_eqn S1 e' /\ eqn_tr g e = eqn_tr g e' ==> e = e'
+Proof
+  strip_tac >>
+  `is_sig_mor S1 S1 (Sig.id S1)` by
+    metis_tac[fagt_4_19_aux_6, fagt_4_19_aux_1, fagt_2_10_def] >>
+  `(!s. s IN S1.sorts ==> (Sig.id S1).fS s = s) /\
+   (!op. op IN sig_ops S1 ==> (Sig.id S1).fOP op = op)` by simp[Sig_def] >>
+  `sig_pb_elem S1 S1 S1 S2 (Sig.id S1) (Sig.id S1) g g` by
+    (fs[sig_pb_elem_def, fagt_4_19_u1_inj_def] >> metis_tac[]) >>
+  drule_all fagt_4_24_aux_22 >> strip_tac >>
+  metis_tac[fagt_4_24_u1_aux_4]
+QED
+
+(* aux for 4.24: translation along the two paths of a commuting square *)
+Theorem fagt_4_24_aux_26:
+  is_eqn X e /\ Sig.comp X Y Z g f = Sig.comp X Y' Z g' f' ==>
+  eqn_tr g (eqn_tr f e) = eqn_tr g' (eqn_tr f' e)
+Proof
+  metis_tac[fagt_4_24_u1_aux_7]
 QED
