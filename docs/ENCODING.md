@@ -107,6 +107,17 @@ extensional on their domain as above.
    AGraphs / AGraphs_ATG, where the proof needs it) and Lem 12.22 (where
    the statement is false without it; this rests on a paper counterexample
    in `docs/DECISIONS.md`, not formalised).
+   General pullbacks in AGraphs and AGraphs_ATG (not those along M, which
+   Fact 8.14 builds without new data elements): the data part of such a
+   pullback is a sortwise pullback of carriers, whose elements are pairs
+   coded in the data element type (`'vd`; in AGraphs_ATG this is the sort
+   type `'s`). Claim 4.11-c10 (pushouts along M are VK squares) may
+   therefore assume `INFINITE univ(:'s)`, in addition to the four graph
+   element types; so may the items that use it (4.11-c5). Without it the
+   claim is false for `'s = bool` (paper counterexample in
+   `docs/DECISIONS.md`, not formalised). Thm 11.3, Thm 11.11 and Lem 11.15
+   as merged carry the same hypothesis. Decided by Fable under Robert's
+   rule of 2026-12-24.
 6. Graph representatives: a book graph has `s, t : E -> V` and no values
    off `E`; a HOL `graph` has total `s`, `t`, so records that differ only off
    `E` stand for the same book graph (isomorphic in Graphs by identity maps).
