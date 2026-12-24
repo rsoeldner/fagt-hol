@@ -200,3 +200,151 @@ Proof
           fagt_13_21_c2_aux_ev]
   >> simp[GSYM c1321_add_def, fagt_13_21_c2_aux_ev, fagt_13_21_c2_aux_opfn]
 QED
+
+(* aux for 13.21-c2: sets glued along a common part form a pushout of sets *)
+Theorem fagt_13_21_c2_aux_spo:
+  !A B C f g D f' g'.
+    (!c. c IN C ==> f' c IN D) /\ (!b. b IN B ==> g' b IN D) /\
+    (!c. c NOTIN C ==> f' c = ARB) /\ (!b. b NOTIN B ==> g' b = ARB) /\
+    (!z. z IN D ==> (?b. b IN B /\ g' b = z) \/ (?c. c IN C /\ f' c = z)) /\
+    (!a. a IN A ==> g a IN C /\ g' (f a) = f' (g a)) /\
+    (!c1 c2. c1 IN C /\ c2 IN C /\ f' c1 = f' c2 ==> c1 = c2) /\
+    (!b. b IN B ==>
+         (?a. a IN A /\ f a = b) \/
+         (!c. c IN C ==> g' b <> f' c) /\ (!b2. b2 IN B /\ g' b2 = g' b ==> b2 = b)) ==>
+    spo A B C f g D f' g'
+Proof
+  rpt strip_tac >> simp[spo_def] >> rpt strip_tac >> reverse eq_tac
+  >- (strip_tac >>
+      `!a. a IN A ==> g' (f a) = f' (g a)` by metis_tac[] >>
+      drule (GEN_ALL spo_aux_1) >> disch_then irule >> first_assum ACCEPT_TAC) >>
+  `!b. b IN B /\ (?a. a IN A /\ f a = b) ==>
+       ?c. c IN C /\ g' b = f' c /\ EQC (po_rel A f g) (INL b) (INR c)` by
+    (rpt strip_tac >> qexists_tac `g a` >> rpt conj_tac
+     >- metis_tac[] >- metis_tac[] >>
+     irule EQC_R >> simp[po_rel_def] >> metis_tac[]) >>
+  `!b c. b IN B /\ c IN C /\ g' b = f' c ==> EQC (po_rel A f g) (INL b) (INR c)` by
+    (rpt strip_tac >>
+     `?a. a IN A /\ f a = b` by metis_tac[] >>
+     `?c0. c0 IN C /\ g' b = f' c0 /\ EQC (po_rel A f g) (INL b) (INR c0)` by metis_tac[] >>
+     `c0 = c` by metis_tac[] >> fs[]) >>
+  Cases_on `u` >> Cases_on `v` >> fs[po_ok_def, po_val_def] >> strip_tac
+  >- (rename1 `g' b1 = g' b2` >>
+      Cases_on `?a. a IN A /\ f a = b1`
+      >- (`?c. c IN C /\ g' b1 = f' c /\ EQC (po_rel A f g) (INL b1) (INR c)` by metis_tac[] >>
+          `EQC (po_rel A f g) (INL b2) (INR c)` by metis_tac[] >>
+          metis_tac[EQC_SYM, EQC_TRANS]) >>
+      `b2 = b1` by metis_tac[] >> simp[EQC_REFL])
+  >> TRY (first_x_assum irule >> asm_rewrite_tac[] >> NO_TAC)
+  >> TRY (irule EQC_SYM >> first_x_assum irule >> asm_rewrite_tac[] >> NO_TAC)
+  >> `y = y'` by metis_tac[] >> simp[EQC_REFL]
+QED
+
+(* aux for 13.21-c2: the union of two sets is their pushout over a common part that is the intersection *)
+Theorem fagt_13_21_c2_aux_spoI:
+  !(A : num set) B C.
+    A SUBSET B /\ A SUBSET C /\ B INTER C SUBSET A ==>
+    spo A B C (\x. if x IN A then x else ARB) (\x. if x IN A then x else ARB) (B UNION C)
+      (\x. if x IN C then x else ARB) (\x. if x IN B then x else ARB)
+Proof
+  rpt strip_tac >> irule fagt_13_21_c2_aux_spo >>
+  fs[SUBSET_DEF] >> rw[] >> metis_tac[]
+QED
+
+(* aux for 13.21-c2: the graph part of an inclusion with the data-node map fv *)
+Definition c1321_mg_def:
+  c1321_mg (X : (num,num,num,num,num) egraph) (fv : num -> num) =
+    <| fVG := (\v. if v IN X.VG then v else ARB) ; fVD := fv ;
+       fEG := (\e. if e IN X.EG then e else ARB) ;
+       fENA := (\e. if e IN X.ENA then e else ARB) ;
+       fEEA := (\e. if e IN X.EEA then e else ARB) |>
+End
+
+(* aux for 13.21-c2: a graph on all data elements with an algebra on them is an attributed graph *)
+Theorem fagt_13_21_c2_aux_ag:
+  !X A. wf_egraph X /\ X.VD = UNIV /\ is_alg c1321_sig A /\ A.carrier = c1321_car ==>
+        is_attr_graph c1321_sig {0;1} X A
+Proof
+  rpt strip_tac >>
+  `{0n;1n} SUBSET c1321_sig.sorts` by simp[c1321_sig_def] >>
+  `UNIV = BIGUNION (IMAGE c1321_car {0;1})` by
+    (`!x. x IN c1321_car 0 \/ x IN c1321_car 1` by simp[c1321_car_def] >>
+     simp[EXTENSION, PULL_EXISTS] >> metis_tac[]) >>
+  `!s1 s2. s1 IN {0n;1n} /\ s2 IN {0n;1n} /\ s1 <> s2 ==>
+           DISJOINT (c1321_car s1) (c1321_car s2)` by
+    (rw[c1321_car_def, DISJOINT_DEF, EXTENSION] >> simp[]) >>
+  asm_rewrite_tac[fagt_8_4_def] >> first_assum ACCEPT_TAC
+QED
+
+(* aux for 13.21-c2: inclusions that respect sources, targets and data are morphisms of AGraphs *)
+Theorem fagt_13_21_c2_aux_homI:
+  !X A Y B fv h.
+    is_alg c1321_sig A /\ A.carrier = c1321_car /\
+    is_alg c1321_sig B /\ B.carrier = c1321_car /\
+    wf_egraph X /\ wf_egraph Y /\ X.VD = UNIV /\ Y.VD = UNIV /\
+    is_hom c1321_sig A B h /\ (!s x. x IN c1321_car s ==> fv x = h s x) /\
+    X.VG SUBSET Y.VG /\ X.EG SUBSET Y.EG /\ X.ENA SUBSET Y.ENA /\ X.EEA SUBSET Y.EEA /\
+    (!e. e IN X.EG ==> Y.sourceG e = X.sourceG e /\ Y.targetG e = X.targetG e) /\
+    (!e. e IN X.ENA ==> Y.sourceNA e = X.sourceNA e /\ Y.targetNA e = fv (X.targetNA e)) /\
+    (!e. e IN X.EEA ==> Y.sourceEA e = X.sourceEA e /\ Y.targetEA e = fv (X.targetEA e)) ==>
+    (c1321_mg X fv, h) IN (AGraphs c1321_sig {0;1}).hom (X,A) (Y,B)
+Proof
+  rpt strip_tac >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def, fagt_13_21_c2_aux_ag] >>
+  reverse conj_tac >- (simp[c1321_mg_def] >> metis_tac[]) >>
+  fs[fagt_8_1_egmor_def, c1321_mg_def, fagt_8_1_def, SUBSET_DEF]
+QED
+
+(* aux for 13.21-c2: inclusions that are the identity on the data are in M *)
+Theorem fagt_13_21_c2_aux_M:
+  !X A Y.
+    A.carrier = c1321_car /\
+    (c1321_mg X (\x. x), c1321_idh) IN (AGraphs c1321_sig {0;1}).hom (X,A) (Y,A) /\
+    X.VG SUBSET Y.VG /\ X.EG SUBSET Y.EG /\ X.ENA SUBSET Y.ENA /\ X.EEA SUBSET Y.EEA ==>
+    is_M_attr_mor c1321_sig {0;1} (X,A) (Y,A) (c1321_mg X (\x. x), c1321_idh)
+Proof
+  rpt strip_tac >> simp[fagt_8_10_def] >>
+  fs[c1321_mg_def, INJ_DEF, SUBSET_DEF, c1321_idh_def, BIJ_DEF, SURJ_DEF] >>
+  metis_tac[]
+QED
+
+(* aux for 13.21-c2: the inverse of the identity homomorphism *)
+Theorem fagt_13_21_c2_aux_alginv:
+  !A s x. A.carrier = c1321_car /\ x IN c1321_car s ==> alg_inv A A c1321_idh s x = x
+Proof
+  rpt strip_tac >> simp[alg_inv_def] >> SELECT_ELIM_TAC >>
+  rw[c1321_idh_def] >> metis_tac[]
+QED
+
+(* aux for 13.21-c2: gluing two graphs along a common subgraph is the componentwise pushout *)
+Theorem fagt_13_21_c2_aux_apo:
+  !X0 X1 X2 X3 A B fv h.
+    A.carrier = c1321_car /\ B.carrier = c1321_car /\
+    wf_egraph X1 /\ wf_egraph X2 /\
+    X0.VD = UNIV /\ X1.VD = UNIV /\ X2.VD = UNIV /\ X3.VD = UNIV /\
+    (!s x. x NOTIN c1321_car s ==> h s x = ARB) /\
+    X0.VG SUBSET X1.VG /\ X0.VG SUBSET X2.VG /\ X1.VG INTER X2.VG SUBSET X0.VG /\
+    X3.VG = X1.VG UNION X2.VG /\
+    X0.EG SUBSET X1.EG /\ X0.EG SUBSET X2.EG /\ X1.EG INTER X2.EG SUBSET X0.EG /\
+    X3.EG = X1.EG UNION X2.EG /\
+    X0.ENA SUBSET X1.ENA /\ X0.ENA SUBSET X2.ENA /\ X1.ENA INTER X2.ENA SUBSET X0.ENA /\
+    X3.ENA = X1.ENA UNION X2.ENA /\
+    X0.EEA SUBSET X1.EEA /\ X0.EEA SUBSET X2.EEA /\ X1.EEA INTER X2.EEA SUBSET X0.EEA /\
+    X3.EEA = X1.EEA UNION X2.EEA /\
+    (!e. e IN X1.EG ==> X3.sourceG e = X1.sourceG e /\ X3.targetG e = X1.targetG e) /\
+    (!e. e IN X2.EG ==> X3.sourceG e = X2.sourceG e /\ X3.targetG e = X2.targetG e) /\
+    (!e. e IN X1.ENA ==> X3.sourceNA e = X1.sourceNA e /\ X3.targetNA e = fv (X1.targetNA e)) /\
+    (!e. e IN X2.ENA ==> X3.sourceNA e = X2.sourceNA e /\ X3.targetNA e = X2.targetNA e) /\
+    (!e. e IN X1.EEA ==> X3.sourceEA e = X1.sourceEA e /\ X3.targetEA e = fv (X1.targetEA e)) /\
+    (!e. e IN X2.EEA ==> X3.sourceEA e = X2.sourceEA e /\ X3.targetEA e = X2.targetEA e) ==>
+    apo (X0,A) (X1,A) (X2,B) (c1321_mg X0 (\x. x), c1321_idh) (c1321_mg X0 fv, h)
+        (X3,B) (c1321_mg X2 (\x. x), c1321_idh) (c1321_mg X1 fv, h)
+Proof
+  rpt strip_tac >>
+  simp[apo_def, c1321_mg_def, fagt_13_21_c2_aux_spoI] >>
+  rpt conj_tac
+  >- simp[FUN_EQ_THM, set_inv_def]
+  >- simp[c1321_idh_def]
+  >- (simp[FUN_EQ_THM] >> rpt gen_tac >> rw[fagt_13_21_c2_aux_alginv])
+  >> rpt strip_tac >> fs[fagt_8_1_def]
+QED
