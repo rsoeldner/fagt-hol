@@ -128,3 +128,89 @@ Proof
                   `X.E`,`x.fE`,`x'.fE`] mp_tac fagt_2_20_aux_1 >>
   asm_rewrite_tac[fagt_4_17_aux_10, fagt_2_12_c1]
 QED
+
+(* aux for 4.17: the mediating map of a pushout of sets *)
+Theorem fagt_4_17_aux_med:
+  !A B C f g D f' g' (kB : 'a -> 'b) kC.
+    spo A B C f g D f' g' /\ (!a. a IN A ==> kB (f a) = kC (g a)) ==>
+    (!b. b IN B ==> po_med B C D f' g' kC kB (g' b) = kB b) /\
+    (!c. c IN C ==> po_med B C D f' g' kC kB (f' c) = kC c)
+Proof
+  metis_tac[spo_med_INL, spo_med_INR]
+QED
+
+(* aux for 4.17: HyperGraphs has pushouts, built on nodes and on edges *)
+Theorem fagt_4_17_aux_21:
+  !(A : ('e,'v) hgraph) B Cc f g.
+    INFINITE univ(:'v) /\ INFINITE univ(:'e) /\
+    wf_hgraph A /\ wf_hgraph B /\ wf_hgraph Cc /\
+    is_hmor A B f /\ is_hmor A Cc g ==>
+    ?D f' g'.
+      is_pushout HyperGraphs (A,B,Cc,D) (f,g) (f',g') /\
+      is_pushout Sets (A.V,B.V,Cc.V,D.V) (f.fV,g.fV) (f'.fV,g'.fV) /\
+      is_pushout Sets (A.E,B.E,Cc.E,D.E) (f.fE,g.fE) (f'.fE,g'.fE)
+Proof
+  rpt strip_tac >>
+  `?DV cV bV. spo A.V B.V Cc.V f.fV g.fV DV cV bV` by metis_tac[spo_exists] >>
+  `?DE cE bE. spo A.E B.E Cc.E f.fE g.fE DE cE bE` by metis_tac[spo_exists] >>
+  imp_res_tac fagt_4_17_aux_5 >>
+  `is_pushout Sets (A.V,B.V,Cc.V,DV) (f.fV,g.fV) (cV,bV) /\
+   is_pushout Sets (A.E,B.E,Cc.E,DE) (f.fE,g.fE) (cE,bE)` by
+    metis_tac[spo_sets_pushout] >>
+  `cV IN Sets.hom Cc.V DV /\ bV IN Sets.hom B.V DV /\
+   cE IN Sets.hom Cc.E DE /\ bE IN Sets.hom B.E DE` by metis_tac[spo_hom] >>
+  `!a. a IN A.V ==> bV (f.fV a) = cV (g.fV a)` by
+    (rpt strip_tac >> irule (GSYM spo_comm) >>
+     qexistsl_tac [`A.V`,`B.V`,`Cc.V`,`DV`] >> asm_rewrite_tac[] >>
+     metis_tac[fagt_4_17_u1_hmor_def]) >>
+  `!a. a IN A.E ==> bE (f.fE a) = cE (g.fE a)` by
+    (rpt strip_tac >> irule (GSYM spo_comm) >>
+     qexistsl_tac [`A.E`,`B.E`,`Cc.E`,`DE`] >> asm_rewrite_tac[] >>
+     metis_tac[fagt_4_17_u1_hmor_def]) >>
+  `!a. a IN A.E ==>
+       MAP bV (B.s (f.fE a)) = MAP cV (Cc.s (g.fE a)) /\
+       MAP bV (B.t (f.fE a)) = MAP cV (Cc.t (g.fE a))` by
+    (gen_tac >> strip_tac >>
+     qspecl_then [`A`,`B`,`f`,`a`] mp_tac fagt_4_17_aux_hs >>
+     qspecl_then [`A`,`Cc`,`g`,`a`] mp_tac fagt_4_17_aux_hs >>
+     asm_rewrite_tac[] >> rpt strip_tac >> asm_simp_tac bool_ss [] >>
+     simp_tac bool_ss [MAP_MAP_o] >> irule MAP_CONG >> simp_tac bool_ss [] >>
+     rpt strip_tac >> simp_tac bool_ss [combinTheory.o_THM] >>
+     first_x_assum irule >> metis_tac[SUBSET_DEF]) >>
+  qspecl_then [`A.E`,`B.E`,`Cc.E`,`f.fE`,`g.fE`,`DE`,`cE`,`bE`,
+               `\b. MAP bV (B.s b)`,`\c. MAP cV (Cc.s c)`] mp_tac fagt_4_17_aux_med >>
+  qspecl_then [`A.E`,`B.E`,`Cc.E`,`f.fE`,`g.fE`,`DE`,`cE`,`bE`,
+               `\b. MAP bV (B.t b)`,`\c. MAP cV (Cc.t c)`] mp_tac fagt_4_17_aux_med >>
+  asm_simp_tac bool_ss [] >>
+  qabbrev_tac `sD = po_med B.E Cc.E DE cE bE (\c. MAP cV (Cc.s c)) (\b. MAP bV (B.s b))` >>
+  qabbrev_tac `tD = po_med B.E Cc.E DE cE bE (\c. MAP cV (Cc.t c)) (\b. MAP bV (B.t b))` >>
+  ntac 2 strip_tac >>
+  `!z. z IN DE ==> (?b. b IN B.E /\ bE b = z) \/ (?c. c IN Cc.E /\ cE c = z)` by
+    (qpat_x_assum `spo A.E _ _ _ _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [spo_def]) >> metis_tac[]) >>
+  rpt (qpat_x_assum `Abbrev _` kall_tac) >>
+  rpt (qpat_x_assum `spo _ _ _ _ _ _ _ _` kall_tac) >>
+  rpt (qpat_x_assum `_ IN Sets.hom _ DV`
+         (strip_assume_tac o REWRITE_RULE [cj 3 fagt_4_17_aux_2])) >>
+  rpt (qpat_x_assum `_ IN Sets.hom _ DE`
+         (strip_assume_tac o REWRITE_RULE [cj 3 fagt_4_17_aux_2])) >>
+  `!l S. set l SUBSET S ==> (!x. x IN S ==> bV x IN DV) ==> set (MAP bV l) SUBSET DV` by
+    (simp[SUBSET_DEF, MEM_MAP] >> metis_tac[]) >>
+  `!l S. set l SUBSET S ==> (!x. x IN S ==> cV x IN DV) ==> set (MAP cV l) SUBSET DV` by
+    (simp[SUBSET_DEF, MEM_MAP] >> metis_tac[]) >>
+  `!b. b IN B.E ==> set (B.s b) SUBSET B.V /\ set (B.t b) SUBSET B.V` by
+    metis_tac[fagt_4_17_u1_def] >>
+  `!c. c IN Cc.E ==> set (Cc.s c) SUBSET Cc.V /\ set (Cc.t c) SUBSET Cc.V` by
+    metis_tac[fagt_4_17_u1_def] >>
+  qexistsl_tac [`<| V := DV ; E := DE ; s := sD ; t := tD |>`,
+                `<| fV := cV ; fE := cE |>`, `<| fV := bV ; fE := bE |>`] >>
+  simp[] >> irule fagt_4_17_aux_20 >> simp[] >>
+  simp_tac (srw_ss()) [fagt_4_17_u1_hmor_def, fagt_4_17_u1_def,
+                       cj 1 fagt_4_17_aux_3] >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> rpt strip_tac >>
+  TRY (res_tac >> asm_rewrite_tac[] >> NO_TAC) >>
+  TRY (qpat_x_assum `!z. z IN DE ==> _` drule >> strip_tac >>
+       pop_assum (SUBST_ALL_TAC o SYM) >> res_tac >> asm_rewrite_tac[] >>
+       res_tac >> NO_TAC) >>
+  metis_tac[]
+QED
