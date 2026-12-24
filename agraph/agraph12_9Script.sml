@@ -1,6 +1,6 @@
 Theory agraph12_9
 
-Ancestors agraph12_8 algB_8 agraph12_7u2 agraph12_4 agraph12_1 agraph12_1u1 agraph12_25a agraph12_24 agraph9_4 agraph9_21c3 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 hlr7_18c1 hlr7_13 hlr7_11 hlr7_6 hlr7_2 hlr6_29u1 hlr6_4 hlr4_13 hlr4_4 catA_1 pred_set
+Ancestors agraph12_8 algB_8 agraph12_7u2 agraph12_4 agraph12_1 agraph12_1u1 agraph12_25a agraph12_24 agraph9_4 agraph9_21c3 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 hlr7_18c1 hlr7_13 hlr7_11 hlr7_6 hlr7_2 hlr6_29u1 hlr6_4 hlr4_13 hlr4_4 catA_1b catA_1 pred_set
 
 val laws = MATCH_MP fagt_7_18_c1_aux_laws (SPEC_ALL fagt_8_12_aux_cat);
 
@@ -81,4 +81,50 @@ Proof
   >- simp[fagt_8_8_def, fagt_A_5_def]
   >> qunabbrev_tac `Z0` >>
   simp[agraph_jsurj_def, f1225_span_def] >> rpt (pop_assum kall_tac) >> metis_tac[]
+QED
+
+(* aux for 12.9: satisfaction of Acc(PC(a)) of Def 12.8 in plain form *)
+Theorem fagt_12_9_aux_2:
+  !DSIG Sd zc TG M Mp R P Cc a H n.
+    is_category (AGraphs_ATG DSIG Sd zc TG) /\
+    is_weak_adhesive_hlr_category (AGraphs_ATG DSIG Sd zc TG) M /\
+    R IN (AGraphs_ATG DSIG Sd zc TG).obj /\ P IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    Cc IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+    a IN (AGraphs_ATG DSIG Sd zc TG).hom P Cc /\ a IN M /\
+    H IN (AGraphs_ATG DSIG Sd zc TG).obj /\ n IN (AGraphs_ATG DSIG Sd zc TG).hom R H ==>
+    (acon_sat (AGraphs_ATG DSIG Sd zc TG) Mp R H n
+       (agraph_acc DSIG Sd zc TG Mp R (con_atom P Cc a)) <=>
+     !Sg s p m.
+       Sg IN (AGraphs_ATG DSIG Sd zc TG).obj /\ s IN (AGraphs_ATG DSIG Sd zc TG).hom R Sg /\
+       p IN (AGraphs_ATG DSIG Sd zc TG).hom P Sg /\ p IN Mp /\
+       agraph_jsurj R P Sg s p /\
+       m IN (AGraphs_ATG DSIG Sd zc TG).hom Sg H /\ m IN Mp /\
+       (AGraphs_ATG DSIG Sd zc TG).comp R Sg H m s = n ==>
+       ?U u q.
+         U IN (AGraphs_ATG DSIG Sd zc TG).obj /\
+         u IN (AGraphs_ATG DSIG Sd zc TG).hom (acc_po_T (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p) U /\
+         epi (AGraphs_ATG DSIG Sd zc TG) (acc_po_T (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p) U u /\
+         (AGraphs_ATG DSIG Sd zc TG).comp Sg (acc_po_T (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p) U u
+           (acc_po_t (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p) IN Mp /\
+         (AGraphs_ATG DSIG Sd zc TG).comp Cc (acc_po_T (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p) U u
+           (acc_po_q (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p) IN Mp /\
+         q IN (AGraphs_ATG DSIG Sd zc TG).hom U H /\ q IN Mp /\
+         (AGraphs_ATG DSIG Sd zc TG).comp Sg U H q
+           ((AGraphs_ATG DSIG Sd zc TG).comp Sg (acc_po_T (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p) U u
+              (acc_po_t (AGraphs_ATG DSIG Sd zc TG) P Cc a Sg p)) = m)
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `C = AGraphs_ATG DSIG Sd zc TG` >>
+  simp[fagt_12_8_def, fagt_7_6_def, PULL_EXISTS, SF CONJ_ss] >>
+  simp[agraph_gluings_def, acc_quotients_def, PULL_EXISTS, SF CONJ_ss] >>
+  `!Sg p. Sg IN C.obj /\ p IN C.hom P Sg ==>
+          acc_po_T C P Cc a Sg p IN C.obj /\
+          acc_po_t C P Cc a Sg p IN C.hom Sg (acc_po_T C P Cc a Sg p)`
+    by (rpt gen_tac >> strip_tac >>
+        drule_all fagt_7_13_aux_3 >> simp[fagt_A_17_def]) >>
+  eq_tac >> rpt strip_tac
+  >- (first_x_assum (drule_all_then strip_assume_tac) >>
+      first_x_assum (drule_all_then strip_assume_tac) >> metis_tac[])
+  >- metis_tac[fagt_7_13_aux_1]
+  >> first_x_assum (drule_all_then strip_assume_tac) >> metis_tac[]
 QED
