@@ -1,22 +1,174 @@
 Theory agraph9_9
 
-Ancestors agraph9_8 agraph9_1 agraph8_12 agraph8_8 agraph8_1 pred_set
+Ancestors agraph9_8 agraph9_7 agraph9_1 graph3_11 agraph10_7 agraph10_5u1 agraph4_11c10b agraph4_11c5 agraph4_11c8 agraph9_19u1 agraph11_5 agraph8_16 hlr4_26 hlr5_29 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 graph2_1 catA_1b catA_1 algB_8 algB_7 pred_set
 
-(* aux for 9.9: the graph nodes of the context graph D, items of G outside m(L) plus m(l(K)) *)
-Definition ctx_vg_def:
-  ctx_vg L K l G m =
-    ((FST G).VG DIFF IMAGE (FST m).fVG (FST L).VG) UNION
-    IMAGE (FST m).fVG (gp_vg L K l)
+(* aux for 9.9: one sort of the context graph, items of G outside m(L) plus m(l(K)) *)
+Definition ctx_set_def:
+  ctx_set (G : 'a set) (m : 'a -> 'a) (L : 'a set) (l : 'a -> 'a) (Kc : 'a set) =
+    {z | z IN G /\ (z NOTIN IMAGE m L \/ z IN IMAGE m (IMAGE l Kc))}
 End
 
-(* aux for 9.9: the context nodes lie in G, given that m maps L into G *)
-Theorem fagt_9_9_aux_vg_sub:
-  (!a. a IN (FST L).VG ==> (FST m).fVG a IN (FST G).VG) ==>
-  ctx_vg L K l G m SUBSET (FST G).VG /\
-  ((!a. a IN (FST K).VG ==> (FST l).fVG a IN (FST L).VG) ==>
-   !a. a IN (FST K).VG ==> (FST m).fVG ((FST l).fVG a) IN ctx_vg L K l G m)
+(* aux for 9.9: the context graph D, data part as in G *)
+Definition ctx_ag_def:
+  ctx_ag (Kp : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+         (Lp : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+         (Gp : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+         (l : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd))
+         (m : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)) =
+    (<| VG := ctx_set (FST Gp).VG (FST m).fVG (FST Lp).VG (FST l).fVG (FST Kp).VG;
+        EG := ctx_set (FST Gp).EG (FST m).fEG (FST Lp).EG (FST l).fEG (FST Kp).EG;
+        VD := (FST Gp).VD;
+        ENA := ctx_set (FST Gp).ENA (FST m).fENA (FST Lp).ENA (FST l).fENA (FST Kp).ENA;
+        EEA := ctx_set (FST Gp).EEA (FST m).fEEA (FST Lp).EEA (FST l).fEEA (FST Kp).EEA;
+        sourceG := (FST Gp).sourceG; targetG := (FST Gp).targetG;
+        sourceNA := (FST Gp).sourceNA; targetNA := (FST Gp).targetNA;
+        sourceEA := (FST Gp).sourceEA; targetEA := (FST Gp).targetEA |>, SND Gp)
+End
+
+(* aux for 9.9: the context set is a pushout complement in Sets *)
+Theorem fagt_9_9_aux_1:
+  !(Kc : 'a set) L G (l : 'a -> 'a) (m : 'a -> 'a).
+    (!a. a IN Kc ==> l a IN L) /\ (!b. b IN L ==> m b IN G) /\
+    (!b. b NOTIN L ==> m b = ARB) /\
+    (!a1 a2. a1 IN Kc /\ a2 IN Kc /\ l a1 = l a2 ==> a1 = a2) /\
+    (!b1 b2. b1 IN L /\ b2 IN L /\ b1 <> b2 /\ m b1 = m b2 ==>
+             ?a. a IN Kc /\ l a = b1) ==>
+    spo Kc L (ctx_set G m L l Kc) l (\a. if a IN Kc then m (l a) else ARB) G
+      (\z. if z IN ctx_set G m L l Kc then z else ARB) m
 Proof
-  strip_tac >> conj_tac
-  >- (rw[ctx_vg_def, SUBSET_DEF, gp_vg_def] >> gvs[] >> metis_tac[])
-  >> rw[ctx_vg_def, gp_vg_def] >> disj2_tac >> metis_tac[IN_IMAGE]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`Kc`,`L`,`G`,`l`,`m`] mp_tac fagt_3_11_aux_spo >>
+  impl_tac >- (rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  REWRITE_TAC [restrict_def, ctx_set_def] >> BETA_TAC >> REWRITE_TAC []
+QED
+
+(* aux for 9.9: sources of context items are context items *)
+Theorem fagt_9_9_aux_2:
+  !(Gv : 'v set) (Ge : 'e set) sG mv me Lv Le sL lv le Kv Ke sK.
+    (!e. e IN Ge ==> sG e IN Gv) /\
+    (!e. e IN Le ==> mv (sL e) = sG (me e)) /\
+    (!e. e IN Ke ==> lv (sK e) = sL (le e) /\ sK e IN Kv /\ le e IN Le) /\
+    (!v e. v IN Lv /\ e IN Ge /\ e NOTIN IMAGE me Le /\ mv v = sG e ==>
+           ?a. a IN Kv /\ lv a = v) ==>
+    !e. e IN ctx_set Ge me Le le Ke ==> sG e IN ctx_set Gv mv Lv lv Kv
+Proof
+  rpt gen_tac >> strip_tac >> simp[ctx_set_def] >> rpt strip_tac
+  >- (Cases_on `sG e IN IMAGE mv Lv` >> simp[] >> fs[] >> metis_tac[])
+  >> rpt BasicProvers.VAR_EQ_TAC >> disj2_tac >>
+  qexists_tac `lv (sK x')` >> metis_tac[]
+QED
+
+(* aux for 9.9: projections of the context graph *)
+Theorem ctx_ag_proj:
+  (FST (ctx_ag Kp Lp Gp l m)).VG =
+    ctx_set (FST Gp).VG (FST m).fVG (FST Lp).VG (FST l).fVG (FST Kp).VG /\
+  (FST (ctx_ag Kp Lp Gp l m)).EG =
+    ctx_set (FST Gp).EG (FST m).fEG (FST Lp).EG (FST l).fEG (FST Kp).EG /\
+  (FST (ctx_ag Kp Lp Gp l m)).ENA =
+    ctx_set (FST Gp).ENA (FST m).fENA (FST Lp).ENA (FST l).fENA (FST Kp).ENA /\
+  (FST (ctx_ag Kp Lp Gp l m)).EEA =
+    ctx_set (FST Gp).EEA (FST m).fEEA (FST Lp).EEA (FST l).fEEA (FST Kp).EEA /\
+  (FST (ctx_ag Kp Lp Gp l m)).VD = (FST Gp).VD /\
+  (FST (ctx_ag Kp Lp Gp l m)).sourceG = (FST Gp).sourceG /\
+  (FST (ctx_ag Kp Lp Gp l m)).targetG = (FST Gp).targetG /\
+  (FST (ctx_ag Kp Lp Gp l m)).sourceNA = (FST Gp).sourceNA /\
+  (FST (ctx_ag Kp Lp Gp l m)).targetNA = (FST Gp).targetNA /\
+  (FST (ctx_ag Kp Lp Gp l m)).sourceEA = (FST Gp).sourceEA /\
+  (FST (ctx_ag Kp Lp Gp l m)).targetEA = (FST Gp).targetEA /\
+  SND (ctx_ag Kp Lp Gp l m) = SND Gp
+Proof
+  REWRITE_TAC [ctx_ag_def] >> simp_tac (srw_ss()) []
+QED
+
+(* aux for 9.9: the gluing condition, pointwise *)
+Theorem fagt_9_9_aux_3:
+  !SIG Sd L Kc R G l r m.
+    gluing_condition_AGraphs SIG Sd L Kc R G l r m ==>
+    (!b1 b2. b1 IN (FST L).VG /\ b2 IN (FST L).VG /\ b1 <> b2 /\
+             (FST m).fVG b1 = (FST m).fVG b2 ==>
+             ?a. a IN (FST Kc).VG /\ (FST l).fVG a = b1) /\
+    (!b1 b2. b1 IN (FST L).EG /\ b2 IN (FST L).EG /\ b1 <> b2 /\
+             (FST m).fEG b1 = (FST m).fEG b2 ==>
+             ?a. a IN (FST Kc).EG /\ (FST l).fEG a = b1) /\
+    (!b1 b2. b1 IN (FST L).ENA /\ b2 IN (FST L).ENA /\ b1 <> b2 /\
+             (FST m).fENA b1 = (FST m).fENA b2 ==>
+             ?a. a IN (FST Kc).ENA /\ (FST l).fENA a = b1) /\
+    (!b1 b2. b1 IN (FST L).EEA /\ b2 IN (FST L).EEA /\ b1 <> b2 /\
+             (FST m).fEEA b1 = (FST m).fEEA b2 ==>
+             ?a. a IN (FST Kc).EEA /\ (FST l).fEEA a = b1) /\
+    (!v e. v IN (FST L).VG /\ e IN (FST G).EG /\
+           e NOTIN IMAGE (FST m).fEG (FST L).EG /\
+           (FST m).fVG v = (FST G).sourceG e ==>
+           ?a. a IN (FST Kc).VG /\ (FST l).fVG a = v) /\
+    (!v e. v IN (FST L).VG /\ e IN (FST G).EG /\
+           e NOTIN IMAGE (FST m).fEG (FST L).EG /\
+           (FST m).fVG v = (FST G).targetG e ==>
+           ?a. a IN (FST Kc).VG /\ (FST l).fVG a = v) /\
+    (!v e. v IN (FST L).VG /\ e IN (FST G).ENA /\
+           e NOTIN IMAGE (FST m).fENA (FST L).ENA /\
+           (FST m).fVG v = (FST G).sourceNA e ==>
+           ?a. a IN (FST Kc).VG /\ (FST l).fVG a = v) /\
+    (!v e. v IN (FST L).EG /\ e IN (FST G).EEA /\
+           e NOTIN IMAGE (FST m).fEEA (FST L).EEA /\
+           (FST m).fEG v = (FST G).sourceEA e ==>
+           ?a. a IN (FST Kc).EG /\ (FST l).fEG a = v)
+Proof
+  rpt gen_tac >>
+  simp[fagt_9_8_def, ip_vg_def, ip_eg_def, ip_ena_def, ip_eea_def,
+       dp_vg_def, dp_eg_def, gp_vg_def, gp_eg_def, gp_ena_def, gp_eea_def] >>
+  strip_tac >> rpt conj_tac >> rpt gen_tac >> strip_tac
+  >- (qpat_x_assum `!a. _ ==> ?x. a = (FST l).fVG x /\ _` (qspec_then `b1` mp_tac) >>
+      impl_tac >- (disj1_tac >> asm_rewrite_tac[] >> qexists_tac `b2` >> asm_rewrite_tac[]) >>
+      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[])
+  >- (qpat_x_assum `!a. _ ==> ?x. a = (FST l).fEG x /\ _` (qspec_then `b1` mp_tac) >>
+      impl_tac >- (disj1_tac >> asm_rewrite_tac[] >> qexists_tac `b2` >> asm_rewrite_tac[]) >>
+      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[])
+  >- (qpat_x_assum `!a. _ ==> ?x. a = (FST l).fENA x /\ _` (qspec_then `b1` mp_tac) >>
+      impl_tac >- (asm_rewrite_tac[] >> qexists_tac `b2` >> asm_rewrite_tac[]) >>
+      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[])
+  >- (qpat_x_assum `!a. _ ==> ?x. a = (FST l).fEEA x /\ _` (qspec_then `b1` mp_tac) >>
+      impl_tac >- (asm_rewrite_tac[] >> qexists_tac `b2` >> asm_rewrite_tac[]) >>
+      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[])
+  >- (qpat_x_assum `!a. _ ==> ?x. a = (FST l).fVG x /\ _` (qspec_then `v` mp_tac) >>
+      impl_tac >- (disj2_tac >> asm_rewrite_tac[] >> disj2_tac >> qexists_tac `e` >>
+                   asm_rewrite_tac[]) >>
+      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[])
+  >- (qpat_x_assum `!a. _ ==> ?x. a = (FST l).fVG x /\ _` (qspec_then `v` mp_tac) >>
+      impl_tac >- (disj2_tac >> asm_rewrite_tac[] >> disj2_tac >> qexists_tac `e` >>
+                   asm_rewrite_tac[]) >>
+      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[])
+  >- (qpat_x_assum `!a. _ ==> ?x. a = (FST l).fVG x /\ _` (qspec_then `v` mp_tac) >>
+      impl_tac >- (disj2_tac >> asm_rewrite_tac[] >> disj1_tac >> qexists_tac `e` >>
+                   asm_rewrite_tac[]) >>
+      strip_tac >> qexists_tac `x` >> asm_rewrite_tac[])
+  >> qpat_x_assum `!a. _ ==> ?x. a = (FST l).fEG x /\ _` (qspec_then `v` mp_tac) >>
+  impl_tac >- (disj2_tac >> asm_rewrite_tac[] >> qexists_tac `e` >> asm_rewrite_tac[]) >>
+  strip_tac >> qexists_tac `x` >> asm_rewrite_tac[]
+QED
+
+(* aux for 9.9: the context graph is an E-graph *)
+Theorem fagt_9_9_aux_4:
+  !SIG Sd L Kc R G l r m.
+    gluing_condition_AGraphs SIG Sd L Kc R G l r m ==>
+    wf_egraph (FST (ctx_ag Kc L G l m))
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_then strip_assume_tac fagt_9_9_aux_3 >>
+  `wf_egraph (FST G) /\ wf_egraph (FST Kc) /\ is_egmor (FST Kc) (FST L) (FST l) /\
+   is_egmor (FST L) (FST G) (FST m)` by
+    fs[fagt_9_8_def, fagt_8_6_def, fagt_8_4_mor_def, fagt_8_4_def] >>
+  qpat_x_assum `gluing_condition_AGraphs _ _ _ _ _ _ _ _ _` kall_tac >>
+  rpt (qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def])) >>
+  rpt (qpat_x_assum `wf_egraph _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def])) >>
+  REWRITE_TAC [fagt_8_1_def, ctx_ag_proj] >> rpt conj_tac
+  >- (ho_match_mp_tac fagt_9_9_aux_2 >> qexistsl_tac [`(FST L).sourceG`,`(FST Kc).sourceG`] >>
+      rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> metis_tac[])
+  >- (ho_match_mp_tac fagt_9_9_aux_2 >> qexistsl_tac [`(FST L).targetG`,`(FST Kc).targetG`] >>
+      rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> metis_tac[])
+  >- (ho_match_mp_tac fagt_9_9_aux_2 >> qexistsl_tac [`(FST L).sourceNA`,`(FST Kc).sourceNA`] >>
+      rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> metis_tac[])
+  >- (simp[ctx_set_def])
+  >- (ho_match_mp_tac fagt_9_9_aux_2 >> qexistsl_tac [`(FST L).sourceEA`,`(FST Kc).sourceEA`] >>
+      rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> metis_tac[])
+  >> simp[ctx_set_def]
 QED
