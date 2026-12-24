@@ -124,27 +124,209 @@ Definition f1225_lhs_def:
   f1225_lhs (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) = ((GL,Alg),tL)
 End
 
+(* aux for 12.25: G => H by a production of layer k at a match in MM with m |= NAC_p (f1215_step with matches in MM) *)
+Definition f1225_step_def:
+  f1225_step MM DSIG Sd TG Mp P pl NACp k G H <=>
+    ?Alg GL tL GK tK GR tR l r m D kk f n g.
+      (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
+      pl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) = k /\
+      attr_dpo_step DSIG Sd TG Alg (GL,tL) (GK,tK) (GR,tR) l r G m D kk f H n g /\
+      (((GL,Alg),tL),(m,G)) IN MM /\
+      f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G (((GL,Alg),tL),(m,G))
+        (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r))
+End
+
+(* aux for 12.25: G is derivable in layer k with matches in MM (f1215_derivable with matches in MM) *)
+Inductive f1225_derivable:
+  (!MM DSIG Sd TG Mp P pl NACp k0 G0.
+     f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 0 G0) /\
+  (!MM DSIG Sd TG Mp P pl NACp k0 G0 k G H.
+     f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 k G /\
+     f1225_step MM DSIG Sd TG Mp P pl NACp k G H ==>
+     f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 k H) /\
+  (!MM DSIG Sd TG Mp P pl NACp k0 G0 k G.
+     f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 k G /\ k < k0 /\
+     (!H. ~f1225_step MM DSIG Sd TG Mp P pl NACp k G H) ==>
+     f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 (k + 1) G)
+End
+
+(* aux for 12.25: GG is finitary, with matches in MM (f1215_finitary with matches in MM) *)
+Definition f1225_finitary_def:
+  f1225_finitary MM ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp del <=>
+    f1215_fin_graph TG G0 /\
+    !k G. k <= k0 /\ f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 k G ==>
+      f1215_fin_graph TG G /\
+      (~del k ==>
+       !Alg GL tL GK tK GR tR l r.
+         (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
+         pl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) = k ==>
+         FINITE {m | m IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) G /\
+                     f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G m
+                       (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r))})
+End
+
+(* aux for 12.25: GG is a layered grammar with matches in MM (Def 12.15 with matches in MM) *)
+Definition f1225_layered_def:
+  f1225_layered MM ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del <=>
+    is_typed_attr_grammar ((DSIG,Sd,TG,P),G0) /\
+    (!Alg GL tL GK tK GR tR l r.
+       (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P ==>
+       pl (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) <= k0 /\
+       !N n. (N,n) IN NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) ==>
+             N IN (AGraphs_ATG DSIG Sd TG).obj /\
+             n IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) N) /\
+    f1225_finitary MM ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp del /\
+    (!p. p IN P ==>
+         if del (pl p) then f1215_del_conds TG pl k0 cl dl p
+         else f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p)
+End
+
+(* aux for 12.25: an infinite layer-ordered transformation sequence with matches in MM (f1221_inf_seq with matches in MM) *)
+Definition f1225_inf_seq_def:
+  f1225_inf_seq MM DSIG Sd TG Mp P pl NACp k0 G0 seq lay <=>
+    seq 0 = G0 /\
+    (!k. k < lay 0 ==> !H. ~f1225_step MM DSIG Sd TG Mp P pl NACp k G0 H) /\
+    (!i. f1225_step MM DSIG Sd TG Mp P pl NACp (lay i) (seq i) (seq (SUC i)) /\
+         lay i <= lay (SUC i) /\ lay (SUC i) <= k0 /\
+         !k. lay i <= k /\ k < lay (SUC i) ==>
+             !H. ~f1225_step MM DSIG Sd TG Mp P pl NACp k (seq (SUC i)) H)
+End
+
+(* aux for 12.25: GG with matches in MM terminates (Def 12.21 with matches in MM) *)
+Definition f1225_terminates_def:
+  f1225_terminates MM ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp <=>
+    ~?seq lay. f1225_inf_seq MM DSIG Sd TG Mp P pl NACp k0 G0 seq lay
+End
+
+(* aux for 12.25: with all morphisms as matches the step is that of Def 12.15 *)
+Theorem fagt_12_25_aux_15:
+  !DSIG Sd TG Mp P pl NACp k G H.
+    f1225_step UNIV DSIG Sd TG Mp P pl NACp k G H <=>
+    f1215_step DSIG Sd TG Mp P pl NACp k G H
+Proof
+  rewrite_tac[f1225_step_def, f1215_step_def, IN_UNIV]
+QED
+
+(* aux for 12.25: derivability with all morphisms as matches gives that of Def 12.15 *)
+Theorem fagt_12_25_aux_21:
+  !MM DSIG Sd TG Mp P pl NACp k0 G0 k G.
+    f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 k G ==> MM = UNIV ==>
+    f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G
+Proof
+  ho_match_mp_tac f1225_derivable_ind >> rpt strip_tac >> gvs[fagt_12_25_aux_15] >>
+  metis_tac[f1215_derivable_rules]
+QED
+
+(* aux for 12.25: derivability of Def 12.15 gives that with all morphisms as matches *)
+Theorem fagt_12_25_aux_22:
+  !DSIG Sd TG Mp P pl NACp k0 G0 k G.
+    f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G ==>
+    f1225_derivable UNIV DSIG Sd TG Mp P pl NACp k0 G0 k G
+Proof
+  ho_match_mp_tac f1215_derivable_ind >> rpt strip_tac >>
+  metis_tac[f1225_derivable_rules, fagt_12_25_aux_15]
+QED
+
+(* aux for 12.25: with all morphisms as matches derivability is that of Def 12.15 *)
+Theorem fagt_12_25_aux_16:
+  !DSIG Sd TG Mp P pl NACp k0 G0 k G.
+    f1225_derivable UNIV DSIG Sd TG Mp P pl NACp k0 G0 k G <=>
+    f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G
+Proof
+  metis_tac[fagt_12_25_aux_21, fagt_12_25_aux_22]
+QED
+
+(* aux for 12.25: with all morphisms as matches the local notions are Def 12.15 and Def 12.21 *)
+Theorem fagt_12_25_aux_17:
+  !DSIG Sd TG P G0 Mp pl k0 NACp cl dl del.
+    (f1225_layered UNIV ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del <=>
+     is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del) /\
+    (f1225_terminates UNIV ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp <=>
+     layered_terminates ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp)
+Proof
+  rewrite_tac[f1225_layered_def, fagt_12_15_def, f1225_finitary_def, f1215_finitary_def,
+              f1225_terminates_def, fagt_12_21_def, f1225_inf_seq_def, f1221_inf_seq_def,
+              fagt_12_25_aux_15, fagt_12_25_aux_16]
+QED
+
+(* aux for 12.25: a graph of layer k where the layers up to k' admit no step is derivable in layer k' *)
+Theorem fagt_12_25_aux_18:
+  !d MM DSIG Sd TG Mp P pl NACp k0 G0 k G.
+    f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 k G /\ k + d <= k0 /\
+    (!j. k <= j /\ j < k + d ==> !H. ~f1225_step MM DSIG Sd TG Mp P pl NACp j G H) ==>
+    f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 (k + d) G
+Proof
+  Induct >- simp[] >>
+  rpt strip_tac >>
+  `f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 (k + d) G` by
+    (first_x_assum irule >> simp[]) >>
+  `k + SUC d = (k + d) + 1` by decide_tac >>
+  pop_assum SUBST1_TAC >>
+  irule (cj 3 f1225_derivable_rules) >> simp[]
+QED
+
+(* aux for 12.25: every graph of an infinite layered sequence is derivable in its layer *)
+Theorem fagt_12_25_aux_19:
+  !MM DSIG Sd TG Mp P pl NACp k0 G0 seq lay.
+    f1225_inf_seq MM DSIG Sd TG Mp P pl NACp k0 G0 seq lay ==>
+    !i. f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 (lay i) (seq i)
+Proof
+  rpt gen_tac >> strip_tac >> fs[f1225_inf_seq_def] >>
+  `!i. lay i <= k0` by (Cases >> metis_tac[arithmeticTheory.LESS_EQ_TRANS]) >>
+  Induct
+  >- (qspecl_then [`lay 0`,`MM`,`DSIG`,`Sd`,`TG`,`Mp`,`P`,`pl`,`NACp`,`k0`,`seq 0`,`0`,`seq 0`]
+        mp_tac fagt_12_25_aux_18 >>
+      simp[f1225_derivable_rules])
+  >> `f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 (lay i) (seq (SUC i))` by
+       metis_tac[f1225_derivable_rules] >>
+  `lay i <= lay (SUC i)` by metis_tac[] >>
+  `?d. lay (SUC i) = lay i + d` by metis_tac[arithmeticTheory.LESS_EQ_EXISTS] >>
+  qspecl_then [`d`,`MM`,`DSIG`,`Sd`,`TG`,`Mp`,`P`,`pl`,`NACp`,`k0`,`G0`,`lay i`,`seq (SUC i)`]
+    mp_tac fagt_12_25_aux_18 >>
+  impl_tac >- (rpt strip_tac >> metis_tac[]) >>
+  metis_tac[]
+QED
+
+(* aux for 12.25: a measure per layer that drops at every step from a derivable graph of that layer rules out infinite layered sequences *)
+Theorem fagt_12_25_aux_20:
+  !MM DSIG Sd TG Mp P pl NACp k0 G0 mu.
+    (!k G H. k <= k0 /\ f1225_derivable MM DSIG Sd TG Mp P pl NACp k0 G0 k G /\
+             f1225_step MM DSIG Sd TG Mp P pl NACp k G H ==> mu k H < mu k G) ==>
+    ~?seq lay. f1225_inf_seq MM DSIG Sd TG Mp P pl NACp k0 G0 seq lay
+Proof
+  rpt strip_tac >>
+  drule fagt_12_25_aux_19 >> strip_tac >>
+  fs[f1225_inf_seq_def] >>
+  `!i. lay i <= k0` by (Cases >> metis_tac[arithmeticTheory.LESS_EQ_TRANS]) >>
+  `WF ($< LEX $<)` by simp[pairTheory.WF_LEX, prim_recTheory.WF_LESS] >>
+  fs[relationTheory.WF_DEF] >>
+  first_x_assum (qspec_then `\x. ?i. x = (k0 - lay i, mu (lay i) (seq i))` mp_tac) >>
+  simp[PULL_EXISTS] >>
+  gen_tac >> Cases_on `?i. min = (k0 - lay i, mu (lay i) (seq i))` >> gvs[] >>
+  disj2_tac >> qexists_tac `SUC i` >> simp[pairTheory.LEX_DEF] >>
+  `lay i <= lay (SUC i) /\ lay (SUC i) <= k0 /\ lay i <= k0 /\
+   f1225_step MM DSIG Sd TG Mp P pl NACp (lay i) (seq i) (seq (SUC i))` by metis_tac[] >>
+  Cases_on `lay i = lay (SUC i)`
+  >- (qpat_x_assum `!k G H. _` (qspecl_then [`lay i`, `seq i`, `seq (SUC i)`] mp_tac) >>
+      simp[] >> metis_tac[]) >>
+  disj1_tac >> decide_tac
+QED
+
 (* aux for 12.25: the number of pairs (p, NAC-satisfying match) of layer k drops at every step of the nondeleting layer k *)
 Theorem fagt_12_25_aux_14:
   !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del k G H.
-    is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
+    f1225_layered Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
     agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
     (!k. k <= k0 ==> ~del k) /\
-    (!k G Alg GL tL GK tK GR tR l r m.
-       k <= k0 /\ f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\
-       (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
-       m IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) G /\
-       f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G m
-         (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r)) ==> m IN Mp) /\
-    k <= k0 /\ f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\
-    f1215_step DSIG Sd TG Mp P pl NACp k G H ==>
+    k <= k0 /\ f1225_derivable Mp DSIG Sd TG Mp P pl NACp k0 G0 k G /\
+    f1225_step Mp DSIG Sd TG Mp P pl NACp k G H ==>
     CARD (f1225_pm DSIG Sd TG Mp P pl NACp k H) <
     CARD (f1225_pm DSIG Sd TG Mp P pl NACp k G)
 Proof
   rpt gen_tac >> strip_tac >>
-  qpat_x_assum `is_layered_grammar _ _ _ _ _ _ _ _`
-    (strip_assume_tac o REWRITE_RULE [fagt_12_15_def, f1215_finitary_def,
+  qpat_x_assum `f1225_layered _ _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [f1225_layered_def, f1225_finitary_def,
        fagt_9_4_grammar_def, fagt_9_4_def]) >>
   `!p. p IN P ==> f1215_nondel_conds DSIG Sd TG Mp pl NACp cl p /\ pl p <= k0` by
     (gen_tac >> strip_tac >>
@@ -158,8 +340,8 @@ Proof
      BETA_TAC >> disch_then irule >> asm_rewrite_tac[] >> gen_tac >> strip_tac >>
      `?a b c d e f g h i. p = (a,(b,c),(d,e),(f,g),h,i)` by metis_tac[pairTheory.PAIR] >>
      BasicProvers.VAR_EQ_TAC >> rewrite_tac[f1225_msat_def] >> metis_tac[]) >>
-  qpat_x_assum `f1215_step _ _ _ _ _ _ _ _ _ _`
-    (strip_assume_tac o REWRITE_RULE [f1215_step_def]) >>
+  qpat_x_assum `f1225_step _ _ _ _ _ _ _ _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [f1225_step_def]) >>
   rename1 `(A0,(GL,tL),(GK,tK),(GR,tR),l,r) IN P` >>
   `f1215_nondel_conds DSIG Sd TG Mp pl NACp cl (A0,(GL,tL),(GK,tK),(GR,tR),l,r)` by
     metis_tac[] >>
@@ -170,12 +352,7 @@ Proof
   qpat_x_assum `l = _` SUBST_ALL_TAC >>
   qabbrev_tac `p = (A0,(GL,tL),(GL,tL),(GR,tR),(AGraphs DSIG Sd).id (GL,A0),r)` >>
   qabbrev_tac `mA = (((GL,A0),tL),(m,G))` >>
-  `mA IN Mp` by
-    (qpat_x_assum `!k G Alg GL tL GK tK GR tR l r m. _ ==> m IN Mp`
-       (qspecl_then [`k`,`G`,`A0`,`GL`,`tL`,`GL`,`tL`,`GR`,`tR`,
-                     `(AGraphs DSIG Sd).id (GL,A0)`,`r`,`mA`] mp_tac) >>
-     qunabbrev_tac `p` >> qunabbrev_tac `mA` >>
-     fs[fagt_9_2_def]) >>
+  `mA IN Mp` by (qunabbrev_tac `mA` >> first_assum ACCEPT_TAC) >>
   (* 3 *)
   qspecl_then [`DSIG`,`Sd`,`TG`,`Mp`,`A0`,`GL`,`tL`,`GR`,`tR`,`r`,`G`,`m`,`D`,`kk`,`f`,`H`,`n`,`g`]
     mp_tac fagt_12_25_aux_11 >>
@@ -222,20 +399,14 @@ QED
 Theorem fagt_12_25:
   !(DSIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph)
      P G0 Mp pl k0 NACp cl dl del.
-    is_layered_grammar ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
+    f1225_layered Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp cl dl del /\
     agraph_nondel_assum DSIG Sd TG Mp /\ FINITE P /\
-    (!k. k <= k0 ==> ~del k) /\
-    (!k G Alg GL tL GK tK GR tR l r m.
-       k <= k0 /\ f1215_derivable DSIG Sd TG Mp P pl NACp k0 G0 k G /\
-       (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN P /\
-       m IN (AGraphs_ATG DSIG Sd TG).hom ((GL,Alg),tL) G /\
-       f1215_nacs_sat DSIG Sd TG Mp ((GL,Alg),tL) G m
-         (NACp (Alg,(GL,tL),(GK,tK),(GR,tR),l,r)) ==> m IN Mp) ==>
-    layered_terminates ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp
+    (!k. k <= k0 ==> ~del k) ==>
+    f1225_terminates Mp ((DSIG,Sd,TG,P),G0) Mp pl k0 NACp
 Proof
-  rpt strip_tac >> rewrite_tac[fagt_12_21_def] >>
+  rpt strip_tac >> rewrite_tac[f1225_terminates_def] >>
   (* 9 *)
-  irule fagt_12_22_aux_measure >>
+  irule fagt_12_25_aux_20 >>
   qexists_tac `\k G. CARD (f1225_pm DSIG Sd TG Mp P pl NACp k G)` >>
   rpt strip_tac >> BETA_TAC >>
   (* 1 to 8 *)
