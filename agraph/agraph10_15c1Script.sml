@@ -325,3 +325,90 @@ Proof
        fagt_10_15_c1_aux_alg) >>
   asm_rewrite_tac[]
 QED
+
+(* aux for 10.15-c1: the M-M' pushout-pullback decomposition property for M'_2 *)
+Theorem fagt_10_15_c1_aux_dec:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('s,'s,'s,'s,'s) egraph).
+    INFINITE univ(:'s) /\ wf_sig SIG /\ is_attr_type_graph SIG Sd TG /\
+    DISJOINT SIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
+    has_M_Mprime_po_pb_decomp (AGraphs_ATG SIG Sd TG)
+      (agraphs_atg_M SIG Sd TG) (agM2 SIG Sd TG)
+Proof
+  rpt gen_tac >> strip_tac >>
+  rewrite_tac[fagt_5_27_def] >> rpt gen_tac >> strip_tac >>
+  rename1 `is_pullback _ (B,E,D,Fz) (w,v) (r,s)` >>
+  `is_category (AGraphs_ATG SIG Sd TG)` by metis_tac[fagt_11_3_aux_cat] >>
+  `is_adhesive_hlr_category (AGraphs_ATG SIG Sd TG) (agraphs_atg_M SIG Sd TG)` by
+    (irule (CONJUNCT2 fagt_11_11) >> asm_rewrite_tac[]) >>
+  drule fagt_5_29_aux_adh_weak >> strip_tac >>
+  (* 1 *)
+  `is_pushout (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (k,l) (u,s)` by
+    (qspecl_then [`SIG`,`Sd`,`TG`,`A`,`B`,`Cc`,`D`,`E`,`Fz`,`k`,`l`,`r`,`s`,`u`,`v`,`w`]
+       mp_tac fagt_10_15_c1_aux_po >>
+     asm_rewrite_tac[]) >>
+  asm_rewrite_tac[] >> conj_tac
+  (* 2 *)
+  >- (qspecl_then [`AGraphs_ATG SIG Sd TG`,`A`,`B`,`Cc`,`D`,`E`,`Fz`,`k`,`l`,`u`,`s`,
+                   `r`,`w`,`v`] mp_tac (cj 3 fagt_2_20) >>
+      asm_rewrite_tac[]) >>
+  (* 3 *)
+  qspecl_then [`AGraphs_ATG SIG Sd TG`,`agraphs_atg_M SIG Sd TG`,`A`,`Cc`,`B`,`D`,
+               `l`,`k`,`s`,`u`] mp_tac (cj 1 fagt_4_26) >>
+  asm_rewrite_tac[] >>
+  metis_tac[fagt_2_27_aux_6, fagt_2_27_aux_5]
+QED
+
+(* Claim 10.15-c1 p215 l34 | deps: Def 9.20, Def 5.27, Lem 10.14, Thm 11.11, Lem 11.8, Lem 11.9, Thm 11.3, Fact 2.20, Thm 4.26 | proof: own *)
+Theorem fagt_10_15_c1:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('s,'s,'s,'s,'s) egraph).
+    INFINITE univ(:'s) /\ wf_sig SIG /\ is_attr_type_graph SIG Sd TG /\
+    DISJOINT SIG.sorts (TG.VG UNION TG.EG UNION TG.ENA UNION TG.EEA) /\
+    DISJOINT TG.VG TG.EG /\ DISJOINT TG.VG TG.ENA /\ DISJOINT TG.VG TG.EEA /\
+    DISJOINT TG.EG TG.ENA /\ DISJOINT TG.EG TG.EEA /\ DISJOINT TG.ENA TG.EEA ==>
+    has_M_Mprime_po_pb_decomp (AGraphs_ATG SIG Sd TG)
+      (agraphs_atg_M SIG Sd TG) (agM0 SIG Sd TG) /\
+    has_M_Mprime_po_pb_decomp (AGraphs_ATG SIG Sd TG)
+      (agraphs_atg_M SIG Sd TG) (agM2 SIG Sd TG) /\
+    !E' M'
+      Alg1 GL1 tL1 GK1 tK1 GR1 tR1 l1 r1
+      Alg2 GL2 tL2 GK2 tK2 GR2 tR2 l2 r2
+      G m1 D1 k1 f1 H1 n1 g1 m2 D2 k2 f2 H2 n2 g2.
+      (M' = agM0 SIG Sd TG \/ M' = agM2 SIG Sd TG) /\
+      fagt_9_20 SIG Sd TG E' M' /\
+      attr_dpo_step SIG Sd TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1
+        G m1 D1 k1 f1 H1 n1 g1 /\
+      attr_dpo_step SIG Sd TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2
+        G m2 D2 k2 f2 H2 n2 g2 /\
+      ~attr_par_indep SIG Sd TG
+         (Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)
+         (Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2)
+         G (m1,D1,k1,f1,H1,n1,g1) (m2,D2,k2,f2,H2,n2,g2) ==>
+      ?K0 o1 N1 t1 v1 P1 u1 w1 o2 N2 t2 v2 P2 u2 w2 m z1 z2.
+        attr_critical_pair SIG Sd TG E' M'
+          (Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)
+          (Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2)
+          K0 (o1,N1,t1,v1,P1,u1,w1) (o2,N2,t2,v2,P2,u2,w2) /\
+        m IN (AGraphs_ATG SIG Sd TG).hom K0 G /\ m IN M' /\
+        (AGraphs_ATG SIG Sd TG).comp ((GL1,Alg1),tL1) K0 G m
+          (((GL1,Alg1),tL1),(o1,K0)) = (((GL1,Alg1),tL1),(m1,G)) /\
+        (AGraphs_ATG SIG Sd TG).comp ((GL2,Alg2),tL2) K0 G m
+          (((GL2,Alg2),tL2),(o2,K0)) = (((GL2,Alg2),tL2),(m2,G)) /\
+        attr_ext_diagram SIG Sd TG [(Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)]
+          K0 G m P1 H1 z1 /\
+        attr_ext_diagram SIG Sd TG [(Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2)]
+          K0 G m P2 H2 z2
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_all fagt_10_15_c1_aux_dec >> strip_tac >>
+  `agM0 SIG Sd TG SUBSET agM2 SIG Sd TG` by
+    (simp[SUBSET_DEF, agM0_def, agM2_def, inj_amor_def]) >>
+  `has_M_Mprime_po_pb_decomp (AGraphs_ATG SIG Sd TG)
+     (agraphs_atg_M SIG Sd TG) (agM0 SIG Sd TG)` by
+    metis_tac[fagt_10_15_c1_aux_mono] >>
+  asm_rewrite_tac[] >> rpt gen_tac >> strip_tac >>
+  irule fagt_10_14 >> asm_rewrite_tac[] >>
+  qexistsl_tac [`D1`,`D2`,`f1`,`f2`,`g1`,`g2`,`k1`,`k2`,`n1`,`n2`] >>
+  gvs[]
+QED
