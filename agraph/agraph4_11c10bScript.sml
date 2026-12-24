@@ -726,3 +726,125 @@ Proof
   impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
   ASM_REWRITE_TAC []
 QED
+
+(* aux for 4.11-c10: a map between two pullbacks of sets of one cospan that
+   commutes with the projections is a bijection *)
+Theorem fagt_4_11_c10_aux_46:
+  !(A : 'a set) P B C D f g f' g' p1 p2 u.
+    is_pullback Sets (A,B,C,D) (f,g) (f',g') /\
+    is_pullback Sets (P,B,C,D) (f,g) (p1,p2) /\
+    (!z. z IN A ==> u z IN P /\ p1 (u z) = f' z /\ p2 (u z) = g' z) ==>
+    BIJ u A P
+Proof
+  rpt strip_tac >>
+  qspecl_then [`A`,`B`,`C`,`D`,`f`,`g`,`f'`,`g'`] mp_tac fagt_4_2_aux_pb >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  `!b c. b IN B /\ c IN C /\ g b = f c ==>
+         (?a. a IN A /\ f' a = b /\ g' a = c) /\
+         (!a a'. (a IN A /\ f' a = b /\ g' a = c) /\
+                 (a' IN A /\ f' a' = b /\ g' a' = c) ==> a = a')` by
+    (rpt gen_tac >> strip_tac >>
+     `?!a. a IN A /\ f' a = b /\ g' a = c` by
+       (first_x_assum irule >> ASM_REWRITE_TAC []) >>
+     pop_assum (ACCEPT_TAC o CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM))) >>
+  qpat_x_assum `!b c. _ ==> ?!a. _` kall_tac >>
+  qspecl_then [`P`,`B`,`C`,`D`,`f`,`g`,`p1`,`p2`] mp_tac fagt_4_2_aux_pb >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  REWRITE_TAC [fagt_4_2_aux_hom] >> strip_tac >>
+  `!b c. b IN B /\ c IN C /\ g b = f c ==>
+         !z z'. (z IN P /\ p1 z = b /\ p2 z = c) /\
+                (z' IN P /\ p1 z' = b /\ p2 z' = c) ==> z = z'` by
+    (rpt gen_tac >> strip_tac >>
+     `?!z. z IN P /\ p1 z = b /\ p2 z = c` by
+       (first_x_assum irule >> ASM_REWRITE_TAC []) >>
+     pop_assum (ACCEPT_TAC o CONJUNCT2 o
+                CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM))) >>
+  qpat_x_assum `!b c. _ ==> ?!a. _` kall_tac >>
+  REWRITE_TAC [BIJ_DEF, INJ_DEF, SURJ_DEF] >>
+  `!z. z IN A ==> u z IN P` by metis_tac[] >> ASM_REWRITE_TAC [] >> conj_tac
+  >- (rpt strip_tac >>
+      `f' x IN B /\ g' x IN C /\ g (f' x) = f (g' x)` by metis_tac[] >>
+      `f' y = f' x /\ g' y = g' x` by metis_tac[] >>
+      metis_tac[]) >>
+  rpt strip_tac >>
+  `p1 x IN B /\ p2 x IN C /\ g (p1 x) = f (p2 x)` by metis_tac[] >>
+  `?a0. a0 IN A /\ f' a0 = p1 x /\ g' a0 = p2 x` by metis_tac[] >>
+  qexists_tac `a0` >> ASM_REWRITE_TAC [] >>
+  `u a0 IN P /\ p1 (u a0) = p1 x /\ p2 (u a0) = p2 x` by metis_tac[] >>
+  qpat_x_assum `!b c. _ ==> !z z'. _` (qspecl_then [`p1 x`,`p2 x`] mp_tac) >>
+  ASM_REWRITE_TAC [] >> disch_then irule >> ASM_REWRITE_TAC []
+QED
+
+(* aux for 4.11-c10: the other direction of the VK property in AGraphs, for
+   the face over the M-morphism n: if the top is a pushout, that face is a
+   pullback *)
+Theorem fagt_4_11_c10_aux_47:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D m f n g
+     A' B' Cc' D' a b c d m' f' n' g'.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'vd) /\
+    is_pushout (AGraphs SIG Sd) (A,B,Cc,D) (m,f) (n,g) /\
+    is_M_attr_mor SIG Sd A B m /\
+    is_pullback (AGraphs SIG Sd) (A',Cc',A,Cc) (f,c) (f',a) /\
+    is_pullback (AGraphs SIG Sd) (A',B',A,B) (m,b) (m',a) /\
+    d IN (AGraphs SIG Sd).hom D' D /\ g' IN (AGraphs SIG Sd).hom B' D' /\
+    n' IN (AGraphs SIG Sd).hom Cc' D' /\
+    (AGraphs SIG Sd).comp A' B' D' g' m' = (AGraphs SIG Sd).comp A' Cc' D' n' f' /\
+    (AGraphs SIG Sd).comp Cc' D' D d n' = (AGraphs SIG Sd).comp Cc' Cc D n c /\
+    (AGraphs SIG Sd).comp B' D' D d g' = (AGraphs SIG Sd).comp B' B D g b /\
+    is_pushout (AGraphs SIG Sd) (A',B',Cc',D') (m',f') (n',g') ==>
+    is_pullback (AGraphs SIG Sd) (Cc',D',Cc,D) (n,d) (n',c)
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_M_attr_mor SIG Sd A' B' m'` by
+    (irule fagt_4_11_c10_aux_43 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  `is_M_attr_mor SIG Sd Cc D n` by
+    (irule fagt_4_11_c10_aux_41 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  `is_M_attr_mor SIG Sd Cc' D' n'` by
+    (irule fagt_4_11_c10_aux_41 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  `Cc' IN (AGraphs SIG Sd).obj /\ c IN (AGraphs SIG Sd).hom Cc' Cc` by
+    (qpat_assum `is_pullback _ (A',Cc',A,Cc) _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+     ASM_REWRITE_TAC []) >>
+  (* the Sets pullbacks of the face *)
+  qspecl_then [`SIG`,`Sd`,`A'`,`B'`,`Cc'`,`D'`,`m'`,`f'`,`n'`,`g'`] mp_tac
+    fagt_4_11_c10_aux_31 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`A`,`B`,`Cc`,`D`,`m`,`f`,`n`,`g`,
+               `A'`,`B'`,`Cc'`,`D'`,`a`,`b`,`c`,`d`,`m'`,`f'`,`n'`,`g'`] mp_tac
+    fagt_4_11_c10_aux_34 >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  ASM_REWRITE_TAC [] >> strip_tac >>
+  (* the constructed pullback of n and d *)
+  qspecl_then [`SIG`,`Sd`,`D'`,`Cc`,`D`,`n`,`d`] mp_tac (cj 1 fagt_8_14) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choosel_then [`P`,`p1`,`p2`] strip_assume_tac) >>
+  qspecl_then [`SIG`,`Sd`,`P`,`D'`,`Cc`,`D`,`n`,`d`,`p1`,`p2`] mp_tac
+    fagt_4_11_c10_aux_25 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> strip_tac >>
+  qpat_assum `is_pullback (AGraphs SIG Sd) (P,D',Cc,D) _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  first_x_assum (qspecl_then [`Cc'`,`n'`,`c`] mp_tac) >>
+  impl_tac >- ASM_REWRITE_TAC [] >>
+  disch_then (qx_choose_then `u` strip_assume_tac o CONJUNCT1 o
+              CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  `is_M_attr_mor SIG Sd Cc' P u` by
+    (irule fagt_4_11_c8_aux_decomp >> ASM_REWRITE_TAC [] >>
+     qexistsl_tac [`D'`,`p1`] >> ASM_REWRITE_TAC []) >>
+  qspecl_then [`SIG`,`Sd`,`Cc'`,`P`,`D'`,`p1`,`u`,`n'`] mp_tac fagt_8_16_aux_6 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`Cc'`,`P`,`Cc`,`p2`,`u`,`c`] mp_tac fagt_8_16_aux_6 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`Cc'`,`P`,`u`] mp_tac fagt_8_16_aux_7 >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  `iso (AGraphs SIG Sd) Cc' P u` by
+    (irule fagt_4_11_c10_aux_40 >> ASM_REWRITE_TAC [] >>
+     rpt conj_tac >> irule fagt_4_11_c10_aux_46 >>
+     rpt (first_assum (irule_at Any)) >> ASM_SIMP_TAC bool_ss []) >>
+  qspecl_then [`AGraphs SIG Sd`,`Cc'`,`P`,`D'`,`Cc`,`D`,`n`,`d`,`p1`,`p2`,`u`]
+    mp_tac fagt_8_16_aux_1 >>
+  impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
+  ASM_REWRITE_TAC []
+QED
