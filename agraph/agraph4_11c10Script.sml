@@ -1,6 +1,6 @@
 Theory agraph4_11c10
 
-Ancestors agraph4_11c10b agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_14Aux agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_4 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair list
+Ancestors agraph4_11c10b agraph4_11c10a agraph8_16 agraph4_11c9 agraph4_11c8 agraph8_14 agraph8_14Aux agraph8_12 agraph8_11c2 agraph8_11c1 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph11_9 algB_9 algB_8 algB_7 algB_1 hlr4_26c1 hlr4_4 hlr4_1b hlr4_1 graph2_3 graph2_2b graph2_2 catA_23 catA_19 catA_1b catA_1 pred_set pair list
 
 (* aux for 4.11-c10: the mediating map into a pullback of sets *)
 Definition c10_med_def:
@@ -372,4 +372,106 @@ Proof
   >> qspecl_then [`(FST A).VD`,`(FST B).VD`,`(FST Cc).VD`,`(FST D).VD`,`(FST m).fVD`,`(FST f).fVD`,`(FST n).fVD`,`(FST g).fVD`,
        `(FST A').VD`,`(FST B').VD`,`(FST Cc').VD`,`(FST D').VD`,`(FST a).fVD`,`(FST b).fVD`,`(FST c).fVD`,`(FST d).fVD`,`(FST m').fVD`,`(FST f').fVD`,`(FST n').fVD`,`(FST g').fVD`] mp_tac fagt_4_11_c10_aux_56 >>
   impl_tac >- ASM_REWRITE_TAC [] >> REWRITE_TAC []
+QED
+
+(* aux for 4.11-c10: the claim for the first leg in M *)
+Theorem fagt_4_11_c10_aux_59:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph) A B Cc D m f g n.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'s) /\
+    is_pushout (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (m,f) (n,g) /\
+    m IN agraphs_atg_M SIG Sd TG ==>
+    is_van_kampen_square (AGraphs_ATG SIG Sd TG) A B Cc D m f g n
+Proof
+  rpt gen_tac >> strip_tac >>
+  `?AG0 t0. A = (AG0,t0)` by metis_tac[pairTheory.pair_CASES] >>
+  `?AG1 t1. B = (AG1,t1)` by metis_tac[pairTheory.pair_CASES] >>
+  `?AG2 t2. Cc = (AG2,t2)` by metis_tac[pairTheory.pair_CASES] >>
+  `?AG3 t3. D = (AG3,t3)` by metis_tac[pairTheory.pair_CASES] >>
+  gvs[] >>
+  `m IN (AGraphs_ATG SIG Sd TG).hom (AG0,t0) (AG1,t1) /\
+   f IN (AGraphs_ATG SIG Sd TG).hom (AG0,t0) (AG2,t2) /\
+   n IN (AGraphs_ATG SIG Sd TG).hom (AG2,t2) (AG3,t3) /\
+   g IN (AGraphs_ATG SIG Sd TG).hom (AG1,t1) (AG3,t3)` by
+    (qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >> ASM_REWRITE_TAC []) >>
+  gvs[fagt_4_11_c8_aux_hom, fagt_8_16_aux_10, fagt_4_11_c8_aux_memM] >>
+  rename1 `is_M_typed_mor SIG Sd TG AG0 t0 AG1 t1 mm` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG AG0 t0 AG2 t2 ff` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG AG2 t2 AG3 t3 nn` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG AG1 t1 AG3 t3 gg` >>
+  `is_pushout (AGraphs SIG Sd) (AG0,AG1,AG2,AG3) (mm,ff) (nn,gg)` by
+    (irule fagt_4_11_c10_aux_28 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  `is_M_attr_mor SIG Sd AG0 AG1 mm` by fs[fagt_8_10_typed_def] >>
+  REWRITE_TAC [fagt_4_1_def] >> conj_tac >- first_assum ACCEPT_TAC >>
+  rpt gen_tac >> strip_tac >>
+  `?P0 p0. A' = (P0,p0)` by metis_tac[pairTheory.pair_CASES] >>
+  `?P1 p1. B' = (P1,p1)` by metis_tac[pairTheory.pair_CASES] >>
+  `?P2 p2. Cc' = (P2,p2)` by metis_tac[pairTheory.pair_CASES] >>
+  `?P3 p3. D' = (P3,p3)` by metis_tac[pairTheory.pair_CASES] >>
+  gvs[fagt_4_11_c8_aux_hom, fagt_4_11_c8_aux_comp] >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P0 p0 AG0 t0 a` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P1 p1 AG1 t1 b` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P2 p2 AG2 t2 c` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P3 p3 AG3 t3 d` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P0 p0 P1 p1 m'` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P0 p0 P2 p2 f'` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P1 p1 P3 p3 g'` >>
+  rename1 `is_typed_attr_gmor SIG Sd TG P2 p2 P3 p3 n'` >>
+  rpt (qpat_x_assum `is_pullback (AGraphs_ATG SIG Sd TG) _ _ _`
+         (assume_tac o MATCH_MP fagt_4_11_c10_aux_35)) >>
+  `d IN (AGraphs SIG Sd).hom P3 AG3 /\ g' IN (AGraphs SIG Sd).hom P1 P3 /\
+   n' IN (AGraphs SIG Sd).hom P2 P3` by fs[fagt_8_7_mor_def] >>
+  `is_M_attr_mor SIG Sd P0 P1 m'` by
+    (irule fagt_4_11_c10_aux_43 >> ASM_REWRITE_TAC [] >> metis_tac[]) >>
+  eq_tac
+  >- (strip_tac >>
+      `is_pushout (AGraphs SIG Sd) (P0,P1,P2,P3) (m',f') (n',g')` by
+        (irule fagt_4_11_c10_aux_28 >> ASM_REWRITE_TAC [fagt_8_10_typed_def] >>
+         metis_tac[]) >>
+      conj_tac >> irule fagt_4_11_c10_aux_36 >> ASM_REWRITE_TAC []
+      >- (qspecl_then [`SIG`,`Sd`,`AG0`,`AG1`,`AG2`,`AG3`,`mm`,`ff`,`nn`,`gg`,
+       `P0`,`P1`,`P2`,`P3`,`a`,`b`,`c`,`d`,`m'`,`f'`,`n'`,`g'`] mp_tac fagt_4_11_c10_aux_47 >>
+          impl_tac >- ASM_REWRITE_TAC [] >> REWRITE_TAC [])
+      >> qspecl_then [`SIG`,`Sd`,`AG0`,`AG1`,`AG2`,`AG3`,`mm`,`ff`,`nn`,`gg`,
+       `P0`,`P1`,`P2`,`P3`,`a`,`b`,`c`,`d`,`m'`,`f'`,`n'`,`g'`] mp_tac fagt_4_11_c10_aux_58 >>
+      impl_tac >- ASM_REWRITE_TAC [] >> REWRITE_TAC []) >>
+  strip_tac >>
+  rpt (qpat_x_assum `is_pullback (AGraphs_ATG SIG Sd TG) _ _ _`
+         (assume_tac o MATCH_MP fagt_4_11_c10_aux_35)) >>
+  irule fagt_4_11_c10_aux_37 >> ASM_REWRITE_TAC [] >>
+  qspecl_then [`SIG`,`Sd`,`AG0`,`AG1`,`AG2`,`AG3`,`mm`,`ff`,`nn`,`gg`,
+       `P0`,`P1`,`P2`,`P3`,`a`,`b`,`c`,`d`,`m'`,`f'`,`n'`,`g'`] mp_tac fagt_4_11_c10_aux_45 >>
+  impl_tac >- ASM_REWRITE_TAC [] >> REWRITE_TAC []
+QED
+
+(* aux for 4.11-c10: a VK square with the legs swapped *)
+Theorem fagt_4_11_c10_aux_60:
+  !(C : ('o,'m) cat) A B Cc D m f g n.
+    is_category C /\ is_van_kampen_square C A B Cc D m f g n ==>
+    is_van_kampen_square C A Cc B D f m n g
+Proof
+  rpt gen_tac >> strip_tac >> pop_assum mp_tac >>
+  rw[fagt_4_1_def] >> metis_tac[fagt_4_26_c1]
+QED
+
+(* Claim 4.11-c10 p87 l31 | deps: Def 4.9, Def 4.1, Def 8.10, Fact 8.12, Fact 8.14, Fact 8.16, Claim 4.11-c9, Fact 4.2 | proof: own *)
+Theorem fagt_4_11_c10:
+  !(SIG : ('o,'s) alg_sig) Sd (TG : ('eea,'eg,'ena,'s,'vg) egraph).
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'s) ==>
+    !A B Cc D m f g n.
+      is_pushout (AGraphs_ATG SIG Sd TG) (A,B,Cc,D) (m,f) (n,g) /\
+      (m IN agraphs_atg_M SIG Sd TG \/ f IN agraphs_atg_M SIG Sd TG) ==>
+      is_van_kampen_square (AGraphs_ATG SIG Sd TG) A B Cc D m f g n
+Proof
+  rpt gen_tac >> strip_tac >> rpt gen_tac >> strip_tac
+  >- (irule fagt_4_11_c10_aux_59 >> ASM_REWRITE_TAC []) >>
+  `is_category (AGraphs_ATG SIG Sd TG)` by
+    (irule fagt_4_11_c9_aux_cat >>
+     qpat_assum `is_pushout _ _ _ _`
+       (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >> metis_tac[]) >>
+  irule fagt_4_11_c10_aux_60 >> ASM_REWRITE_TAC [] >>
+  irule fagt_4_11_c10_aux_59 >> ASM_REWRITE_TAC [] >>
+  metis_tac[fagt_4_26_c1]
 QED
