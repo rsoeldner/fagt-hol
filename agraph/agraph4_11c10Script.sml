@@ -389,3 +389,101 @@ Proof
    pb_pr2 p (P.carrier s) (u s a) = pb_pr2 p (P.carrier s) (u s a')` by metis_tac[] >>
   metis_tac[]
 QED
+
+(* aux for 4.11-c10: one graph node over the data of A *)
+Definition c10_vg_def:
+  c10_vg (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) =
+    (<| VG := {ARB}; EG := EMPTY; VD := (FST A).VD; ENA := EMPTY; EEA := EMPTY;
+        sourceG := (\e. ARB); targetG := (\e. ARB);
+        sourceNA := (\e. ARB); targetNA := (\e. ARB);
+        sourceEA := (\e. ARB); targetEA := (\e. ARB) |>
+       : ('eea,'eg,'ena,'vd,'vg) egraph, SND A)
+End
+
+(* aux for 4.11-c10: the node goes to b, the data along q *)
+Definition c10_vm_def:
+  c10_vm (q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd))
+         (b : 'vg) =
+    (<| fVG := (\v. if v = ARB then b else ARB);
+        fEG := (\e. ARB); fENA := (\e. ARB); fEEA := (\e. ARB);
+        fVD := (FST q).fVD |>
+       : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor, SND q)
+End
+
+(* aux for 4.11-c10 *)
+Theorem fagt_4_11_c10_aux_9:
+  (!(SIG : ('o,'s) alg_sig) Sd (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg).
+     A IN (AGraphs SIG Sd).obj ==> c10_vg A IN (AGraphs SIG Sd).obj) /\
+  (!(SIG : ('o,'s) alg_sig) Sd (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+      P q b.
+     q IN (AGraphs SIG Sd).hom A P /\ b IN (FST P).VG ==>
+     c10_vm q b IN (AGraphs SIG Sd).hom (c10_vg A) P) /\
+  (!(SIG : ('o,'s) alg_sig) Sd (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg)
+      P R a q b.
+     (AGraphs SIG Sd).comp (c10_vg A) P R a (c10_vm q b) =
+     c10_vm ((AGraphs SIG Sd).comp A P R a q) ((FST a).fVG b)) /\
+  (!(q : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)) b.
+     (FST (c10_vm q b)).fVG ARB = b)
+Proof
+  rpt conj_tac
+  >- (simp[fagt_8_6_def, c10_vg_def, fagt_8_4_def, fagt_8_1_def])
+  >- (simp[fagt_8_6_def, c10_vg_def, c10_vm_def, fagt_8_4_mor_def] >>
+      rpt strip_tac
+      >- fs[fagt_8_4_def, fagt_8_1_def]
+      >> fs[fagt_8_1_egmor_def])
+  >- (simp[fagt_8_6_def, c10_vg_def, c10_vm_def, egmor_comp_def,
+           agraph8_1Theory.egmor_component_equality, FUN_EQ_THM] >> rw[])
+  >> simp[c10_vm_def]
+QED
+
+(* aux for 4.11-c10: the graph nodes of a pullback of AGraphs are a pullback
+   of sets *)
+Theorem fagt_4_11_c10_aux_10:
+  !(SIG : ('o,'s) alg_sig) Sd
+     (A : ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) B Cc D f g f' g'.
+    is_pullback (AGraphs SIG Sd) (A,B,Cc,D) (f,g) (f',g') ==>
+    !b c. b IN (FST B).VG /\ c IN (FST Cc).VG /\
+          (FST g).fVG b = (FST f).fVG c ==>
+          ?!a. a IN (FST A).VG /\ (FST f').fVG a = b /\ (FST g').fVG a = c
+Proof
+  rpt gen_tac >> strip_tac >> rpt gen_tac >> strip_tac >>
+  qpat_x_assum `is_pullback _ _ _ _`
+    (strip_assume_tac o REWRITE_RULE [fagt_2_22_def]) >>
+  `is_category (AGraphs SIG Sd :
+     (('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd),
+      ('eea,'eg,'ena,'vd,'vg) egraph # ('vd,'o,'s) alg) cat)` by
+    simp[fagt_8_12_aux_cat] >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  `c10_vg A IN (AGraphs SIG Sd).obj` by
+    (irule (cj 1 fagt_4_11_c10_aux_9) >> first_assum ACCEPT_TAC) >>
+  `c10_vm f' b IN (AGraphs SIG Sd).hom (c10_vg A) B /\
+   c10_vm g' c IN (AGraphs SIG Sd).hom (c10_vg A) Cc` by
+    (conj_tac >> irule (cj 2 fagt_4_11_c10_aux_9) >> ASM_REWRITE_TAC []) >>
+  first_x_assum (qspecl_then [`c10_vg A`,`c10_vm f' b`,`c10_vm g' c`] mp_tac) >>
+  impl_tac
+  >- ASM_REWRITE_TAC [cj 3 fagt_4_11_c10_aux_9] >>
+  disch_then (strip_assume_tac o CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  CONV_TAC (HO_REWR_CONV EXISTS_UNIQUE_THM) >> conj_tac
+  >- (qexists_tac `(FST x).fVG ARB` >>
+      qpat_x_assum `(AGraphs SIG Sd).comp _ _ B f' x = _`
+        (mp_tac o AP_TERM ``\(m : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST m).fVG ARB``) >>
+      qpat_x_assum `(AGraphs SIG Sd).comp _ _ Cc g' x = _`
+        (mp_tac o AP_TERM ``\(m : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST m).fVG ARB``) >>
+      BETA_TAC >> REWRITE_TAC [cj 4 fagt_4_11_c10_aux_9] >>
+      qpat_x_assum `x IN _` mp_tac >>
+      simp[fagt_8_6_def, egmor_comp_def, c10_vg_def, fagt_8_4_mor_def,
+           fagt_8_1_egmor_def]) >>
+  rpt strip_tac >>
+  `(AGraphs SIG Sd).id A IN (AGraphs SIG Sd).hom A A /\
+   (AGraphs SIG Sd).comp A A B f' ((AGraphs SIG Sd).id A) = f' /\
+   (AGraphs SIG Sd).comp A A Cc g' ((AGraphs SIG Sd).id A) = g'` by
+    metis_tac[] >>
+  `c10_vm ((AGraphs SIG Sd).id A) a IN (AGraphs SIG Sd).hom (c10_vg A) A /\
+   c10_vm ((AGraphs SIG Sd).id A) a' IN (AGraphs SIG Sd).hom (c10_vg A) A` by
+    (conj_tac >> irule (cj 2 fagt_4_11_c10_aux_9) >> ASM_REWRITE_TAC []) >>
+  first_x_assum (qspecl_then [`c10_vm ((AGraphs SIG Sd).id A) a`,
+                              `c10_vm ((AGraphs SIG Sd).id A) a'`] mp_tac) >>
+  ASM_REWRITE_TAC [cj 3 fagt_4_11_c10_aux_9] >>
+  disch_then (mp_tac o AP_TERM ``\(m : ('eea,'vg,'eea,'eg,'eg,'ena,'ena,'vd,'vd,'vg) egmor # ('s -> 'vd -> 'vd)). (FST m).fVG ARB``) >>
+  BETA_TAC >> REWRITE_TAC [cj 4 fagt_4_11_c10_aux_9]
+QED
