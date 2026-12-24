@@ -13,7 +13,7 @@ Proof
   simp[fagt_11_11_aux_3, fagt_3_20_aux_2] >> metis_tac[]
 QED
 
-(* Thm 3.28 p56 l49 | deps: Def 3.27-u1, Def 3.2, Thm 4.6, Def 6.1, Def 6.7, Def 6.9, Def 6.12, Thm 6.14 | proof: book *)
+(* Thm 3.28 p56 l49 | deps: Def 3.27-u1, Def 3.2, Thm 4.6, Def 6.1, Def 6.7, Def 6.9, Def 6.12, Thm 6.14 | proof: elsewhere *)
 Theorem fagt_3_28:
   INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
   (!ts (G0 : ('e,'v) graph) D Gn d0 dn G0' (k0 : ('e,'v) graph # ('e,'e,'v,'v) gmor # ('e,'v) graph).
