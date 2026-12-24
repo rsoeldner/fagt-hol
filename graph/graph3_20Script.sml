@@ -188,6 +188,80 @@ Proof
   metis_tac[]
 QED
 
+(* aux for 3.20: Def 3.15 in morphism form (Fact 3.18) *)
+Theorem fagt_3_20_aux_9:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !L1 K1 R1 l1 r1 (G : ('v,'e) graph) m1 D1 k1 f1 H1 n1 g1
+   L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2.
+    parallel_independent L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2 <=>
+    dpo_step L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 /\
+    dpo_step L2 K2 R2 l2 r2 G m2 D2 k2 f2 H2 n2 g2 /\
+    ?i j. i IN Graphs.hom L1 D2 /\ j IN Graphs.hom L2 D1 /\
+          Graphs.comp L1 D2 G f2 i = m1 /\ Graphs.comp L2 D1 G f1 j = m2
+Proof
+  strip_tac >> rpt gen_tac >>
+  mp_tac (cj 1 fagt_3_18) >> asm_rewrite_tac[] >>
+  disch_then (qspecl_then [`L1`,`K1`,`R1`,`l1`,`r1`,`G`,`m1`,`D1`,`k1`,`f1`,`H1`,`n1`,`g1`,`L2`,`K2`,`R2`,`l2`,`r2`,`m2`,`D2`,`k2`,`f2`,`H2`,`n2`,`g2`] mp_tac) >>
+  rewrite_tac[fagt_3_15_def] >> strip_tac >> eq_tac >> strip_tac >> fs[] >> metis_tac[]
+QED
+
+(* aux for 3.20: Def 3.15 in morphism form (Fact 3.18) *)
+Theorem fagt_3_20_aux_10:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !L1 K1 R1 l1 r1 (G : ('v,'e) graph) m1 D1 k1 f1 H1 n1 g1
+   L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2.
+    sequential_independent L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 L2 K2 R2 l2 r2 m2 D2 k2 f2 H2 n2 g2 <=>
+    dpo_step L1 K1 R1 l1 r1 G m1 D1 k1 f1 H1 n1 g1 /\
+    dpo_step L2 K2 R2 l2 r2 H1 m2 D2 k2 f2 H2 n2 g2 /\
+    ?i j. i IN Graphs.hom R1 D2 /\ j IN Graphs.hom L2 D1 /\
+          Graphs.comp R1 D2 H1 f2 i = n1 /\ Graphs.comp L2 D1 H1 g1 j = m2
+Proof
+  strip_tac >> rpt gen_tac >>
+  mp_tac (cj 2 fagt_3_18) >> asm_rewrite_tac[] >>
+  disch_then (qspecl_then [`L1`,`K1`,`R1`,`l1`,`r1`,`G`,`m1`,`D1`,`k1`,`f1`,`H1`,`n1`,`g1`,`L2`,`K2`,`R2`,`l2`,`r2`,`m2`,`D2`,`k2`,`f2`,`H2`,`n2`,`g2`] mp_tac) >>
+  rewrite_tac[fagt_3_15_sequential_def] >> strip_tac >> eq_tac >> strip_tac >> fs[] >> metis_tac[]
+QED
+
+(* aux for 3.20: Def 3.15 in morphism form (Fact 3.18) *)
+Theorem fagt_3_20_aux_11:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(TG : ('v,'e) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1 (G : ('v,'e) graph) tG m1 D1 tD1 k1 f1
+   H1 tH1 n1 g1 L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2.
+    wf_graph TG ==>
+    (tparallel_independent TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 <=>
+     tdpo_step TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 /\
+     tdpo_step TG L2 tL2 K2 tK2 R2 tR2 l2 r2 G tG m2 D2 tD2 k2 f2 H2 tH2 n2 g2 /\
+     ?i j. i IN (GraphsTG TG).hom (L1,tL1) (D2,tD2) /\
+           j IN (GraphsTG TG).hom (L2,tL2) (D1,tD1) /\
+           (GraphsTG TG).comp (L1,tL1) (D2,tD2) (G,tG) f2 i = m1 /\
+           (GraphsTG TG).comp (L2,tL2) (D1,tD1) (G,tG) f1 j = m2)
+Proof
+  strip_tac >> rpt gen_tac >> strip_tac >>
+  mp_tac (cj 3 (INST_TYPE [alpha |-> ``:'v``, beta |-> ``:'e``, gamma |-> ``:'v``, delta |-> ``:'e``] fagt_3_18)) >> asm_rewrite_tac[] >>
+  disch_then (qspecl_then [`TG`,`L1`,`tL1`,`K1`,`tK1`,`R1`,`tR1`,`l1`,`r1`,`G`,`tG`,`m1`,`D1`,`tD1`,`k1`,`f1`,`H1`,`tH1`,`n1`,`g1`,`L2`,`tL2`,`K2`,`tK2`,`R2`,`tR2`,`l2`,`r2`,`m2`,`D2`,`tD2`,`k2`,`f2`,`H2`,`tH2`,`n2`,`g2`] mp_tac) >>
+  asm_rewrite_tac[fagt_3_15_tparallel_def] >> strip_tac >> eq_tac >> strip_tac >> fs[] >> metis_tac[]
+QED
+
+(* aux for 3.20: Def 3.15 in morphism form (Fact 3.18) *)
+Theorem fagt_3_20_aux_12:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(TG : ('v,'e) graph) L1 tL1 K1 tK1 R1 tR1 l1 r1 (G : ('v,'e) graph) tG m1 D1 tD1 k1 f1
+   H1 tH1 n1 g1 L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2.
+    wf_graph TG ==>
+    (tsequential_independent TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 L2 tL2 K2 tK2 R2 tR2 l2 r2 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 <=>
+     tdpo_step TG L1 tL1 K1 tK1 R1 tR1 l1 r1 G tG m1 D1 tD1 k1 f1 H1 tH1 n1 g1 /\
+     tdpo_step TG L2 tL2 K2 tK2 R2 tR2 l2 r2 H1 tH1 m2 D2 tD2 k2 f2 H2 tH2 n2 g2 /\
+     ?i j. i IN (GraphsTG TG).hom (R1,tR1) (D2,tD2) /\
+           j IN (GraphsTG TG).hom (L2,tL2) (D1,tD1) /\
+           (GraphsTG TG).comp (R1,tR1) (D2,tD2) (H1,tH1) f2 i = n1 /\
+           (GraphsTG TG).comp (L2,tL2) (D1,tD1) (H1,tH1) g1 j = m2)
+Proof
+  strip_tac >> rpt gen_tac >> strip_tac >>
+  mp_tac (cj 4 (INST_TYPE [alpha |-> ``:'v``, beta |-> ``:'e``, gamma |-> ``:'v``, delta |-> ``:'e``] fagt_3_18)) >> asm_rewrite_tac[] >>
+  disch_then (qspecl_then [`TG`,`L1`,`tL1`,`K1`,`tK1`,`R1`,`tR1`,`l1`,`r1`,`G`,`tG`,`m1`,`D1`,`tD1`,`k1`,`f1`,`H1`,`tH1`,`n1`,`g1`,`L2`,`tL2`,`K2`,`tK2`,`R2`,`tR2`,`l2`,`r2`,`m2`,`D2`,`tD2`,`k2`,`f2`,`H2`,`tH2`,`n2`,`g2`] mp_tac) >>
+  asm_rewrite_tac[fagt_3_15_tsequential_def] >> strip_tac >> eq_tac >> strip_tac >> fs[] >> metis_tac[]
+QED
+
 (* Thm 3.20 p50 l47 | deps: Thm 5.12, Def 3.15, Fact 3.18, Def 3.2, Def 3.1, Def 5.9, Fact 4.16, Claim 4.11-c1, Def 4.9, Def 4.5, Def 5.1, Def 5.2 | proof: book *)
 Theorem fagt_3_20:
   (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
