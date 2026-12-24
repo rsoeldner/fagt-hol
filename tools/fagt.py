@@ -229,12 +229,12 @@ def _tried():
 
 
 def _rank(order):
-    def ids(env, name):  # env var, or a file `<name>-mode-<session>` with ids on whitespace
+    def ids(env, name):  # the file `<name>-mode-<session>` replaces the env var set at launch
         try:
-            txt = open(_mode_path(name)).read().replace(",", " ")
+            txt = open(_mode_path(name)).read()
         except OSError:
-            txt = ""
-        return [k for k in os.environ.get(env, "").replace(",", " ").split() + txt.split() if k]
+            txt = os.environ.get(env, "")
+        return txt.replace(",", " ").split()
     first = ids("FAGT_RANK", "rank")
     skip = set(ids("FAGT_SKIP", "skip")) | _tried()
     return [k for k in first + [k for k in order if k not in first] if k not in skip]
