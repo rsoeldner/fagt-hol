@@ -848,3 +848,41 @@ Proof
   impl_tac >- ASM_REWRITE_TAC [fagt_8_12_aux_cat] >>
   ASM_REWRITE_TAC []
 QED
+
+(* aux for 4.11-c10: the face of a cube of sets over g is a pullback when m,
+   m', n, n' are bijections and the face over f is a pullback *)
+Theorem fagt_4_11_c10_aux_48:
+  !(A : 'a set) B Cc D m f n g A' B' Cc' D' a b c d m' f' n' g'.
+    BIJ m A B /\ BIJ n Cc D /\ BIJ m' A' B' /\ BIJ n' Cc' D' /\
+    (!x. x IN A ==> f x IN Cc) /\ (!x. x IN A' ==> f' x IN Cc') /\
+    (!x. x IN A' ==> a x IN A) /\ (!x. x IN Cc' ==> c x IN Cc) /\
+    (!x. x IN A ==> g (m x) = n (f x)) /\
+    (!x. x IN A' ==> g' (m' x) = n' (f' x)) /\
+    (!x. x IN A' ==> b (m' x) = m (a x)) /\
+    (!x. x IN A' ==> c (f' x) = f (a x)) /\
+    (!x. x IN Cc' ==> d (n' x) = n (c x)) /\
+    (!x y. x IN A /\ y IN Cc' /\ f x = c y ==>
+           ?!z. z IN A' /\ a z = x /\ f' z = y) ==>
+    !x y. x IN B /\ y IN D' /\ g x = d y ==>
+          ?!z. z IN B' /\ b z = x /\ g' z = y
+Proof
+  rpt gen_tac >> strip_tac >> rpt gen_tac >> strip_tac >>
+  `?a0. a0 IN A /\ m a0 = x` by (fs[BIJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+  `?c0. c0 IN Cc' /\ n' c0 = y` by (fs[BIJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+  `n (f a0) = n (c c0)` by metis_tac[] >>
+  `f a0 = c c0` by (fs[BIJ_DEF, INJ_DEF] >> metis_tac[]) >>
+  `?!z. z IN A' /\ a z = a0 /\ f' z = c0` by metis_tac[] >>
+  pop_assum (strip_assume_tac o CONV_RULE (HO_REWR_CONV EXISTS_UNIQUE_THM)) >>
+  CONV_TAC (HO_REWR_CONV EXISTS_UNIQUE_THM) >> conj_tac
+  >- (qexists_tac `m' z` >> fs[BIJ_DEF, INJ_DEF] >> metis_tac[]) >>
+  rpt strip_tac >>
+  `?z1. z1 IN A' /\ m' z1 = z'` by (fs[BIJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+  `?z2. z2 IN A' /\ m' z2 = z''` by (fs[BIJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+  `a z1 = a0 /\ a z2 = a0` by
+    (`m (a z1) = m a0 /\ m (a z2) = m a0` by metis_tac[] >>
+     fs[BIJ_DEF, INJ_DEF] >> metis_tac[]) >>
+  `f' z1 = c0 /\ f' z2 = c0` by
+    (`n' (f' z1) = n' c0 /\ n' (f' z2) = n' c0` by metis_tac[] >>
+     fs[BIJ_DEF, INJ_DEF] >> metis_tac[]) >>
+  metis_tac[]
+QED
