@@ -1,6 +1,6 @@
 Theory agraph12_17c1
 
-Ancestors relation agraph12_21 agraph12_15 agraph12_6c1 agraph12_3c1 agraph12_2c3 agraph12_2c2 hlr6_21c1 hlr7_8 agraph12_5 agraph9_4 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 numpair arithmetic list pred_set
+Ancestors relation agraph11_5 agraph9_19u1 agraph12_21 agraph12_15 agraph12_6c1 agraph12_3c1 agraph12_2c3 agraph12_2c2 hlr6_21c1 hlr7_8 agraph12_5 agraph9_4 agraph9_2 agraph9_1 agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 graph2_3 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 numpair arithmetic list pred_set
 
 (* aux for 12.17-c1: the signature NAT of Ex 9.22 with the sort nat named 0 *)
 Definition f1217_sig_def:
@@ -571,4 +571,135 @@ Proof
          >> irule fagt_12_17_c1_aux_mor >> simp[] >> simp[f1217_idh_def]) >>
       fs[fagt_8_7_mor_def, fagt_8_7_def]) >>
   simp[Abbr `C`, f1217_G_def, f1217_Lo_def]
+QED
+
+(* aux for 12.17-c1: NAC_p = {n : L -> N} *)
+Definition f1217_NAC_def:
+  f1217_NAC = (\p : (num,nat_opn,num) alg #
+                    ((num,num,num,num,num) egraph # 'a) # ((num,num,num,num,num) egraph # 'a) #
+                    ((num,num,num,num,num) egraph # 'a) # 'b # 'b.
+                 {(f1217_No, f1217_n)})
+End
+
+(* aux for 12.17-c1: the step G_k => G_(k+1) of layer 0 at m_k, with m_k |= NAC_p *)
+Theorem fagt_12_17_c1_aux_lstep:
+  !Mp k. f1215_step f1217_sig {0} f1217_TG Mp {f1217_p} (\p. 0) f1217_NAC 0
+           (f1217_G k) (f1217_G (k + 1))
+Proof
+  rpt gen_tac >>
+  simp[f1215_step_def, f1217_p_def, f1217_NAC_def] >>
+  qspec_then `k` strip_assume_tac fagt_12_17_c1_aux_step >>
+  qexistsl_tac [`f1217_m k`, `D`, `kk`, `f`, `n`, `g`] >> asm_rewrite_tac[] >>
+  rewrite_tac[GSYM f1217_Lo_def, f1217_m_def, f1217_G_def] >>
+  irule fagt_12_17_c1_aux_sat >>
+  simp[fagt_12_17_c1_aux_evh]
+QED
+
+(* aux for 12.17-c1: the matches m_k into G_0 are morphisms, satisfy NAC_p and are distinct *)
+Theorem fagt_12_17_c1_aux_inf:
+  !Mp. INFINITE {m | m IN (AGraphs_ATG f1217_sig {0} f1217_TG).hom f1217_Lo (f1217_G 0) /\
+                     f1215_nacs_sat f1217_sig {0} f1217_TG Mp f1217_Lo (f1217_G 0) m
+                       {(f1217_No, f1217_n)}}
+Proof
+  gen_tac >>
+  qabbrev_tac `mk = \k : num. (f1217_Lo, (f1217_m k, f1217_G 0))` >>
+  irule INFINITE_SUBSET >> qexists_tac `IMAGE mk UNIV` >> conj_tac
+  >- (irule IMAGE_11_INFINITE >> simp[Abbr `mk`, f1217_m_def, f1217_mor_def] >>
+      rpt strip_tac >>
+      `f1217_evh x 0 0 = f1217_evh y 0 0` by asm_rewrite_tac[] >>
+      fs[fagt_12_17_c1_aux_evh]) >>
+  simp[SUBSET_DEF, Abbr `mk`] >> gen_tac >> strip_tac >> rename1 `f1217_m j` >>
+  pop_assum SUBST1_TAC >>
+  `is_alg f1217_sig f1217_T /\ f1217_T.carrier = f1217_car /\
+   is_alg f1217_sig f1217_N /\ f1217_N.carrier = f1217_car` by
+    simp[fagt_12_17_c1_aux_alg, fagt_12_17_c1_aux_carr] >>
+  `is_hom f1217_sig f1217_T f1217_N (f1217_evh j)` by simp[fagt_12_17_c1_aux_evh] >>
+  conj_tac
+  >- (simp[f1217_Lo_def, f1217_G_def, f1217_GL_def, f1217_m_def] >>
+      irule fagt_12_17_c1_aux_homm >> simp[]) >>
+  rewrite_tac[f1217_m_def, f1217_G_def] >>
+  irule fagt_12_17_c1_aux_sat >> simp[]
+QED
+
+(* aux for 12.17-c1: layer 0 satisfies the nondeletion layer conditions when M' contains M *)
+Theorem fagt_12_17_c1_aux_cond:
+  !Mp. agraphs_atg_M f1217_sig {0} f1217_TG SUBSET Mp ==>
+       f1215_nondel_conds f1217_sig {0} f1217_TG Mp (\p. 0) f1217_NAC f1217_cl f1217_p
+Proof
+  rpt strip_tac >>
+  `is_alg f1217_sig f1217_T /\ f1217_T.carrier = f1217_car` by
+    simp[fagt_12_17_c1_aux_alg, fagt_12_17_c1_aux_carr] >>
+  `is_hom f1217_sig f1217_T f1217_T f1217_idh /\ BIJ (f1217_idh 0) UNIV UNIV` by
+    metis_tac[fagt_12_17_c1_aux_idh] >>
+  simp[f1217_p_def, f1215_nondel_conds_def, f1217_NAC_def] >>
+  rewrite_tac[GSYM f1217_No_def, GSYM f1217_Lo_def] >>
+  rpt conj_tac
+  >- (qexists_tac `(f1217_No, (f1217_mor {0} (\e. e) f1217_idh, f1217_No))` >>
+      `is_M_typed_mor f1217_sig {0} f1217_TG (f1217_GR, f1217_T) (f1217_ty {0})
+         (f1217_GR, f1217_T) (f1217_ty {0}) (f1217_mor {0} (\e. e) f1217_idh)` by
+        (simp[f1217_GR_def] >> irule fagt_12_17_c1_aux_morM >> simp[INJ_DEF] >>
+         simp[f1217_idh_def]) >>
+      rpt conj_tac
+      >- (simp[f1217_No_def, fagt_4_11_c8_aux_hom] >> fs[fagt_8_10_typed_def])
+      >- (fs[SUBSET_DEF] >> first_x_assum irule >>
+          simp[fagt_11_5_ag_def, ag919_M_def, f1217_No_def])
+      >> simp[f1217_n_def, fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, f1217_Lo_def,
+              f1217_No_def] >>
+      simp[f1217_r_def, f1217_mor_def, egmor_comp_def, f1217_GL_def, f1217_gr_def,
+           egmor_component_equality, FUN_EQ_THM, f1217_idh_def, f1217_car_def] >>
+      rw[] >> gvs[])
+  >- (simp[f1215_item_in_def, f1215_items_def, f1217_GL_def, f1217_gr_def] >>
+      rpt strip_tac >> gvs[f1215_type_def, f1215_img_def, f1217_cl_def])
+  >> simp[f1215_creates_def, f1215_items_def, f1217_GL_def, f1217_GR_def, f1217_gr_def] >>
+  rpt strip_tac >> gvs[f1215_type_def, f1215_img_def, f1217_cl_def, f1217_ty_def] >>
+  fs[f1217_r_def, f1217_mor_def]
+QED
+
+(* Claim 12.17-c1 p252 l50 | deps: Def 12.15, Def 12.5, Ex B.3 | proof: book *)
+Theorem fagt_12_17_c1:
+  is_typed_attr_grammar ((f1217_sig, {0}, f1217_TG, {f1217_p}), f1217_G 0) /\
+  f1217_cl (TyV 0) = 0 /\ f1217_cl (TyNA 0) = 1 /\
+  (!Mp. agraphs_atg_M f1217_sig {0} f1217_TG SUBSET Mp ==>
+        f1215_nondel_conds f1217_sig {0} f1217_TG Mp (\p. 0) f1217_NAC f1217_cl f1217_p) /\
+  (!Mp. INFINITE {m | m IN (AGraphs_ATG f1217_sig {0} f1217_TG).hom f1217_Lo (f1217_G 0) /\
+                      f1215_nacs_sat f1217_sig {0} f1217_TG Mp f1217_Lo (f1217_G 0) m
+                        (f1217_NAC f1217_p)}) /\
+  (!Mp. ~f1215_finitary ((f1217_sig, {0}, f1217_TG, {f1217_p}), f1217_G 0) Mp (\p. 0) 0
+           f1217_NAC (\k. F)) /\
+  (!Mp k. ?D kk f n g.
+     attr_dpo_step f1217_sig {0} f1217_TG f1217_T (f1217_GL, f1217_ty {})
+       (f1217_GL, f1217_ty {}) (f1217_GR, f1217_ty {0})
+       ((AGraphs f1217_sig {0}).id (f1217_GL, f1217_T)) f1217_r
+       (f1217_G k) (f1217_m k) D kk f (f1217_G (k + 1)) n g /\
+     SND (f1217_m k) 0 0 = k /\
+     f1215_nacs_sat f1217_sig {0} f1217_TG Mp f1217_Lo (f1217_G k)
+       (f1217_Lo, (f1217_m k, f1217_G k)) (f1217_NAC f1217_p)) /\
+  (!Mp. f1221_inf_seq f1217_sig {0} f1217_TG Mp {f1217_p} (\p. 0) f1217_NAC 0
+          (f1217_G 0) f1217_G (\i. 0))
+Proof
+  `is_alg f1217_sig f1217_T /\ f1217_T.carrier = f1217_car /\
+   is_alg f1217_sig f1217_N /\ f1217_N.carrier = f1217_car` by
+    simp[fagt_12_17_c1_aux_alg, fagt_12_17_c1_aux_carr] >>
+  `f1217_NAC f1217_p = {(f1217_No, f1217_n)}` by simp[f1217_NAC_def] >>
+  rpt conj_tac
+  >- (simp[fagt_9_4_grammar_def, fagt_9_4_def, fagt_8_7_atg_def, fagt_12_17_c1_aux_atg] >>
+      conj_tac
+      >- (simp[f1217_p_def] >> rpt strip_tac >> gvs[fagt_12_17_c1_aux_prod]) >>
+      simp[f1217_G_def] >> irule fagt_12_17_c1_aux_objm >> simp[])
+  >- simp[f1217_cl_def]
+  >- simp[f1217_cl_def]
+  >- simp[fagt_12_17_c1_aux_cond]
+  >- asm_simp_tac std_ss [fagt_12_17_c1_aux_inf]
+  >- (gen_tac >> simp[f1215_finitary_def] >> disj2_tac >>
+      qexists_tac `f1217_G 0` >> simp[Once f1215_derivable_cases] >> disj2_tac >>
+      simp[f1217_p_def] >>
+      rewrite_tac[GSYM f1217_Lo_def, GSYM f1217_p_def] >>
+      asm_simp_tac std_ss [fagt_12_17_c1_aux_inf])
+  >- (rpt gen_tac >>
+      qspec_then `k` strip_assume_tac fagt_12_17_c1_aux_step >>
+      qexistsl_tac [`D`, `kk`, `f`, `n`, `g`] >> asm_rewrite_tac[] >>
+      conj_tac >- simp[f1217_m_def, f1217_mor_def, fagt_12_17_c1_aux_evh] >>
+      rewrite_tac[f1217_m_def, f1217_G_def] >>
+      irule fagt_12_17_c1_aux_sat >> simp[fagt_12_17_c1_aux_evh])
+  >> gen_tac >> simp[f1221_inf_seq_def, ADD1, fagt_12_17_c1_aux_lstep]
 QED
