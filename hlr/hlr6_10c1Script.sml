@@ -434,7 +434,24 @@ Proof
   `st_f (EL 0 ts) IN C.hom (st_D (EL 0 ts)) (st_G (EL 0 ts)) /\
    st_g (EL (LENGTH ts - 1) ts) IN C.hom (st_D (EL (LENGTH ts - 1) ts)) (st_H (EL (LENGTH ts - 1) ts)) /\
    st_G (EL 0 ts) IN C.obj /\ st_H (EL (LENGTH ts - 1) ts) IN C.obj`
-    by fs[steps_ok_def] >>
+    by (qpat_x_assum `steps_ok C ts` (fn th =>
+          strip_assume_tac (REWRITE_RULE [steps_ok_def] th) >> assume_tac th) >>
+        first_assum (qspec_then `0` mp_tac) >>
+        first_x_assum (qspec_then `LENGTH ts - 1` mp_tac) >>
+        asm_rewrite_tac[] >> rpt strip_tac >> asm_rewrite_tac[]) >>
   rpt BasicProvers.VAR_EQ_TAC >>
   metis_tac[fagt_6_10_c1_aux_2]
+QED
+
+(* Claim 6.10-c1 p131 l72 | deps: Def 6.9, Def 5.2, Def A.22, Def A.9 | proof: ours (both spans are limits of the zigzag of t) *)
+Theorem fagt_6_10_c1:
+  !C M ts G0 D Gn d0 d1 D' d0' d1'.
+    is_category C /\
+    bspan C M ts G0 D Gn d0 d1 /\ bspan C M ts G0 D' Gn d0' d1' ==>
+    ?i. iso C D D' i /\ C.comp D D' G0 d0' i = d0 /\ C.comp D D' Gn d1' i = d1
+Proof
+  rpt strip_tac >>
+  `?pr. zlim C ts G0 D Gn d0 d1 pr` by metis_tac[fagt_6_10_c1_aux_10] >>
+  `?pr'. zlim C ts G0 D' Gn d0' d1' pr'` by metis_tac[fagt_6_10_c1_aux_10] >>
+  metis_tac[fagt_6_10_c1_aux_11]
 QED
