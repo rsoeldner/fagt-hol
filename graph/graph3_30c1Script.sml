@@ -345,3 +345,65 @@ Proof
   >- (asm_rewrite_tac[] >> simp[fagt_11_11_aux_7]) >>
   simp[fagt_11_11_aux_1, GraphsTG_def]
 QED
+
+(* aux for 3.30-c1: one typed DPO step as an entry of a transformation of the tagged category *)
+Definition e330_st_def:
+  e330_st L tL K tK R tR l r G tG m D tD k f H tH n g =
+    (((L,tL),(K,tK),(R,tR),((K,tK),(l,(L,tL))),((K,tK),(r,(R,tR)))),
+     ((G,tG),(D,tD),(H,tH)),
+     (((L,tL),(m,(G,tG))),((K,tK),(k,(D,tD))),((R,tR),(n,(H,tH))),
+      ((D,tD),(f,(G,tG))),((D,tD),(g,(H,tH)))))
+End
+
+(* aux for 3.30-c1: the transformation t : S =>* G_5 of Ex 3.6 (Claim 3.6-c1) *)
+Definition e330_ts_def:
+  e330_ts = [
+    e330_st sf_L sf_tL sf_K sf_tK sf_R sf_tR sf_l sf_r
+      sf_S sf_tS sf_m sf_D sf_tD sf_k sf_f sf_H sf_tH sf_n sf_g;
+    e330_st st1_L st1_tL st1_K st1_tK st1_R st1_tR st1_l st1_r
+      sf_H sf_tH t1_m t1_D t1_tD t1_k t1_f t1_H t1_tH t1_n t1_g;
+    e330_st en_L en_tL en_K en_tK en_R en_tR en_l en_r
+      t1_H t1_tH e5_m e5_D e5_tD e5_k e5_f t1_H e5_tH e5_n e5_g;
+    e330_st sf_L sf_tL sf_K sf_tK sf_R sf_tR sf_l sf_r
+      t1_H e5_tH e6_m e6_D e6_tD e6_k e6_f e6_H e6_tH e6_n e6_g;
+    e330_st ex_L ex_tL ex_K ex_tK ex_R ex_tR ex_l ex_r
+      e6_H e6_tH e7_m e7_D e7_tD e7_k e7_f e7_H e7_tH e7_n e7_g]
+End
+
+(* aux for 3.30-c1: the spans of the five steps of t are inclusions *)
+Theorem e330_incl:
+  sf_f = gmor_id sf_D /\ sf_g = gmor_id sf_D /\ t1_f = gmor_id t1_D /\ t1_g = gmor_id t1_D /\
+  e5_f = gmor_id e5_D /\ e5_g = gmor_id e5_D /\ e6_f = gmor_id e6_D /\ e6_g = gmor_id e6_D /\
+  e7_f = gmor_id e7_D /\ e7_g = gmor_id e7_D
+Proof
+  rw[gmor_id_def, restrict_def, sf_f_def, sf_g_def, t1_f_def, t1_g_def, e5_f_def, e5_g_def,
+     e6_f_def, e6_g_def, e7_f_def, e7_g_def, sf_D_def, t1_D_def, e5_D_def, e6_D_def,
+     e7_D_def, FUN_EQ_THM] >> rw[]
+QED
+
+(* aux for 3.30-c1: the derived span of t, a common subgraph D of S and G_5 that keeps p_1 *)
+Theorem e330_span:
+  ?D tD.
+    derived_span (tag_cat (GraphsTG ME_TG)) (tag_mono (GraphsTG ME_TG)) e330_ts
+      (sf_S,sf_tS) (D,tD) (e7_H,e7_tH)
+      ((D,tD),(gmor_id D,(sf_S,sf_tS))) ((D,tD),(gmor_id D,(e7_H,e7_tH))) /\
+    subgraph D sf_S /\ subgraph D e7_H /\ 0 IN D.V
+Proof
+  let
+    fun st th = REWRITE_RULE [e330_incl]
+                  (MATCH_MP e330_step (CONJ fagt_3_6_u1_aux_TG_wf th))
+    val b = MATCH_MP e330_base (st fagt_3_6_c3)
+    fun sn (s, th) = MATCH_MP e330_snoc
+      (LIST_CONJ [CONJUNCT1 th, CONJUNCT1 (CONJUNCT2 th), CONJUNCT2 (CONJUNCT2 th), st s])
+    val fin = REWRITE_RULE [listTheory.SNOC] (foldl sn b [fagt_3_6_c4, fagt_3_6_c5, fagt_3_6_c6, fagt_3_6_c7])
+    val (_, args) = strip_comb (hd (strip_conj (concl fin)))
+    val (X, tX) = pairSyntax.dest_pair (el 5 args)
+  in
+    MAP_EVERY EXISTS_TAC [X, tX] >>
+    PURE_REWRITE_TAC[e330_ts_def, e330_st_def, e330_incl] >>
+    rpt conj_tac >> TRY (ACCEPT_TAC (CONJUNCT1 fin)) >>
+    TRY (ACCEPT_TAC (CONJUNCT1 (CONJUNCT2 fin))) >>
+    TRY (ACCEPT_TAC (CONJUNCT2 (CONJUNCT2 fin))) >>
+    simp[graph_inter_def, sf_D_def, t1_D_def, e5_D_def, e6_D_def, e7_D_def]
+  end
+QED
