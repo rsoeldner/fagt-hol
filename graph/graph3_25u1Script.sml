@@ -50,7 +50,8 @@ Definition fagt_3_25_u1_toverlap_def:
   tg_overlap n1 m2 =
     (gimg (FST (FST n1)) (FST (FST m2)) (FST (SND (SND n1)))
        (FST (SND n1)) (FST (SND m2)),
-     SND (SND (SND n1)))
+     gimgt (FST (FST n1)) (FST (FST m2)) (FST (SND (SND n1)))
+       (SND (SND (SND n1))) (FST (SND n1)) (FST (SND m2)))
 End
 
 (* Constr 3.25-u1 p54 l22 | deps: Def 3.2 | proof: book *)
