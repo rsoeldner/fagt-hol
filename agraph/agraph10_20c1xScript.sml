@@ -1,6 +1,6 @@
 Theory agraph10_20c1x
 
-Ancestors agraph10_20c1a agraph10_16c2f agraph9_15c1 agraph4_11c9 agraph9_6u1 agraph9_6u1a agraph9_2 agraph9_1 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 hlr5_23d hlr5_23b hlr4_11c1 hlr4_1b algB_11c1 algB_8 catA_1b catA_1 pred_set
+Ancestors agraph10_20c1a agraph10_16c2f agraph9_15c1 agraph4_11c9 agraph9_6u1 agraph9_6u1a agraph9_2 agraph9_1 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 hlr5_23d hlr5_23b hlr4_11c1 hlr4_1b algB_11c1 algB_8 catA_1b catA_1 pred_set
 
 (* aux for 10.20-c1: composition of AGraphs_ATG as a triple *)
 Theorem fagt_10_20_c1_aux_xcomp:
@@ -23,6 +23,20 @@ Proof
   drule_then drule (last (CONJUNCTS fagt_A_18_c1)) >> disch_then drule >>
   CONV_TAC (LAND_CONV (RAND_CONV (RAND_CONV (REWRITE_CONV [fagt_10_20_c1_aux_xcomp])))) >>
   metis_tac[]
+QED
+
+(* aux for 10.20-c1: the object a step starts from may be replaced by an isomorphic one *)
+Theorem fagt_10_20_c1_aux_xsrc:
+  !p G G' H i.
+    c1020_step p G H /\ iso (AGraphs_ATG mm_sig mm_SD I mm_TG) G G' i ==> c1020_step p G' H
+Proof
+  rpt gen_tac >> PairCases_on `p` >> simp[c1020_step_def, fagt_9_2_def] >> strip_tac >>
+  goal_assum (drule_at (Pos last)) >> asm_rewrite_tac[] >>
+  `G IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj` by fs[fagt_A_9_def] >>
+  drule fagt_4_11_c9_aux_cat >> strip_tac >>
+  drule_then (drule_at (Pos last)) (last (CONJUNCTS fagt_A_18_c1)) >> disch_then drule >>
+  CONV_TAC (LAND_CONV (RAND_CONV (RAND_CONV (REWRITE_CONV [fagt_10_20_c1_aux_xcomp])))) >>
+  strip_tac >> imp_res_tac fagt_5_23_aux_po_parts >> fs[] >> metis_tac[]
 QED
 
 (* aux for 10.20-c1: a pushout stays one when a leg's object is replaced along an iso *)
@@ -67,10 +81,3 @@ Proof
   metis_tac[fagt_5_23_aux_po_iso]
 QED
 
-(* aux for 10.20-c1: the exchange of the two Parameters, 1 <-> 2, 4 <-> 5, 6 <-> 9, 7 <-> 8 *)
-Definition c1020x_sw_def:
-  c1020x_sw x =
-    mm_fn [(MM_it 1,MM_it 2); (MM_it 2,MM_it 1); (MM_it 3,MM_it 3); (MM_it 4,MM_it 5);
-           (MM_it 5,MM_it 4); (MM_it 6,MM_it 9); (MM_it 9,MM_it 6); (MM_it 7,MM_it 8);
-           (MM_it 8,MM_it 7)] x
-End
