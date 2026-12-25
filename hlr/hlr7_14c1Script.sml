@@ -731,3 +731,80 @@ Proof
      rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >> metis_tac[]) >>
   asm_rewrite_tac[] >> simp_tac bool_ss [EXISTS_UNIQUE_THM] >> metis_tac[]
 QED
+
+(* aux for 7.14-c1: whether p_j(v) = s_j(1), p_j(v) = s_j(2) and s_j(1) = s_j(2) tells the five gluings apart *)
+Theorem e714_aux_21:
+  !j k. 1 <= j /\ j <= 5 /\ 1 <= k /\ k <= 5 /\
+        (e714_pv j = (e714_s j).fV 1 <=> e714_pv k = (e714_s k).fV 1) /\
+        (e714_pv j = (e714_s j).fV 2 <=> e714_pv k = (e714_s k).fV 2) /\
+        ((e714_s j).fV 1 = (e714_s j).fV 2 <=> (e714_s k).fV 1 = (e714_s k).fV 2) ==>
+        j = k
+Proof
+  rpt gen_tac >> strip_tac >>
+  `j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5` by decide_tac >>
+  `k = 1 \/ k = 2 \/ k = 3 \/ k = 4 \/ k = 5` by decide_tac >>
+  rpt BasicProvers.VAR_EQ_TAC >> rpt (qpat_x_assum `_ <= _` kall_tac) >>
+  rpt (pop_assum mp_tac) >> EVAL_TAC
+QED
+
+(* aux for 7.14-c1: two of the five gluings are isomorphic only if they are the same *)
+Theorem e714_aux_22:
+  !j k i.
+    1 <= j /\ j <= 5 /\ 1 <= k /\ k <= 5 /\ gmor_iso (e714_S j) (e714_S k) i /\
+    gmor_comp c714_R i (e714_s j) = e714_s k /\ gmor_comp c714_P i (e714_p j) = e714_p k ==>
+    j = k
+Proof
+  rpt gen_tac >> strip_tac >> irule e714_aux_21 >> asm_rewrite_tac[] >>
+  `is_gmor c714_R (e714_S j) (e714_s j) /\ e714_pv j IN (e714_S j).V` by
+    metis_tac[e714_aux_1, e714_aux_10] >>
+  `1 IN c714_R.V /\ 2 IN c714_R.V /\ 0 IN c714_P.V` by EVAL_TAC >>
+  `(e714_s j).fV 1 IN (e714_S j).V /\ (e714_s j).fV 2 IN (e714_S j).V` by
+    (qpat_x_assum `is_gmor c714_R _ _` mp_tac >> PURE_REWRITE_TAC[fagt_2_4_def] >> metis_tac[]) >>
+  `(e714_p j).fV 0 = e714_pv j /\ (e714_p k).fV 0 = e714_pv k` by
+    (rewrite_tac[e714_p_def, e714_mor_app] >> asm_rewrite_tac[] >> simp_tac bool_ss []) >>
+  `i.fV ((e714_s j).fV 1) = (e714_s k).fV 1 /\ i.fV ((e714_s j).fV 2) = (e714_s k).fV 2 /\
+   i.fV (e714_pv j) = e714_pv k` by metis_tac[e714_aux_13] >>
+  `!x y. x IN (e714_S j).V /\ y IN (e714_S j).V /\ i.fV x = i.fV y ==> x = y` by
+    metis_tac[fagt_2_4_iso_def, fagt_2_4_inj_def] >>
+  metis_tac[]
+QED
+
+(* Claim 7.14-c1 p159 l10 | deps: Def 7.11, Def 7.6 | proof: book *)
+Theorem fagt_7_14_c1:
+  (!j. 1 <= j /\ j <= 5 ==>
+       wf_graph (e714_S j) /\ is_gmor c714_R (e714_S j) (e714_s j) /\
+       gmor_inj c714_P (e714_S j) (e714_p j) /\
+       IMAGE (e714_s j).fV c714_R.V UNION IMAGE (e714_p j).fV c714_P.V = (e714_S j).V /\
+       IMAGE (e714_s j).fE c714_R.E UNION IMAGE (e714_p j).fE c714_P.E = (e714_S j).E) /\
+  (!(S0 : (num,num) graph) s p.
+     wf_graph S0 /\ is_gmor c714_R S0 s /\ gmor_inj c714_P S0 p /\
+     IMAGE s.fV c714_R.V UNION IMAGE p.fV c714_P.V = S0.V /\
+     IMAGE s.fE c714_R.E UNION IMAGE p.fE c714_P.E = S0.E ==>
+     ?j i. 1 <= j /\ j <= 5 /\ gmor_iso (e714_S j) S0 i /\
+           gmor_comp c714_R i (e714_s j) = s /\ gmor_comp c714_P i (e714_p j) = p) /\
+  (!j k i.
+     1 <= j /\ j <= 5 /\ 1 <= k /\ k <= 5 /\ gmor_iso (e714_S j) (e714_S k) i /\
+     gmor_comp c714_R i (e714_s j) = e714_s k /\ gmor_comp c714_P i (e714_p j) = e714_p k ==>
+     j = k) /\
+  (!j. 1 <= j /\ j <= 5 ==>
+       is_pushout Graphs (c714_P, e714_S j, c714_C, e714_T j)
+         (e714_p j, c714_a) (e714_q j, e714_t j)) /\
+  acon_equiv (tag_cat Graphs) (tag_mono Graphs) c714_R
+    (acc_of_con (tag_cat Graphs) (tag_mono (Graphs : ((num,num,num,num) gmor, (num,num) graph) cat)) (tag_mono Graphs) c714_R
+       (con_atom c714_P c714_C (c714_P,(c714_a,c714_C)) : ((num,num) graph, (num,num) graph # (num,num,num,num) gmor # (num,num) graph, num) constraint))
+    e714_acc
+Proof
+  rpt conj_tac
+  >- metis_tac[e714_aux_1]
+  >- metis_tac[e714_aux_20]
+  >- metis_tac[e714_aux_22]
+  >- (rpt strip_tac >>
+      `wf_graph (e714_S j) /\ e714_pv j IN (e714_S j).V /\ 1 NOTIN (e714_S j).E` by
+        (`wf_graph (e714_S j) /\ (e714_S j).E = {0} /\ e714_pv j IN (e714_S j).V` by
+           metis_tac[e714_aux_1, e714_aux_10] >> asm_rewrite_tac[IN_SING] >> decide_tac) >>
+      rewrite_tac[e714_aux_T, e714_p_def, e714_q_def, e714_t_def] >>
+      irule e714_aux_po >> asm_rewrite_tac[])
+  >> rewrite_tac[acon_equiv_def, fagt_11_11_aux_1] >> rpt gen_tac >> strip_tac >>
+  `wf_graph G /\ is_gmor c714_R G f` by fs[Graphs_def] >>
+  rpt BasicProvers.VAR_EQ_TAC >> irule e714_aux_19 >> asm_rewrite_tac[]
+QED
