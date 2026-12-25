@@ -94,3 +94,22 @@ Proof
        mm_addClass_F_def, c928_F_def, mm_gr_def] >>
   rw[] >> metis_tac[fagt_9_28_c1_aux_dmdin, fagt_9_28_c1_aux_dinin, IN_DEF]
 QED
+
+(* aux for 9.28-c1: m o e_2 is the match m_3 of AG_2 => AG_3 in Ex 9.6 *)
+Theorem fagt_9_28_c1_aux_me2:
+  (AGraphs_ATG mm_sig mm_SD I mm_TG).comp ((mm_addParameter_L,mm_T),mm_addParameter_tL) c928_E
+    c96_AG2 c928_m c928_e2 =
+  (((mm_addParameter_L,mm_T),mm_addParameter_tL),
+   (c1043_mor mm_T mm_addParameter_L
+      (\v. if v = MM_it 1 then MM_it 1 else if v = MM_it 2 then MM_it 4 else MM_it 6)
+      (\e. if e = MM_it 5 then MM_it 7 else MM_it 8)
+      (\e. if e = MM_it 4 then MM_it 3 else if e = MM_it 7 then MM_it 9
+           else if e = MM_it 8 then MM_it 10 else MM_it 11)
+      (\e. MM_it 12) (c96_dv 1), c96_AG2))
+Proof
+  PURE_REWRITE_TAC[c928_m_def, c928_e2_def] >>
+  PURE_REWRITE_TAC[c928_E_def, c96_AG2_def, c1043_ob_def, fagt_4_11_c8_aux_comp] >>
+  simp[fagt_8_6_def, egmor_comp_def, c1043_mor_def, FUN_EQ_THM, mm_addParameter_L_def,
+       mm_addParameter_F_def, c928_F_def, mm_gr_def] >>
+  rw[] >> gvs[] >> metis_tac[fagt_9_28_c1_aux_dmdin, fagt_9_28_c1_aux_dinin, IN_DEF]
+QED
