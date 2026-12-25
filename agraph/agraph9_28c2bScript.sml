@@ -346,3 +346,34 @@ Proof
   qexistsl_tac [`c96_ty`, `c96_ty`] >>
   simp (fagt_9_28_c1_aux_dmdin :: c928b_ss) >> rw[EXTENSION] >> metis_tac[]
 QED
+
+(* aux for 9.28-c2: pushout C_2 -> E, C_2 -> D_3, D_3 -> AG_2, E -> AG_2 *)
+Theorem fagt_9_28_c2_aux_poc2:
+  is_pushout (AGraphs_ATG mm_sig mm_SD I mm_TG) (c928_C2,c928_E,c96_D3,c96_AG2)
+    (c928_f2,c928_c2)
+    ((c96_D3, (c1043_mor mm_D (mm_gr mm_D c96_F {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {})
+                 (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG2)), c928_m)
+Proof
+  assume_tac fagt_9_28_c1_aux_homs >> assume_tac fagt_9_28_c2_aux_homs >> fs[LET_THM] >>
+  `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
+  `is_M_typed_mor mm_sig mm_SD I mm_TG (FST c928_C2) (SND c928_C2) (FST c928_E) (SND c928_E)
+     (FST (SND c928_f2))` by
+    (PURE_REWRITE_TAC[c928_f2_def, c928_C2_def, c928_E_def, c1043_ob_def] >> simp[] >>
+     PURE_REWRITE_TAC[c928_F_def] >> irule fagt_9_28_c2_aux_incM >> simp c928b_ss) >>
+  `(c96_D3, (c1043_mor mm_D (mm_gr mm_D c96_F {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {})
+       (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG2)) IN
+     (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c96_D3 c96_AG2` by
+    (PURE_REWRITE_TAC[c96_D3_def, c96_AG2_def, c1043_ob_def] >>
+     ASM_SIMP_TAC bool_ss [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ] >>
+     PURE_REWRITE_TAC[c96_F_def] >> irule fagt_10_4_c3_aux_mor >>
+     simp c928b_ss >> rw[] >> irule fagt_8_12_aux_idhom >> simp c928b_ss) >>
+  rpt (qpat_x_assum `_ IN (AGraphs_ATG _ _ _ _).hom _ _` mp_tac) >> pop_assum mp_tac >>
+  PURE_REWRITE_TAC[c928_f2_def, c928_c2_def, c928_m_def, c928_C2_def, c928_E_def, c96_D3_def,
+    c96_AG2_def, c1043_ob_def] >>
+  ASM_SIMP_TAC bool_ss [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ, pairTheory.FST,
+    pairTheory.SND, GSYM RIGHT_EXISTS_IMP_THM, GSYM LEFT_FORALL_IMP_THM] >>
+  rpt strip_tac >> irule fagt_9_28_c1_aux_po >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+  PURE_REWRITE_TAC[c928_F_def, c96_F_def] >> MATCH_MP_TAC c928_apo' >>
+  qexistsl_tac [`c96_ty`, `c96_ty`] >>
+  simp (fagt_9_28_c1_aux_dmdin :: c928b_ss) >> rw[EXTENSION] >> metis_tac[]
+QED
