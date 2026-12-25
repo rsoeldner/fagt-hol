@@ -276,3 +276,72 @@ Proof
   fs[fagt_5_2_def, fagt_11_11_aux_1, GraphsTG_def, fagt_2_6_mor_def] >>
   metis_tac[fagt_2_24_c1_gmor_incl_subgraph, graph_incl_def]
 QED
+
+(* aux for 3.30-c1: a subgraph of a typed subgraph, typed by restriction *)
+Theorem e330_sub_typed:
+  !(TG : (num,num) graph) (X : (num,num) graph) Y tY Z tZ.
+    subgraph X Y /\ subgraph Y Z /\ is_typed_gmor TG Y tY Z tZ (gmor_id Y) ==>
+    is_typed_gmor TG X (gmor_comp X tZ (gmor_id X)) Y tY (gmor_id X)
+Proof
+  rw[fagt_2_6_mor_def, fagt_2_6_def, subgraph_def, SUBSET_DEF, gmor_comp_def,
+     gmor_id_def, restrict_def, fagt_2_4_def, fagt_2_1_def] >> rw[] >> metis_tac[]
+QED
+
+(* aux for 3.30-c1: the derived span of inclusions extended by one step of inclusions, via the intersection *)
+Theorem e330_snoc:
+  !(TG : (num,num) graph) ts G0 tG0 (D' : (num,num) graph) tD' Gn tGn p Dn tDn Gn1 tGn1 m k n.
+    derived_span (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG)) ts (G0,tG0) (D',tD') (Gn,tGn)
+      ((D',tD'),(gmor_id D',(G0,tG0))) ((D',tD'),(gmor_id D',(Gn,tGn))) /\
+    subgraph D' G0 /\ subgraph D' Gn /\
+    is_direct_trans (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG)) p
+      ((Gn,tGn),(Dn,tDn),(Gn1,tGn1))
+      (m,k,n,((Dn,tDn),(gmor_id Dn,(Gn,tGn))),((Dn,tDn),(gmor_id Dn,(Gn1,tGn1)))) ==>
+    derived_span (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+      (SNOC (p,((Gn,tGn),(Dn,tDn),(Gn1,tGn1)),
+             (m,k,n,((Dn,tDn),(gmor_id Dn,(Gn,tGn))),((Dn,tDn),(gmor_id Dn,(Gn1,tGn1))))) ts)
+      (G0,tG0)
+      (graph_inter Dn D', gmor_comp (graph_inter Dn D') tGn (gmor_id (graph_inter Dn D')))
+      (Gn1,tGn1)
+      ((graph_inter Dn D', gmor_comp (graph_inter Dn D') tGn (gmor_id (graph_inter Dn D'))),
+       (gmor_id (graph_inter Dn D'),(G0,tG0)))
+      ((graph_inter Dn D', gmor_comp (graph_inter Dn D') tGn (gmor_id (graph_inter Dn D'))),
+       (gmor_id (graph_inter Dn D'),(Gn1,tGn1))) /\
+    subgraph (graph_inter Dn D') G0 /\ subgraph (graph_inter Dn D') Gn1
+Proof
+  rpt gen_tac >> strip_tac >>
+  qabbrev_tac `X = graph_inter Dn D'` >>
+  qabbrev_tac `tX = gmor_comp X tGn (gmor_id X)` >>
+  qpat_assum `derived_span _ _ _ _ _ _ _ _` (mp_tac o MATCH_MP fagt_6_14_aux_span_hom) >>
+  impl_tac >- simp[fagt_11_11_aux_3, fagt_2_12_c3] >> strip_tac >>
+  `is_typed_gmor TG D' tD' G0 tG0 (gmor_id D') /\ is_typed_gmor TG D' tD' Gn tGn (gmor_id D')` by
+    fs[fagt_11_11_aux_1, GraphsTG_def] >>
+  `is_typed_gmor TG Dn tDn Gn tGn (gmor_id Dn) /\ is_typed_gmor TG Dn tDn Gn1 tGn1 (gmor_id Dn)` by
+    (PairCases_on `p` >> fs[fagt_5_2_def, fagt_11_11_aux_1, GraphsTG_def]) >>
+  `wf_graph Dn /\ wf_graph Gn /\ wf_graph Gn1` by
+    (PairCases_on `p` >> fs[fagt_5_2_def, fagt_11_11_aux_1, GraphsTG_def]) >>
+  `is_gmor Dn Gn (gmor_id Dn) /\ is_gmor Dn Gn1 (gmor_id Dn)` by fs[fagt_2_6_mor_def] >>
+  `subgraph Dn Gn /\ subgraph Dn Gn1` by
+    metis_tac[fagt_2_24_c1_gmor_incl_subgraph, graph_incl_def] >>
+  `subgraph X Dn /\ subgraph X D'` by metis_tac[fagt_2_24_c1_graph_inter_subgraph] >>
+  `is_pullback Graphs (X,Dn,D',Gn) (gmor_id D', gmor_id Dn) (gmor_id X, gmor_id X)` by
+    metis_tac[fagt_2_24_c1_graphs_inter, graph_incl_def] >>
+  `is_typed_gmor TG X tX Dn tDn (gmor_id X) /\ is_typed_gmor TG X tX D' tD' (gmor_id X)` by
+    metis_tac[e330_sub_typed] >>
+  `is_pullback (GraphsTG TG) ((X,tX),(Dn,tDn),(D',tD'),(Gn,tGn))
+     (gmor_id D', gmor_id Dn) (gmor_id X, gmor_id X)` by
+    metis_tac[fagt_2_25_c1_aux_tgpb] >>
+  `subgraph X G0 /\ subgraph X Gn1` by metis_tac[e330_sub_trans] >>
+  `gmor_comp X (gmor_id D') (gmor_id X) = gmor_id X /\
+   gmor_comp X (gmor_id Dn) (gmor_id X) = gmor_id X` by
+    metis_tac[e330_comp_id, subgraph_def] >>
+  asm_rewrite_tac[] >>
+  qspecl_then [`tag_cat (GraphsTG TG)`, `tag_mono (GraphsTG TG)`, `ts`, `(G0,tG0)`,
+    `(D',tD')`, `(Gn,tGn)`, `((D',tD'),(gmor_id D',(G0,tG0)))`,
+    `((D',tD'),(gmor_id D',(Gn,tGn)))`, `p`, `(Dn,tDn)`, `(Gn1,tGn1)`, `m`, `k`, `n`,
+    `((Dn,tDn),(gmor_id Dn,(Gn,tGn)))`, `((Dn,tDn),(gmor_id Dn,(Gn1,tGn1)))`,
+    `(X,tX)`, `((X,tX),(gmor_id X,(D',tD')))`, `((X,tX),(gmor_id X,(Dn,tDn)))`]
+    mp_tac (CONJUNCT2 (CONJUNCT2 (CONJUNCT2 fagt_6_9_rules))) >>
+  impl_tac
+  >- (asm_rewrite_tac[] >> simp[fagt_11_11_aux_7]) >>
+  simp[fagt_11_11_aux_1, GraphsTG_def]
+QED
