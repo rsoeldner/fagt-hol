@@ -124,6 +124,11 @@ extensional on their domain as above.
    `docs/DECISIONS.md`, not formalised). Thm 11.3, Thm 11.11 and Lem 11.15
    as merged carry the same hypothesis. Decided by Fable under Robert's
    rule of 2026-12-24.
+   A statement that quantifies over all pushouts of Graphs or GraphsTG, such
+   as the initiality part of an initial pushout (Def 6.1; Claims 6.2-c1 and
+   6.2-c2), may assume `INFINITE univ` on the node and edge types, on that
+   part only: over a small type there are pushouts that are not
+   componentwise. Approved by Robert on 2026-12-25.
 6. Graph representatives: a book graph has `s, t : E -> V` and no values
    off `E`; a HOL `graph` has total `s`, `t`, so records that differ only off
    `E` stand for the same book graph (isomorphic in Graphs by identity maps).
