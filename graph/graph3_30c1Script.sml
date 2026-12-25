@@ -1,6 +1,6 @@
 Theory graph3_30c1
 
-Ancestors graph3_29 hlr6_2c2 graph3_27u1 graph3_6c1 graph3_6u1 graph3_2 graph2_2 graph2_1 pred_set
+Ancestors graph3_29 graph3_20 catA_1 graph3_34d graph3_34a graph3_33t agraph11_17 agraph11_11 hlr6_2c2 graph3_27u1 graph3_6c1 graph3_6u1 graph3_2 graph2_2 graph2_1 pred_set
 
 (* aux for 3.30-c1: G'_0 = S plus a turn t' = 6, a resource r' = 7 and edges t' -> p_1 = 0 (10), t' -> r' (11) *)
 Definition e330_G0'_def:
@@ -103,4 +103,118 @@ Proof
   PURE_REWRITE_TAC[cj 1 e330_facts, cj 2 e330_facts, cj 3 e330_facts, cj 4 e330_facts] >>
   rpt (pop_assum kall_tac) >> rpt conj_tac >> simp_tac (srw_ss()) [] >>
   gen_tac >> EQ_TAC >> strip_tac >> gvs[]
+QED
+
+(* aux for 3.30-c1: the initial pushout of 3.29 over a typed morphism, with its boundary and context named *)
+Theorem e330_ipo:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(TG : ('vt,'et) graph) (A0 : ('v,'e) graph) A1 A'0 A'1 f.
+    wf_graph TG /\ (A0,A1) IN (GraphsTG TG).obj /\ (A'0,A'1) IN (GraphsTG TG).obj /\
+    f IN (GraphsTG TG).hom (A0,A1) (A'0,A'1) ==>
+    is_initial_pushout (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG)) (A0,A1) (A'0,A'1)
+      ((A0,A1),(f,(A'0,A'1)))
+      (gbd2 A0 A'0 f, gmor_comp (gbd2 A0 A'0 f) A1 (gmor_id (gbd2 A0 A'0 f)))
+      (gctx2 A0 A'0 f, gmor_comp (gctx2 A0 A'0 f) A'1 (gmor_id (gctx2 A0 A'0 f)))
+      ((gbd2 A0 A'0 f, gmor_comp (gbd2 A0 A'0 f) A1 (gmor_id (gbd2 A0 A'0 f))),
+       (gmor_id (gbd2 A0 A'0 f),(A0,A1)))
+      ((gbd2 A0 A'0 f, gmor_comp (gbd2 A0 A'0 f) A1 (gmor_id (gbd2 A0 A'0 f))),
+       (gbu2 A0 A'0 f,
+        (gctx2 A0 A'0 f, gmor_comp (gctx2 A0 A'0 f) A'1 (gmor_id (gctx2 A0 A'0 f)))))
+      ((gctx2 A0 A'0 f, gmor_comp (gctx2 A0 A'0 f) A'1 (gmor_id (gctx2 A0 A'0 f))),
+       (gmor_id (gctx2 A0 A'0 f),(A'0,A'1)))
+Proof
+  strip_tac >> rpt gen_tac >> strip_tac >>
+  `wf_graph A0 /\ is_typed_graph TG A0 A1 /\ wf_graph A'0 /\ is_typed_graph TG A'0 A'1 /\
+   is_typed_gmor TG A0 A1 A'0 A'1 f` by
+    (ntac 3 (pop_assum mp_tac) >> simp[GraphsTG_def]) >>
+  `is_gmor A0 A'0 f` by fs[fagt_2_6_mor_def] >>
+  qspecl_then [`A0`,`A'0`,`f`] mp_tac fagt_6_2_c2_aux_1 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qabbrev_tac `B = gbd2 A0 A'0 f` >> qabbrev_tac `Cc = gctx2 A0 A'0 f` >>
+  qabbrev_tac `u = gbu2 A0 A'0 f` >>
+  `is_gmor B A0 (gmor_id B) /\ is_gmor Cc A'0 (gmor_id Cc)` by
+    (qpat_x_assum `gmor_inj B _ _` mp_tac >> qpat_x_assum `gmor_inj Cc _ _` mp_tac >>
+     rewrite_tac[fagt_2_4_inj_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  qspecl_then [`TG`,`B`,`A0`,`A1`,`gmor_id B`] mp_tac fagt_3_34_aux_15 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`TG`,`Cc`,`A'0`,`A'1`,`gmor_id Cc`] mp_tac fagt_3_34_aux_15 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qabbrev_tac `tB = gmor_comp B A1 (gmor_id B)` >>
+  qabbrev_tac `tC = gmor_comp Cc A'1 (gmor_id Cc)` >>
+  `is_typed_graph TG B tB /\ is_typed_graph TG Cc tC` by
+    (qpat_x_assum `is_typed_gmor TG B _ _ _ _` mp_tac >>
+     qpat_x_assum `is_typed_gmor TG Cc _ _ _ _` mp_tac >>
+     rewrite_tac[fagt_2_6_mor_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  qspecl_then [`A0`,`A'0`,`f`] strip_assume_tac fagt_6_2_c2_aux_3 >>
+  qspec_then `B` strip_assume_tac fagt_3_34_aux_4 >>
+  qspec_then `Cc` strip_assume_tac fagt_3_34_aux_4 >>
+  `(!a. a IN A0.V ==> A'1.fV (f.fV a) = A1.fV a) /\
+   (!a. a IN A0.E ==> A'1.fE (f.fE a) = A1.fE a)` by
+    (qpat_x_assum `is_typed_gmor TG A0 A1 A'0 A'1 f` mp_tac >>
+     rewrite_tac[fagt_2_6_mor_def] >> rpt strip_tac >> res_tac) >>
+  `(!a. a IN B.V ==> a IN A0.V /\ u.fV a IN Cc.V /\ u.fV a = f.fV a) /\
+   (!e. e IN B.E ==> e IN A0.E /\ u.fE e IN Cc.E /\ u.fE e = f.fE e)` by
+    (qpat_x_assum `is_gmor B A0 _` mp_tac >> qpat_x_assum `is_gmor B Cc u` mp_tac >>
+     rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
+  `is_typed_gmor TG B tB Cc tC u` by
+    (asm_rewrite_tac[fagt_2_6_mor_def] >> metis_tac[]) >>
+  `(!(X : ('v,'e) graph # ('v,'vt,'e,'et) gmor) Y h.
+      h IN (GraphsTG TG).hom X Y <=> is_typed_gmor TG (FST X) (SND X) (FST Y) (SND Y) h) /\
+   (!(X : ('v,'e) graph # ('v,'vt,'e,'et) gmor)
+      (Y : ('v,'e) graph # ('v,'vt,'e,'et) gmor)
+      (Z : ('v,'e) graph # ('v,'vt,'e,'et) gmor) g h.
+      (GraphsTG TG).comp X Y Z g h = gmor_comp (FST X) g h)` by
+    simp[GraphsTG_def] >>
+  irule fagt_11_17_aux_tag >> rpt conj_tac
+  >- (rpt gen_tac >> PairCases_on `D` >> PairCases_on `E` >>
+      simp_tac (srw_ss()) [tag_mono_def] >> strip_tac >>
+      `wf_graph D0 /\ is_typed_graph TG D0 D1` by
+        (qpat_x_assum `mono _ (D0,D1) _ m` mp_tac >> rpt (pop_assum kall_tac) >>
+         simp[fagt_A_12_def, GraphsTG_def]) >>
+      `is_typed_gmor TG D0 D1 A0 A1 m /\ gmor_inj D0 A0 m` by metis_tac[fagt_2_15_aux_19] >>
+      `is_pushout Graphs (D0,A0,E0,A'0) (m,v) (n,f)` by
+        (qspecl_then [`TG`,`(D0,D1)`,`(A0,A1)`,`(E0,E1)`,`(A'0,A'1)`,`m`,`v`,`n`,`f`]
+           mp_tac fagt_3_33_aux_18 >> asm_rewrite_tac[] >> simp[]) >>
+      `wf_graph E0 /\ is_typed_graph TG E0 E1 /\ is_typed_gmor TG D0 D1 E0 E1 v /\
+       is_typed_gmor TG E0 E1 A'0 A'1 n` by
+        (qpat_x_assum `is_pushout (GraphsTG TG) _ _ _` mp_tac >>
+         rpt (pop_assum kall_tac) >> simp[fagt_2_16_def, GraphsTG_def]) >>
+      qspecl_then [`A0`,`A'0`,`f`,`D0`,`E0`,`m`,`v`,`n`] mp_tac fagt_6_2_c2_aux_5 >>
+      impl_tac >- asm_rewrite_tac[] >>
+      map_every (fn q => qpat_assum q (fn th =>
+        rewrite_tac[GSYM (REWRITE_RULE [markerTheory.Abbrev_def] th)]))
+        [`Abbrev (B = _)`,`Abbrev (Cc = _)`,`Abbrev (u = _)`] >>
+      strip_tac >>
+      `is_gmor B D0 bs /\ is_gmor Cc E0 cs` by
+        (qpat_x_assum `gmor_inj B D0 bs` mp_tac >> qpat_x_assum `gmor_inj Cc E0 cs` mp_tac >>
+         rewrite_tac[fagt_2_4_inj_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+      drule fagt_3_34_aux_16 >>
+      qpat_x_assum `gmor_comp B m bs = _` (fn th => assume_tac th >> mp_tac th) >>
+      disch_then (strip_assume_tac o MATCH_MP fagt_3_34_aux_16) >> strip_tac >>
+      `(!a. a IN D0.V ==> A1.fV (m.fV a) = D1.fV a) /\
+       (!a. a IN D0.E ==> A1.fE (m.fE a) = D1.fE a) /\
+       (!a. a IN E0.V ==> A'1.fV (n.fV a) = E1.fV a) /\
+       (!a. a IN E0.E ==> A'1.fE (n.fE a) = E1.fE a)` by
+        (qpat_x_assum `is_typed_gmor TG D0 D1 A0 A1 m` mp_tac >>
+         qpat_x_assum `is_typed_gmor TG E0 E1 A'0 A'1 n` mp_tac >>
+         rewrite_tac[fagt_2_6_mor_def] >> rpt strip_tac >> res_tac) >>
+      `(!a. a IN B.V ==> bs.fV a IN D0.V) /\ (!a. a IN B.E ==> bs.fE a IN D0.E) /\
+       (!a. a IN Cc.V ==> cs.fV a IN E0.V) /\ (!a. a IN Cc.E ==> cs.fE a IN E0.E)` by
+        (qpat_x_assum `is_gmor B D0 bs` mp_tac >> qpat_x_assum `is_gmor Cc E0 cs` mp_tac >>
+         rewrite_tac[fagt_2_4_def] >> rpt strip_tac >> res_tac) >>
+      `is_typed_gmor TG B tB D0 D1 bs /\ is_typed_gmor TG Cc tC E0 E1 cs` by
+        (asm_rewrite_tac[fagt_2_6_mor_def] >> metis_tac[]) >>
+      qexistsl_tac [`bs`,`cs`] >> asm_rewrite_tac[] >> rpt conj_tac
+      >- metis_tac[fagt_2_15_aux_19]
+      >- metis_tac[fagt_2_15_aux_19]
+      >- (irule fagt_3_33_aux_22 >> asm_rewrite_tac[])
+      >- (rpt strip_tac >> first_x_assum irule >> asm_rewrite_tac[] >>
+          fs[fagt_2_6_mor_def])
+      >- (rpt strip_tac >> first_x_assum irule >> asm_rewrite_tac[] >>
+          fs[fagt_2_6_mor_def]))
+  >- (simp_tac (srw_ss()) [tag_mono_def] >> metis_tac[fagt_2_15_aux_19])
+  >- (irule fagt_3_33_aux_22 >> asm_rewrite_tac[] >>
+      simp_tac (srw_ss()) [] >> asm_rewrite_tac[] >>
+      qspecl_then [`A0`,`A'0`,`f`] mp_tac fagt_6_2_c2_aux_4 >>
+      simp_tac bool_ss [Abbr `B`, Abbr `Cc`, Abbr `u`] >> asm_rewrite_tac[])
 QED
