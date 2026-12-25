@@ -1,0 +1,280 @@
+## 5.1
+@compared: transcription, issue statement and page images (book pp. 101-102)
+\hol{is_production}: three objects and $l \in \mathbf{C}(K,L)$, $r \in \mathbf{C}(K,R)$,
+both in M. \hol{inv_production} swaps the two sides. The ambient (weak) adhesive HLR
+category is not part of the definition; the theorems that use productions assume it.
+Matches.
+
+## 5.2
+@compared: transcription, issue statement and page image (book p. 102)
+\hol{is_direct_trans}: the whole double-pushout diagram, with $p$ a production, all
+objects and morphisms in the right hom-sets, and (1) and (2) pushouts. The match is
+arbitrary. \hol{is_transformation}: the inductive closure, with steps of length 0 being
+isomorphisms ($G \cong G'$, \hol{objs_iso}) and longer ones a direct step followed by a
+transformation. Productions here are not restricted to a set $P$; that is
+\hol{is_transformation_P} of Def 5.4. Matches.
+
+## 5.3-c1
+@compared: transcription, issue statement and page image (book p. 102)
+The same two pushouts, read in the other order, form a direct transformation
+$H \Rightarrow G$ via $p^{-1}$ with match $n$ and comatch $m$. No hypothesis on
+$\mathbf{C}$, as the issue notes. Matches.
+
+## 5.4
+@compared: transcription, issue statement and page image (book p. 102)
+\hol{is_ahs}: $(\mathbf{C}, \mathcal{M})$ adhesive HLR or weak adhesive HLR, and every
+element of $P$ a production. \hol{is_ahg} adds a start object $S$.
+\hol{ahg_language} is the set of $G$ with $S \Rightarrow^* G$ via productions in $P$
+(\hol{is_transformation_P}), with length-0 steps up to isomorphism, as in Def 5.2. This
+spells out the book's reference to Def 3.4. Matches.
+
+## 5.5-c1
+@compared: transcription, issue statement and page images (book pp. 103-104)
+Graphs over `num`: nodes $a, b, c, d$ are 0, 1, 2, 3 and edges $e_1, e_2, e_3$ are 0, 1,
+2 (\hol{e57_S}, \hol{e57_G}, \hol{e57_D4} = $H$). \hol{e57_M} is the injective
+morphisms. Both double pushouts and the resulting transformation $S \Rightarrow^* H$ are
+proved, with contexts $S$ and $H$ as in the issue. Checked against the drawings. The
+remark on \hol{e57_M} at 5.12 applies.
+
+## 5.6
+@compared: transcription, issue statement and page image (book p. 104)
+\hol{is_applicable}: $p$ is a production, $m \in \mathbf{C}(L,G)$, and some $D$, $k$, $f$
+make the square over $l$ and $m$ a pushout. Matches.
+
+## 5.7-c1
+@compared: transcription, issue statement and page image (book p. 104)
+Both applicabilities, with the data of 5.5-c1. Matches the issue.
+
+## 5.7-c2
+@compared: transcription, issue statement and page image (book p. 104)
+No $D$, $k$, $f$ make the square over $l_3 : \emptyset \to L_3$ and $n : z \mapsto a$ a
+pushout in Graphs. This is the issue's reading of "not applicable", without restating
+that \hol{e572_l} and \hol{e572_n} are morphisms. Matches.
+
+## 5.8
+@compared: transcription, issue statement and page image (book p. 105)
+For a weak adhesive HLR category and $p$ applicable via $m$: a direct transformation
+exists, and any two are related by isomorphisms $D \cong D'$, $H \cong H'$ commuting with
+$k$, $f$, $g$ and $n$. This is the NOTES' reading of "unique up to isomorphism". The weak
+case covers adhesive HLR categories (\hol{fagt_5_12_aux_adh_weak}). Matches.
+
+## 5.8-u1
+@compared: transcription, issue statement and page images (book pp. 106-107)
+The type hypergraph has one node and five edge types; $C$ has arity 2, the rest arity 1.
+$S$, \hol{hgg_useCon} and \hol{hgg_createCon} are given as typed hypergraphs, with
+attachments as source lists and empty target lists. Checked against the drawings: $S$
+has $S_{prv}$, $P_{int}$ on $a$, $C(a,b)$, and $S_{pub}$, $P_{ext}$ on $b$; useCon moves
+$P_{int}$ from node 1 to node 2; createCon adds a $C$ edge and a node carrying $S_{pub}$.
+Only the data is formalised. The verification claim about [BK02] is outside the book.
+
+## 5.8-u2
+@compared: transcription, issue statement and page image (book p. 107)
+ENGG in \hol{tag_cat} ElemNets with \hol{enets_M}: start net empty, addPlace, and
+addTrans$(n,m)$ for all $n, m$. PTGG in \hol{tag_cat} PTNets with \hol{ptnets_M}:
+addTrans with positive arc weights given as two lists. Checked against the drawing. The
+restriction to injective matches is \hol{inj_match_trans}, which nothing uses. "Generates
+all elementary nets" is not stated.
+
+## 5.8-u3
+@compared: transcription, issue and page image (book p. 108)
+@hol: none
+Not formalised: the issue is labelled wontfix. The specifications stack, queue and nat
+are given only in [EM85], and the book only asserts that (1) and (2) are pushouts. That
+is a reasonable decision.
+
+## 5.9
+@compared: transcription, issue statement and page images (book p. 109)
+Both relations are about two fixed double-pushout diagrams: both are direct
+transformations and some $i$, $j$ satisfy the two equations ($f_2 \circ i = m_1$,
+$f_1 \circ j = m_2$; sequential: $f_2 \circ i = n_1$, $g_1 \circ j = m_2$). Matches.
+
+## 5.10-u1
+@compared: transcription, issue statement and page image (book p. 109)
+Both direct transformations and not independent. Matches.
+
+## 5.10-c1
+@compared: transcription, issue statement and page image (book p. 109)
+Sequential independence of $G_1 \Rightarrow G_2 \Rightarrow G_3$ iff parallel
+independence of the inverse step $G_2 \Rightarrow G_1$ (the same squares,
+\hol{inv_production} written out) and $G_2 \Rightarrow G_3$. Matches the issue.
+
+## 5.11-c1
+@compared: transcription, issue statement and page image (book p. 110)
+The data of 5.5-c1; $m'$ is $z \mapsto d$ and $D' = G' = S \setminus \{d\}$
+(\hol{e511_D}). Checked against the drawing. Matches.
+
+## 5.11-c2
+@compared: transcription, issue statement and page image (book p. 110)
+$m''$ is $z \mapsto c$, $D'' = G'' = S \setminus \{c\}$ (\hol{e512_D}). Parallel
+dependent (Def 5.10). Matches.
+
+## 5.11-c3
+@compared: transcription, issue statement and page images (book pp. 110-111)
+addVertex is the inverse of deleteVertex, $(\emptyset, \emptyset, L_3)$; the comatch
+sends $z$ to $d$. Sequentially independent. Matches the issue's data.
+
+## 5.11-c4
+@compared: transcription, issue statement and page image (book p. 111)
+As 5.11-c3, with $G'' = S \setminus \{c\}$ and comatch $z \mapsto c$. Sequentially
+dependent. Matches.
+
+## 5.12
+@compared: transcription, issue statement and page images (book pp. 111-112)
+Part 1: parallel independent steps give $G'$ and two sequentially independent sequences.
+Part 2: a sequentially independent sequence gives a step $G \Rightarrow H_2$ parallel
+independent to the first, and $H_2 \Rightarrow G'$ into the same $G'$. Stated for every
+$(\mathbf{C}, \mathcal{M})$ adhesive HLR or weak, with no set $P$ (a production is any
+\hol{is_production}). Matches the book.
+The examples of this chapter (5.5-c1 to 5.30-c1) are in Graphs with \hol{e57_M} (the
+injective morphisms between any two graphs), not the tagged category. DECISIONS.md
+(2026-12-24, row on 6.29-c1) shows this is not an adhesive HLR class (allowed difference
+10). So the general theorems do not apply to these examples, and the examples are proved
+directly.
+
+## 5.13-c1
+@compared: transcription, issue statement and page image (book p. 114)
+$X$ is \hol{e513_X}: nodes $a, b, c$, edges $e_1, e_2, e_3$. Both steps into $X$ and both
+sequential independences are proved. Matches the issue.
+
+## 5.13-c2
+@compared: transcription, issue statement and page image (book p. 114)
+$G' \Rightarrow X$ via addEdge, $X \Rightarrow G$ via addVertex, and the parallel
+independence of $G' \Rightarrow S$ and $G' \Rightarrow X$. Matches.
+
+## 5.14
+@compared: transcription, issue statement and page image (book p. 114)
+Binary coproducts exist, and for all coproducts and $f, g \in \mathcal{M}$, every $h$
+with $h \circ \iota_A = \iota_{A'} \circ f$ and $h \circ \iota_B = \iota_{B'} \circ g$ is
+in M. The coproducts are not chosen, so this is $f + g$ for every choice. Matches.
+
+## 5.15-c1
+@compared: transcription, issue statement and page image (book p. 115)
+Def 5.14 for \hol{tag_cat} Sets with \hol{sets_M}, and for \hol{tag_cat} Graphs and
+\hol{tag_cat} $\mathbf{Graphs_{TG}}$ with the injective classes, under `INFINITE univ`
+(allowed differences 5 and 10; DECISIONS.md 2026-12-24 explains why the untagged form was
+vacuous). The issue's last sentence is the statement. The description of the coproduct
+as a disjoint union is not stated.
+
+## 5.16
+@compared: transcription, issue statement and page image (book p. 115)
+\hol{is_parallel_production}: three coproducts, $p_1$, $p_2$ and $(L,K,R,l,r)$
+productions, and $l$, $r$ the coproduct morphisms (four equations). That $l, r \in
+\mathcal{M}$ is part of the definition, not derived from Def 5.14. Every choice of
+coproducts is allowed. \hol{is_parallel_direct_trans} is a direct transformation via
+such a production. Matches.
+
+## 5.17-c1
+@compared: transcription, issue statement and page image (book p. 115)
+The parallel production of addVertex ($\emptyset$, $\emptyset$, node $z$ = 2) and addEdge
+is $(L_2 \xleftarrow{id} L_2 \to R)$, with $R$ having nodes $x, y, z$ and edge $x \to y$.
+The coproducts are inclusions into disjoint numbering. \hol{c517_M} equals
+\hol{e57_M}. Matches the issue. Split: 5.17-c2 is the same theorem.
+
+## 5.17-c2
+@compared: issue statement and page image (book p. 115)
+The HOL statement is the same as that of 5.17-c1. It is the concrete part of the split,
+and since 5.17-c1 has nothing else in it, the two theorems coincide. It matches the
+issue's coproducts.
+
+## 5.18
+@compared: transcription, issue statement and page images (book pp. 115-116)
+@finding: assumes \hol{is_adhesive_hlr_category}, not the weak case, although Def 5.4
+allows both and the book states only what weak categories need; the helpers are all
+weak. Not recorded in DECISIONS.md (the row of 2026-12-23 says "no hypothesis beyond the
+book's").
+Synthesis, analysis and the bijective correspondence, with the correspondence relation
+\hol{par_seq_corr} and the reading of DECISIONS.md (2026-12-23). Synthesis gives a
+parallel step into the given $G'$ for every choice of coproducts; analysis gives both
+sequences into the given $G'$; part 3 is two uniqueness statements up to isomorphism. For
+the misprint of proof part 1 see MISPRINTS.md; the statement is not affected.
+
+## 5.19-c1
+@compared: transcription, issue statement and page image (book p. 117)
+A parallel direct transformation $G' \Rightarrow G$ via the production of 5.17-c1 with
+match $x \mapsto c$, $y \mapsto a$, context $G'$, and comatch \hol{c519_n} ($z \mapsto
+d$). The issue's claim that this is what the synthesis of Thm 5.18 gives is not stated;
+the theorem is the direct check the notes describe.
+
+## 5.20
+@compared: transcription, issue statement and page images (book pp. 117-118)
+\hol{is_E_dependency}: two productions, $(e_1, e_2) \in \mathcal{E}'$, and the two
+pushout complements exist. No joint epi condition, as the notes say. Matches.
+
+## 5.21
+@compared: transcription, issue statement and page image (book p. 118)
+\hol{is_E_concurrent_production}: the dependency, the complements (1), (2), pushouts (3),
+(4), pullback (5), $l$ and $r$ the composites, and the result a production. The last
+condition holds automatically in a weak adhesive HLR category, as the notes say.
+\hol{is_E_related}: both direct transformations, the same complements, $h : E \to H_1$
+with $h \circ e_1 = n_1$, $h \circ e_2 = m_2$, and $c_1$, $c_2$ making (6), (7)
+pushouts that commute with the contexts. Matches.
+
+## 5.22-c1
+@compared: transcription, issue statement and page images (book pp. 118-119)
+@finding: \hol{e522_E'} is the jointly surjective pairs of graph morphisms. The example's
+$e_1 : z \mapsto x$ and $e_2 = id$ cover $E$, so the membership condition holds.
+The $E$-related sequence, the concurrent production $(\{y\} \leftarrow \{y\} \to R_2)$ and
+the step $G'' \Rightarrow G$ via it, with the issue's data ($y$ = 1, $a$ = 0, $c$ = 2).
+Checked against the drawing on p. 119.
+
+## 5.23
+@compared: transcription, issue statement and page images (book pp. 119-120)
+One theorem over a fixed diagram of $p_1 *_E p_2$ (\hol{is_E_concurrent_constr}), with
+the correspondence \hol{is_concurrency_corr}: synthesis, analysis, and, under
+\hol{epi_pairs} (pairs in $\mathcal{E}'$ jointly epi, the book's proviso for part 3), the
+two round trips up to isomorphism. Hypotheses: $(\mathbf{C}, \mathcal{M}, P)$ an AHS
+(adhesive HLR or weak) and $p_1, p_2 \in P$. The start object $S$ in the book's AHS is a
+misprint (MISPRINTS.md). DECISIONS.md 2026-12-25.
+
+## 5.24-c1
+@compared: transcription, issue statement and page image (book p. 122)
+Both directions as in the issue: the step $G'' \Rightarrow G$ via the concurrent
+production, and the $E$-related sequence through $S$ = $G''$ plus $c$. The graphs are
+restated as equations on their components. Proved directly, not by Thm 5.23.
+
+## 5.25
+@compared: transcription, issue statement and page image (book p. 122)
+\hol{has_pair_factorization}: for every cospan $(f_1, f_2)$ there are $K$, $(e_1, e_2)
+\in \mathcal{E}'$ and $m \in \mathcal{M}'$ with $m \circ e_i = f_i$. Matches.
+
+## 5.26-u1
+@compared: transcription, issue statement and page image (book p. 122)
+\hol{is_coprod_pair_fact}: $(e_1, e_2, m)$ comes from a coproduct $A_1 + A_2$, the
+induced $f$, and an $\mathcal{E}_0$-$\mathcal{M}_0$ factorization $f = m \circ e$
+(\hol{is_em_fact}), with $e_i = e \circ \iota_i$. The book gives the construction and no
+claim; joint epimorphicity is not stated. Matches.
+
+## 5.27
+@compared: transcription, issue statement and page image (book p. 123)
+\hol{has_M_Mprime_po_pb_decomp}: for the commutative diagram with $l \in \mathcal{M}$,
+$w \in \mathcal{M}'$, $(1)+(2)$ a pushout and $(2)$ a pullback, both squares are pushouts
+and pullbacks. The arrow names agree with the drawing. Matches.
+
+## 5.28-c1
+@compared: transcription, issue statement and page image (book p. 123)
+For adhesive HLR or weak, $\mathcal{M}' \subseteq \mathcal{M}$ implies the decomposition
+property. The issue's "in particular" for Graphs and $\mathbf{Graphs_{TG}}$ is not a
+separate conjunct; it follows with Thm 4.6. Matches the main claim.
+
+## 5.28-c2
+@compared: transcription, issue statement and page image (book p. 123)
+Two theorems (untyped and typed): for well-formed graphs, every cospan factors through a
+graph $K$ by a jointly surjective pair and an injective $m$. This is the issue's
+statement, written out with graph morphisms instead of a class $\mathcal{E}'$ in
+\hol{has_pair_factorization}. The typed type graph is unconstrained.
+
+## 5.29
+@compared: transcription, issue statement and page images (book pp. 123-124)
+For adhesive HLR or weak, with an $\mathcal{E}'$-$\mathcal{M}'$ pair factorization and
+the decomposition property: every two-step sequence is $E$-related for some $E$-dependency
+relation. Matches.
+
+## 5.30-c1
+@compared: transcription, issue statement and page images (book pp. 124-125)
+@finding: the class $\mathcal{E}'$ is \hol{e530_E'}, the singleton of the example's own
+pair. So "$(e_1, e_2) \in \mathcal{E}'$" holds by construction and does not say that the
+pair is jointly surjective, unlike \hol{e522_E'} in 5.22-c1. It is jointly surjective,
+but the theorem does not state it.
+$E$ has nodes 0 ($a$) and 2 ($c$). The pullbacks give $C_1 = \{a\}$ and $C_2 = E$, both
+squares are pushouts, and the sequence is $E$-related. Matches the issue's data
+otherwise.
