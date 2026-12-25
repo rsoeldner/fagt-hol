@@ -1,0 +1,290 @@
+## 11.1
+@compared: transcription and page image (book p. 222)
+Three predicates. \hol{is_graph_sig}: a well-formed signature whose operations all have
+exactly one argument sort. \hol{is_attr_graph_sig}: $GSIG$ is a graph structure signature,
+$DSIG$ is well formed, and the operation symbols of the two are disjoint.
+\hol{is_well_structured}: no operation $op : [s] \to s'$ of $GSIG$ has its source $s$ in
+$S_D$. $S'_D = S_D \cap S_G$ is defined by the book, not assumed, so it is not a parameter.
+Matches.
+
+## 11.2
+@compared: transcription and page image (book p. 222)
+\hol{agsig_union}: sorts and operation symbols are the unions of those of $GSIG$ and
+$DSIG$. \hol{AGSIG_Alg} is `Alg` (Def B.9) of that union. Matches.
+
+## 11.3
+@compared: transcription, issue statement and page images (book pp. 223-224)
+The book states an isomorphism of categories. HOL proves an equivalence (\hol{fagt_A_47},
+Thm A.47) of \hol{AGraphs_ATG} with \hol{AGSIG_Alg} over \hol{agsig_G} $TG$ and
+\hol{dsig_lift} $DSIG$, together with the fact that this signature is an attributed graph
+structure signature and is well structured. This is weaker than the book. Robert decided
+it on 2026-12-22 (DECISIONS.md): the book's $F^{-1}$ takes disjoint unions of carriers,
+so $F(F^{-1}(A))$ is only isomorphic to $A$. The issue statement was changed to the
+equivalence.
+Hypotheses: `INFINITE` `'s` (allowed difference 5), `wf_sig DSIG`, an attributed type
+graph with `zc` the identity on data sorts (`zc s = s`, DECISIONS 2026-12-23 on Def 8.7),
+and the `DISJOINT` normalisation conditions of allowed difference 12. The book makes the
+first of these itself ("$S_D \cap V_G^{TG} = \varnothing$ ..."). The other conditions
+read the disjoint unions at one HOL type.
+
+## 11.3-u1
+@compared: transcription and page images (book pp. 223-224)
+\hol{fagt_11_3_u1} is the pair (\hol{agsig_G} $TG$, \hol{dsig_lift} $DSIG$). The graph
+sorts are the node and edge types, and each edge type $e$ has the two symbols $src_e$,
+$tar_e$ (`SrcG e`, `TarG e`, and likewise for NA and EA edges). The data signature is
+lifted into the sum of symbol types. The theorem: under `wf_sig`, an attributed type graph,
+`zc s = s` on sorts and the first `DISJOINT` condition (data sorts are no node or edge
+types), the pair is an attributed graph structure signature and well structured. The
+pairwise disjointness of the edge kinds is not needed here. Matches.
+
+## 11.3-c0
+@compared: issue statement (our split of 11.3; book p. 223)
+The signature claim of 11.3-u1, plus two further facts. The data sorts meet the graph sorts
+exactly in $V_D^{TG}$, and every graph operation has one argument, which is an edge type.
+Same hypotheses as 11.3-u1 (`zc s = s`, the first `DISJOINT` condition). Matches.
+
+## 11.3-c1
+@compared: issue statement (our split of 11.3; book p. 223)
+\hol{falg} builds $F(AG)$. Proved: it is an object of \hol{AGSIG_Alg}. Each graph carrier
+is the fibre of the typing over its type, the data carriers are those of $D$, the data
+operations are those of $D$ on well-sorted arguments, and $src_e$, $tar_e$ are the source
+and target maps on the fibre of $e$, for all three edge kinds. Hypotheses: `zc s = s` and
+the `DISJOINT` normalisation conditions (allowed difference 12). No size hypothesis.
+Matches.
+
+## 11.3-c2
+@compared: issue statement (our split of 11.3; book p. 223)
+\hol{fmor} sends a morphism of \hol{AGraphs_ATG} to a homomorphism between the images
+under \hol{fobj}, and preserves identities and composition. Same hypotheses as 11.3-c1
+(`zc s = s`, `DISJOINT`). Matches.
+
+## 11.3-c3
+@compared: issue statement (our split of 11.3; book p. 224)
+For an algebra $A$ of \hol{AGSIG_Alg}, (\hol{finv_G}, \hol{finv_D}) with typing
+\hol{finv_t} is a typed attributed graph. Node and edge sets are tagged disjoint unions of
+carriers, which is why `INFINITE` `'s` (allowed difference 5) is assumed: the tags are
+coded into the one element type. Also `zc s = s`. No `DISJOINT` condition is needed.
+Matches.
+
+## 11.3-c4
+@compared: issue statement (our split of 11.3; book p. 224)
+\hol{gmor} sends a homomorphism to a morphism of \hol{AGraphs_ATG} between the images
+under \hol{gobj}, and preserves identities and composition. Hypotheses: `INFINITE` `'s`,
+`zc s = s`, as 11.3-c3. Matches.
+
+## 11.3-c5
+@compared: issue statement (our split of 11.3; book p. 224)
+The book's "$F^{-1} \circ F$ is the identity" became, by Robert's decision of 2026-12-22,
+a natural isomorphism \hol{gfa} $P : G(F(P)) \to P$. The issue statement was changed to
+match. HOL: each \hol{gfa} $P$ is an isomorphism, and the naturality square commutes.
+Hypotheses as 11.3 (`INFINITE` `'s`, `zc s = s`, `DISJOINT`). Matches the issue.
+
+## 11.3-c6
+@compared: issue statement (our split of 11.3; book p. 224)
+The same for the other composite: \hol{fbeta} $A : F(G(A)) \to A$ is an isomorphism of
+\hol{AGSIG_Alg}, natural in $A$. Robert's decision of 2026-12-22. Hypotheses as 11.3
+(`INFINITE` `'s`, `zc s = s`, `DISJOINT`). Matches the issue.
+
+## 11.4-u1
+@compared: issue statement and page images (our split of Ex 11.4; book pp. 224-225)
+\hol{fagt_11_4_u1} is the pair (signature, algebra), with the algebra given as \hol{fobj}
+of $(AG, t)$ from Ex 8.5/8.9. All elements are tagged into one datatype `ex114_u`, as
+Thm 11.3 needs. The aux theorems state the book's facts. The 14 sorts are Method,
+Parameter, Class, string, nat, parameterDirectionKind, param, type, mname, noOfPars,
+pname, kind, cname and order. The theorems also give the 16 operations $src_e$, $tar_e$
+with their types (including those the book elides with dots) and the carriers
+$A_{Method} = \{m\}$, $A_{Parameter} = \{par_1, par_2, par_3\}$, $A_{Class} = \{c\}$,
+$A_{param}$, $A_{type}$, $A_{order}$ with three elements each. $A_s$ is $D_s$ on data
+sorts, $src$/$tar$ on $mpar_i$, $par_ic$, $order_i$ are as printed (with
+$tar(order_i) = i$), and the data operations are those of $D$. The carriers the book elides
+are also given: $A_{pname}$ has two elements, because $par_3$ has no name in Ex 8.5.
+Checked against p. 225. That $A$ is an object of \hol{AGSIG_Alg} is not stated separately.
+The book does not state it either.
+
+## 11.5
+@compared: transcription and page image (book p. 225)
+\hol{agsig_M}: the triples $(A, f, B)$ with $f$ a homomorphism, injective on every sort of
+$GSIG$ and bijective on every sort of $DSIG$. Shared sorts get both conditions, so they are
+bijective, as the book's remark on $S'_D$ requires. A bijective homomorphism is an
+isomorphism, since there are no equations. The class consists of triples, not bare
+functions (DECISIONS 2026-12-23; allowed difference 10 explains why). In
+\hol{AGraphs_ATG}, \hol{agraphs_atg_M} is \hol{ag919_M}, the class of Def 8.10 for typed
+graphs. Matches.
+
+## 11.6-c1
+@compared: transcription, issue statement and page image (book p. 226)
+For every morphism $M$ of \hol{AGraphs_ATG}: $M$ is in \hol{agraphs_atg_M} iff its image
+under the functor \hol{ffun} is in \hol{agsig_M}. For every homomorphism $h$: $h$ is in
+\hol{agsig_M} iff its image under \hol{gfun} is in \hol{agraphs_atg_M}. Both directions of
+the book's remark are covered. The functors are those of the equivalence of 11.3, not
+inverse isomorphisms. Hypotheses as 11.3 (`INFINITE` `'s`, `zc s = s`, `DISJOINT`). This
+item is named in allowed difference 12 and has its own DECISIONS row (2026-12-24).
+Matches.
+
+## 11.7
+@compared: transcription and page image (book p. 226)
+Four conjuncts for \hol{agsig_M} in \hol{AGSIG_Alg}. Every isomorphism is in M. M is
+stable under composing with isomorphisms on both sides. M is closed under composition.
+Decomposition holds in the form of Def 4.9: $g \circ f \in M$ and $g \in M$ give
+$f \in M$. "Closed under isomorphisms" is read as the first two conjuncts, as the issue
+says. No hypothesis on the signatures. Matches.
+
+## 11.8
+@compared: transcription, issue statement and page images (book pp. 226-228)
+Three parts. (1) For $m \in M$ and any $f$, a pushout exists with $n \in M$. (2) For a
+commuting square with $m \in M$: componentwise pushouts in `Sets` imply a pushout in
+\hol{AGSIG_Alg}, and the converse holds. (3) In a pushout with $m \in M$, $n \in M$.
+`INFINITE` `'a` is assumed for (1), for the converse in (2) and for (3), but not for
+"componentwise implies pushout" (allowed difference 5, DECISIONS 2026-12-23). A
+one-element carrier type is a counterexample to the converse. All parts assume
+\hol{is_attr_graph_sig}, the book's standing assumption. Matches.
+
+## 11.9
+@compared: transcription and page images (book pp. 228-229)
+@finding: the existence part and "pullback implies componentwise pullback" assume `INFINITE` `'a` (allowed difference 5). There is no DECISIONS.md or NEEDS-INFINITE.md row for 11.9: the 11.8 row covers only pushouts. Same pattern as 3.13 and 4.2.
+Three parts. (1) For any $g$, $n$ into $D$, a pullback exists. (2) A commuting square is a
+pullback in \hol{AGSIG_Alg} if it is a componentwise pullback in `Sets`, with no
+hypothesis. The converse holds under `INFINITE` `'a`. (3) Under `INFINITE` `'a`, if $n$ is
+injective on the sorts of $GSIG$ and bijective on those of $DSIG$, then $m$ is in
+\hol{agsig_M} and has the same componentwise properties. No signature hypothesis is
+needed: the lemma holds for any pair of signatures, which is stronger than the book. Apart
+from the finding, it matches.
+
+## 11.10
+@compared: transcription, issue statement and page images (book pp. 229-230)
+A pushout in \hol{AGSIG_Alg} along $m$ with $(A, m, B) \in$ \hol{agsig_M} is a van Kampen
+square (\hol{is_van_kampen_square}, Def 4.3 as encoded). Hypotheses: `INFINITE` `'a`
+(allowed difference 5) and \hol{is_attr_graph_sig}. They are needed because the proof goes
+through the componentwise characterisations of 11.8 and 11.9. The DECISIONS row of Thm
+11.11 (2026-12-23) names them as those of 11.10. Matches.
+
+## 11.11
+@compared: transcription, issue statement and page image (book p. 230)
+Two parts. (1) For every attributed graph structure signature, under `INFINITE` `'a`,
+\hol{is_adhesive_hlr_category} holds for `tag_cat` (\hol{AGSIG_Alg} ...) with
+\hol{agsig_M}. The category is the tagged one of allowed difference 10, whose morphisms
+carry domain and codomain (DECISIONS 2026-12-23: no set of bare functions is M on every
+hom-set). (2) (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}) is an adhesive HLR category under
+the hypotheses of 11.3 (`INFINITE` `'s`, `zc s = s`, the `DISJOINT` conditions of allowed
+difference 12). The VK part is moved along the equivalence of 11.3, not an isomorphism
+(DECISIONS 2026-12-23). The book's sentence "the morphism classes are isomorphic" is
+11.6-c1. 11.13 gives (2) again without the normalisation conditions. Matches, within
+allowed differences 5, 10 and 12.
+
+## 11.12
+@compared: transcription, issue statement and page images (book pp. 230-232)
+Six conjuncts (DECISIONS 2026-12-24).
+(1) \hol{AGraphs} is isomorphic (\hol{fagt_A_44}) to \hol{ag1112_C}, the full subcategory
+of `ComCat_Id` (11.12-u1) whose objects have pairwise disjoint attribute carriers and
+`ARB` targets off the attribute edges.
+(2) That subcategory has the objects described and the hom-sets, identities and
+composition of `ComCat_Id`.
+(3) An object of `ComCat_Id` with disjoint carriers is isomorphic in `ComCat_Id`, by its
+identity, to an object of \hol{ag1112_C}.
+(4) Given an injection $e$ of $S_D \times$ `'a` into `'a`, every object of `ComCat_Id` is
+isomorphic in it to one of \hol{ag1112_C}, by a morphism that is the identity on graph
+nodes and on all kinds of edges.
+(5) Under the same injection, \hol{AGraphs} is equivalent (\hol{fagt_A_47}) to all of
+`ComCat_Id`.
+(6) `tag_cat AGraphs` with \hol{agraphs_M} is an adhesive HLR category, under `INFINITE` on
+`'vg`, `'eg`, `'ena`, `'eea` and `'a` (allowed difference 5, as Claim 4.11-c10).
+The book's "isomorphic to the subcategory $ComCat(V_1,V_2;Id)$" is stated for a full
+subcategory of it, with clauses (a)-(c) of allowed difference 6 (conjuncts 2-5), extended
+from Graphs to this category built from E-graphs. The reason: Def 8.4 takes $V_D$ as the
+literal union of the carriers, while $V_2$ tags. Conjunct (6) is proved directly from
+Facts 8.12 and 8.14 and Claim 4.11-c10, not from (1) through Thm 4.15(4), so the book's
+"special choice of pushouts and pullbacks" step is not formalised. All of this is recorded
+in DECISIONS.md. Matches within allowed differences 5, 6 and 10.
+
+## 11.12-u1
+@compared: transcription and page image (book p. 231)
+\hol{V1_functor} sends an E-graph to $V_D$ and a morphism to $f_{V_D}$.
+\hol{V2_functor} $S_D$ sends an algebra to the tagged disjoint union
+$\{(s,x) \mid s \in S_D,\ x \in D_s\}$, and a homomorphism to the map
+$(s,x) \mapsto (s, h_s(x))$. `V_comma` is the comma category of Def A.41 with
+$I = \{1\}$. `ComCat_Id` keeps the objects with $V_D$ equal to that union and
+$op_1$ the identity on it (`ARB` outside), and has the same hom-sets. That
+$V_1$, $V_2$ are functors is not stated, as the issue notes say. The book's
+misprint $f_{D_1}$ for $f_{D_s}$ (MISPRINTS \#394) does not arise. Matches.
+
+## 11.13
+@compared: transcription and page image (book p. 232)
+@finding: the two adhesive-HLR conjuncts assume `INFINITE` on `'vg`, `'eg`, `'ena`, `'eea` and on `'a`, resp. `'s` (allowed difference 5). 11.13 has no DECISIONS.md or NEEDS-INFINITE.md row of its own. The hypotheses are those of Claim 4.11-c10, which difference 5 names "and the items that use it".
+Four conjuncts. (1) \hol{AGraphs_ATG} is, as a term, equal to `slice_cat` (\hol{AGraphs})
+over $(TG,$ \hol{final_alg_on} $zc)$. (2) Within it, \hol{agraphs_atg_M} consists of the
+morphisms whose graph part is \hol{is_M_attr_mor}: this is M of Def 8.10 restricted to the
+slice. (3) `tag_cat AGraphs` with \hol{agraphs_M} is an adhesive HLR category (as 11.12
+(6)). (4) (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}) is an adhesive HLR category, for every
+type graph. Here no `DISJOINT` normalisation and no `zc s = s` are needed, so this is
+stronger than 11.11 part 2. Conjuncts (3) and (4) assume `INFINITE` on the graph element
+types and on the data type (see the finding). The proof does not go through Fact 11.12 as the book's does
+(DECISIONS 2026-12-24, 11.12 row). Apart from the finding, it matches.
+
+## 11.14
+@compared: transcription, issue statement and page images (book pp. 232-233)
+@finding: three points. (a) The hypotheses are those of Thm 11.11 part 2: a normalised type graph (the `DISJOINT` conditions), `zc` the identity on sorts (`zc s = s`) and `INFINITE` `'s`. They fall under allowed difference 12, but ENCODING.md does not list 11.14 among the items that inherit them, and there is no DECISIONS row for 11.14. (b) Item 5 (Embedding) concludes \hol{is_extension_diagram} over the productions `MAP FST ts` only, which does not tie the upper row to $t$; the same restriction as 6.14 and 10.10. Item 6 has the faithful form. (c) The misprint "Theorem 10.14" (meant: Lemma 10.14) is recorded only in the notes of issue \#945, with no MISPRINTS.md row.
+One theorem with eight conjuncts, one for each listed result, all for
+(\hol{AGraphs_ATG}, \hol{agraphs_atg_M}). (1) Local Church-Rosser, both directions.
+(2) Parallelism: synthesis, analysis and the bijective correspondence. This part also
+assumes an injection of the operation symbols of $DSIG$ into `'s` (allowed difference 5,
+inherited from Lem 11.15). (3) Concurrency for productions of the system
+(\hol{c95_prods}): synthesis, analysis, and the bijection when $\mathcal{E}'$ consists of
+epi pairs. (4) $E$-related transformations for an $\mathcal{E}'$–$\mathcal{M}'$ pair
+factorisation with the decomposition property. (5) Embedding of a consistent
+transformation. (6) Extension: derived span, extension diagram, consistency and the
+pushouts and initial pushouts of Thm 6.16. (7) Completeness of critical pairs in the form
+of Lem 6.22. (8) Local confluence when all critical pairs are strictly confluent. The
+hypotheses of the cited results (pair factorisation, $\mathcal{M}'$ closure,
+decomposition) appear per item, as the issue notes say. Items 1 and 2 hold for all
+productions, not only those of the system. Apart from the finding, each item is the
+statement of the cited chapter 9/10 result.
+Hypotheses of the theorem: `INFINITE` `'s`, `zc s = s`, the `DISJOINT` normalisation
+conditions (see the finding).
+
+## 11.15
+@compared: transcription, issue statement and page images (book pp. 233-234)
+Two parts, both \hol{has_M_compatible_coproducts} (Def 5.14). (1) For `tag_cat`
+(\hol{AGSIG_Alg} ...) with \hol{agsig_M}, for well-structured attributed graph structure
+signatures. (2) For (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}) under the hypotheses of Thm
+11.11 part 2 (`zc s = s`, `DISJOINT`). Both parts assume `INFINITE` on the carrier type
+and an injection of the operation symbols into it (allowed difference 5; NEEDS-INFINITE.md
+row 11.15, DECISIONS 2026-12-23). Coproducts in Alg(SIG) are built as quotient term
+algebras (A.19-c2), not assumed as the issue notes allow. Matches within allowed
+differences 5, 10 and 12.
+
+## 11.16
+@compared: transcription, issue statement and page images (book pp. 234-235)
+@finding: two points. (a) Part 1 assumes `INFINITE` `'a` and part 2 assumes the hypotheses of Thm 11.11 part 2 (`INFINITE` `'s`, `zc s = s`, the `DISJOINT` conditions). There is no DECISIONS.md or NEEDS-INFINITE.md row for 11.16, and ENCODING.md difference 12 does not list it. The rows of 9.22-c4, 9.22-c5 and 10.19-c2 refer to "the hypotheses of Lem 11.16 part 2 as merged". (b) The three misprints of issue \#941 ("commmutative", $\mathcal{M}'_1 = \mathcal{M}$, a pushout along one bijective side) have no MISPRINTS.md row.
+Each part has three conjuncts: \hol{closed_under_po_pb_along_M},
+\hol{has_M_Mprime_po_pb_decomp} and \hol{mprime_comp_decomp_closed}. Part 1 is in
+`tag_cat` (\hol{AGSIG_Alg} ...) for $\mathcal{M}'$ = \hol{agsig_inj} over all sorts
+($\mathcal{M}'_1$, injective everywhere) or over $S_G \setminus S_D$ ($\mathcal{M}'_2$).
+Part 2 is in \hol{AGraphs_ATG} for \hol{agM0} ($\mathcal{M}'_1$) or \hol{agM2}
+($\mathcal{M}'_2$). $\mathcal{M}'_1$ is read as all monomorphisms, as the corrected issue
+says, not as $\mathcal{M}$. No well-structuredness is assumed. Hypotheses: `INFINITE`
+`'a` (part 1); `INFINITE` `'s`, `zc s = s` and the `DISJOINT` conditions (part 2). Apart from the finding, it
+matches.
+
+## 11.17
+@compared: transcription, issue statement and page images (book pp. 235-236)
+@finding: both parts state only that an initial pushout exists. The construction of B, C, b, c, g is not part of the statement. The DECISIONS row (2026-12-23) says so for part 2 only, but part 1 is existential too. \hol{fagt_11_17_aux_sq} proves that objects with the book's carriers form the pushout, and 11.17-u1's \hol{agsig_ipo_constr} is used by no theorem. The closing sentence on Lemma 6.5 is not restated here; that is 6.5's content.
+Part 1: for `tag_cat` (\hol{AGSIG_Alg} ...) with \hol{agsig_M}, every morphism has an
+initial pushout (\hol{is_initial_pushout}, Def 6.1). Hypotheses: `INFINITE` `'a`,
+\hol{is_attr_graph_sig} and \hol{is_well_structured}. The proof does not use
+well-structuredness (\hol{fagt_11_17_aux_p1} proves part 1 without it). Part 2: the same
+for (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}) under the hypotheses of Thm 11.11 part 2
+(`INFINITE` `'s`, `zc s = s`, `DISJOINT`). It is obtained by going back along the
+equivalence of 11.3. The garbled sentence of the book is read as the issue rewords it
+(MISPRINTS \#398). Apart from the finding, it matches.
+
+## 11.17-u1
+@compared: transcription and page images (book pp. 235-236)
+\hol{agsig_ipo_constr} returns $(B, C, b, g, c)$. $B$ is $A$ restricted to the carriers
+\hol{f1117_Bc}: the intersection of all subcarrier families of $A$ that are closed under
+all operations, equal to $A$ on data sorts and contain $A^*$ (\hol{f1117_star}, with both
+parts of the book's $A^*_s$). $C$ is $A'$ restricted to
+$(A'_s \setminus f_s(A_s)) \cup f_s(B_s)$ on every sort. On data sorts this is $A'_s$,
+since $B_s = A_s$ there, so it agrees with the book's case split. $b$, $c$ are the
+inclusions and $g$ is the restriction of $f$. The book's family $B' \subseteq A$ is read
+as subalgebras, as the issue notes say. Matches. That this is an initial pushout is not
+stated for this constant (see 11.17).
