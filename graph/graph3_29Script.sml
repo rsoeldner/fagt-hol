@@ -1,6 +1,6 @@
 Theory graph3_29
 
-Ancestors graph3_27u1 hlr6_28a hlr5_2 hlr5_1 hlr6_2c2 graph3_34d graph3_34a graph3_33t graph3_20 agraph11_17 agraph11_11 hlr6_16 hlr6_19u1 hlr6_12 hlr6_9 hlr6_7 hlr6_6u1 hlr6_4 hlr6_1 hlr4_4 graph2_2 graph2_1 catA_1b catA_1 pred_set
+Ancestors graph3_27u1 hlr4_6t hlr6_28a hlr5_2 hlr5_1 hlr6_2c2 graph3_34d graph3_34a graph3_33t graph3_20 agraph11_17 agraph11_11 hlr6_16 hlr6_19u1 hlr6_12 hlr6_9 hlr6_7 hlr6_6u1 hlr6_4 hlr6_1 hlr4_4 graph2_2 graph2_1 catA_1b catA_1 pred_set
 
 (* aux for 3.29: initial pushouts over every morphism in the tagged category of typed graphs *)
 Theorem fagt_3_29_aux_tg:
@@ -181,4 +181,80 @@ Proof
     metis_tac[fagt_6_28_aux_span_M, fagt_6_4_aux_adh_weak] >>
   qexistsl_tac [`b`,`D'`,`h`,`l'`,`r'`,`c`,`cn`] >> asm_rewrite_tac[] >>
   fs[fagt_6_1_def, fagt_5_2_def, fagt_5_1_def, fagt_A_17_def]
+QED
+
+(* aux for 3.29: the hypothesis of Thm 6.16 on initial pushouts, for the tagged category of typed graphs *)
+Theorem fagt_3_29_aux_tg2:
+  !(TG : ('v,'e) graph).
+    INFINITE univ(:'v) /\ INFINITE univ(:'e) /\ wf_graph TG ==>
+    !(X : ('v,'e) graph # ('v,'v,'e,'e) gmor) Y h.
+      X IN (tag_cat (GraphsTG TG)).obj /\ Y IN (tag_cat (GraphsTG TG)).obj /\
+      h IN (tag_cat (GraphsTG TG)).hom X Y ==>
+      ?B0 C0 b1 u0 c1.
+        is_initial_pushout (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+          X Y h B0 C0 b1 u0 c1
+Proof
+  rpt strip_tac >> fs[fagt_11_11_aux_1] >> rw[] >>
+  metis_tac[fagt_3_29_aux_tg]
+QED
+
+(* Thm 3.29 p57 l3 | deps: Def 3.27-u1, Def 3.1, Def 3.2, Thm 4.6, Def 6.1, Def 6.7, Def 6.9, Def 6.12, Thm 6.16, Claim 6.2-c2 | proof: own *)
+Theorem fagt_3_29:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  (!ts (G0 : ('v,'e) graph) D Gn d0 dn G0' k0 Gn' kn B Cc b0 u c0.
+     is_extension_over (tag_cat Graphs) (tag_mono Graphs) ts G0 D Gn d0 dn G0' k0 Gn' kn /\
+     g_boundary_context G0 G0' k0 B Cc b0 u c0 ==>
+     g_extension_diagram (MAP FST ts) G0 G0' k0 Gn Gn' kn /\
+     g_consistent ts G0 D Gn d0 dn G0' k0 /\
+     derived_span (tag_cat Graphs) (tag_mono Graphs) ts G0 D Gn d0 dn /\
+     ?b D' h l' r' c cn.
+       is_direct_trans (tag_cat Graphs) (tag_mono Graphs) (G0,D,Gn,d0,dn) (G0',D',Gn')
+         (k0,h,kn,l',r') /\
+       is_pushout (tag_cat Graphs) (D,G0,D',G0') (d0,h) (l',k0) /\
+       is_pushout (tag_cat Graphs) (D,Gn,D',Gn') (dn,h) (r',kn) /\
+       b IN (tag_cat Graphs).hom B D /\ b IN tag_mono Graphs /\
+       (tag_cat Graphs).comp B D G0 d0 b = b0 /\
+       is_pushout (tag_cat Graphs) (B,D,Cc,D') (b,u) (c,h) /\
+       is_pushout (tag_cat Graphs) (B,Gn,Cc,Gn') ((tag_cat Graphs).comp B D Gn dn b,u) (cn,kn) /\
+       g_boundary_context D D' h B Cc b u c /\
+       g_boundary_context Gn Gn' kn B Cc ((tag_cat Graphs).comp B D Gn dn b) u cn) /\
+  (!(TG : ('v,'e) graph) ts (G0 : ('v,'e) graph # ('v,'v,'e,'e) gmor) D Gn d0 dn G0' k0
+     Gn' kn B Cc b0 u c0.
+     wf_graph TG /\
+     is_extension_over (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+       ts G0 D Gn d0 dn G0' k0 Gn' kn /\
+     tg_boundary_context TG G0 G0' k0 B Cc b0 u c0 ==>
+     tg_extension_diagram TG (MAP FST ts) G0 G0' k0 Gn Gn' kn /\
+     tg_consistent TG ts G0 D Gn d0 dn G0' k0 /\
+     derived_span (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG)) ts G0 D Gn d0 dn /\
+     ?b D' h l' r' c cn.
+       is_direct_trans (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+         (G0,D,Gn,d0,dn) (G0',D',Gn') (k0,h,kn,l',r') /\
+       is_pushout (tag_cat (GraphsTG TG)) (D,G0,D',G0') (d0,h) (l',k0) /\
+       is_pushout (tag_cat (GraphsTG TG)) (D,Gn,D',Gn') (dn,h) (r',kn) /\
+       b IN (tag_cat (GraphsTG TG)).hom B D /\ b IN tag_mono (GraphsTG TG) /\
+       (tag_cat (GraphsTG TG)).comp B D G0 d0 b = b0 /\
+       is_pushout (tag_cat (GraphsTG TG)) (B,D,Cc,D') (b,u) (c,h) /\
+       is_pushout (tag_cat (GraphsTG TG)) (B,Gn,Cc,Gn')
+         ((tag_cat (GraphsTG TG)).comp B D Gn dn b,u) (cn,kn) /\
+       tg_boundary_context TG D D' h B Cc b u c /\
+       tg_boundary_context TG Gn Gn' kn B Cc ((tag_cat (GraphsTG TG)).comp B D Gn dn b) u cn)
+Proof
+  strip_tac >> conj_tac >> rpt gen_tac >> strip_tac >>
+  fs[fagt_3_27_u1_def, fagt_3_27_u1_boundary_def, fagt_3_27_u1_consistent_def,
+     fagt_3_27_u1_typed_def, fagt_3_27_u1_tboundary_def, fagt_3_27_u1_tconsistent_def]
+  >- (`is_category (Graphs : (('v,'v,'e,'e) gmor, ('v,'e) graph) cat) /\
+       is_adhesive_category (Graphs : (('v,'v,'e,'e) gmor, ('v,'e) graph) cat)`
+        by simp[fagt_2_12_c2, fagt_4_6] >>
+      irule fagt_3_29_aux_2 >> asm_rewrite_tac[] >>
+      metis_tac[fagt_6_2_c2]) >>
+  `is_category (GraphsTG TG : (('v,'v,'e,'e) gmor,
+                               ('v,'e) graph # ('v,'v,'e,'e) gmor) cat) /\
+   is_adhesive_category (GraphsTG TG : (('v,'v,'e,'e) gmor,
+                               ('v,'e) graph # ('v,'v,'e,'e) gmor) cat)`
+    by simp[fagt_2_12_c3, fagt_4_6] >>
+  qspec_then `TG` mp_tac fagt_3_29_aux_tg2 >> asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`GraphsTG TG`,`ts`,`G0`,`D`,`Gn`,`d0`,`dn`,`G0'`,`k0`,`Gn'`,`kn`,
+               `B`,`Cc`,`b0`,`u`,`c0`] mp_tac fagt_3_29_aux_2 >>
+  impl_tac >- asm_rewrite_tac[] >> simp[]
 QED
