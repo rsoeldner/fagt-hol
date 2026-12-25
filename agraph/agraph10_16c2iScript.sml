@@ -494,14 +494,16 @@ Proof
   rpt (qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o MATCH_MP fagt_10_16_c2_aux_ieg)) >>
   qpat_x_assum `f923_jsurj _ _ _ _ _` mp_tac >>
   simp_tac (srw_ss()) [f923_jsurj_def, fagt_10_16_c2_aux_iit] >> strip_tac >>
-  rpt (qpat_x_assum `!x. x IN mm_exchangeParameter_L._ ==> _` mp_tac) >>
+  qpat_x_assum `!x. x IN mm_exchangeParameter_L.VG ==> _` mp_tac >>
+  qpat_x_assum `!x. x IN mm_exchangeParameter_L.EG ==> _` mp_tac >>
   simp_tac (srw_ss()) [fagt_10_16_c2_aux_iit, DISJ_IMP_THM, FORALL_AND_THM,
-    mm_exchangeParameter_typ_def, mm_fn_def] >> rpt strip_tac >>
+    mm_exchangeParameter_typ_def, mm_fn_def] >> ntac 2 strip_tac >>
+  `MM_vg T_Parameter <> MM_vg T_Method` by simp_tac (srw_ss()) [] >>
   qpat_x_assum `c1016_inv _ _` (strip_assume_tac o REWRITE_RULE [c1016_inv_def]) >>
   rpt (qpat_x_assum `!a1 a2. _ /\ _ /\ _ /\ g.targetEA _ = _ ==> _` kall_tac) >>
   `f1.fVG (MM_it 1) <> f1.fVG (MM_it 3) /\ f1.fVG (MM_it 2) <> f1.fVG (MM_it 3) /\
    f2.fVG (MM_it 1) <> f1.fVG (MM_it 3) /\ f2.fVG (MM_it 2) <> f1.fVG (MM_it 3)` by
-    (rpt conj_tac >> strip_tac >> fs[]) >>
+    metis_tac[] >>
   `f1.fEG (MM_it 4) <> f1.fEG (MM_it 5) /\ f2.fEG (MM_it 4) <> f2.fEG (MM_it 5)` by
     metis_tac[] >>
   `f1.fEEA (MM_it 6) <> f1.fEEA (MM_it 7) /\ f2.fEEA (MM_it 6) <> f2.fEEA (MM_it 7)` by
@@ -526,6 +528,24 @@ Proof
   metis_tac[]
 QED
 
+(* aux for 10.16-c2: two pairs of distinct items with a common one overlap in one of six ways *)
+Theorem fagt_10_16_c2_aux_isix:
+  !p q u (v : 'a).
+    p <> q /\ u <> v /\ (p = u \/ p = v \/ q = u \/ q = v) ==>
+    ?a b. MEM (a,b) c16i_ab /\
+      (u = p <=> a = MM_it 1) /\ (u = q <=> a = MM_it 2) /\
+      (v = p <=> b = MM_it 1) /\ (v = q <=> b = MM_it 2)
+Proof
+  rpt strip_tac >> gvs[c16i_ab_def] >> dsimp[] >> metis_tac[]
+QED
+
+(* aux for 10.16-c2: a map on a set that separates its elements is a bijection onto the image *)
+Theorem fagt_10_16_c2_aux_ibij:
+  !f s t. IMAGE f s = t /\ (!x y. x IN s /\ y IN s /\ f x = f y ==> x = y) ==> BIJ f s t
+Proof
+  rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[IN_IMAGE]
+QED
+
 (* aux for 10.16-c2: every critical pair is isomorphic to one of the six overlaps, a and b are the images of Parameters 1 and 2 of the second match *)
 Theorem fagt_10_16_c2_aux_icpl:
   !g d t f1 h1 f2 h2.
@@ -535,20 +555,22 @@ Theorem fagt_10_16_c2_aux_icpl:
       c1016_sim mm_exchangeParameter_L mm_exchangeParameter_L
         (c16i_Q a b,c16i_o1,c16i_o2 a b) (((g,d),t),(f1,h1),(f2,h2))
 Proof
-  rpt gen_tac >> disch_then (mp_tac o MATCH_MP fagt_10_16_c2_aux_ish) >> strip_tac >>
-  `?a b. MEM (a,b) c16i_ab /\
-     (if a = MM_it 1 then f2.fVG (MM_it 1) = f1.fVG (MM_it 1)
-      else if a = MM_it 2 then f2.fVG (MM_it 1) = f1.fVG (MM_it 2)
-      else f2.fVG (MM_it 1) <> f1.fVG (MM_it 1) /\ f2.fVG (MM_it 1) <> f1.fVG (MM_it 2)) /\
-     (if b = MM_it 1 then f2.fVG (MM_it 2) = f1.fVG (MM_it 1)
-      else if b = MM_it 2 then f2.fVG (MM_it 2) = f1.fVG (MM_it 2)
-      else f2.fVG (MM_it 2) <> f1.fVG (MM_it 1) /\ f2.fVG (MM_it 2) <> f1.fVG (MM_it 2))` by
-    (qexistsl_tac
-       [`if f2.fVG (MM_it 1) = f1.fVG (MM_it 1) then MM_it 1
-         else if f2.fVG (MM_it 1) = f1.fVG (MM_it 2) then MM_it 2 else MM_it 10`,
-        `if f2.fVG (MM_it 2) = f1.fVG (MM_it 1) then MM_it 1
-         else if f2.fVG (MM_it 2) = f1.fVG (MM_it 2) then MM_it 2 else MM_it 10`] >>
-     simp[c16i_ab_def] >> rw[] >> gvs[]) >>
+  rpt gen_tac >> disch_then (mp_tac o MATCH_MP fagt_10_16_c2_aux_ish) >>
+  disch_then (REPEAT_TCL CONJUNCTS_THEN assume_tac) >>
+  qspecl_then [`f1.fVG (MM_it 1)`,`f1.fVG (MM_it 2)`,`f2.fVG (MM_it 1)`,`f2.fVG (MM_it 2)`]
+    mp_tac fagt_10_16_c2_aux_isix >>
+  impl_tac >- metis_tac[] >> strip_tac >>
+  `(f2.fEG (MM_it 4) = f1.fEG (MM_it 4) <=> a = MM_it 1) /\
+   (f2.fEG (MM_it 4) = f1.fEG (MM_it 5) <=> a = MM_it 2) /\
+   (f2.fEG (MM_it 5) = f1.fEG (MM_it 4) <=> b = MM_it 1) /\
+   (f2.fEG (MM_it 5) = f1.fEG (MM_it 5) <=> b = MM_it 2) /\
+   (f2.fEEA (MM_it 6) = f1.fEEA (MM_it 6) <=> a = MM_it 1) /\
+   (f2.fEEA (MM_it 6) = f1.fEEA (MM_it 7) <=> a = MM_it 2) /\
+   (f2.fEEA (MM_it 7) = f1.fEEA (MM_it 6) <=> b = MM_it 1) /\
+   (f2.fEEA (MM_it 7) = f1.fEEA (MM_it 7) <=> b = MM_it 2)` by metis_tac[] >>
+  rpt (qpat_x_assum `f1.fEG _ = f2.fEG _ <=> _` kall_tac) >>
+  rpt (qpat_x_assum `f1.fEEA _ = f2.fEEA _ <=> _` kall_tac) >>
+  qpat_x_assum `_ \/ _` kall_tac >>
   qexistsl_tac [`a`,`b`] >> conj_tac >- first_assum ACCEPT_TAC >>
   simp[c1016_sim_def] >>
   qexistsl_tac
@@ -557,11 +579,17 @@ Proof
      `I`,
      `\x. if x = MM_it 12 then f2.fEEA (if a = MM_it 10 then MM_it 6 else MM_it 7) else f1.fEEA x`] >>
   qpat_x_assum `MEM _ _` mp_tac >>
-  c16i_cases >> fs[] >>
-  simp[c16i_Q_def, c16i_o1_def, c16i_o2_def, c16f_mor_def, c16i_K_def, c16i_F_def,
-       fagt_9_15_c1_aux_gr, fagt_10_16_c2_aux_iit, DISJ_IMP_THM, FORALL_AND_THM, c16i_rn_def,
-       c16i_e_def, c16i_o_def] >>
-  dsimp[BIJ_DEF, INJ_DEF, SURJ_DEF] >> gvs[] >> metis_tac[]
+  c16i_cases >>
+  rpt (qpat_x_assum `_ <=> _` (strip_assume_tac o SIMP_RULE (srw_ss()) [])) >>
+  asm_simp_tac (srw_ss()) [c16i_Q_def, c16i_o1_def, c16i_o2_def, c16f_mor_def, c16i_K_def,
+    c16i_F_def, fagt_9_15_c1_aux_gr, fagt_10_16_c2_aux_iit, DISJ_IMP_THM, FORALL_AND_THM,
+    c16i_rn_def, c16i_e_def, c16i_o_def] >>
+  rpt conj_tac >> irule fagt_10_16_c2_aux_ibij >>
+  (conj_tac
+   >- (rpt gen_tac >> simp_tac (srw_ss()) [] >>
+       strip_tac >> pop_assum mp_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+       asm_simp_tac (srw_ss()) [])
+   >> asm_simp_tac (srw_ss()) [] >> simp_tac (srw_ss()) [EXTENSION] >> metis_tac[])
 QED
 
 (* aux for 10.16-c2: (exchangeParameter, exchangeParameter) has 6 critical pairs in the language *)
