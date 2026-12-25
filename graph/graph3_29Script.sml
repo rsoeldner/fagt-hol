@@ -1,6 +1,6 @@
 Theory graph3_29
 
-Ancestors graph3_27u1 hlr6_2c2 graph3_34d graph3_34a graph3_33t graph3_20 agraph11_17 agraph11_11 hlr6_16 hlr6_19u1 hlr6_12 hlr6_9 hlr6_7 hlr6_6u1 hlr6_4 hlr6_1 hlr4_4 graph2_2 graph2_1 catA_1 pred_set
+Ancestors graph3_27u1 hlr6_28a hlr5_2 hlr5_1 hlr6_2c2 graph3_34d graph3_34a graph3_33t graph3_20 agraph11_17 agraph11_11 hlr6_16 hlr6_19u1 hlr6_12 hlr6_9 hlr6_7 hlr6_6u1 hlr6_4 hlr6_1 hlr4_4 graph2_2 graph2_1 catA_1b catA_1 pred_set
 
 (* aux for 3.29: initial pushouts over every morphism in the tagged category of typed graphs *)
 Theorem fagt_3_29_aux_tg:
@@ -139,4 +139,46 @@ Proof
   >- (simp[fagt_11_11_aux_3, fagt_3_20_aux_2, fagt_6_6_u1_def, fagt_6_6_u1_pb_def] >>
       metis_tac[]) >>
   simp[] >> metis_tac[]
+QED
+
+(* aux for 3.29: items 1-3 on the tagged category of an adhesive category with initial pushouts *)
+Theorem fagt_3_29_aux_2:
+  !(C : ('o,'m) cat) ts G0 D Gn d0 dn G0' k0 Gn' kn B Cc b0 u c0.
+    is_category C /\ is_adhesive_category C /\
+    (!X Y h. X IN (tag_cat C).obj /\ Y IN (tag_cat C).obj /\ h IN (tag_cat C).hom X Y ==>
+       ?B0 C0 b1 u0 c1.
+         is_initial_pushout (tag_cat C) (tag_mono C) X Y h B0 C0 b1 u0 c1) /\
+    is_extension_over (tag_cat C) (tag_mono C) ts G0 D Gn d0 dn G0' k0 Gn' kn /\
+    is_initial_pushout (tag_cat C) (tag_mono C) G0 G0' k0 B Cc b0 u c0 ==>
+    is_extension_diagram (tag_cat C) (tag_mono C) (MAP FST ts) G0 G0' k0 Gn Gn' kn /\
+    is_consistent (tag_cat C) (tag_mono C) ts G0 D Gn d0 dn G0' k0 /\
+    derived_span (tag_cat C) (tag_mono C) ts G0 D Gn d0 dn /\
+    ?b D' h l' r' c cn.
+      is_direct_trans (tag_cat C) (tag_mono C) (G0,D,Gn,d0,dn) (G0',D',Gn')
+        (k0,h,kn,l',r') /\
+      is_pushout (tag_cat C) (D,G0,D',G0') (d0,h) (l',k0) /\
+      is_pushout (tag_cat C) (D,Gn,D',Gn') (dn,h) (r',kn) /\
+      b IN (tag_cat C).hom B D /\ b IN tag_mono C /\
+      (tag_cat C).comp B D G0 d0 b = b0 /\
+      is_pushout (tag_cat C) (B,D,Cc,D') (b,u) (c,h) /\
+      is_pushout (tag_cat C) (B,Gn,Cc,Gn') ((tag_cat C).comp B D Gn dn b,u) (cn,kn) /\
+      is_initial_pushout (tag_cat C) (tag_mono C) D D' h B Cc b u c /\
+      is_initial_pushout (tag_cat C) (tag_mono C) Gn Gn' kn B Cc
+        ((tag_cat C).comp B D Gn dn b) u cn
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_all fagt_3_29_aux_1 >> strip_tac >> asm_rewrite_tac[] >>
+  `is_category (tag_cat C) /\ is_adhesive_hlr_category (tag_cat C) (tag_mono C)`
+    by simp[fagt_11_11_aux_3, fagt_3_20_aux_2] >>
+  `G0 IN (tag_cat C).obj` by fs[fagt_6_1_def] >>
+  `is_weak_adhesive_hlr_category (tag_cat C) (tag_mono C)` by
+    metis_tac[fagt_6_4_aux_adh_weak] >>
+  `(tag_cat C).id G0 IN tag_mono C` by
+    (qpat_x_assum `is_initial_pushout _ _ G0 G0' k0 B Cc b0 u c0`
+       (strip_assume_tac o REWRITE_RULE [fagt_6_1_def]) >>
+     metis_tac[fagt_6_16_aux_id_M]) >>
+  `d0 IN tag_mono C /\ dn IN tag_mono C` by
+    metis_tac[fagt_6_28_aux_span_M, fagt_6_4_aux_adh_weak] >>
+  qexistsl_tac [`b`,`D'`,`h`,`l'`,`r'`,`c`,`cn`] >> asm_rewrite_tac[] >>
+  fs[fagt_6_1_def, fagt_5_2_def, fagt_5_1_def, fagt_A_17_def]
 QED
