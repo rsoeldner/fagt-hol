@@ -1,6 +1,6 @@
 Theory agraph9_28c2b
 
-Ancestors agraph9_28c2a agraph9_28c1d agraph9_28c1c agraph9_28c1b agraph9_28c1a agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph8_12 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_1 agraph4_11c8 algB_11c1 algB_16 algB_15 algB_14 catA_1 alist list pred_set
+Ancestors agraph9_28c2a agraph9_28c1d agraph9_28c1c agraph9_28c1b agraph9_28c1a agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph8_12 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_1 agraph4_11c8 algB_11c1 hlr4_11c1 agraph9_28c2 algB_16 algB_15 algB_14 catA_1 alist list pred_set
 
 (* aux for 9.28-c2: maps of R*: those of E plus parameter 6, edges 7, 8, attributes 9, 10, 11, 12 *)
 Definition c928_F2_def:
@@ -181,4 +181,64 @@ Proof
     c928_C2_def, c928_E_def] >>
   irule fagt_9_28_c2_aux_pb >> PURE_REWRITE_TAC[c928_F_def] >>
   simp c928b_ss >> simp[EXTENSION] >> metis_tac[]
+QED
+
+(* aux for 9.28-c2: L_1 = K_1 in addClass *)
+Theorem fagt_9_28_c2_aux_LK:
+  mm_addClass_L = mm_addClass_K /\ mm_addClass_tL = mm_addClass_tK
+Proof
+  simp[mm_addClass_L_def, mm_addClass_K_def, mm_addClass_tL_def, mm_addClass_tK_def]
+QED
+
+(* aux for 9.28-c2: l_1 of addClass is the identity of K_1 *)
+Theorem fagt_9_28_c2_aux_l1id:
+  (((mm_addClass_K,mm_T),mm_addClass_tK),(mm_addClass_k,((mm_addClass_L,mm_T),mm_addClass_tL))) =
+  (AGraphs_ATG mm_sig mm_SD I mm_TG).id ((mm_addClass_K,mm_T),mm_addClass_tK)
+Proof
+  simp[fagt_9_28_c2_aux_LK, fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, mm_addClass_k_def,
+       mm_inc_def]
+QED
+
+(* aux for 9.28-c2: pushout (3): L* = C_1, since l_1 is the identity *)
+Theorem fagt_9_28_c2_aux_po3:
+  is_pushout (AGraphs_ATG mm_sig mm_SD I mm_TG)
+    (((mm_addClass_K,mm_T),mm_addClass_tK), ((mm_addClass_L,mm_T),mm_addClass_tL), c928_C1, c928_C1)
+    ((((mm_addClass_K,mm_T),mm_addClass_tK),(mm_addClass_k,((mm_addClass_L,mm_T),mm_addClass_tL))),
+     c928_k1)
+    ((AGraphs_ATG mm_sig mm_SD I mm_TG).id c928_C1, c928_k1)
+Proof
+  REWRITE_TAC[fagt_9_28_c2_aux_l1id] >> REWRITE_TAC[fagt_9_28_c2_aux_LK] >>
+  irule fagt_4_11_c1_aux_po_swap >> irule fagt_9_28_c2_aux_po_id >>
+  assume_tac fagt_9_28_c1_aux_homs >> assume_tac fagt_9_28_c1_aux_objs >> fs[LET_THM] >>
+  simp[fagt_9_6_u1_aux_atg] >>
+  REWRITE_TAC[mm_addClass_K_def, mm_addClass_tK_def] >> irule fagt_9_6_u1_aux_obj >>
+  PURE_REWRITE_TAC[mm_addClass_F_def] >> simp c928b_ss
+QED
+
+(* aux for 9.28-c2: pushout (4): K_2 -> R_2, K_2 -> C_2, C_2 -> R*, R_2 -> R* *)
+Theorem fagt_9_28_c2_aux_po4:
+  is_pushout (AGraphs_ATG mm_sig mm_SD I mm_TG)
+    (((mm_addParameter_K,mm_T),mm_addParameter_tK), ((mm_addParameter_R,mm_T),mm_addParameter_tR),
+     c928_C2, c928_Rs)
+    ((((mm_addParameter_K,mm_T),mm_addParameter_tK),
+      (mm_addParameter_k,((mm_addParameter_R,mm_T),mm_addParameter_tR))), c928_k2)
+    (c928_rC, c928_q2)
+Proof
+  `is_M_typed_mor mm_sig mm_SD I mm_TG (mm_addParameter_K,mm_T) mm_addParameter_tK
+     (mm_addParameter_R,mm_T) mm_addParameter_tR mm_addParameter_k` by
+    (assume_tac fagt_9_28_c1_aux_tprods >> fs[fagt_9_1_def]) >>
+  pop_assum mp_tac >>
+  PURE_REWRITE_TAC[fagt_9_28_c1_aux_k2, c928_rC_def, c928_q2_def, c928_C2_def, c928_Rs_def,
+    c1043_ob_def, mm_addParameter_K_def, mm_addParameter_R_def, mm_addParameter_tK_def,
+    mm_addParameter_tR_def, mm_addParameter_k_def] >>
+  strip_tac >> irule fagt_9_28_c1_aux_po >> rpt conj_tac
+  >- (PURE_REWRITE_TAC[mm_addParameter_F_def, c928_F_def, c928_F2_def] >>
+      MATCH_MP_TAC fagt_9_28_c1_aux_apo >>
+      qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
+      simp (fagt_9_28_c2_aux_rsval :: c928b_ss) >> rw[EXTENSION] >> metis_tac[])
+  >> TRY (first_assum ACCEPT_TAC) >>
+  PURE_REWRITE_TAC[mm_addParameter_F_def, c928_F_def, c928_F2_def] >>
+  irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> TRY (simp (fagt_9_28_c2_aux_rsval :: c928b_ss) >> NO_TAC) >>
+  simp (fagt_9_28_c2_aux_rsval :: c928b_ss) >> rw[] >> TRY (irule fagt_8_12_aux_idhom) >>
+  simp (fagt_9_28_c2_aux_rsval :: c928b_ss)
 QED
