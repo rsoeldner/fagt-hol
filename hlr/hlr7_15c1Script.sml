@@ -435,3 +435,123 @@ Proof
       asm_rewrite_tac[c715_aux_1] >> metis_tac[c715_aux_1])
   >> disch_then ACCEPT_TAC
 QED
+
+(* aux for 7.15-c1: the identity of a net is a morphism *)
+Theorem c715_aux_14:
+  !N : (num,num) ptnet. wf_ptnet N ==> is_ptmor N N (ptmor_id N)
+Proof
+  rpt strip_tac >>
+  `is_category (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat)` by
+    simp_tac bool_ss [fagt_4_21_aux_cat] >>
+  pop_assum mp_tac >> simp_tac bool_ss [fagt_2_10_def, fagt_4_21_aux_51] >> strip_tac >>
+  `PTNets.id N = ptmor_id N` by simp[fagt_4_21_u1_cat_def] >>
+  metis_tac[]
+QED
+
+(* aux for 7.15-c1: a finite multiset on A is one on any larger set *)
+Theorem c715_aux_15:
+  !A B (w : 'a -> num). fcm_multiset A w /\ A SUBSET B ==> fcm_multiset B w
+Proof
+  rw[fcm_multiset_def, SUBSET_DEF] >> metis_tac[]
+QED
+
+(* aux for 7.15-c1: the gluings S_j, s_j for j = 1, 2 *)
+Theorem c715_aux_16:
+  !j. j = 1 \/ j = 2 ==>
+      wf_ptnet (c715_S j) /\ 0 NOTIN (c715_S j).places /\ 1 NOTIN (c715_S j).trans /\
+      (c715_S j).trans = {0} /\ (c715_S j).post 0 <> (\p. 0) /\
+      fcm_multiset (c715_S j).places ((c715_S j).post 0) /\
+      is_ptmor c715_R (c715_S j) (c715_s j) /\
+      (!w. w IN c715_W j <=> w = 0 \/ w IN (c715_S j).places)
+Proof
+  `!n:num. {x | (if x = n then 1n else 0) <> 0} = {n}` by rw[EXTENSION] >>
+  `wf_ptnet c715_R` by simp[c715_aux_3] >>
+  `wf_ptnet c715_S2` by rw[fagt_4_21_u1_def, c715_S2_def, fcm_multiset_def] >>
+  `c715_S 1 = c715_R /\ c715_s 1 = ptmor_id c715_R /\ c715_W 1 = {0; 1; 2} /\
+   c715_S 2 = c715_S2 /\ c715_W 2 = {0; 1} /\
+   c715_s 2 = <| fP := restrict {1n; 2n} (\p. 1n); fT := restrict {0n} (\t. 0n) |>` by
+    simp[c715_S_def, c715_s_def, c715_W_def] >>
+  gen_tac >> disch_then (fn th => DISJ_CASES_THEN SUBST1_TAC th) >> asm_rewrite_tac[]
+  >- (simp[c715_aux_14] >> simp[c715_R_def, FUN_EQ_THM, fcm_multiset_def] >>
+      rw[] >> TRY (qexists_tac `2` >> simp[]) >> metis_tac[])
+  >> rpt conj_tac
+  >- simp[c715_S2_def]
+  >- simp[c715_S2_def]
+  >- simp[c715_S2_def]
+  >- (simp[c715_S2_def, FUN_EQ_THM] >> qexists_tac `1` >> simp[])
+  >- simp[c715_S2_def, fcm_multiset_def]
+  >- (`1n IN {1n; 2n} /\ 2n IN {1n; 2n}` by simp[] >>
+      `!f:num->num. ms_push {1n; 2n} f (\p. if p = 1 then 1 else 0) = (\q. if q = f 1 then 1 else 0) /\
+                    ms_push {1n; 2n} f (\p. if p = 2 then 1 else 0) = (\q. if q = f 2 then 1 else 0)` by
+        metis_tac[c715_aux_5] >>
+      simp[fagt_4_21_u1_ptmor_def, c715_R_def, c715_S2_def, restrict_def] >>
+      `restrict {1n; 2n} (\p. 1n) = (\p. if p = 1 \/ p = 2 then 1 else ARB)` by
+        simp[restrict_def, FUN_EQ_THM] >>
+      asm_simp_tac (srw_ss()) [restrict_def] >> rw[FUN_EQ_THM])
+  >> simp[c715_S2_def] >> metis_tac[]
+QED
+
+(* aux for 7.15-c1: N0 with the new transition is a net, and contains N0 *)
+Theorem c715_aux_17:
+  !(N0 : (num,num) ptnet) w.
+    wf_ptnet N0 /\ 1 NOTIN N0.trans /\ (w = 0 \/ w IN N0.places) ==>
+    wf_ptnet (c715_add N0 w) /\ is_ptmor N0 (c715_add N0 w) (c715_incl N0)
+Proof
+  rpt gen_tac >> disch_then (MAP_EVERY assume_tac o CONJUNCTS) >>
+  `wf_ptnet N0 /\ 1 NOTIN N0.trans` by asm_rewrite_tac[] >>
+  `N0.places SUBSET (c715_add N0 w).places` by (rw[c715_add_def, SUBSET_DEF]) >>
+  `w IN (c715_add N0 w).places` by (rw[c715_add_def] >> fs[]) >>
+  `!t. t IN N0.trans ==> t <> 1` by metis_tac[] >>
+  `!t. t IN N0.trans ==> fcm_multiset N0.places (N0.pre t) /\ fcm_multiset N0.places (N0.post t)` by
+    fs[fagt_4_21_u1_def] >>
+  conj_tac
+  >- (simp_tac bool_ss [fagt_4_21_u1_def] >> rpt strip_tac >>
+      fs[c715_add_def] >> rw[] >> fs[] >>
+      TRY (irule c715_aux_15 >> metis_tac[]) >>
+      `!n:num. {x | (if x = n then 1n else 0) <> 0} = {n}` by rw[EXTENSION] >>
+      rw[fcm_multiset_def] >> fs[] >> rw[] >> fs[])
+  >> simp_tac (srw_ss()) [fagt_4_21_u1_ptmor_def, c715_incl_def, restrict_def] >>
+  rpt conj_tac
+  >- metis_tac[SUBSET_DEF]
+  >- simp[c715_add_def]
+  >> `ms_push N0.places (\p. if p IN N0.places then p else ARB) = ms_push N0.places (\p. p)` by
+    (mp_tac (ISPECL [``(N0 : (num,num) ptnet).places``, ``\p:num. p``] (CONJUNCT1 (CONJUNCT2 fagt_4_21_aux_64))) >>
+     simp_tac bool_ss [restrict_def]) >>
+  `!t. t IN N0.trans ==> (c715_add N0 w).pre t = N0.pre t /\ (c715_add N0 w).post t = N0.post t` by
+    (rpt strip_tac >> `t <> 1` by metis_tac[] >> asm_simp_tac (srw_ss()) [c715_add_def]) >>
+  rpt strip_tac >> TRY (metis_tac[]) >>
+  `!t. t IN N0.trans ==> ms_push N0.places (\p. p) (N0.pre t) = N0.pre t /\
+                         ms_push N0.places (\p. p) (N0.post t) = N0.post t` by
+    metis_tac[fagt_4_21_aux_64] >>
+  asm_simp_tac bool_ss []
+QED
+
+(* aux for 7.15-c1: t_ji o t_j is the inclusion of S_j *)
+Theorem c715_aux_18:
+  !j w. ptmor_comp (c715_S j) (c715_u j w) (c715_t j) = c715_incl (c715_S j) /\
+        c715_cod (c715_jx j w) = c715_U j w /\ c715_quo (c715_jx j w) = c715_u j w
+Proof
+  rpt gen_tac >>
+  simp[c715_cod_def, c715_quo_def, c715_jx_def, c715_tg_def] >>
+  `0 NOTIN (c715_S j).places` by (rw[c715_S_def, c715_R_def, c715_S2_def]) >>
+  simp[ptmor_comp_def, c715_u_def, c715_t_def, c715_incl_def, restrict_def, c715_T_def,
+       c715_U_def, c715_add_def, fetch "hlr4_21u1" "ptmor_component_equality", FUN_EQ_THM] >>
+  rw[] >> fs[]
+QED
+
+(* aux for 7.15-c1: an atom of the tagged category of nets, in terms of injective net morphisms *)
+Theorem c715_aux_19:
+  !(L : (num,num) ptnet) G m I X x (cf : 'i -> (num,num) ptnet) xf.
+    acon_sat (tag_cat PTNets) ptnets_M L G (L,(m,G))
+      (acon_atom I X (L,(x,X)) cf (\i. (X,(xf i,cf i)))) <=>
+    wf_ptnet L /\ wf_ptnet G /\ is_ptmor L G m /\ wf_ptnet X /\ is_ptmor L X x /\
+    (!i. i IN I ==> wf_ptnet (cf i) /\ is_ptmor X (cf i) (xf i)) /\
+    (!p. inj_ptmor X G p /\ ptmor_comp L p x = m ==>
+         ?i q. i IN I /\ inj_ptmor (cf i) G q /\ ptmor_comp X q (xf i) = p)
+Proof
+  rpt gen_tac >>
+  `!A B (f : (num,num,num,num) ptmor). inj_ptmor A B f ==> is_ptmor A B f` by
+    simp_tac bool_ss [fagt_4_21_u1_inj_def] >>
+  simp[fagt_7_6_def, fagt_11_11_aux_1, fagt_4_21_aux_51, fagt_4_21_aux_47, PULL_EXISTS] >>
+  eq_tac >> rpt strip_tac >> fs[] >> metis_tac[]
+QED
