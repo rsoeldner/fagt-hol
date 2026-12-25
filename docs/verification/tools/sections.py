@@ -215,26 +215,6 @@ def misprints(doc):
 
 # ---------------------------------------------------------------- decisions
 
-def split_row(l):
-    cells, cur, i = [], "", 0
-    s = l.strip()
-    assert s.startswith("|")
-    s = s[1:]
-    while i < len(s):
-        c = s[i]
-        if c == "\\" and i + 1 < len(s) and s[i + 1] == "|":
-            cur += "|"
-            i += 2
-            continue
-        if c == "|":
-            cells.append(cur.strip())
-            cur = ""
-        else:
-            cur += c
-        i += 1
-    return cells
-
-
 TOPICS = [
     ("split", "Splits and new items",
      r"\bsplit|New item|own items|Book-data items|not formalised: closed"),
@@ -247,38 +227,46 @@ TOPICS = [
 
 
 def decisions(doc):
-    rows = []
-    for l in open(os.path.join(gen.SRC, "docs", "DECISIONS.md"), encoding="utf-8"):
-        if not l.startswith("| 20"):
-            continue
-        c = split_row(l)
-        if len(c) < 6:
-            continue
-        rows.append(dict(date=c[0], decision=c[1], by=c[2], dev=c[3], items=c[4], pr=c[5]))
+    rows = gen.decision_rows()
+    NR = r"\emph{(not recorded)}"
     groups = collections.OrderedDict((t[0], []) for t in TOPICS)
     for r in rows:
-        txt = r["decision"] + " " + r["dev"]
+        txt = r["decision"] + " " + (r["dev"] or "")
         for key, _, rx in TOPICS:
             if re.search(rx, r["decision"] if key == "enc" else txt):
                 groups[key].append(r)
                 break
-    out = [f"DECISIONS.md has {len(rows)} rows. Each is given here in full, with its date, who decided, the "
+    if sum(len(g) for g in groups.values()) != len(rows):
+        gen.die([f"decisions: {len(rows)} rows, {sum(len(g) for g in groups.values())} printed"])
+    nshort = [r for r in rows if r["short"]]
+    out = [f"DECISIONS.md has {len(rows)} rows ({sum(1 for r in rows if r['date'] != 'earlier')} dated, "
+           f"{sum(1 for r in rows if r['date'] == 'earlier')} dated ``earlier''). "
+           + (f"{len(nshort)} rows (file lines {', '.join(str(r['line']) for r in nshort)}) have fewer cells "
+              "than the table's six; their missing cells are marked ``not recorded''. " if nshort else "") + " Each is given here in full, with its date, who decided, the "
            "deviation, the items affected and the PR, grouped by topic (by script, on the words of the row; "
-           "a row appears once). The column ``by'' is quoted as recorded: ``Robert'' means Robert decided; "
+           "a row appears once). The column ``by'' is quoted as recorded. Only rows whose ``by'' says that Robert decided or "
+           "approved (``Robert'', ``Robert, option A'', ``Robert approved'', ``approved by Robert'') count as seen by "
+           "Robert in Part~II; ``Robert may reverse'', ``for Robert'' and ``needs Robert's approval'' do not; "
            "``Fable under Robert's rule'' means a Fable model decided under Robert's standing rule of "
            "2026-12-24 that unclear encoding questions go to a Fable subagent, keeping closest to the book; "
            "``supervisor'' and ``conductor-main'' are the coordinating agent sessions. "
            "The items in Part~II of this document cite these rows where they apply."]
+    printed = 0
     for key, title, _ in TOPICS:
         if not groups[key]:
             continue
         out.append(r"\section{" + title + f"}} ({len(groups[key])} rows)")
         for r in sorted(groups[key], key=lambda r: r["date"]):
-            out.append(r"\paragraph{" + esc(r["date"]) + ", " + esc(r["by"])[:200] + ".}" +
-                       doc.prose_tex(md(r["decision"]), "DECISIONS", check=False) +
-                       (r" \emph{Deviation:} " + doc.prose_tex(md(r["dev"]), "DECISIONS", check=False) if r["dev"] else "") +
-                       r" \emph{Items:} " + doc.prose_tex(md(r["items"]), "DECISIONS", check=False) +
-                       (r" \emph{PR:} " + esc(r["pr"]) if r["pr"] else "") + ".")
+            def cell(k):
+                return doc.prose_tex(md(r[k]), "DECISIONS", check=False) if r[k] is not None else NR
+            out.append(r"\paragraph{" + esc(r["date"]) + ", " + (esc(r["by"]) if r["by"] is not None else NR) + ".}" +
+                       cell("decision") +
+                       (r" \emph{Deviation:} " + cell("dev") if r["dev"] != "" else "") +
+                       r" \emph{Items:} " + cell("items") +
+                       (r" \emph{PR:} " + (esc(r["pr"]) if r["pr"] is not None else NR) if r["pr"] != "" else "") + ".")
+            printed += 1
+    if printed != len(rows):
+        gen.die([f"decisions: {len(rows)} rows in DECISIONS.md, {printed} printed"])
     return "\n\n".join(out)
 
 
@@ -300,6 +288,9 @@ def hyp_lists(doc):
         ("DISJOINT", r"DISJOINT", "a `DISJOINT` hypothesis (normalised attributed type graphs, difference 12)"),
         ("pb_inj", r"pb_inj", "an injective pairing function `pb_inj` (pullback objects coded in one type)"),
         ("distinct", r"∃\w+ \w+\. \w+ ≠ \w+\)", "two distinct elements in a type"),
+        ("io", r"\(∃io\.", "an injection `io` of the operation symbols into the carrier type"),
+        ("allpb", r"\(∀[^()⇒]*⇒\s*∃[^.]*\.\s*is_pullback", "a statement that all pullbacks (of some category, or of a class of spans) exist; the pattern also matches where this is a conclusion"),
+        ("allpo", r"\(∀[^()⇒]*⇒\s*∃[^.]*\.\s*is_pushout", "a statement that all pushouts (of some category, or of a class of spans) exist; the pattern also matches where this is a conclusion, as in Claim 7.12-c2"),
     ]
     for key, rx, what in pats:
         hits = []
@@ -318,9 +309,11 @@ def hyp_lists(doc):
 
 
 def hypotheses(doc):
-    out = ["The script looked for these hypotheses in the HOL theorem of every item (definitions excluded). "
-           "Each item listed says in its notes why the hypothesis is there; the generator fails if it does "
-           "not mention it."]
+    out = ["The script looked for the following patterns in the HOL theorem of every item (definitions "
+           "excluded). It finds only these patterns: a hypothesis of another form is found only by reading the "
+           "item, and the items' notes name those that the author found. Each item listed says in its notes "
+           "why the hypothesis is there and whether the book states it (the book does state, for example, "
+           "that D has pushouts in Fact A.37); the generator fails if the notes do not mention it."]
     for key, what, hits in hyp_lists(doc):
         by = collections.Counter(gen.chap(h) for h in hits)
         out.append(r"\paragraph{" + doc.prose_tex(what, "hyp") + f".}} {len(hits)} items"
@@ -365,6 +358,15 @@ def short_model(m):
             "docs-only": "docs-only check (no model)"}.get(m, m)
 
 
+def utc(ts):
+    """ISO time with any offset -> 'YYYY-MM-DD HH:MM:SS' in UTC."""
+    import datetime
+    t = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        gen.die([f"timeline: time without zone: {ts}"])
+    return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
 def timeline(doc):
     d = doc.d
     A = d.attempts
@@ -387,24 +389,23 @@ def timeline(doc):
         ms.append((f"first submit by {m}", ts))
     ms.append(("last PR merged in this count", merged[-1] if merged else "?"))
     ms.append(("last commit on main in this count", commits[-1] if commits else "?"))
-    out.append(tex_table(["event", "time (UTC unless an offset is shown)"],
-                         [[esc(a), esc(b.replace("T", " ").replace("Z", ""))] for a, b in ms], spec="ll"))
+    out.append(tex_table(["event", "time (UTC)"], [[esc(a), esc(utc(b))] for a, b in ms], spec="ll"))
     # per day
-    days = sorted({a["ts"][:10] for a in A} | {m[:10] for m in merged})
+    days = sorted({utc(a["ts"])[:10] for a in A} | {utc(m)[:10] for m in merged})
     models = [m for m, _ in sorted(first.items(), key=lambda t: t[1])]
     cnt = collections.defaultdict(collections.Counter)
     for a in A:
-        day = a["ts"][:10]
+        day = utc(a["ts"])[:10]
         cnt[day][a["event"]] += 1
         if a["event"] == "submit":
             cnt[day]["s:" + short_model(a.get("model"))] += 1
         if a["event"] == "review":
             cnt[day]["r:" + a.get("verdict", "?")] += 1
     for m in merged:
-        cnt[m[:10]]["merged"] += 1
+        cnt[utc(m)[:10]]["merged"] += 1
     for x in d.issue_by_num.values():
         if x.get("closedAt"):
-            cnt[x["closedAt"][:10]]["closed"] += 1
+            cnt[utc(x["closedAt"])[:10]]["closed"] += 1
     abbrev = {m: m.replace("claude-", "").replace("deepseek-v4.1-flash-1214", "deepseek")
               .replace("(no model name)", "no model") for m in models}
     rows = []
@@ -430,8 +431,8 @@ def timeline(doc):
         "of workers being added or removed; the first submit of each model is the earliest evidence that it "
         "worked on items. Statement reviews before the review tool logged a model are missing or carry an "
         "unspecific name. Work done outside the item loop (encoding changes, splits, the supervisor's and "
-        "Robert's decisions) appears in git and in DECISIONS.md, not in this log. Times in git carry the "
-        "committer's offset (+01:00).")
+        "Robert's decisions) appears in git and in DECISIONS.md, not in this log. All times here are in UTC; git "
+        "records the committer's offset (+01:00), which is converted.")
     return "\n\n".join(out)
 
 

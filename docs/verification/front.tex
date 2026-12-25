@@ -71,8 +71,10 @@ bypasses the kernel; it exits non-zero if there is any, and otherwise prints
 on a loaded machine the default of 2.5 seconds can stop slow proof steps, which is a
 failure of the build, not of a proof.
 
-For this document both commands were run at origin/main \texttt{@REV@}: the build
-succeeded, and the check reported all theories clean. The same two steps run in CI on
+For this document the author ran both commands at origin/main \texttt{@REV@}: the build
+succeeded (holbuild reused its cached results for theories whose sources had not
+changed), and the check reported all theories clean. CI's build run on the push of that
+revision also succeeded. The same two steps run in CI on
 every pull request and on every push to main (\texttt{.github/workflows/build.yml}),
 together with a style check that rejects the words \texttt{cheat}, \texttt{mk\_thm},
 \texttt{new\_axiom}, \texttt{Unsafe} and \texttt{mk\_oracle\_thm} in the sources (\texttt{tools/check\_theories.py}). The kernel dump was checked again
@@ -92,8 +94,10 @@ item, which of these checks it had:
 \item[compared by the document author] the author of this document (a Claude model, in
   the session that wrote it) compared the HOL statement with the book page and with the
   issue, and wrote the notes. The line says what was compared;
-\item[seen by Robert] Robert Soeldner, who runs the project, decided a question about
-  this item; only where a row of DECISIONS.md records it.
+\item[seen by Robert] Robert Soeldner, who runs the project, decided or approved a
+  question about this item; only where a row of DECISIONS.md names the item and its
+  ``by'' column says that Robert decided or approved. Rows that say ``Robert may reverse'',
+  ``for Robert'', ``under Robert's rule'' or ``needs Robert's approval'' do not count.
 \end{description}
 
 \chapter{Coverage}\label{ch:coverage}
@@ -221,9 +225,11 @@ by its number.
 @SEC:misprints@
 
 \chapter{Problems and open items}\label{ch:problems}
-This chapter collects every place where a HOL statement is weaker than the book, carries
-a hypothesis the book does not state, is restricted, or was not compared. Each is also
-stated at its item.
+This chapter collects the places found where a HOL statement is weaker than the book,
+carries a hypothesis the book does not state, is restricted, or was not compared. The
+hypotheses of section~\ref{sec:hyps} are found by script for a fixed list of patterns,
+and by reading for the rest; a hypothesis of another form that the author did not notice
+is not listed. Each is also stated at its item.
 
 \section{Open and not formalised items}\label{sec:open}
 @SEC:needs_human@
@@ -235,7 +241,7 @@ approved on 2026-12-25 to close it without a constant (DECISIONS.md, row of 2026
 The other issues above carry the label \texttt{needs-human} from an earlier stage of the
 project, were later proved and closed; the label was not removed.
 
-\section{Hypotheses that the book does not state}
+\section{Hypotheses that the book does not state}\label{sec:hyps}
 @SEC:hypotheses@
 
 \paragraph{The sort hypothesis \texttt{zc s = s}.} Def 8.7 and 8.8 give the type graph's
@@ -256,10 +262,37 @@ statement false without them (named at the items). NEEDS-INFINITE.md still lists
 2.17 and 2.23 as ``suspected, unchecked''; both theorems carry the hypotheses (2.23 as an
 injective pairing), so the list is out of date, not the theorems.
 
+\paragraph{All pullbacks in the non-weak cases of Thm 4.15.} Allowed difference 9.
+Parts 2 to 4 of Thm 4.15 assume in the non-weak (adhesive HLR) case that the underlying
+categories have all pullbacks: the coslice case of part 2, the functor category of
+part 3, and A and B in the comma category of part 4. The book does not state this; its
+proof assumes that pullbacks are computed as in the underlying categories, which needs
+them to exist (DECISIONS.md, rows of 2026-12-23, Fable under Robert's rule). The weak
+cases carry no such hypothesis. In Facts A.37 and A.43 the hypotheses ``D has pushouts'',
+``A and B have pullbacks'' etc.\ are the book's own. Thm 4.16 to 4.20 were checked by
+script and carry no hypothesis of this kind.
+
+\paragraph{An injection of the operation symbols into the carrier type.} Fact A.19-c2
+(pushouts in $\mathbf{Alg}(\Sigma)$), Lem 11.14, 11.15 and Thm 9.18 assume an injective map
+\texttt{io} from the operation symbols of the signature into the element type of the
+algebras. The construction (a quotient of a term algebra) needs room for the terms in
+one HOL type (allowed difference 5). The book does not state it.
+
 \paragraph{Normalised type graphs.} Allowed difference 12. The \texttt{DISJOINT}
 hypotheses restrict Thm 11.3 and its users to type graphs whose sorts and graph elements
 are pairwise disjoint and of one type. That every type graph can be renamed to one is not
 formalised.
+
+\paragraph{Well-structuredness in Lem 11.15 and 11.17: a question for Robert.}
+Lem 11.15 and 11.17 carry the book's hypothesis \texttt{is\_well\_structured GSIG DSIG}, but
+their proofs do not use it (DECISIONS.md, rows of 2026-12-23, Fable, ``Robert may
+reverse''). For 11.15 the row notes that, with Thm 11.11 as merged, $\mathcal{M}$-compatible
+coproducts exist without well-structuredness, so the book's closing remark (that they are
+not compatible without it) does not hold in this encoding; the row leaves this ``for
+Robert to judge'' and does not enter it in MISPRINTS.md. No later record shows that
+Robert judged it. The hypothesis is harmless for the statements as proved (they are only
+more special than needed), but either the encoding of \texttt{AGSIG-Alg} differs from
+the book's in a way that matters here, or the book's remark is wrong; this is open.
 
 \section{Findings of the document author}
 Places where the author, comparing the HOL with the book, found a difference that is not
@@ -272,14 +305,15 @@ Appendix~\ref{ch:noitem} lists the @SEC:noissue_count@ transcribed entries that 
 own, with the reason for each.
 
 \chapter{Timeline}\label{ch:timeline}
-The project ran on one machine, with agent sessions that took items from the issue list
+The proving ran on one machine, with agent sessions that took items from the issue list
 in the order of \texttt{docs/ORDER.md} (book order, dependencies first), wrote the HOL,
 built it, and opened a pull request; a separate statement review compared each HOL
 statement with its issue. For the first days the only workers were
 deepseek-v4.1-flash, through the provider Baudwell; Claude models joined later
 (claude-sonnet-5-5, then claude-opus-5-5 and claude-fable-5-2). Supervisor sessions
 decided splits and encodings; Robert decided the questions recorded as his in
-DECISIONS.md.
+DECISIONS.md. Other work, such as transcribing the book, was done on a second machine (a
+laptop); it is not in the attempts log.
 @SEC:timeline@
 
 \section{Tokens and cost}\label{sec:cost}

@@ -65,6 +65,9 @@ HYPS = [
     ("DISJOINT", re.compile(r"DISJOINT"), re.compile(r"DISJOINT|disjoint|normalised", re.I)),
     ("pb_inj", re.compile(r"pb_inj"), re.compile(r"pb_inj|injective pairing", re.I)),
     ("two distinct elements", re.compile(r"∃\w+ \w+\. \w+ ≠ \w+\)"), re.compile(r"distinct", re.I)),
+    ("injection of operation symbols", re.compile(r"\(∃io\."), re.compile(r"operation symbol", re.I)),
+    ("all pullbacks", re.compile(r"\(∀[^()⇒]*⇒\s*∃[^.]*\.\s*is_pullback"), re.compile(r"all pullbacks|has pullbacks", re.I)),
+    ("all pushouts", re.compile(r"\(∀[^()⇒]*⇒\s*∃[^.]*\.\s*is_pushout"), re.compile(r"all pushouts|has pushouts", re.I)),
 ]
 
 
@@ -202,6 +205,75 @@ def load():
                                 comment=prev.strip() if prev.startswith("(*") else "",
                                 item=cm.group(2) if cm else None, aux=prev.startswith("(* aux")))
     return d
+
+
+# ---------------------------------------------------------------- markdown tables
+
+def split_row(l):
+    """Cells of one markdown table row; '|' inside backticks or escaped as '\\|' is text."""
+    s = l.strip()
+    assert s.startswith("|"), l
+    s = s[1:]
+    cells, cur, tick, i = [], "", False, 0
+    while i < len(s):
+        c = s[i]
+        if c == "\\" and s[i + 1:i + 2] == "|":
+            cur += "|"
+            i += 2
+            continue
+        if c == "`":
+            tick = not tick
+        if c == "|" and not tick:
+            cells.append(cur.strip())
+            cur = ""
+        else:
+            cur += c
+        i += 1
+    if cur.strip():
+        cells.append(cur.strip())
+    return cells
+
+
+def md_table(path, ncols):
+    """Data rows of the markdown table(s) in path, each padded to ncols cells (None = not recorded).
+    Fails unless every table line after a header is read as one row."""
+    rows, lines, in_table = [], 0, False
+    for n, l in enumerate(open(path, encoding="utf-8"), 1):
+        if not l.startswith("|"):
+            in_table = False
+            continue
+        if re.match(r"^\|\s*-", l):
+            in_table = True
+            continue
+        if not in_table:
+            continue  # header row
+        lines += 1
+        c = split_row(l)
+        if len(c) > ncols:
+            die([f"{path}:{n}: {len(c)} cells, expected {ncols}"])
+        rows.append(dict(line=n, cells=c + [None] * (ncols - len(c)), short=len(c) < ncols))
+    if len(rows) != lines:
+        die([f"{path}: {lines} table lines but {len(rows)} rows read"])
+    return rows
+
+
+def decision_rows():
+    keys = ("date", "decision", "by", "dev", "items", "pr")
+    out = []
+    for r in md_table(os.path.join(SRC, "docs", "DECISIONS.md"), 6):
+        x = dict(zip(keys, r["cells"]))
+        x["line"], x["short"] = r["line"], r["short"]
+        out.append(x)
+    return out
+
+
+# Robert decided or approved the row himself; "Robert may reverse", "for Robert",
+# "under Robert's rule" and "needs Robert's approval" do not count.
+ROBERT_RX = re.compile(r"^(?:as [^(]*\()?Robert\b(?!'s rule)|Robert approved|approved by Robert")
+
+
+def robert_decided(by):
+    return bool(by) and bool(ROBERT_RX.search(by))
 
 
 # ---------------------------------------------------------------- item -> declarations
@@ -353,7 +425,7 @@ def norm_ws(s):
 
 PREAMBLE = r"""\documentclass[10pt,a4paper,oneside]{report}
 \usepackage[margin=2cm]{geometry}
-\usepackage{fontspec}
+\usepackage[no-math]{fontspec}
 \usepackage{amsmath,amssymb,stmaryrd,mathtools}
 \usepackage{tikz-cd}
 \usepackage{adjustbox}
@@ -364,7 +436,7 @@ PREAMBLE = r"""\documentclass[10pt,a4paper,oneside]{report}
 \usepackage[hidelinks]{hyperref}
 \usepackage{bookmark}
 \directlua{luaotfload.add_fallback("holfb", {"Noto Sans Math:mode=harf;", "Noto Sans:mode=harf;", "DejaVu Sans:mode=harf;"})}
-\setmainfont{DejaVu Serif}[Scale=0.92]
+\setmainfont{DejaVu Serif}[Scale=0.92,RawFeature={fallback=holfb}]
 \newfontfamily\holfont{DejaVu Sans Mono}[Scale=0.8,RawFeature={fallback=holfb}]
 \setmonofont{DejaVu Sans Mono}[Scale=0.85,RawFeature={fallback=holfb}]
 \DefineVerbatimEnvironment{holcode}{Verbatim}{formatcom=\holfont,breaklines,breakanywhere,frame=leftline,framerule=1.2pt,rulecolor=\color{gray},xleftmargin=1em}
@@ -373,6 +445,7 @@ PREAMBLE = r"""\documentclass[10pt,a4paper,oneside]{report}
 \setlength{\parindent}{0pt}\setlength{\parskip}{0.4em}
 \setcounter{tocdepth}{1}
 \allowdisplaybreaks
+\tracinglostchars=3
 \setlength{\emergencystretch}{3em}
 \AtBeginDocument{\renewcommand{\_}{\textunderscore\allowbreak}}
 \begin{document}
@@ -570,16 +643,13 @@ class Doc:
 
     def robert(self, iid):
         rows = []
-        for l in open(os.path.join(SRC, "docs", "DECISIONS.md"), encoding="utf-8"):
-            if not l.startswith("| 20"):
+        for r in decision_rows():
+            if not robert_decided(r["by"]):
                 continue
-            cells = [c.strip() for c in l.strip().strip("|").split("|")]
-            if len(cells) < 6 or "Robert" not in cells[2]:
-                continue
-            if re.search(r"(?<![0-9.])" + re.escape(iid) + r"(?![0-9])", cells[4] + " " + cells[1]):
-                rows.append(cells[0])
+            if re.search(r"(?<![0-9.])" + re.escape(iid) + r"(?![0-9])", (r["items"] or "") + " " + r["decision"]):
+                rows.append(r["date"])
         if rows:
-            return "DECISIONS.md row(s) of " + ", ".join(sorted(set(rows)))
+            return "DECISIONS.md row(s) of " + ", ".join(sorted(set(rows))) + " (decided or approved by Robert)"
         return None
 
     def helper_section(self):
@@ -747,6 +817,10 @@ def pdf():
         if r.returncode:
             print(r.stdout[-4000:])
             die(["lualatex failed"])
+    log = open(os.path.join(OUT, "fagt-verification.log"), encoding="utf-8", errors="replace").read()
+    miss = re.findall(r"Missing character: There is no .*", log)
+    if miss:
+        die(["lualatex: " + m for m in miss])
     print("wrote", os.path.join(OUT, "fagt-verification.pdf"))
 
 
