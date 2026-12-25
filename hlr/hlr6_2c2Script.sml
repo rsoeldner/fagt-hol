@@ -1,6 +1,6 @@
 Theory hlr6_2c2
 
-Ancestors graph3_34a graph3_18 graph2_3 graph2_2 graph2_1 pred_set
+Ancestors graph3_34b graph3_34a graph3_18 graph2_3 graph2_2 graph2_1 pred_set
 
 (* aux for 6.2-c2: the boundary edges, those identified with another edge by f *)
 Definition gbd2E_def:
@@ -215,4 +215,267 @@ Proof
   conj_tac >> irule fagt_2_25_c2_aux_spo >>
   rpt conj_tac >> rpt gen_tac >> TRY strip_tac >>
   TRY (simp_tac bool_ss [EXISTS_UNIQUE_THM]) >> metis_tac[]
+QED
+
+(* aux for 6.2-c2: the mediating morphisms out of the boundary and the context *)
+Theorem fagt_6_2_c2_aux_5:
+  !(A : ('v,'e) graph) A' f D E m v n.
+    INFINITE univ(:'v) /\ INFINITE univ(:'e) /\
+    wf_graph A /\ wf_graph A' /\ is_gmor A A' f /\
+    is_pushout Graphs (D,A,E,A') (m,v) (n,f) /\ gmor_inj D A m ==>
+    ?bs cs.
+      gmor_inj (gbd2 A A' f) D bs /\ gmor_inj (gctx2 A A' f) E cs /\
+      gmor_comp (gbd2 A A' f) m bs = gmor_id (gbd2 A A' f) /\
+      gmor_comp (gctx2 A A' f) n cs = gmor_id (gctx2 A A' f) /\
+      is_pushout Graphs (gbd2 A A' f, D, gctx2 A A' f, E) (bs, gbu2 A A' f) (cs, v) /\
+      (!bs'. is_gmor (gbd2 A A' f) D bs' /\
+             gmor_comp (gbd2 A A' f) m bs' = gmor_id (gbd2 A A' f) ==> bs' = bs) /\
+      (!cs'. is_gmor (gctx2 A A' f) E cs' /\
+             gmor_comp (gctx2 A A' f) n cs' = gmor_id (gctx2 A A' f) ==> cs' = cs)
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`A`,`A'`,`f`,`D`,`E`,`m`,`v`,`n`] mp_tac fagt_3_34_aux_7 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`A`,`A'`,`f`,`D`,`E`,`m`,`v`,`n`] mp_tac fagt_6_2_c2_aux_2 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qspecl_then [`A`,`A'`,`f`] mp_tac fagt_6_2_c2_aux_1 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qpat_x_assum `is_pushout _ _ _ _` kall_tac >>
+  qpat_x_assum `gmor_inj D A m` kall_tac >>
+  `(gbd2 A A' f).s = A.s /\ (gbd2 A A' f).t = A.t /\
+   (gctx2 A A' f).s = A'.s /\ (gctx2 A A' f).t = A'.t` by simp[gbd2_def, gctx2_def] >>
+  `(!c. c IN E.E ==> E.s c IN E.V /\ E.t c IN E.V) /\
+   (!c. c IN D.E ==> D.s c IN D.V /\ D.t c IN D.V) /\
+   (!c. c IN (gbd2 A A' f).E ==> A.s c IN (gbd2 A A' f).V /\ A.t c IN (gbd2 A A' f).V) /\
+   (!c. c IN (gctx2 A A' f).E ==>
+        A'.s c IN (gctx2 A A' f).V /\ A'.t c IN (gctx2 A A' f).V)` by
+    (fs[fagt_2_1_def] >> metis_tac[]) >>
+  `(!a. a IN (gbd2 A A' f).V ==> (gbu2 A A' f).fV a IN (gctx2 A A' f).V) /\
+   (!a. a IN (gbd2 A A' f).E ==> (gbu2 A A' f).fE a IN (gctx2 A A' f).E)` by
+    fs[fagt_2_4_def] >>
+  qspecl_then [`A`,`A'`,`f`] strip_assume_tac fagt_6_2_c2_aux_3 >>
+  qspec_then `gbd2 A A' f` strip_assume_tac fagt_3_34_aux_4 >>
+  qspec_then `gctx2 A A' f` strip_assume_tac fagt_3_34_aux_4 >>
+  `(!a. a IN A.V ==> f.fV a IN A'.V) /\ (!e. e IN A.E ==> f.fE e IN A'.E)` by
+    fs[fagt_2_4_def] >>
+  `(!a. a IN D.V ==> m.fV a IN A.V) /\ (!e. e IN D.E ==> m.fE e IN A.E) /\
+   (!e. e IN D.E ==> m.fV (D.s e) = A.s (m.fE e) /\ m.fV (D.t e) = A.t (m.fE e))` by
+    fs[fagt_2_4_def] >>
+  `(!a. a IN D.V ==> v.fV a IN E.V) /\ (!a. a IN D.E ==> v.fE a IN E.E) /\
+   (!a. a NOTIN D.V ==> v.fV a = ARB) /\ (!a. a NOTIN D.E ==> v.fE a = ARB)` by
+    fs[fagt_2_4_def] >>
+  `(!c. c IN E.V ==> n.fV c IN A'.V) /\ (!c. c IN E.E ==> n.fE c IN A'.E) /\
+   (!c. c IN E.E ==> n.fV (E.s c) = A'.s (n.fE c) /\ n.fV (E.t c) = A'.t (n.fE c))` by
+    (qpat_x_assum `is_gmor E A' n` mp_tac >> rpt (pop_assum kall_tac) >>
+     rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
+  qabbrev_tac `B = gbd2 A A' f` >> qabbrev_tac `Cc = gctx2 A A' f` >>
+  qabbrev_tac `u = gbu2 A A' f` >>
+  `(!a. a IN B.V ==> a IN A.V) /\ (!x. x IN B.E ==> x IN A.E) /\
+   (!x. x IN Cc.V ==> x IN A'.V) /\ (!x. x IN Cc.E ==> x IN A'.E)` by metis_tac[] >>
+  `!x. x IN B.E ==> ?d. d IN D.E /\ m.fE d = x` by metis_tac[] >>
+  `!a. a IN B.V ==> ?d. d IN D.V /\ m.fV d = a` by
+    (gen_tac >> qpat_assum `!a. a IN B.V <=> _` (fn th => rewrite_tac[th]) >>
+     strip_tac
+     >| [(`?c. c IN E.E /\ n.fE c = e` by metis_tac[] >>
+          `E.s c IN E.V /\ E.t c IN E.V /\ n.fV (E.s c) = A'.s e /\
+           n.fV (E.t c) = A'.t e` by metis_tac[] >>
+          metis_tac[]),
+         (`?c. c IN E.E /\ n.fE c = e` by metis_tac[] >>
+          `E.s c IN E.V /\ E.t c IN E.V /\ n.fV (E.s c) = A'.s e /\
+           n.fV (E.t c) = A'.t e` by metis_tac[] >>
+          metis_tac[]),
+         metis_tac[],
+         (`?d. d IN D.E /\ m.fE d = x` by metis_tac[] >> metis_tac[]),
+         (`?d. d IN D.E /\ m.fE d = x` by metis_tac[] >> metis_tac[])]) >>
+  `!x. x IN Cc.V ==> ?c. c IN E.V /\ n.fV c = x` by
+    (gen_tac >> qpat_assum `!x. x IN Cc.V <=> _` (fn th => rewrite_tac[th]) >>
+     strip_tac >- metis_tac[] >>
+     `?d. d IN D.V /\ m.fV d = a` by metis_tac[] >> metis_tac[]) >>
+  `!x. x IN Cc.E ==> ?c. c IN E.E /\ n.fE c = x` by
+    (gen_tac >> qpat_assum `!x. x IN Cc.E <=> _` (fn th => rewrite_tac[th]) >>
+     strip_tac >- metis_tac[] >>
+     `?d. d IN D.E /\ m.fE d = a` by metis_tac[] >> metis_tac[]) >>
+  (* elements of the image of m identified by f lie in B *)
+  `(!b1 b2. b1 IN A.V /\ b2 IN A.V /\ b1 <> b2 /\ f.fV b1 = f.fV b2 ==> b1 IN B.V) /\
+   (!b1 b2. b1 IN A.E /\ b2 IN A.E /\ b1 <> b2 /\ f.fE b1 = f.fE b2 ==> b1 IN B.E)` by
+    metis_tac[] >>
+  `(!d. d IN D.V /\ f.fV (m.fV d) IN Cc.V ==> m.fV d IN B.V) /\
+   (!d. d IN D.E /\ f.fE (m.fE d) IN Cc.E ==> m.fE d IN B.E)` by
+    (conj_tac >> rpt strip_tac
+     >- (qpat_x_assum `f.fV _ IN Cc.V` mp_tac >>
+         qpat_assum `!x. x IN Cc.V <=> _` (fn th => rewrite_tac[th]) >> strip_tac
+         >- metis_tac[] >>
+         Cases_on `a = m.fV d` >- metis_tac[] >> metis_tac[])
+     >- (qpat_x_assum `f.fE _ IN Cc.E` mp_tac >>
+         qpat_assum `!x. x IN Cc.E <=> _` (fn th => rewrite_tac[th]) >> strip_tac
+         >- metis_tac[] >>
+         Cases_on `a = m.fE d` >- metis_tac[] >> metis_tac[])) >>
+  `!a. a IN B.V ==> f.fV a IN Cc.V` by metis_tac[] >>
+  `!a. a IN B.E ==> f.fE a IN Cc.E` by metis_tac[] >>
+  `(!x. x IN A'.V /\ (!a. a IN A.V ==> f.fV a <> x) ==> x IN Cc.V) /\
+   (!x. x IN A'.E /\ (!a. a IN A.E ==> f.fE a <> x) ==> x IN Cc.E)` by metis_tac[] >>
+  qpat_x_assum `!a. a IN B.V <=> _` kall_tac >>
+  qpat_x_assum `!x. x IN B.E <=> _` kall_tac >>
+  qpat_x_assum `!x. x IN Cc.V <=> _` kall_tac >>
+  qpat_x_assum `!x. x IN Cc.E <=> _` kall_tac >>
+  `?bs : ('v,'v,'e,'e) gmor.
+      (!a. a IN B.V ==> bs.fV a IN D.V /\ m.fV (bs.fV a) = a) /\
+      (!a. a NOTIN B.V ==> bs.fV a = ARB) /\
+      (!x. x IN B.E ==> bs.fE x IN D.E /\ m.fE (bs.fE x) = x) /\
+      (!x. x NOTIN B.E ==> bs.fE x = ARB)` by
+    (qexists_tac `<| fV := (\a. if a IN B.V then (@d. d IN D.V /\ m.fV d = a) else ARB);
+                     fE := (\x. if x IN B.E then (@d. d IN D.E /\ m.fE d = x) else ARB) |>` >>
+     simp_tac (srw_ss()) [] >> rpt strip_tac >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  `?cs : ('v,'v,'e,'e) gmor.
+      (!x. x IN Cc.V ==> cs.fV x IN E.V /\ n.fV (cs.fV x) = x) /\
+      (!x. x NOTIN Cc.V ==> cs.fV x = ARB) /\
+      (!x. x IN Cc.E ==> cs.fE x IN E.E /\ n.fE (cs.fE x) = x) /\
+      (!x. x NOTIN Cc.E ==> cs.fE x = ARB)` by
+    (qexists_tac `<| fV := (\x. if x IN Cc.V then (@c. c IN E.V /\ n.fV c = x) else ARB);
+                     fE := (\x. if x IN Cc.E then (@c. c IN E.E /\ n.fE c = x) else ARB) |>` >>
+     simp_tac (srw_ss()) [] >> rpt strip_tac >> SELECT_ELIM_TAC >> metis_tac[]) >>
+  qexistsl_tac [`bs`,`cs`] >>
+  `!e. e IN B.E ==> bs.fV (A.s e) = D.s (bs.fE e) /\ bs.fV (A.t e) = D.t (bs.fE e)` by
+    (gen_tac >> strip_tac >>
+     `bs.fE e IN D.E /\ m.fE (bs.fE e) = e /\ A.s e IN B.V /\ A.t e IN B.V` by metis_tac[] >>
+     `D.s (bs.fE e) IN D.V /\ D.t (bs.fE e) IN D.V /\
+      m.fV (D.s (bs.fE e)) = A.s e /\ m.fV (D.t (bs.fE e)) = A.t e` by metis_tac[] >>
+     `bs.fV (A.s e) IN D.V /\ m.fV (bs.fV (A.s e)) = A.s e /\
+      bs.fV (A.t e) IN D.V /\ m.fV (bs.fV (A.t e)) = A.t e` by metis_tac[] >>
+     metis_tac[]) >>
+  `!e. e IN Cc.E ==> cs.fV (A'.s e) = E.s (cs.fE e) /\
+                     cs.fV (A'.t e) = E.t (cs.fE e)` by
+    (gen_tac >> strip_tac >>
+     `cs.fE e IN E.E /\ n.fE (cs.fE e) = e /\ A'.s e IN Cc.V /\ A'.t e IN Cc.V` by
+       metis_tac[] >>
+     `E.s (cs.fE e) IN E.V /\ E.t (cs.fE e) IN E.V /\
+      n.fV (E.s (cs.fE e)) = A'.s e /\ n.fV (E.t (cs.fE e)) = A'.t e` by metis_tac[] >>
+     `cs.fV (A'.s e) IN E.V /\ n.fV (cs.fV (A'.s e)) = A'.s e /\
+      cs.fV (A'.t e) IN E.V /\ n.fV (cs.fV (A'.t e)) = A'.t e` by metis_tac[] >>
+     metis_tac[]) >>
+  `is_gmor B D bs` by
+    (rewrite_tac[fagt_2_4_def] >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `is_gmor Cc E cs` by
+    (rewrite_tac[fagt_2_4_def] >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `gmor_inj B D bs` by
+    (rewrite_tac[fagt_2_4_inj_def] >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `gmor_inj Cc E cs` by
+    (rewrite_tac[fagt_2_4_inj_def] >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `(!(X : ('v,'e) graph) (g : ('v,'v,'e,'e) gmor) (h : ('v,'v,'e,'e) gmor).
+      (!a. a IN X.V ==> (gmor_comp X g h).fV a = g.fV (h.fV a)) /\
+      (!a. a NOTIN X.V ==> (gmor_comp X g h).fV a = ARB) /\
+      (!a. a IN X.E ==> (gmor_comp X g h).fE a = g.fE (h.fE a)) /\
+      (!a. a NOTIN X.E ==> (gmor_comp X g h).fE a = ARB))` by
+    (rpt (pop_assum kall_tac) >> simp[gmor_comp_def, restrict_def]) >>
+  `!(g : ('v,'v,'e,'e) gmor) h.
+      (!a. g.fV a = h.fV a) /\ (!a. g.fE a = h.fE a) ==> g = h` by
+    (rpt (pop_assum kall_tac) >>
+     simp[gmor_component_equality, FUN_EQ_THM]) >>
+  `gmor_comp B m bs = gmor_id B` by
+    (first_x_assum irule >> conj_tac >> gen_tac
+     >- (Cases_on `a IN B.V` >> metis_tac[])
+     >- (Cases_on `a IN B.E` >> metis_tac[])) >>
+  `gmor_comp Cc n cs = gmor_id Cc` by
+    (first_x_assum irule >> conj_tac >> gen_tac
+     >- (Cases_on `a IN Cc.V` >> metis_tac[])
+     >- (Cases_on `a IN Cc.E` >> metis_tac[])) >>
+  `(!c. c IN E.V /\ n.fV c IN Cc.V ==> cs.fV (n.fV c) = c) /\
+   (!c. c IN E.E /\ n.fE c IN Cc.E ==> cs.fE (n.fE c) = c)` by
+    (conj_tac >> rpt strip_tac
+     >- (`cs.fV (n.fV c) IN E.V /\ n.fV (cs.fV (n.fV c)) = n.fV c` by metis_tac[] >>
+         metis_tac[])
+     >- (`cs.fE (n.fE c) IN E.E /\ n.fE (cs.fE (n.fE c)) = n.fE c` by metis_tac[] >>
+         metis_tac[])) >>
+  `(!d. d IN D.V /\ m.fV d IN B.V ==> bs.fV (m.fV d) = d) /\
+   (!d. d IN D.E /\ m.fE d IN B.E ==> bs.fE (m.fE d) = d)` by
+    (conj_tac >> rpt strip_tac
+     >- (`bs.fV (m.fV d) IN D.V /\ m.fV (bs.fV (m.fV d)) = m.fV d` by metis_tac[] >>
+         metis_tac[])
+     >- (`bs.fE (m.fE d) IN D.E /\ m.fE (bs.fE (m.fE d)) = m.fE d` by metis_tac[] >>
+         metis_tac[])) >>
+  `(!a. a IN B.V ==> v.fV (bs.fV a) = cs.fV (u.fV a)) /\
+   (!a. a IN B.E ==> v.fE (bs.fE a) = cs.fE (u.fE a))` by
+    (conj_tac >> rpt strip_tac
+     >- (`bs.fV a IN D.V /\ m.fV (bs.fV a) = a /\ f.fV a IN Cc.V /\ u.fV a = f.fV a` by
+           metis_tac[] >>
+         `n.fV (v.fV (bs.fV a)) = f.fV a /\ v.fV (bs.fV a) IN E.V` by metis_tac[] >>
+         metis_tac[])
+     >- (`bs.fE a IN D.E /\ m.fE (bs.fE a) = a /\ f.fE a IN Cc.E /\ u.fE a = f.fE a` by
+           metis_tac[] >>
+         `n.fE (v.fE (bs.fE a)) = f.fE a /\ v.fE (bs.fE a) IN E.E` by metis_tac[] >>
+         metis_tac[])) >>
+  `(!b c. b IN D.V /\ c IN Cc.V /\ v.fV b = cs.fV c ==>
+          m.fV b IN B.V /\ bs.fV (m.fV b) = b /\ u.fV (m.fV b) = c) /\
+   (!b c. b IN D.E /\ c IN Cc.E /\ v.fE b = cs.fE c ==>
+          m.fE b IN B.E /\ bs.fE (m.fE b) = b /\ u.fE (m.fE b) = c)` by
+    (conj_tac >> rpt gen_tac >> strip_tac
+     >- (`n.fV (cs.fV c) = c /\ n.fV (v.fV b) = f.fV (m.fV b)` by metis_tac[] >>
+         `m.fV b IN B.V` by metis_tac[] >> metis_tac[])
+     >- (`n.fE (cs.fE c) = c /\ n.fE (v.fE b) = f.fE (m.fE b)` by metis_tac[] >>
+         `m.fE b IN B.E` by metis_tac[] >> metis_tac[])) >>
+  `(!z. z IN E.V ==> (?b. b IN D.V /\ v.fV b = z) \/ (?c. c IN Cc.V /\ cs.fV c = z)) /\
+   (!z. z IN E.E ==> (?b. b IN D.E /\ v.fE b = z) \/ (?c. c IN Cc.E /\ cs.fE c = z))` by
+    (conj_tac >> rpt strip_tac
+     >- (Cases_on `?b. b IN A.V /\ f.fV b = n.fV z` >- metis_tac[] >>
+         `n.fV z IN Cc.V` by metis_tac[] >> metis_tac[])
+     >- (Cases_on `?b. b IN A.E /\ f.fE b = n.fE z` >- metis_tac[] >>
+         `n.fE z IN Cc.E` by metis_tac[] >> metis_tac[])) >>
+  `(!b1 b2. b1 IN D.V /\ b2 IN D.V /\ b1 <> b2 /\ v.fV b1 = v.fV b2 ==>
+            m.fV b1 IN B.V /\ bs.fV (m.fV b1) = b1) /\
+   (!b1 b2. b1 IN D.E /\ b2 IN D.E /\ b1 <> b2 /\ v.fE b1 = v.fE b2 ==>
+            m.fE b1 IN B.E /\ bs.fE (m.fE b1) = b1)` by
+    (conj_tac >> rpt gen_tac >> strip_tac
+     >- (`f.fV (m.fV b1) = f.fV (m.fV b2) /\ m.fV b1 <> m.fV b2` by metis_tac[] >>
+         `m.fV b1 IN B.V` by (`m.fV b1 IN A.V /\ m.fV b2 IN A.V` by metis_tac[] >>
+           qpat_assum `!b1 b2. b1 IN A.V /\ _ ==> b1 IN B.V` irule >>
+           asm_rewrite_tac[] >> qexists_tac `m.fV b2` >> asm_rewrite_tac[]) >> metis_tac[])
+     >- (`f.fE (m.fE b1) = f.fE (m.fE b2) /\ m.fE b1 <> m.fE b2` by metis_tac[] >>
+         `m.fE b1 IN B.E` by (`m.fE b1 IN A.E /\ m.fE b2 IN A.E` by metis_tac[] >>
+           qpat_assum `!b1 b2. b1 IN A.E /\ _ ==> b1 IN B.E` irule >>
+           asm_rewrite_tac[] >> qexists_tac `m.fE b2` >> asm_rewrite_tac[]) >> metis_tac[])) >>
+  `is_gmor B Cc u` by metis_tac[] >>
+  `is_pushout Graphs (B,D,Cc,E) (bs,u) (cs,v)` by
+    (irule fagt_2_17_aux_graphs >> asm_rewrite_tac[gpo_def] >>
+     `wf_graph Cc` by metis_tac[] >>
+     conj_tac >> irule fagt_2_25_c2_aux_spo >>
+     rpt conj_tac >> rpt gen_tac >> TRY strip_tac >>
+     TRY (simp_tac bool_ss [EXISTS_UNIQUE_THM]) >> metis_tac[]) >>
+  asm_rewrite_tac[] >> conj_tac >> rpt strip_tac >>
+  first_x_assum irule >> conj_tac >> gen_tac
+  >| [(Cases_on `a IN B.V` >| [ALL_TAC, qpat_x_assum `is_gmor B _ bs'` mp_tac >>
+        rewrite_tac[fagt_2_4_def] >> metis_tac[]] >>
+       `bs'.fV a IN D.V` by (qpat_x_assum `is_gmor B _ bs'` mp_tac >>
+          rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
+       `m.fV (bs'.fV a) = a` by
+         (qpat_x_assum `gmor_comp B m bs' = _` mp_tac >>
+          disch_then (mp_tac o AP_TERM ``\g : ('v,'v,'e,'e) gmor. g.fV a``) >>
+          BETA_TAC >> metis_tac[]) >>
+       metis_tac[]),
+      (Cases_on `a IN B.E` >| [ALL_TAC, qpat_x_assum `is_gmor B _ bs'` mp_tac >>
+        rewrite_tac[fagt_2_4_def] >> metis_tac[]] >>
+       `bs'.fE a IN D.E` by (qpat_x_assum `is_gmor B _ bs'` mp_tac >>
+          rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
+       `m.fE (bs'.fE a) = a` by
+         (qpat_x_assum `gmor_comp B m bs' = _` mp_tac >>
+          disch_then (mp_tac o AP_TERM ``\g : ('v,'v,'e,'e) gmor. g.fE a``) >>
+          BETA_TAC >> metis_tac[]) >>
+       metis_tac[]),
+      (Cases_on `a IN Cc.V` >| [ALL_TAC, qpat_x_assum `is_gmor Cc _ cs'` mp_tac >>
+        rewrite_tac[fagt_2_4_def] >> metis_tac[]] >>
+       `cs'.fV a IN E.V` by (qpat_x_assum `is_gmor Cc _ cs'` mp_tac >>
+          rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
+       `n.fV (cs'.fV a) = a` by
+         (qpat_x_assum `gmor_comp Cc n cs' = _` mp_tac >>
+          disch_then (mp_tac o AP_TERM ``\g : ('v,'v,'e,'e) gmor. g.fV a``) >>
+          BETA_TAC >> metis_tac[]) >>
+       metis_tac[]),
+      (Cases_on `a IN Cc.E` >| [ALL_TAC, qpat_x_assum `is_gmor Cc _ cs'` mp_tac >>
+        rewrite_tac[fagt_2_4_def] >> metis_tac[]] >>
+       `cs'.fE a IN E.E` by (qpat_x_assum `is_gmor Cc _ cs'` mp_tac >>
+          rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
+       `n.fE (cs'.fE a) = a` by
+         (qpat_x_assum `gmor_comp Cc n cs' = _` mp_tac >>
+          disch_then (mp_tac o AP_TERM ``\g : ('v,'v,'e,'e) gmor. g.fE a``) >>
+          BETA_TAC >> metis_tac[]) >>
+       metis_tac[])]
 QED
