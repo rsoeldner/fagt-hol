@@ -1,6 +1,6 @@
 Theory agraph12_10c2
 
-Ancestors agraph12_10c1 agraph12_8 agraph12_2c3 agraph9_21c3 agraph9_19u1 agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 agraph4_11c9 agraph4_11c8 hlr7_11 hlr7_6 hlr5_23d algB_16 algB_15 algB_11c1 algB_8 algB_7 algB_1 graph2_3 graph2_2 catA_1b catA_1 alist list pred_set
+Ancestors agraph12_10c1 agraph12_8 agraph12_2c3 agraph9_14 agraph9_21c3 agraph9_19u1 agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph8_12 agraph8_11c4 agraph8_11c3 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 agraph4_11c9 agraph4_11c8 hlr7_11 hlr7_6 hlr5_23d algB_16 algB_15 algB_11c1 algB_8 algB_7 algB_1 graph2_3 graph2_2 catA_1b catA_1 alist list pred_set
 
 (* aux for 12.10-c2: the variables X without k *)
 Definition c1210_Xk_def:
@@ -570,4 +570,81 @@ Proof
   impl_tac >- fs[fagt_8_7_mor_def, fagt_8_7_def] >>
   simp[c1210_P_def, c1210_R_def, c1210_C_def, c1210_T1_def, c1210_p1_def, c1210_a_def,
        c1210_q_def, c1210_t_def]
+QED
+
+(* aux for 12.10-c2: AGraphs_ATG over the type graph of Ex 9.6 is a category *)
+Theorem fagt_12_10_c2_aux_cat:
+  is_category (AGraphs_ATG mm_sig mm_SD I mm_TG)
+Proof
+  irule (cj 1 fagt_9_14_aux_adh) >> simp[fagt_9_6_u1_aux_norm]
+QED
+
+(* aux for 12.10-c2: a, t, q and the t_1i are morphisms of AGraphs_ATG *)
+Theorem fagt_12_10_c2_aux_homs:
+  c1210_a IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1210_P c1210_C /\
+  c1210_t IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1210_R c1210_T1 /\
+  c1210_q IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1210_C c1210_T1 /\
+  !i. 1 <= i /\ i <= 6 ==>
+      c1210_ti i IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1210_T1 (c1210_Ti i)
+Proof
+  assume_tac fagt_12_10_c2_aux_tmors >>
+  `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
+  rpt conj_tac
+  >- (simp[c1210_a_def, c1210_P_def, c1210_C_def, fagt_4_11_c8_aux_hom] >> fs[c1210_a_def])
+  >- (simp[c1210_t_def, c1210_R_def, c1210_T1_def, fagt_4_11_c8_aux_hom] >> fs[c1210_t_def])
+  >- (simp[c1210_q_def, c1210_C_def, c1210_T1_def, fagt_4_11_c8_aux_hom] >> fs[c1210_q_def])
+  >> rpt strip_tac >> res_tac >>
+  simp[c1210_ti_def, c1210_Ti_def, c1210_T1_def, fagt_4_11_c8_aux_hom] >> fs[c1210_ti_def]
+QED
+
+(* aux for 12.10-c2: the t_1i are surjective, so in E_0 *)
+Theorem fagt_12_10_c2_aux_E0:
+  !i. 1 <= i /\ i <= 6 ==> c1210_ti i IN agE0 mm_sig mm_SD I mm_TG
+Proof
+  rpt strip_tac >> assume_tac fagt_12_10_c2_aux_homs >> res_tac >>
+  simp[agE0_def] >> conj_tac
+  >- fs[c1210_ti_def] >>
+  simp[surj_amor_def, c1210_ti_def, c1210_T1_def, c1210_Ti_def, c1210_mor_def] >>
+  `!s. SURJ (\x. if x IN mm_T.carrier s then c1210_dv i x else ARB) (mm_T.carrier s)
+            ((c1210_alg i).carrier s)` by
+    (rw[c1210_dv_def, c1210_alg_def, fagt_12_10_c2_aux_surj] >> simp[SURJ_DEF] >> metis_tac[]) >>
+  simp[] >>
+  `!X. SURJ (\x. if x IN BIGUNION (IMAGE mm_T.carrier mm_SD) then c1210_dv i x else ARB)
+         (BIGUNION (IMAGE mm_T.carrier mm_SD)) (BIGUNION (IMAGE (c1210_alg i).carrier mm_SD))` by
+    (fs[SURJ_DEF, PULL_EXISTS] >> rw[] >> metis_tac[]) >>
+  `i = 1 \/ i = 2 \/ i = 3 \/ i = 4 \/ i = 5 \/ i = 6` by decide_tac >>
+  gvs[c1210_T1G_def, c1210_TiG_def, c1210_Fi_def, c1210_F1_def, mm_gr_def] >>
+  simp[SURJ_DEF, PULL_EXISTS, c1210_rn_def] >> rw[] >>
+  simp[RIGHT_AND_OVER_OR, LEFT_AND_OVER_OR, EXISTS_OR_THM] >>
+  fs[SURJ_DEF] >> metis_tac[]
+QED
+
+(* aux for 12.10-c2: t_1i o t and t_1i o q are injective on graph items, so in M'_2 *)
+Theorem fagt_12_10_c2_aux_M2:
+  !i. 1 <= i /\ i <= 6 ==>
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).comp c1210_R c1210_T1 (c1210_Ti i) (c1210_ti i) c1210_t
+      IN agM2 mm_sig mm_SD I mm_TG /\
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).comp c1210_C c1210_T1 (c1210_Ti i) (c1210_ti i) c1210_q
+      IN agM2 mm_sig mm_SD I mm_TG
+Proof
+  rpt strip_tac >> assume_tac fagt_12_10_c2_aux_homs >> assume_tac fagt_12_10_c2_aux_cat >>
+  assume_tac fagt_12_10_c2_aux_objs >> assume_tac fagt_12_10_c1_aux_objs >>
+  `c1210_Ti i IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj` by fs[] >>
+  `c1210_ti i IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1210_T1 (c1210_Ti i)` by fs[] >>
+  `(AGraphs_ATG mm_sig mm_SD I mm_TG).comp c1210_R c1210_T1 (c1210_Ti i) (c1210_ti i) c1210_t
+     IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1210_R (c1210_Ti i) /\
+   (AGraphs_ATG mm_sig mm_SD I mm_TG).comp c1210_C c1210_T1 (c1210_Ti i) (c1210_ti i) c1210_q
+     IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1210_C (c1210_Ti i)` by
+    metis_tac[fagt_2_10_def] >>
+  `!X Y Z g f. (AGraphs_ATG mm_sig mm_SD I mm_TG).comp X Y Z g f =
+     (X, ((AGraphs mm_sig mm_SD).comp (FST X) (FST Y) (FST Z) (FST (SND g)) (FST (SND f)), Z))` by
+    simp[fagt_8_8_def, fagt_A_5_def] >>
+  pop_assum (fn th => fs[th]) >>
+  simp[agM2_def] >>
+  `i = 1 \/ i = 2 \/ i = 3 \/ i = 4 \/ i = 5 \/ i = 6` by decide_tac >> gvs[] >>
+  simp[fagt_8_6_def, egmor_comp_def, c1210_ti_def, c1210_t_def, c1210_q_def, c1210_mor_def,
+       mm_inc_def, egmor_id_def, c1210_R_def, c1210_C_def, c1210_T1_def, c1210_Ti_def,
+       mm_addParameter_R_def, c1210_CG_def, c1210_T1G_def, c1210_TiG_def, mm_gr_def,
+       mm_addParameter_F_def, c1210_F1_def, c1210_Fi_def] >>
+  simp[INJ_DEF, c1210_rn_def] >> rw[] >> gvs[]
 QED
