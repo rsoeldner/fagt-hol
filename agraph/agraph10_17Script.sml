@@ -6,7 +6,7 @@ Ancestors agraph10_13 agraph10_2 agraph9_2 agraph8_14 agraph8_10 agraph8_8
 
 (* Def 10.17 p218 l47 | deps: Def 10.13, Def 10.2, Fact 8.14, Def 6.26 | proof: book *)
 Definition fagt_10_17_def:
-  attr_strictly_confluent_pair SIG Sd zc TG E' M'
+  attr_strictly_confluent_pair SIG Sd zc TG P E' M'
       p1 p2 K (o1,D1,k1,f1,P1,n1,g1) (o2,D2,k2,f2,P2,n2,g2) <=>
     attr_critical_pair SIG Sd zc TG E' M' p1 p2 K
       (o1,D1,k1,f1,P1,n1,g1) (o2,D2,k2,f2,P2,n2,g2) /\
@@ -14,6 +14,8 @@ Definition fagt_10_17_def:
       K' IN (AGraphs_ATG SIG Sd zc TG).obj /\
       attr_derived_span SIG Sd zc TG ts1 P1 N3 K' v3 w3 /\
       attr_derived_span SIG Sd zc TG ts2 P2 N4 K' v4 w4 /\
+      (!x. MEM x ts1 ==> FST x IN P) /\
+      (!x. MEM x ts2 ==> FST x IN P) /\
       is_pullback (AGraphs_ATG SIG Sd zc TG)
         (N,D1,D2,K) (f2,f1) (z1,z2) /\
       z3 IN (AGraphs_ATG SIG Sd zc TG).hom N N3 /\
