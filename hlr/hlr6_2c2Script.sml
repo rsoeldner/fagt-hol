@@ -158,3 +158,61 @@ Proof
       >- (`h' (m0.fE b1) = INL b1 /\ h' (m0.fE b2) = INL b2` by metis_tac[] >>
           metis_tac[sumTheory.INL_11]))
 QED
+
+(* aux for 6.2-c2: boundary, context and B -> C, elementwise *)
+Theorem fagt_6_2_c2_aux_3:
+  !(A : ('v,'e) graph) A' f.
+    (!x. x IN (gbd2 A A' f).E <=>
+         x IN A.E /\ ?y. y IN A.E /\ y <> x /\ f.fE x = f.fE y) /\
+    (!a. a IN (gbd2 A A' f).V <=>
+         a IN A.V /\
+         ((?e. e IN A'.E /\ (!x. x IN A.E ==> f.fE x <> e) /\
+               (A'.s e = f.fV a \/ A'.t e = f.fV a)) \/
+          (?y. y IN A.V /\ y <> a /\ f.fV a = f.fV y) \/
+          (?x. x IN (gbd2 A A' f).E /\ (A.s x = a \/ A.t x = a)))) /\
+    (gbd2 A A' f).s = A.s /\ (gbd2 A A' f).t = A.t /\
+    (!x. x IN (gctx2 A A' f).V <=>
+         x IN A'.V /\ ((!a. a IN A.V ==> f.fV a <> x) \/
+                       ?a. a IN (gbd2 A A' f).V /\ f.fV a = x)) /\
+    (!x. x IN (gctx2 A A' f).E <=>
+         x IN A'.E /\ ((!a. a IN A.E ==> f.fE a <> x) \/
+                       ?a. a IN (gbd2 A A' f).E /\ f.fE a = x)) /\
+    (gctx2 A A' f).s = A'.s /\ (gctx2 A A' f).t = A'.t /\
+    (!a. a IN (gbd2 A A' f).V ==> (gbu2 A A' f).fV a = f.fV a) /\
+    (!a. a NOTIN (gbd2 A A' f).V ==> (gbu2 A A' f).fV a = ARB) /\
+    (!e. e IN (gbd2 A A' f).E ==> (gbu2 A A' f).fE e = f.fE e) /\
+    (!e. e NOTIN (gbd2 A A' f).E ==> (gbu2 A A' f).fE e = ARB)
+Proof
+  rpt gen_tac >> simp[gctx2_def, gbu2_def, restrict_def] >>
+  simp[gbd2_def, gbd2E_def]
+QED
+
+(* aux for 6.2-c2: the boundary square is a pushout of graphs *)
+Theorem fagt_6_2_c2_aux_4:
+  !(A : ('v,'e) graph) A' f.
+    wf_graph A /\ wf_graph A' /\ is_gmor A A' f ==>
+    is_pushout Graphs (gbd2 A A' f, A, gctx2 A A' f, A')
+      (gmor_id (gbd2 A A' f), gbu2 A A' f) (gmor_id (gctx2 A A' f), f)
+Proof
+  rpt gen_tac >> strip_tac >>
+  drule_all fagt_6_2_c2_aux_1 >> strip_tac >>
+  `(!a. a IN A.V ==> f.fV a IN A'.V) /\ (!e. e IN A.E ==> f.fE e IN A'.E) /\
+   (!a. a NOTIN A.V ==> f.fV a = ARB) /\ (!e. e NOTIN A.E ==> f.fE e = ARB)` by
+    (qpat_x_assum `is_gmor A A' f` mp_tac >> rewrite_tac[fagt_2_4_def] >>
+     strip_tac >> asm_rewrite_tac[]) >>
+  qspecl_then [`A`,`A'`,`f`] strip_assume_tac fagt_6_2_c2_aux_3 >>
+  qspec_then `gbd2 A A' f` strip_assume_tac fagt_3_34_aux_4 >>
+  qspec_then `gctx2 A A' f` strip_assume_tac fagt_3_34_aux_4 >>
+  irule fagt_2_17_aux_graphs >>
+  `is_gmor (gbd2 A A' f) A (gmor_id (gbd2 A A' f)) /\
+   is_gmor (gctx2 A A' f) A' (gmor_id (gctx2 A A' f))` by
+    (qpat_x_assum `gmor_inj (gbd2 A A' f) _ _` mp_tac >>
+     qpat_x_assum `gmor_inj (gctx2 A A' f) _ _` mp_tac >>
+     rewrite_tac[fagt_2_4_inj_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+  asm_rewrite_tac[gpo_def] >>
+  qabbrev_tac `B = gbd2 A A' f` >> qabbrev_tac `Cc = gctx2 A A' f` >>
+  qabbrev_tac `u = gbu2 A A' f` >>
+  conj_tac >> irule fagt_2_25_c2_aux_spo >>
+  rpt conj_tac >> rpt gen_tac >> TRY strip_tac >>
+  TRY (simp_tac bool_ss [EXISTS_UNIQUE_THM]) >> metis_tac[]
+QED
