@@ -577,3 +577,53 @@ Proof
   qspecl_then [`H`,`n`] mp_tac (INST_TYPE [``:'i`` |-> ``:num``] fagt_7_14_c2) >>
   impl_tac >- asm_rewrite_tac[] >> metis_tac[]
 QED
+
+(* aux for 7.14-c1: a composite equal to p agrees with p on an edge of the source *)
+Theorem e714_aux_13e:
+  !(G : (num,num) graph) (q : (num,num,num,num) gmor) f p x.
+    gmor_comp G q f = p /\ x IN G.E ==> q.fE (f.fE x) = p.fE x
+Proof
+  rpt strip_tac >> pop_assum mp_tac >> qpat_x_assum `_ = p` (SUBST1_TAC o SYM) >>
+  simp_tac (srw_ss()) [gmor_comp_def, restrict_def]
+QED
+
+(* aux for 7.14-c1: every jointly surjective (S, s, p) with p injective is isomorphic to one of the five *)
+Theorem e714_aux_20:
+  !(S0 : (num,num) graph) s p.
+    wf_graph S0 /\ is_gmor c714_R S0 s /\ gmor_inj c714_P S0 p /\
+    IMAGE s.fV c714_R.V UNION IMAGE p.fV c714_P.V = S0.V /\
+    IMAGE s.fE c714_R.E UNION IMAGE p.fE c714_P.E = S0.E ==>
+    ?j i. 1 <= j /\ j <= 5 /\ gmor_iso (e714_S j) S0 i /\
+          gmor_comp c714_R i (e714_s j) = s /\ gmor_comp c714_P i (e714_p j) = p
+Proof
+  rpt strip_tac >>
+  `c714_P.V = {0} /\ c714_P.E = {} /\ c714_R.V = {1;2} /\ c714_R.E = {0}` by EVAL_TAC >>
+  `p.fV 0 IN S0.V /\ (!x. x <> 0 ==> p.fV x = ARB) /\ (!x. p.fE x = ARB)` by
+    (qpat_x_assum `gmor_inj _ _ _` mp_tac >> PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >>
+     asm_rewrite_tac[] >> simp_tac (srw_ss()) [] >> metis_tac[]) >>
+  qspecl_then [`S0`,`s`,`p.fV 0`] mp_tac e714_aux_14 >> impl_tac >- asm_rewrite_tac[] >>
+  strip_tac >> qexistsl_tac [`j`,`e714_pm j s (p.fV 0)`] >> asm_rewrite_tac[] >>
+  `is_gmor c714_R (e714_S j) (e714_s j) /\ e714_pv j IN (e714_S j).V` by
+    metis_tac[e714_aux_1, e714_aux_10] >>
+  `(!x. x IN c714_R.V ==> (e714_s j).fV x IN (e714_S j).V) /\
+   (!x. x IN c714_R.E ==> (e714_s j).fE x IN (e714_S j).E)` by
+    (qpat_x_assum `is_gmor c714_R (e714_S j) _` mp_tac >> PURE_REWRITE_TAC[fagt_2_4_def] >>
+     metis_tac[]) >>
+  conj_tac
+  >- (PURE_REWRITE_TAC[fagt_2_4_iso_def, fagt_2_4_surj_def] >> asm_rewrite_tac[] >>
+      conj_tac >- metis_tac[fagt_2_4_inj_def] >>
+      conj_tac
+      >- (rpt strip_tac >>
+          `v2 IN IMAGE s.fV c714_R.V UNION IMAGE p.fV c714_P.V` by metis_tac[] >>
+          pop_assum mp_tac >> asm_rewrite_tac[IN_UNION, IN_IMAGE] >> strip_tac
+          >- (qexists_tac `(e714_s j).fV x` >> metis_tac[e714_aux_13])
+          >> qexists_tac `e714_pv j` >> gvs[])
+      >> rpt strip_tac >>
+      `e2 IN IMAGE s.fE c714_R.E UNION IMAGE p.fE c714_P.E` by metis_tac[] >>
+      pop_assum mp_tac >> asm_rewrite_tac[IN_UNION, IN_IMAGE, NOT_IN_EMPTY] >> strip_tac >>
+      qexists_tac `(e714_s j).fE x` >> metis_tac[e714_aux_13e])
+  >> simp_tac (srw_ss()) [gmor_comp_def, gmor_component_equality, FUN_EQ_THM, restrict_def,
+                          e714_p_def, e714_mor_def] >>
+  asm_rewrite_tac[IN_SING, NOT_IN_EMPTY] >>
+  TRY conj_tac >> TRY gen_tac >> TRY (COND_CASES_TAC >> asm_rewrite_tac[]) >> metis_tac[]
+QED
