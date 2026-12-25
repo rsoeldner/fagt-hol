@@ -627,3 +627,107 @@ Proof
   asm_rewrite_tac[IN_SING, NOT_IN_EMPTY] >>
   TRY conj_tac >> TRY gen_tac >> TRY (COND_CASES_TAC >> asm_rewrite_tac[]) >> metis_tac[]
 QED
+
+(* aux for 7.14-c1: e714_mor at a point *)
+Theorem e714_mor_app:
+  !(G : (num,num) graph) fv fe x.
+    (e714_mor G fv fe).fV x = (if x IN G.V then fv x else ARB) /\
+    (e714_mor G fv fe).fE x = (if x IN G.E then fe x else ARB)
+Proof
+  simp_tac (srw_ss()) [e714_mor_def, restrict_def]
+QED
+
+(* aux for 7.14-c1: the graph G0 plus a loop d at w as a pushout of a : P -> C and v |-> w *)
+Theorem e714_aux_po:
+  !(G0 : (num,num) graph) w d.
+    wf_graph G0 /\ w IN G0.V /\ d NOTIN G0.E ==>
+    is_pushout Graphs (c714_P, G0, c714_C, e714_addloop G0 w d)
+      (e714_mor c714_P (\x. w) (\x. x), c714_a)
+      (e714_mor c714_C (\x. w) (\x. d), e714_mor G0 (\x. x) (\x. x))
+Proof
+  rpt strip_tac >>
+  qabbrev_tac `L = e714_addloop G0 w d` >>
+  `L.V = G0.V /\ L.E = d INSERT G0.E /\
+   (!x. L.s x = if x = d then w else G0.s x) /\ (!x. L.t x = if x = d then w else G0.t x)` by
+    simp[Abbr `L`, e714_addloop_def, EXTENSION, DISJ_COMM] >>
+  qpat_x_assum `Abbrev _` kall_tac >>
+  `c714_P.V = {0} /\ c714_P.E = {} /\ c714_C.V = {0} /\ c714_C.E = {0} /\
+   c714_C.s 0 = 0 /\ c714_C.t 0 = 0` by EVAL_TAC >>
+  `(!v. c714_a.fV v = if v = 0 then 0 else ARB) /\ (!x. c714_a.fE x = ARB)` by
+    simp_tac (srw_ss()) [c714_a_def, restrict_def] >>
+  `(!G : (num,num) graph. G IN Graphs.obj <=> wf_graph G) /\
+   (!(A : (num,num) graph) B f. f IN Graphs.hom A B <=> is_gmor A B f) /\
+   (!(A : (num,num) graph) B Cc g f. Graphs.comp A B Cc g f = gmor_comp A g f)` by
+    simp[Graphs_def] >>
+  `!x. x IN G0.E ==> G0.s x IN G0.V /\ G0.t x IN G0.V` by fs[fagt_2_1_def] >>
+  PURE_REWRITE_TAC[fagt_2_16_def] >> asm_rewrite_tac[] >>
+  RULE_ASSUM_TAC (REWRITE_RULE [e714_mor_app]) >> REWRITE_TAC [e714_mor_app] >>
+  `wf_graph c714_P /\ wf_graph c714_C /\ is_gmor c714_P c714_C c714_a` by
+    metis_tac[c714_aux_1, fagt_2_4_inj_def] >>
+  asm_rewrite_tac[] >>
+  conj_tac
+  >- (PURE_REWRITE_TAC[fagt_2_1_def] >> asm_rewrite_tac[IN_INSERT] >> rpt strip_tac >>
+      rw[] >> metis_tac[]) >>
+  conj_tac
+  >- (PURE_REWRITE_TAC[fagt_2_4_def] >> asm_rewrite_tac[IN_SING, NOT_IN_EMPTY, e714_mor_app] >>
+      BETA_TAC >> rpt strip_tac >> asm_rewrite_tac[IN_SING, NOT_IN_EMPTY, e714_mor_app] >> metis_tac[]) >>
+  conj_tac
+  >- (PURE_REWRITE_TAC[fagt_2_4_def] >> asm_rewrite_tac[IN_SING, IN_INSERT, e714_mor_app] >>
+      BETA_TAC >> rpt strip_tac >> asm_rewrite_tac[IN_SING, IN_INSERT, e714_mor_app] >> metis_tac[]) >>
+  conj_tac
+  >- (PURE_REWRITE_TAC[fagt_2_4_def] >> asm_rewrite_tac[IN_INSERT, e714_mor_app] >>
+      BETA_TAC >> rpt strip_tac >> asm_rewrite_tac[IN_INSERT, e714_mor_app] >> metis_tac[]) >>
+  conj_tac
+  >- (simp_tac (srw_ss()) [gmor_comp_def, gmor_component_equality, FUN_EQ_THM, restrict_def,
+                           e714_mor_app, c714_a_def] >>
+      asm_rewrite_tac[IN_SING, NOT_IN_EMPTY] >> simp_tac (srw_ss()) [] >> gen_tac >>
+      rpt (COND_CASES_TAC >> asm_rewrite_tac[IN_SING]) >> fs[]) >>
+  rpt gen_tac >> strip_tac >>
+  `k.fV 0 = h.fV w` by
+    (qpat_x_assum `gmor_comp _ _ _ = gmor_comp _ _ _` (mp_tac o Q.AP_TERM `\g. g.fV 0`) >>
+     simp_tac (srw_ss()) [gmor_comp_def, restrict_def, e714_mor_app, c714_a_def] >>
+     asm_rewrite_tac[IN_SING]) >>
+  `(!v. v IN G0.V ==> h.fV v IN X.V) /\ (!x. x IN G0.E ==> h.fE x IN X.E) /\
+   (!x. x IN G0.E ==> h.fV (G0.s x) = X.s (h.fE x)) /\
+   (!x. x IN G0.E ==> h.fV (G0.t x) = X.t (h.fE x)) /\
+   (!v. v NOTIN G0.V ==> h.fV v = ARB) /\ (!x. x NOTIN G0.E ==> h.fE x = ARB)` by
+    (qpat_x_assum `is_gmor G0 X h` mp_tac >> PURE_REWRITE_TAC[fagt_2_4_def] >> metis_tac[]) >>
+  `k.fE 0 IN X.E /\ X.s (k.fE 0) = k.fV 0 /\ X.t (k.fE 0) = k.fV 0 /\
+   (!v. v <> 0 ==> k.fV v = ARB) /\ (!x. x <> 0 ==> k.fE x = ARB)` by
+    (qpat_x_assum `is_gmor c714_C X k` mp_tac >> PURE_REWRITE_TAC[fagt_2_4_def] >>
+     asm_rewrite_tac[IN_SING] >> metis_tac[]) >>
+  `!x1. is_gmor L X x1 /\ gmor_comp G0 x1 (e714_mor G0 (\x. x) (\x. x)) = h /\
+        gmor_comp c714_C x1 (e714_mor c714_C (\x. w) (\x. d)) = k <=>
+        x1 = <| fV := (\x. if x IN G0.V then h.fV x else ARB);
+                fE := (\x. if x IN G0.E then h.fE x else if x = d then k.fE 0 else ARB) |>` by
+    (gen_tac >> eq_tac
+     >- (strip_tac >>
+         `(!v. v NOTIN G0.V ==> x1.fV v = ARB) /\ (!x. x NOTIN d INSERT G0.E ==> x1.fE x = ARB)` by
+           (qpat_x_assum `is_gmor L X x1` mp_tac >> PURE_REWRITE_TAC[fagt_2_4_def] >>
+            asm_rewrite_tac[] >> metis_tac[]) >>
+         `!v. v IN G0.V ==> x1.fV v = h.fV v` by
+           (rpt strip_tac >> drule_all e714_aux_13 >> asm_rewrite_tac[e714_mor_app] >> BETA_TAC >>
+            asm_rewrite_tac[]) >>
+         `!x. x IN G0.E ==> x1.fE x = h.fE x` by
+           (rpt strip_tac >> drule_all e714_aux_13e >> asm_rewrite_tac[e714_mor_app] >> BETA_TAC >>
+            asm_rewrite_tac[]) >>
+         `x1.fE d = k.fE 0` by
+           (qspecl_then [`c714_C`,`x1`,`e714_mor c714_C (\x. w) (\x. d)`,`k`,`0`] mp_tac
+              e714_aux_13e >> asm_rewrite_tac[IN_SING, e714_mor_app] >> BETA_TAC >> rewrite_tac[]) >>
+         simp_tac (srw_ss()) [gmor_component_equality, FUN_EQ_THM] >>
+         conj_tac >> gen_tac >> rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >>
+         metis_tac[IN_INSERT])
+     >> disch_then SUBST1_TAC >>
+     conj_tac
+     >- (PURE_REWRITE_TAC[fagt_2_4_def] >> asm_rewrite_tac[IN_INSERT] >>
+         simp_tac (srw_ss()) [] >> rpt strip_tac >> rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >>
+         metis_tac[]) >>
+     conj_tac
+     >- (simp_tac (srw_ss()) [gmor_comp_def, gmor_component_equality, FUN_EQ_THM, restrict_def, e714_mor_app] >>
+         asm_rewrite_tac[] >> BETA_TAC >> conj_tac >> gen_tac >>
+         rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >> metis_tac[])
+     >> simp_tac (srw_ss()) [gmor_comp_def, gmor_component_equality, FUN_EQ_THM, restrict_def, e714_mor_app] >>
+     asm_rewrite_tac[IN_SING] >> BETA_TAC >> conj_tac >> gen_tac >>
+     rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >> metis_tac[]) >>
+  asm_rewrite_tac[] >> simp_tac bool_ss [EXISTS_UNIQUE_THM] >> metis_tac[]
+QED
