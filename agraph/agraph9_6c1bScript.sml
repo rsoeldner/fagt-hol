@@ -88,8 +88,16 @@ val c96_ss = [mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, fagt_9_6_u1_aux_term
               mm_addMethod_typ_def, mm_addClass_typ_def, mm_addParameter_typ_def,
               DISJ_IMP_THM, FORALL_AND_THM, SUBSET_DEF];
 
-(* aux for 9.6-c1: the tactic for one step by fagt_10_4_c3_aux_step *)
-fun c96_step_tac typ =
+(* aux for 9.6-c1: S => AG_1 by addMethod with m mapped to add *)
+Theorem fagt_9_6_c1_aux_s1:
+  attr_dpo_step mm_sig mm_SD I mm_TG mm_T
+    (mm_addMethod_L,mm_addMethod_tL) (mm_addMethod_K,mm_addMethod_tK) (mm_addMethod_R,mm_addMethod_tR) mm_addMethod_k mm_addMethod_k
+    mm_S (c1043_mor mm_T mm_addMethod_L (\v. v) (\e. e) (\e. e) (\e. e) c915_dv) mm_S
+    (c1043_ob mm_T mm_addMethod_F mm_addMethod_typ {} {} {} {}, (c1043_mor mm_T mm_addMethod_K (\v. v) (\e. e) (\e. e) (\e. e) c915_dv, mm_S))
+    (mm_S, (c1043_mor mm_D (mm_gr mm_D ([],[],[],[],[],[]) {} {} {} {}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), mm_S))
+    c96_AG1 (c1043_mor mm_T mm_addMethod_R (\v. v) (\e. e) (\e. e) (\e. e) c915_dv)
+    (mm_S, (c1043_mor mm_D (mm_gr mm_D ([],[],[],[],[],[]) {} {} {} {}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG1))
+Proof
   PURE_REWRITE_TAC[fagt_9_6_c1_aux_S, c96_AG1_def, c96_AG2_def, c96_D3_def, c96_AG3_def,
     c96_D4_def, c96_AG4_def, c96_D5_def, c96_AG5_def,
     mm_addMethod_L_def, mm_addMethod_K_def, mm_addMethod_R_def, mm_addMethod_tL_def,
@@ -106,22 +114,10 @@ fun c96_step_tac typ =
   TRY (simp c96_ss >> NO_TAC) >>
   TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
   TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
-       qexistsl_tac [typ, `c96_ty`] >>
+       qexistsl_tac [`mm_addMethod_typ`, `c96_ty`] >>
        simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
   irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
-  irule fagt_8_12_aux_idhom >> simp c96_ss;
-
-(* aux for 9.6-c1: S => AG_1 by addMethod with m mapped to add *)
-Theorem fagt_9_6_c1_aux_s1:
-  attr_dpo_step mm_sig mm_SD I mm_TG mm_T
-    (mm_addMethod_L,mm_addMethod_tL) (mm_addMethod_K,mm_addMethod_tK) (mm_addMethod_R,mm_addMethod_tR) mm_addMethod_k mm_addMethod_k
-    mm_S (c1043_mor mm_T mm_addMethod_L (\v. v) (\e. e) (\e. e) (\e. e) c915_dv) mm_S
-    (c1043_ob mm_T mm_addMethod_F mm_addMethod_typ {} {} {} {}, (c1043_mor mm_T mm_addMethod_K (\v. v) (\e. e) (\e. e) (\e. e) c915_dv, mm_S))
-    (mm_S, (c1043_mor mm_D (mm_gr mm_D ([],[],[],[],[],[]) {} {} {} {}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), mm_S))
-    c96_AG1 (c1043_mor mm_T mm_addMethod_R (\v. v) (\e. e) (\e. e) (\e. e) c915_dv)
-    (mm_S, (c1043_mor mm_D (mm_gr mm_D ([],[],[],[],[],[]) {} {} {} {}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG1))
-Proof
-  c96_step_tac `mm_addMethod_typ`
+  irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_1 => AG_2 by addClass with ptype mapped to Nat *)
@@ -134,7 +130,26 @@ Theorem fagt_9_6_c1_aux_s2:
     c96_AG2 (c1043_mor mm_T mm_addClass_R (\v. MM_it 4) (\e. e) (\e. MM_it 5) (\e. e) c915_dv)
     (c96_AG1, (c1043_mor mm_D (mm_gr mm_D c96_F {MM_it 1} {} {MM_it 2; MM_it 3} {}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG2))
 Proof
-  c96_step_tac `mm_addClass_typ`
+  PURE_REWRITE_TAC[fagt_9_6_c1_aux_S, c96_AG1_def, c96_AG2_def, c96_D3_def, c96_AG3_def,
+    c96_D4_def, c96_AG4_def, c96_D5_def, c96_AG5_def,
+    mm_addMethod_L_def, mm_addMethod_K_def, mm_addMethod_R_def, mm_addMethod_tL_def,
+    mm_addMethod_tK_def, mm_addMethod_tR_def, mm_addMethod_k_def,
+    mm_addClass_L_def, mm_addClass_K_def, mm_addClass_R_def, mm_addClass_tL_def,
+    mm_addClass_tK_def, mm_addClass_tR_def, mm_addClass_k_def,
+    mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_R_def,
+    mm_addParameter_tL_def, mm_addParameter_tK_def, mm_addParameter_tR_def,
+    mm_addParameter_k_def] >>
+  PURE_REWRITE_TAC[mm_addMethod_F_def, mm_addClass_F_def, mm_addParameter_F_def,
+    c96_F_def, c96_F5_def] >>
+  irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
+  TRY (simp[SUBSET_DEF] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
+  TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
+       qexistsl_tac [`mm_addClass_typ`, `c96_ty`] >>
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
+  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
+  irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_2 => AG_3 by addParameter with p, k, n mapped to p1, in, 0 *)
@@ -159,7 +174,26 @@ Theorem fagt_9_6_c1_aux_s3:
       (\e. MM_it 12) (c96_dv 1))
     (c96_D3, (c1043_mor mm_D (mm_gr mm_D c96_F {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG3))
 Proof
-  c96_step_tac `mm_addParameter_typ`
+  PURE_REWRITE_TAC[fagt_9_6_c1_aux_S, c96_AG1_def, c96_AG2_def, c96_D3_def, c96_AG3_def,
+    c96_D4_def, c96_AG4_def, c96_D5_def, c96_AG5_def,
+    mm_addMethod_L_def, mm_addMethod_K_def, mm_addMethod_R_def, mm_addMethod_tL_def,
+    mm_addMethod_tK_def, mm_addMethod_tR_def, mm_addMethod_k_def,
+    mm_addClass_L_def, mm_addClass_K_def, mm_addClass_R_def, mm_addClass_tL_def,
+    mm_addClass_tK_def, mm_addClass_tR_def, mm_addClass_k_def,
+    mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_R_def,
+    mm_addParameter_tL_def, mm_addParameter_tK_def, mm_addParameter_tR_def,
+    mm_addParameter_k_def] >>
+  PURE_REWRITE_TAC[mm_addMethod_F_def, mm_addClass_F_def, mm_addParameter_F_def,
+    c96_F_def, c96_F5_def] >>
+  irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
+  TRY (simp[SUBSET_DEF] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
+  TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
+       qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
+  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
+  irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_3 => AG_4 by addParameter with p, k, n mapped to p2, in, 1 *)
@@ -184,7 +218,26 @@ Theorem fagt_9_6_c1_aux_s4:
       (\e. MM_it 19) (c96_dv 2))
     (c96_D4, (c1043_mor mm_D (mm_gr mm_D c96_F {MM_it 1; MM_it 4; MM_it 6} {MM_it 7; MM_it 8} {MM_it 2; MM_it 5; MM_it 10; MM_it 11} {MM_it 12}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG4))
 Proof
-  c96_step_tac `mm_addParameter_typ`
+  PURE_REWRITE_TAC[fagt_9_6_c1_aux_S, c96_AG1_def, c96_AG2_def, c96_D3_def, c96_AG3_def,
+    c96_D4_def, c96_AG4_def, c96_D5_def, c96_AG5_def,
+    mm_addMethod_L_def, mm_addMethod_K_def, mm_addMethod_R_def, mm_addMethod_tL_def,
+    mm_addMethod_tK_def, mm_addMethod_tR_def, mm_addMethod_k_def,
+    mm_addClass_L_def, mm_addClass_K_def, mm_addClass_R_def, mm_addClass_tL_def,
+    mm_addClass_tK_def, mm_addClass_tR_def, mm_addClass_k_def,
+    mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_R_def,
+    mm_addParameter_tL_def, mm_addParameter_tK_def, mm_addParameter_tR_def,
+    mm_addParameter_k_def] >>
+  PURE_REWRITE_TAC[mm_addMethod_F_def, mm_addClass_F_def, mm_addParameter_F_def,
+    c96_F_def, c96_F5_def] >>
+  irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
+  TRY (simp[SUBSET_DEF] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
+  TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
+       qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
+  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
+  irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_4 => AG_5 by addParameter with p, k, n mapped to p3, return, 2 *)
@@ -209,5 +262,24 @@ Theorem fagt_9_6_c1_aux_s5:
       (\e. MM_it 26) (c96_dv 3))
     (c96_D5, (c1043_mor mm_D (mm_gr mm_D c96_F {MM_it 1; MM_it 4; MM_it 6; MM_it 13} {MM_it 7; MM_it 8; MM_it 14; MM_it 15} {MM_it 2; MM_it 5; MM_it 10; MM_it 11; MM_it 17; MM_it 18} {MM_it 12; MM_it 19}) (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c96_AG5))
 Proof
-  c96_step_tac `mm_addParameter_typ`
+  PURE_REWRITE_TAC[fagt_9_6_c1_aux_S, c96_AG1_def, c96_AG2_def, c96_D3_def, c96_AG3_def,
+    c96_D4_def, c96_AG4_def, c96_D5_def, c96_AG5_def,
+    mm_addMethod_L_def, mm_addMethod_K_def, mm_addMethod_R_def, mm_addMethod_tL_def,
+    mm_addMethod_tK_def, mm_addMethod_tR_def, mm_addMethod_k_def,
+    mm_addClass_L_def, mm_addClass_K_def, mm_addClass_R_def, mm_addClass_tL_def,
+    mm_addClass_tK_def, mm_addClass_tR_def, mm_addClass_k_def,
+    mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_R_def,
+    mm_addParameter_tL_def, mm_addParameter_tK_def, mm_addParameter_tR_def,
+    mm_addParameter_k_def] >>
+  PURE_REWRITE_TAC[mm_addMethod_F_def, mm_addClass_F_def, mm_addParameter_F_def,
+    c96_F_def, c96_F5_def] >>
+  irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
+  TRY (simp[SUBSET_DEF] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
+  TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
+       qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
+  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
+  irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
