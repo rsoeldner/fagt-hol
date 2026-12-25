@@ -1,6 +1,6 @@
 Theory agraph10_16c3a
 
-Ancestors agraph10_13 agraph9_8 agraph9_2 agraph9_1 agraph8_10 agraph8_7 agraph9_12 agraph9_11 agraph9_9 agraph4_11c8 agraph8_16 catA_28c3 agraph9_6u1 agraph9_6u1a agraph9_23 agraph12_2c3 agraph9_20 hlr5_25 agraph8_12 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_11c1 algB_8 catA_1b catA_1 pred_set pair
+Ancestors agraph10_13 agraph8_9c2 agraph9_8 agraph9_2 agraph9_1 agraph8_10 agraph8_7 agraph9_12 agraph9_11 agraph9_9 agraph4_11c8 agraph8_16 catA_28c3 agraph9_6u1 agraph9_6u1a agraph9_23 agraph12_2c3 agraph9_20 hlr5_25 agraph8_12 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_11c1 algB_8 catA_1b catA_1 pred_set pair
 
 (* aux for 10.16-c3: the class E'_2 of Constr 9.22-u2, pairs with one codomain jointly surjective on graph nodes and all kinds of edges *)
 Definition agE2p_def:
@@ -368,4 +368,63 @@ Proof
   simp[mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_F_def, mm_gr_def,
        mm_addParameter_k_def, mm_inc_def, egmor_id_def] >>
   rpt strip_tac >> qexists_tac `a` >> gvs[]
+QED
+
+(* aux for 10.16-c3: the types of K', the items of L and a second class node 2' *)
+Definition c1016_typ_def:
+  c1016_typ = (MM_it 11, MM_vg T_Class) :: mm_addParameter_typ
+End
+
+(* aux for 10.16-c3: the graph K' with nodes 1, 2, 2' and the attribute edge noOfPars(1) = n *)
+Definition c1016_Kp_def:
+  c1016_Kp = mm_gr mm_T mm_addParameter_F {MM_it 1; MM_it 2; MM_it 11} ({} : mm_el set) {MM_it 4} ({} : mm_el set)
+End
+
+(* aux for 10.16-c3: the typing of K' *)
+Definition c1016_tKp_def:
+  c1016_tKp = mm_ty mm_T c1016_typ c1016_Kp
+End
+
+(* aux for 10.16-c3: the renaming of o'_2, class node 2 to 2' *)
+Definition c1016_rn_def:
+  c1016_rn = (\x. if x = MM_it 2 then MM_it 11 else x)
+End
+
+(* aux for 10.16-c3: the matches o_1 = o_2 = id into K = L *)
+Definition c1016_o_def:
+  c1016_o = mm_map mm_T mm_addParameter_L I
+End
+
+(* aux for 10.16-c3: the match o'_1, 1 to 1 and 2 to 2 *)
+Definition c1016_o1p_def:
+  c1016_o1p = mm_map mm_T mm_addParameter_L I
+End
+
+(* aux for 10.16-c3: the match o'_2, 1 to 1 and 2 to 2' *)
+Definition c1016_o2p_def:
+  c1016_o2p = mm_map mm_T mm_addParameter_L c1016_rn
+End
+
+val c1016_ok_ss = [mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, fagt_9_6_u1_aux_terms,
+                   DISJ_IMP_THM, FORALL_AND_THM, SUBSET_DEF, mm_addParameter_F_def,
+                   mm_addParameter_typ_def, c1016_typ_def, c1016_rn_def];
+
+(* aux for 10.16-c3: the three matches are morphisms of AGraphs_ATG *)
+Theorem fagt_10_16_c3_aux_hom:
+  (((mm_addParameter_L,mm_T),mm_addParameter_tL),(c1016_o,((mm_addParameter_L,mm_T),mm_addParameter_tL))) IN
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((mm_addParameter_L,mm_T),mm_addParameter_tL)
+      ((mm_addParameter_L,mm_T),mm_addParameter_tL) /\
+  (((mm_addParameter_L,mm_T),mm_addParameter_tL),(c1016_o1p,((c1016_Kp,mm_T),c1016_tKp))) IN
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((mm_addParameter_L,mm_T),mm_addParameter_tL)
+      ((c1016_Kp,mm_T),c1016_tKp) /\
+  (((mm_addParameter_L,mm_T),mm_addParameter_tL),(c1016_o2p,((c1016_Kp,mm_T),c1016_tKp))) IN
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((mm_addParameter_L,mm_T),mm_addParameter_tL)
+      ((c1016_Kp,mm_T),c1016_tKp)
+Proof
+  `is_alg mm_sig mm_T` by simp[fagt_9_6_u1_aux_alg] >>
+  `!s1 s2. s1 IN mm_SD /\ s2 IN mm_SD /\ s1 <> s2 ==>
+           DISJOINT (mm_T.carrier s1) (mm_T.carrier s2)` by simp[fagt_9_6_u1_aux_disj] >>
+  simp[mm_addParameter_tL_def, c1016_tKp_def, mm_addParameter_L_def, c1016_Kp_def,
+       c1016_o_def, c1016_o1p_def, c1016_o2p_def] >>
+  rpt conj_tac >> irule fagt_10_16_c3_aux_map >> simp c1016_ok_ss
 QED
