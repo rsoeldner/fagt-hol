@@ -1,6 +1,6 @@
 Theory agraph10_16c3a
 
-Ancestors agraph9_6u1a agraph9_23 agraph12_2c3 agraph9_20 hlr5_25 agraph8_12 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_11c1 algB_8 catA_1 pred_set pair
+Ancestors agraph10_13 agraph9_8 agraph9_2 agraph9_1 agraph8_10 agraph8_7 agraph9_12 agraph9_11 agraph9_9 agraph4_11c8 agraph8_16 catA_28c3 agraph9_6u1 agraph9_6u1a agraph9_23 agraph12_2c3 agraph9_20 hlr5_25 agraph8_12 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_11c1 algB_8 catA_1b catA_1 pred_set pair
 
 (* aux for 10.16-c3: the class E'_2 of Constr 9.22-u2, pairs with one codomain jointly surjective on graph nodes and all kinds of edges *)
 Definition agE2p_def:
@@ -214,4 +214,102 @@ Proof
   >> simp[fagt_8_6_def, mm_map_def, mm_ty_def, egmor_comp_def, egmor_component_equality,
           FUN_EQ_THM] >>
   simp[mm_gr_def] >> rw[] >> fs[] >> metis_tac[]
+QED
+
+(* aux for 10.16-c3: if m2 maps a node attribute edge of L2 outside the image of f1, no j has f1 o j = m2 *)
+Theorem fagt_10_16_c3_aux_noj:
+  !SIG Sd zc TG L D G f m j e.
+    e IN (FST (FST L)).ENA /\
+    (!y. y IN (FST (FST D)).ENA ==> (FST (FST (SND f))).fENA y <> (FST m).fENA e) /\
+    j IN (AGraphs_ATG SIG Sd zc TG).hom L D ==>
+    (AGraphs_ATG SIG Sd zc TG).comp L D G f j <> (L,(m,G))
+Proof
+  rw[fagt_8_8_def, fagt_A_28_c3_aux_3, fagt_A_28_c3_aux_4] >>
+  simp[fagt_8_6_def, egmor_comp_def] >> strip_tac >>
+  `(FST m).fENA e = (FST (FST (SND f))).fENA ((FST m').fENA e)` by
+    (qpat_x_assum `_ = m` (SUBST1_TAC o SYM) >> simp[]) >>
+  fs[fagt_8_6_def, fagt_8_4_mor_def, fagt_8_1_egmor_def] >> metis_tac[]
+QED
+
+(* aux for 10.16-c3: a deleted attribute edge used by the other match makes two steps parallel dependent *)
+Theorem fagt_10_16_c3_aux_dep:
+  !SIG Sd zc TG p1 Alg2 GL2 tL2 K2 R2 l2 r2 G m1 D1 k1 f1 H1 n1 g1 m2 D2 k2 f2 H2 n2 g2 e.
+    e IN GL2.ENA /\
+    (!y. y IN (FST (FST D1)).ENA ==> (FST (FST (SND f1))).fENA y <> (FST m2).fENA e) ==>
+    ~attr_par_indep SIG Sd zc TG p1 (Alg2,(GL2,tL2),K2,R2,l2,r2) G
+       (m1,D1,k1,f1,H1,n1,g1) (m2,D2,k2,f2,H2,n2,g2)
+Proof
+  rpt gen_tac >> strip_tac >> PairCases_on `p1` >> PairCases_on `K2` >>
+  PairCases_on `R2` >> rw[fagt_9_12_def] >>
+  CCONTR_TAC >> fs[] >>
+  drule_at (Pos last) fagt_10_16_c3_aux_noj >> simp[] >> metis_tac[]
+QED
+
+(* aux for 10.16-c3: two parallel dependent steps whose overlap lies in E' form a critical pair *)
+Theorem fagt_10_16_c3_aux_cp:
+  !SIG Sd zc TG E' M' Alg1 GL1 tL1 GK1 tK1 GR1 tR1 l1 r1
+     Alg2 GL2 tL2 GK2 tK2 GR2 tR2 l2 r2 K
+     o1 D1 k1 f1 P1 n1 g1 o2 D2 k2 f2 P2 n2 g2 e.
+    fagt_9_20 SIG Sd zc TG E' M' /\
+    attr_dpo_step SIG Sd zc TG Alg1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1
+      K o1 D1 k1 f1 P1 n1 g1 /\
+    attr_dpo_step SIG Sd zc TG Alg2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2
+      K o2 D2 k2 f2 P2 n2 g2 /\
+    ((((GL1,Alg1),tL1),(o1,K)), (((GL2,Alg2),tL2),(o2,K))) IN E' /\
+    e IN GL2.ENA /\
+    (!y. y IN (FST (FST D1)).ENA ==> (FST (FST (SND f1))).fENA y <> (FST o2).fENA e) ==>
+    attr_critical_pair SIG Sd zc TG E' M'
+      (Alg1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)
+      (Alg2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2) K
+      (o1,D1,k1,f1,P1,n1,g1) (o2,D2,k2,f2,P2,n2,g2)
+Proof
+  rw[fagt_10_13_def] >> irule fagt_10_16_c3_aux_dep >> metis_tac[]
+QED
+
+(* aux for 10.16-c3: under the gluing condition a step exists whose context omits the images of the deleted attribute edges *)
+Theorem fagt_10_16_c3_aux_step:
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'s,'vg) egraph) Ad
+     GL tL GK tK GR tR l r G tG m.
+    INFINITE univ(:'vg) /\ INFINITE univ(:'eg) /\
+    INFINITE univ(:'ena) /\ INFINITE univ(:'eea) /\ INFINITE univ(:'s) /\
+    is_typed_attr_production SIG Sd zc TG Ad (GL,tL) (GK,tK) (GR,tR) l r /\
+    (((GL,Ad),tL),(m,(G,tG))) IN (AGraphs_ATG SIG Sd zc TG).hom ((GL,Ad),tL) (G,tG) /\
+    gluing_condition_AGraphs SIG Sd (GL,Ad) (GK,Ad) (GR,Ad) G l r m ==>
+    ?D k f H n g.
+      attr_dpo_step SIG Sd zc TG Ad (GL,tL) (GK,tK) (GR,tR) l r (G,tG) m D k f H n g /\
+      !y e. y IN (FST (FST D)).ENA /\ e IN GL.ENA /\ e NOTIN IMAGE (FST l).fENA GK.ENA ==>
+            (FST (FST (SND f))).fENA y <> (FST m).fENA e
+Proof
+  rpt strip_tac >>
+  `is_M_typed_mor SIG Sd zc TG (GK,Ad) tK (GL,Ad) tL l` by fs[fagt_9_1_def] >>
+  `INJ zc SIG.sorts UNIV` by
+    fs[fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def, fagt_8_7_atg_def] >>
+  `is_typed_attr_gmor SIG Sd zc TG (GL,Ad) tL G tG m` by
+    (qpat_x_assum `_ IN (AGraphs_ATG SIG Sd zc TG).hom _ _` mp_tac >>
+     simp[fagt_4_11_c8_aux_hom]) >>
+  qabbrev_tac `D0 = ctx_ag (GK,Ad) (GL,Ad) G l m` >>
+  qabbrev_tac `tD = (AGraphs SIG Sd).comp D0 G (TG, final_alg_on zc SIG) tG (ctx_f_ag D0)` >>
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`(GK,Ad)`,`tK`,`(GL,Ad)`,`tL`,`(GR,Ad)`,`G`,`tG`,
+               `l`,`r`,`m`,`D0`,`tD`] mp_tac fagt_9_9_aux_7 >>
+  impl_tac >- (asm_rewrite_tac[] >> simp[Abbr `tD`, Abbr `D0`]) >> strip_tac >>
+  `D0 IN (AGraphs SIG Sd).obj /\ ctx_k_ag (GK,Ad) l m IN (AGraphs SIG Sd).hom (GK,Ad) D0` by
+    metis_tac[fagt_9_9_aux_5] >>
+  `(D0,tD) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+   (((GK,Ad),tK),(ctx_k_ag (GK,Ad) l m,(D0,tD))) IN
+     (AGraphs_ATG SIG Sd zc TG).hom ((GK,Ad),tK) (D0,tD)` by
+    (qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
+     fs[fagt_8_8_def, fagt_A_5_def]) >>
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`Ad`,`GL`,`tL`,`GK`,`tK`,`GR`,`tR`,`l`,`r`,`(D0,tD)`,
+               `(((GK,Ad),tK),(ctx_k_ag (GK,Ad) l m,(D0,tD)))`] mp_tac fagt_9_11_aux_po2 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qexistsl_tac [`(D0,tD)`,`(((GK,Ad),tK),(ctx_k_ag (GK,Ad) l m,(D0,tD)))`,
+                `((D0,tD),(ctx_f_ag D0,(G,tG)))`, `H`, `n`, `g`] >>
+  conj_tac >- (simp[fagt_9_2_def] >> asm_rewrite_tac[]) >>
+  simp[Abbr `D0`, ctx_f_ag_def, ctx_ag_def, egmor_id_def, ctx_set_def] >>
+  `!a. a IN ip_ena (GL,Ad) m ==> a IN gp_ena (GL,Ad) (GK,Ad) l` by fs[fagt_9_8_def] >>
+  `!x. x IN GK.ENA ==> (FST l).fENA x IN GL.ENA` by
+    (fs[fagt_9_1_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_6_def, fagt_8_4_mor_def,
+        fagt_8_1_egmor_def] >> metis_tac[]) >>
+  fs[ip_ena_def, gp_ena_def] >>
+  rpt gen_tac >> CCONTR_TAC >> fs[] >> metis_tac[]
 QED
