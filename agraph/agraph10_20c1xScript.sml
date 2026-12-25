@@ -67,7 +67,11 @@ Proof
   qpat_x_assum `is_pushout _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_A_17_def]) >>
   first_x_assum (qspecl_then [`X`,`C.comp B B' X h j2`,`k`] mp_tac) >>
   impl_tac >- asm_rewrite_tac[] >>
-  simp_tac bool_ss [EXISTS_UNIQUE_THM] >> metis_tac[]
+  `!x. (x IN C.hom D X /\ C.comp B' D X x (C.comp B' B D g' j) = h /\ C.comp Cc D X x f' = k) <=>
+       (x IN C.hom D X /\ C.comp B D X x g' = C.comp B B' X h j2 /\ C.comp Cc D X x f' = k)` by
+    (gen_tac >> qpat_x_assum `!x. _ ==> (_ <=> _)` (qspec_then `x` mp_tac) >>
+     Cases_on `x IN C.hom D X` >> asm_rewrite_tac[] >> disch_then (fn th => REWRITE_TAC[th])) >>
+  pop_assum (fn th => REWRITE_TAC[th])
 QED
 
 (* aux for 10.20-c1: a pushout of l and k gives one of l' and k o a when l o a = j o l' for isos a, j *)
