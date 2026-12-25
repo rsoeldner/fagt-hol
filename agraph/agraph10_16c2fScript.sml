@@ -1,6 +1,6 @@
 Theory agraph10_16c2f
 
-Ancestors agraph10_16c2a agraph10_16c3a agraph10_16c2d agraph9_15c1 agraph9_13c2 agraph9_9 agraph9_8 agraph10_13 agraph9_12 agraph9_2 agraph9_1 agraph9_23 agraph12_2c3 agraph9_6u1 agraph9_6u1a agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 catA_28c3 algB_16 algB_15 algB_14 algB_11c1 algB_8 algB_7 algB_1 catA_1 pred_set pair list
+Ancestors agraph10_16c2a agraph10_16c3a agraph10_16c2d agraph9_15c1 agraph9_13c2 agraph9_9 agraph9_8 agraph10_13 agraph9_12 agraph9_2 agraph9_1 agraph9_23 agraph12_2c3 agraph9_6u1 agraph9_6u1a agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 catA_28c3 catA_1b algB_16 algB_15 algB_14 algB_11c1 algB_8 algB_7 algB_1 catA_1 pred_set pair list
 
 (* aux for 10.16-c2: the morphism out of G that renames the items by rn and maps the data by dv *)
 Definition c16f_mor_def:
@@ -392,7 +392,8 @@ Proof
   qpat_x_assum `!a. a IN mm_checkNewParameter_L.VG /\ (?a'. _) \/ _ ==> _` (qspec_then `MM_it 6` mp_tac) >>
   simp[mm_checkNewParameter_L_def, mm_checkNewParameter_K_def, mm_checkNewParameter_F_def,
        mm_checkNewParameter_k_def, mm_inc_def, egmor_id_def, fagt_9_15_c1_aux_gr] >>
-  metis_tac[]
+  conj_tac >- (disj1_tac >> qexists_tac `MM_it 3` >> simp[]) >>
+  rw[] >> gvs[]
 QED
 
 (* aux for 10.16-c2: the matches of a critical pair, read on the items of the left-hand sides *)
@@ -426,10 +427,16 @@ Proof
   simp[c1016_lcp_def, fagt_10_13_def, mm_addParameter_def, mm_checkNewParameter_def] >> strip_tac >>
   `INFINITE univ(:mm_el)` by simp[fagt_9_6_u1_aux_norm] >>
   qpat_x_assum `~attr_par_indep _ _ _ _ _ _ _ _ _` mp_tac >>
-  drule_at (Pos last) (CONJUNCT1 fagt_9_13_c2) >>
-  disch_then (drule_at (Pos last)) >> impl_tac >- simp[] >> disch_then SUBST1_TAC >>
+  qspecl_then [`mm_sig`,`mm_SD`,`I`,`mm_TG`,`mm_T`,`mm_addParameter_L`,`mm_addParameter_tL`,
+    `mm_addParameter_K`,`mm_addParameter_tK`,`mm_addParameter_R`,`mm_addParameter_tR`,
+    `mm_addParameter_k`,`mm_addParameter_k`,`mm_T`,`mm_checkNewParameter_L`,`mm_checkNewParameter_tL`,
+    `mm_checkNewParameter_K`,`mm_checkNewParameter_tK`,`mm_checkNewParameter_R`,
+    `mm_checkNewParameter_tR`,`mm_checkNewParameter_k`,`mm_checkNewParameter_k`,`((g,d),t0,t1)`,
+    `(f1,h1)`,`D1`,`k1`,`f1'`,`P1`,`n1`,`g1`,`(f2,h2)`,`D2`,`k2`,`f2'`,`P2`,`n2`,`g2`] mp_tac
+    (CONJUNCT1 fagt_9_13_c2) >>
+  impl_tac >- asm_rewrite_tac[] >> disch_then SUBST1_TAC >>
   rpt (qpat_x_assum `attr_dpo_step _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _` kall_tac) >>
-  CCONTR_TAC >> qpat_x_assum `~(_ /\ _)` mp_tac >>
+  disch_tac >> CCONTR_TAC >> qpat_x_assum `~(_ /\ _)` mp_tac >>
   qpat_x_assum `is_egmor _ _ _` kall_tac >> qpat_x_assum `is_egmor _ _ _` kall_tac >>
   qpat_x_assum `f923_jsurj _ _ _ _ _` kall_tac >>
   fs[mm_addParameter_L_def, mm_checkNewParameter_L_def, mm_addParameter_K_def,
@@ -437,7 +444,8 @@ Proof
      egmor_id_def, mm_addParameter_F_def, mm_checkNewParameter_F_def, fagt_9_15_c1_aux_gr,
      fagt_10_16_c2_aux_imid, DISJ_IMP_THM, FORALL_AND_THM, mm_addParameter_typ_def,
      mm_checkNewParameter_typ_def, mm_fn_def] >>
-  rw[SUBSET_DEF] >> gvs[]
+  rw[SUBSET_DEF, EXTENSION] >> gvs[] >>
+  CCONTR_TAC >> gvs[] >> gvs[]
 QED
 
 (* aux for 10.16-c2: every critical pair is isomorphic to one of the two overlaps, c = 2 when the Classes are identified *)
@@ -446,7 +454,7 @@ Theorem fagt_10_16_c2_aux_fcpl:
     ?c. (c = MM_it 2 \/ c = MM_it 16) /\
         c1016_sim mm_addParameter_L mm_checkNewParameter_L (c16f_Q c,c16f_o1 c,c16f_o2) (Q,o1,o2)
 Proof
-  rpt strip_tac >> PairCases_on `Q` >> rename1 `((g,d),t0,t1)` >>
+  rpt strip_tac >> `?g d t0 t1. Q = ((g,d),t0,t1)` by metis_tac[pairTheory.PAIR] >> gvs[] >>
   imp_res_tac fagt_10_16_c2_aux_f413 >>
   drule fagt_10_16_c2_aux_fit >> strip_tac >> gvs[] >>
   qpat_x_assum `c1016_lcp _ _ _ _ _` kall_tac >>
@@ -457,12 +465,54 @@ Proof
      mm_checkNewParameter_F_def, fagt_9_15_c1_aux_gr, DISJ_IMP_THM, FORALL_AND_THM,
      mm_addParameter_typ_def, mm_checkNewParameter_typ_def, mm_fn_def] >>
   `f1.fVG (MM_it 1) = f2.fVG (MM_it 1)` by metis_tac[] >>
-  qexists_tac `if f1.fVG (MM_it 2) = f2.fVG (MM_it 2) then MM_it 2 else MM_it 16` >>
-  conj_tac >- rw[] >>
+  `f2.fEG (MM_it 4) <> f2.fEG (MM_it 7) /\ f2.fEG (MM_it 5) <> f2.fEG (MM_it 8) /\
+   f2.fENA (MM_it 9) <> f2.fENA (MM_it 11) /\ f2.fENA (MM_it 10) <> f2.fENA (MM_it 12)` by
+    metis_tac[] >>
+  `?c. (c = MM_it 2 \/ c = MM_it 16) /\
+       (c = MM_it 2 ==> f1.fVG (MM_it 2) = f2.fVG (MM_it 2)) /\
+       (c = MM_it 16 ==> f1.fVG (MM_it 2) <> f2.fVG (MM_it 2))` by
+    (Cases_on `f1.fVG (MM_it 2) = f2.fVG (MM_it 2)`
+     >- (qexists_tac `MM_it 2` >> simp[]) >> qexists_tac `MM_it 16` >> simp[]) >>
+  (qexists_tac `c` >> conj_tac >- simp[] >>
   simp[c1016_sim_def, c16f_Q_def, c16f_o1_def, c16f_o2_def, c16f_mor_def, c16f_K_def,
        mm_addParameter_L_def, mm_checkNewParameter_L_def, mm_addParameter_F_def,
        mm_checkNewParameter_F_def, fagt_9_15_c1_aux_gr, DISJ_IMP_THM, FORALL_AND_THM] >>
   qexistsl_tac [`\x. if x = MM_it 16 then f1.fVG (MM_it 2) else f2.fVG x`, `f2.fEG`, `f2.fENA`,
                 `f2.fEEA`] >>
-  cheat
+  rpt conj_tac >> simp[BIJ_DEF, INJ_DEF, SURJ_DEF] >> gvs[] >> rpt strip_tac >> gvs[] >>
+  TRY (qpat_x_assum `x IN _` (fn th => first_x_assum (strip_assume_tac o C MATCH_MP th)) >>
+       gvs[] >> dsimp[] >> NO_TAC) >>
+  CCONTR_TAC >> gvs[])
+QED
+
+(* aux for 10.16-c2: (addParameter, checkNewParameter) has 2 critical pairs in the language *)
+Theorem fagt_10_16_c2_aux_pAC:
+  c1016_W IN typed_attr_language fagt_9_6_u1 /\
+  (!Q o1 o2. c1016_lcp mm_addParameter mm_checkNewParameter Q o1 o2 ==>
+             c1016_inv (FST (FST Q)) (FST (SND Q))) ==>
+  c1016_cpn mm_addParameter mm_checkNewParameter 2
+Proof
+  strip_tac >> pop_assum kall_tac >>
+  `!c. c = MM_it 2 \/ c = MM_it 16 ==>
+       c1016_lcp mm_addParameter mm_checkNewParameter (c16f_Q c) (c16f_o1 c) c16f_o2` by
+    metis_tac[fagt_10_16_c2_aux_flcp] >>
+  `FST (FST (SND mm_addParameter)) = mm_addParameter_L /\
+   FST (FST (SND mm_checkNewParameter)) = mm_checkNewParameter_L` by
+    simp[mm_addParameter_def, mm_checkNewParameter_def] >>
+  simp[c1016_cpn_def] >>
+  qexistsl_tac [`\i. c16f_Q (if i = 0 then MM_it 2 else MM_it 16)`,
+                `\i. c16f_o1 (if i = 0 then MM_it 2 else MM_it 16)`, `\i. c16f_o2`] >>
+  rpt conj_tac
+  >- rw[]
+  >- (rpt gen_tac >> strip_tac >> CCONTR_TAC >>
+      `(i = 0 /\ j = 1) \/ (i = 1 /\ j = 0)` by simp[] >> gvs[] >>
+      metis_tac[fagt_10_16_c2_aux_fne])
+  >> rpt strip_tac >> drule fagt_10_16_c2_aux_fcpl >> strip_tac >>
+  `c1016_sim mm_addParameter_L mm_checkNewParameter_L (K0,a1,a2) (c16f_Q c,c16f_o1 c,c16f_o2)` by
+    (irule fagt_10_16_c2_aux_sym >> simp[] >>
+     `c1016_lcp mm_addParameter mm_checkNewParameter (c16f_Q c) (c16f_o1 c) c16f_o2` by
+       metis_tac[] >>
+     drule fagt_10_16_c2_aux_img >> simp[])
+  >- (qexists_tac `0` >> gvs[])
+  >> qexists_tac `1` >> gvs[]
 QED
