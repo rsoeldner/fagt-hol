@@ -1,6 +1,6 @@
 Theory graph3_30c1
 
-Ancestors graph3_29 graph3_1 hlr6_14 hlr6_12 hlr6_9 hlr5_2 hlr5_1 graph2_3b graph2_2b graph3_6c7 graph3_6c6 graph3_6c5 graph3_6c4 graph3_6c3 graph3_8c1 graph3_20 catA_1 graph3_34d graph3_34a graph3_33t agraph11_17 agraph11_11 hlr6_2c2 graph3_27u1 graph3_6c1 graph3_6u1 graph3_2 graph2_2 graph2_1 pred_set
+Ancestors graph3_29 graph3_1 hlr6_14 hlr6_1 hlr6_12 hlr6_9 hlr5_2 hlr5_1 graph2_3b graph2_2b graph3_6c7 graph3_6c6 graph3_6c5 graph3_6c4 graph3_6c3 graph3_8c1 graph3_20 catA_1 graph3_34d graph3_34a graph3_33t agraph11_17 agraph11_11 hlr6_2c2 graph3_27u1 graph3_6c1 graph3_6u1 graph3_2 graph2_2 graph2_1 pred_set
 
 (* aux for 3.30-c1: G'_0 = S plus a turn t' = 6, a resource r' = 7 and edges t' -> p_1 = 0 (10), t' -> r' (11) *)
 Definition e330_G0'_def:
@@ -406,4 +406,121 @@ Proof
     TRY (ACCEPT_TAC (CONJUNCT2 (CONJUNCT2 fin))) >>
     simp[graph_inter_def, sf_D_def, t1_D_def, e5_D_def, e6_D_def, e7_D_def]
   end
+QED
+
+(* aux for 3.30-c1: the boundary B, typed as a subgraph of S *)
+Definition e330_B_def:
+  e330_B = (gbd2 sf_S e330_G0' e330_k0,
+            gmor_comp (gbd2 sf_S e330_G0' e330_k0) sf_tS (gmor_id (gbd2 sf_S e330_G0' e330_k0)))
+End
+
+(* aux for 3.30-c1: the context C, typed as a subgraph of G'_0 *)
+Definition e330_C_def:
+  e330_C = (gctx2 sf_S e330_G0' e330_k0,
+            gmor_comp (gctx2 sf_S e330_G0' e330_k0) e330_tG0' (gmor_id (gctx2 sf_S e330_G0' e330_k0)))
+End
+
+(* aux for 3.30-c1: k_0 and the inclusions of B and C as arrows of the tagged category *)
+Definition e330_tk0_def:
+  e330_tk0 = ((sf_S,sf_tS),(e330_k0,(e330_G0',e330_tG0')))
+End
+
+(* aux for 3.30-c1: an inclusion is injective *)
+Theorem e330_id_inj:
+  !(X : ('v,'e) graph) Y. subgraph X Y ==> gmor_inj X Y (gmor_id X)
+Proof
+  rw[fagt_2_4_inj_def, subgraph_def, SUBSET_DEF, gmor_id_def, restrict_def,
+     fagt_2_4_def, fagt_2_1_def] >> rw[] >> metis_tac[]
+QED
+
+(* Claim 3.30-c1 p58 l1 | deps: Thm 3.28, Thm 3.29, Constr 3.27-u1, Ex 3.6, Def 3.9, Constr 3.6-u1 | proof: own *)
+Theorem fagt_3_30_c1:
+  (FST e330_B).V = {0} /\ (FST e330_B).E = {} /\
+  (FST e330_C).V = {0; 6; 7} /\ (FST e330_C).E = {10; 11} /\
+  tg_boundary_context ME_TG (sf_S,sf_tS) (e330_G0',e330_tG0') e330_tk0 e330_B e330_C
+    (e330_B,(gmor_id (FST e330_B),(sf_S,sf_tS)))
+    (e330_B,(gbu2 sf_S e330_G0' e330_k0,e330_C))
+    (e330_C,(gmor_id (FST e330_C),(e330_G0',e330_tG0'))) /\
+  ?D d0 dn.
+    tg_consistent ME_TG e330_ts (sf_S,sf_tS) D (e7_H,e7_tH) d0 dn
+      (e330_G0',e330_tG0') e330_tk0 /\
+    ?G5' k5 c5.
+      tg_extension_diagram ME_TG (MAP FST e330_ts) (sf_S,sf_tS) (e330_G0',e330_tG0')
+        e330_tk0 (e7_H,e7_tH) G5' k5 /\
+      is_pushout (tag_cat (GraphsTG ME_TG)) (e330_B,(e7_H,e7_tH),e330_C,G5')
+        ((e330_B,(gmor_id (FST e330_B),(e7_H,e7_tH))),
+         (e330_B,(gbu2 sf_S e330_G0' e330_k0,e330_C))) (c5,k5)
+Proof
+  rewrite_tac[e330_B_def, e330_C_def, e330_tk0_def, fagt_3_27_u1_tboundary_def,
+    fagt_3_27_u1_tconsistent_def, fagt_3_27_u1_typed_def, pairTheory.FST] >>
+  strip_assume_tac e330_k0_typed >> strip_assume_tac e330_bd >>
+  assume_tac fagt_3_6_u1_aux_S_typed >> assume_tac fagt_3_6_u1_aux_TG_wf >>
+  `is_gmor sf_S e330_G0' e330_k0` by fs[fagt_2_6_mor_def] >>
+  qspecl_then [`sf_S`,`e330_G0'`,`e330_k0`] mp_tac fagt_6_2_c2_aux_1 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `(sf_S,sf_tS) IN (GraphsTG ME_TG).obj /\ (e330_G0',e330_tG0') IN (GraphsTG ME_TG).obj /\
+   e330_k0 IN (GraphsTG ME_TG).hom (sf_S,sf_tS) (e330_G0',e330_tG0')` by
+    simp[GraphsTG_def] >>
+  mp_tac (MATCH_MP (Q.INST_TYPE [`:'v` |-> `:num`, `:'e` |-> `:num`, `:'vt` |-> `:num`, `:'et` |-> `:num`] e330_ipo)
+            (CONJ INFINITE_NUM_UNIV INFINITE_NUM_UNIV)) >>
+  disch_then (qspecl_then [`ME_TG`,`sf_S`,`sf_tS`,`e330_G0'`,`e330_tG0'`,`e330_k0`] mp_tac) >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  asm_rewrite_tac[] >>
+  `is_category (GraphsTG ME_TG : ((num,num,num,num) gmor,
+      (num,num) graph # (num,num,num,num) gmor) cat)` by simp[fagt_2_12_c3] >>
+  `is_adhesive_category (GraphsTG ME_TG : ((num,num,num,num) gmor,
+      (num,num) graph # (num,num,num,num) gmor) cat)` by
+    metis_tac[MATCH_MP fagt_3_20_aux_6 (CONJ INFINITE_NUM_UNIV INFINITE_NUM_UNIV)] >>
+  `is_adhesive_hlr_category (tag_cat (GraphsTG ME_TG : ((num,num,num,num) gmor,
+      (num,num) graph # (num,num,num,num) gmor) cat)) (tag_mono (GraphsTG ME_TG))` by
+    (irule fagt_3_20_aux_2 >> asm_rewrite_tac[]) >>
+  `is_category (tag_cat (GraphsTG ME_TG : ((num,num,num,num) gmor,
+      (num,num) graph # (num,num,num,num) gmor) cat))` by metis_tac[fagt_11_11_aux_3] >>
+  strip_assume_tac e330_span >>
+  qabbrev_tac `B = gbd2 sf_S e330_G0' e330_k0` >>
+  qabbrev_tac `tB = gmor_comp B sf_tS (gmor_id B)` >>
+  `wf_graph D` by fs[subgraph_def] >>
+  `subgraph B D` by
+    (qpat_x_assum `B.V = _` mp_tac >> qpat_x_assum `B.E = _` mp_tac >>
+     asm_simp_tac (srw_ss()) [subgraph_def, SUBSET_DEF]) >>
+  qpat_assum `derived_span _ _ _ _ _ _ _ _` (mp_tac o MATCH_MP fagt_6_14_aux_span_hom) >>
+  impl_tac >- first_assum ACCEPT_TAC >> strip_tac >>
+  `is_typed_graph ME_TG D tD /\ is_typed_gmor ME_TG D tD sf_S sf_tS (gmor_id D)` by
+    fs[fagt_11_11_aux_1, GraphsTG_def] >>
+  `is_typed_gmor ME_TG B tB D tD (gmor_id B)` by
+    (qunabbrev_tac `tB` >> irule e330_sub_typed >> metis_tac[]) >>
+  `is_typed_graph ME_TG B tB` by fs[fagt_2_6_mor_def] >>
+  `mono (GraphsTG ME_TG) (B,tB) (D,tD) (gmor_id B)` by
+    metis_tac[MATCH_MP fagt_3_20_aux_6 (CONJ INFINITE_NUM_UNIV INFINITE_NUM_UNIV),
+              e330_id_inj] >>
+  `((B,tB),(gmor_id B,(D,tD))) IN tag_mono (GraphsTG ME_TG) /\
+   ((B,tB),(gmor_id B,(D,tD))) IN (tag_cat (GraphsTG ME_TG)).hom (B,tB) (D,tD)` by
+    (simp_tac (srw_ss()) [tag_mono_def, fagt_11_11_aux_1] >> asm_rewrite_tac[] >>
+     simp[GraphsTG_def]) >>
+  `gmor_comp B (gmor_id D) (gmor_id B) = gmor_id B` by
+    metis_tac[e330_comp_id, subgraph_def] >>
+  `!X. (tag_cat (GraphsTG ME_TG)).comp (B,tB) (D,tD) X ((D,tD),(gmor_id D,X))
+         ((B,tB),(gmor_id B,(D,tD))) = ((B,tB),(gmor_id B,X))` by
+    asm_simp_tac (srw_ss()) [fagt_11_11_aux_1, GraphsTG_def] >>
+  qexistsl_tac [`(D,tD)`, `((D,tD),(gmor_id D,(sf_S,sf_tS)))`,
+                `((D,tD),(gmor_id D,(e7_H,e7_tH)))`] >>
+  qmatch_asmsub_abbrev_tac `is_initial_pushout _ _ _ _ _ _ Cx b0 u c0` >>
+  conj_tac
+  >- (rewrite_tac[fagt_6_12_def] >> asm_rewrite_tac[] >>
+      conj_tac >- simp[fagt_11_11_aux_1] >>
+      conj_tac >- simp[fagt_11_11_aux_1] >>
+      qexistsl_tac [`(B,tB)`, `Cx`, `b0`, `u`, `c0`, `((B,tB),(gmor_id B,(D,tD)))`] >>
+      asm_rewrite_tac[] >> simp[Abbr `b0`]) >>
+  qpat_assum `derived_span _ _ _ _ _ _ _ _` (mp_tac o MATCH_MP fagt_6_14_aux_main) >>
+  impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qspecl_then [`(B,tB)`] mp_tac) >>
+  qpat_x_assum `is_initial_pushout _ _ _ _ _ _ _ _ _ _` (strip_assume_tac o
+    REWRITE_RULE [fagt_6_1_def]) >>
+  disch_then (qspecl_then [`Cx`, `u`, `c0`, `((B,tB),(gmor_id B,(D,tD)))`,
+                           `(e330_G0',e330_tG0')`,
+                           `((sf_S,sf_tS),(e330_k0,(e330_G0',e330_tG0')))`] mp_tac) >>
+  asm_rewrite_tac[] >> impl_tac
+  >- (qpat_x_assum `is_pushout _ _ _ _` mp_tac >> simp[Abbr `b0`]) >>
+  strip_tac >> qexistsl_tac [`Gn'`, `kn`, `cn`] >> asm_rewrite_tac[] >>
+  qpat_x_assum `is_pushout _ (_,(e7_H,e7_tH),_,_) _ _` mp_tac >> asm_rewrite_tac[]
 QED
