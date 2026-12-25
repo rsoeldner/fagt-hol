@@ -9,6 +9,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import time
 
 NO_VERDICT_TRIES = 8
@@ -61,8 +62,13 @@ def pi_argv(prompt):
 
 def run_pi(prompt):
     """One-shot review session; returns (text, usage)."""
-    p = subprocess.run(
-        pi_argv(prompt), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
+    # the prompt goes in a file: Linux refuses a single argument over 128 KiB
+    with tempfile.TemporaryDirectory(prefix="fagt-review-") as d:
+        path = os.path.join(d, "prompt.md")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(prompt)
+        p = subprocess.run(
+            pi_argv("@" + path), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
     text, u = "", {"turns": 0, "tokens_in": 0, "tokens_out": 0, "tokens_cache": 0, "retries_429": 0}
     for l in p.stdout.splitlines():
         try:
