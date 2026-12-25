@@ -1,6 +1,6 @@
 Theory agraph10_16c2e
 
-Ancestors agraph10_16c2a agraph10_16c3a agraph10_16c2d agraph9_15c1 agraph9_13c2 agraph12_2c3 agraph10_13 agraph9_23 agraph9_12 agraph9_2 agraph9_6u1 agraph9_6u1a agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 agraph4_11c8 algB_16 algB_15 algB_14 algB_11c1 algB_8 catA_28c3 catA_1 alist list pred_set pair
+Ancestors agraph10_16c2a agraph8_9c2 agraph10_16c3a agraph10_16c2d agraph9_15c1 agraph9_13c2 agraph12_2c3 agraph10_13 agraph9_23 agraph9_12 agraph9_2 agraph9_6u1 agraph9_6u1a agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 agraph4_11c8 algB_16 algB_15 algB_14 algB_11c1 algB_8 catA_28c3 catA_1 alist list pred_set pair
 
 (* aux for 10.16-c2: the assignment of the variables with n = 3, all names s and kind in *)
 Definition c1016e_asg_def:
@@ -97,16 +97,18 @@ QED
 
 (* aux for 10.16-c2: a graph with Method and Class nodes and one attribute edge 4 embeds into W, 1 to 1, 2 to 2, 11 to 3, 4 to 14 *)
 Theorem fagt_10_16_c2_aux_pAA_emb:
-  !V. V SUBSET {MM_it 1; MM_it 2; MM_it 11} /\ MM_it 1 IN V ==>
+  !V. V = {MM_it 1; MM_it 2} \/ V = {MM_it 1; MM_it 2; MM_it 11} ==>
     ?m. m IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
               ((mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {}, mm_T),
                mm_ty mm_T c1016_typ (mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {})) c1016_W /\
         m IN agM2 mm_sig mm_SD I mm_TG
 Proof
-  rpt strip_tac >>
+  gen_tac >> disch_tac >>
   qabbrev_tac `f = \v. if v = MM_it 11 then MM_it 3 else v` >>
-  qabbrev_tac `mo = c915_mor mm_T (mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {}) f
-                     (\e. MM_it 14) c1016e_dv` >>
+  qabbrev_tac `(mo : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor #
+                     (mm_el -> mm_el -> mm_el)) =
+                 c915_mor mm_T (mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {}) f
+                   (\e. MM_it 14) c1016e_dv` >>
   `is_typed_attr_gmor mm_sig mm_SD I mm_TG
      (mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {}, mm_T)
      (mm_ty mm_T c1016_typ (mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {}))
@@ -115,14 +117,11 @@ Proof
      PURE_REWRITE_TAC[mm_addParameter_F_def, c1016_WF_def] >> strip_tac >>
      irule fagt_10_16_c2_aux_pAA_mor >>
      simp[fagt_9_6_u1_aux_alg, fagt_9_6_u1_aux_disj, fagt_10_16_c2_aux_pAA_dvhom] >>
-     fs[SUBSET_DEF] >> rpt conj_tac
-     >- simp[mm_fn_def, c1016e_dv_def, mm_vn_def, mm_untm_def, fagt_B_14_def, c1016e_asg_def,
-             Abbr`f`, c1016_Wty_def, c1016_typ_def, mm_addParameter_typ_def]
-     >- (rpt strip_tac >> res_tac >>
-         gvs[Abbr`f`, mm_fn_def, c1016_Wty_def, c1016_typ_def, mm_addParameter_typ_def])
-     >> simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1016_typ_def,
-             mm_addParameter_typ_def, fagt_9_6_u1_aux_terms] >>
-     rpt strip_tac >> res_tac >> gvs[]) >>
+     simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1016_typ_def, c1016_Wty_def,
+          mm_addParameter_typ_def, fagt_9_6_u1_aux_terms, c1016e_dv_def, mm_vn_def, mm_untm_def,
+          fagt_B_14_def, c1016e_asg_def, Abbr`f`,
+          REWRITE_RULE [mm_vn_def] fagt_9_6_u1_aux_terms] >>
+     qpat_x_assum `_ \/ _` strip_assume_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM]) >>
   qexists_tac `(((mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {}, mm_T),
                mm_ty mm_T c1016_typ (mm_gr mm_T mm_addParameter_F V {} {MM_it 4} {})),(mo,c1016_W))` >>
   `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
@@ -134,7 +133,7 @@ Proof
     fs[fagt_8_7_mor_def, fagt_8_6_def, fagt_8_4_mor_def] >>
   fs[fagt_8_1_egmor_def, c1016_W_def, INJ_DEF] >>
   simp[Abbr`mo`, c915_mor_def, mm_addParameter_F_def, mm_gr_def, Abbr`f`] >>
-  fs[SUBSET_DEF] >> rpt strip_tac >> res_tac >> gvs[]
+  rpt strip_tac >> gvs[]
 QED
 
 (* aux for 10.16-c2: L of addParameter with the types of K' *)
@@ -240,7 +239,7 @@ Proof
   rpt (qpat_x_assum `attr_dpo_step _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _`
          (strip_assume_tac o CONJUNCT1 o CONJUNCT2 o REWRITE_RULE [fagt_9_2_def])) >>
   gvs[] >> imp_res_tac fagt_10_16_c2_aux_pAA_match >>
-  qexistsl_tac [`G0`] >> gvs[f923_jsurj_def] >>
+  gvs[f923_jsurj_def] >>
   simp[EXTENSION] >>
   `MM_vg T_Method <> MM_vg T_Class` by simp[] >> metis_tac[]
 QED
