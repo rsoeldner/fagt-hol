@@ -111,13 +111,13 @@ Proof
     c96_F_def, c96_F5_def] >>
   irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
   TRY (simp[SUBSET_DEF] >> NO_TAC) >>
-  TRY (simp c96_ss >> NO_TAC) >>
-  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
   TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
        qexistsl_tac [`mm_addMethod_typ`, `c96_ty`] >>
-       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
-  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
-  irule fagt_8_12_aux_idhom >> simp c96_ss
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> simp c96_ss >> rw[] >> NO_TAC) >>
+  irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> TRY (simp c96_ss >> NO_TAC) >>
+  simp c96_ss >> irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_1 => AG_2 by addClass with ptype mapped to Nat *)
@@ -143,13 +143,13 @@ Proof
     c96_F_def, c96_F5_def] >>
   irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
   TRY (simp[SUBSET_DEF] >> NO_TAC) >>
-  TRY (simp c96_ss >> NO_TAC) >>
-  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
   TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
        qexistsl_tac [`mm_addClass_typ`, `c96_ty`] >>
-       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
-  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
-  irule fagt_8_12_aux_idhom >> simp c96_ss
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> simp c96_ss >> rw[] >> NO_TAC) >>
+  irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> TRY (simp c96_ss >> NO_TAC) >>
+  simp c96_ss >> irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_2 => AG_3 by addParameter with p, k, n mapped to p1, in, 0 *)
@@ -187,13 +187,13 @@ Proof
     c96_F_def, c96_F5_def] >>
   irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
   TRY (simp[SUBSET_DEF] >> NO_TAC) >>
-  TRY (simp c96_ss >> NO_TAC) >>
-  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
   TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
        qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
-       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
-  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
-  irule fagt_8_12_aux_idhom >> simp c96_ss
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> simp c96_ss >> rw[] >> NO_TAC) >>
+  irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> TRY (simp c96_ss >> NO_TAC) >>
+  simp c96_ss >> irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_3 => AG_4 by addParameter with p, k, n mapped to p2, in, 1 *)
@@ -231,13 +231,13 @@ Proof
     c96_F_def, c96_F5_def] >>
   irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
   TRY (simp[SUBSET_DEF] >> NO_TAC) >>
-  TRY (simp c96_ss >> NO_TAC) >>
-  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
   TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
        qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
-       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
-  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
-  irule fagt_8_12_aux_idhom >> simp c96_ss
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> simp c96_ss >> rw[] >> NO_TAC) >>
+  irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> TRY (simp c96_ss >> NO_TAC) >>
+  simp c96_ss >> irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
 
 (* aux for 9.6-c1: AG_4 => AG_5 by addParameter with p, k, n mapped to p3, return, 2 *)
@@ -275,11 +275,11 @@ Proof
     c96_F_def, c96_F5_def] >>
   irule fagt_10_4_c3_aux_step >> rpt conj_tac >>
   TRY (simp[SUBSET_DEF] >> NO_TAC) >>
-  TRY (simp c96_ss >> NO_TAC) >>
-  TRY (irule fagt_10_4_c3_aux_mor >> simp c96_ss >> rw[] >> NO_TAC) >>
   TRY (MATCH_MP_TAC fagt_10_4_c3_aux_apo >>
        qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
-       simp c96_ss >> rw[EXTENSION] >> metis_tac[]) >>
-  irule fagt_10_4_c3_aux_mor >> simp c96_ss >>
-  irule fagt_8_12_aux_idhom >> simp c96_ss
+       simp c96_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC) >>
+  TRY (simp c96_ss >> NO_TAC) >>
+  TRY (irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> simp c96_ss >> rw[] >> NO_TAC) >>
+  irule fagt_10_4_c3_aux_mor >> rpt conj_tac >> TRY (simp c96_ss >> NO_TAC) >>
+  simp c96_ss >> irule fagt_8_12_aux_idhom >> simp c96_ss
 QED
