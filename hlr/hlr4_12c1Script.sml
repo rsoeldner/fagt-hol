@@ -13,7 +13,7 @@ Proof
   rewrite_tac[CONJUNCT2 fagt_4_24]
 QED
 
-(* Claim 4.12-c1 p87 l38 | deps: Def 4.9, Ex 4.23, Fact 4.24 | proof: book *)
+(* Claim 4.12-c1 p87 l38 | deps: Def 4.9, Claim 4.23-c2, Fact 4.24 | proof: own *)
 Theorem fagt_4_12_c1:
   ~is_adhesive_hlr_category
      (tag_cat (PTNets : ((pl423,pl423,tr423,tr423) ptmor, (pl423,tr423) ptnet) cat))
