@@ -1,6 +1,6 @@
 Theory agraph9_28c1a
 
-Ancestors agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_17u1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph8_10 agraph4_11c8 agraph8_12 agraph8_9c2 agraph8_8 agraph8_7 agraph8_5c2 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 agraph8_6 agraph8_4 agraph8_1 catA_1 alist list pred_set relation
+Ancestors agraph9_24 agraph9_23 agraph9_5c1 agraph9_4 agraph10_16c3a agraph12_2c3 hlr5_20 hlr5_4 agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_17u1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph8_10 agraph4_11c8 agraph8_12 agraph8_9c2 agraph8_8 agraph8_7 agraph8_5c2 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 agraph8_6 agraph8_4 agraph8_1 catA_1 alist list pred_set relation
 
 (* aux for 9.28-c1: a total injective coding of the terms over X+X as terms over X *)
 Definition c928_enc_def:
@@ -498,4 +498,62 @@ Proof
   simp[fagt_8_6_def, egmor_comp_def, c1043_mor_def, FUN_EQ_THM, fagt_9_15_c1_aux_gr,
        IN_BIGUNION, IN_IMAGE, PULL_EXISTS] >>
   rw[] >> gvs[] >> metis_tac[]
+QED
+
+(* aux for 9.28-c1: e_1, e_2 are jointly surjective, so (e_1,e_2) is in E'_2 *)
+Theorem fagt_9_28_c1_aux_e2p:
+  (c928_e1,c928_e2) IN agE2p mm_sig mm_SD I mm_TG
+Proof
+  mp_tac (SIMP_RULE bool_ss [LET_THM] fagt_9_28_c1_aux_homs) >>
+  PURE_REWRITE_TAC[c928_e1_def, c928_e2_def] >> strip_tac >>
+  simp[agE2p_def] >>
+  PURE_REWRITE_TAC[c928_E_def, c1043_ob_def, mm_addClass_R_def, mm_addParameter_L_def,
+    c1043_mor_def, mm_addClass_F_def, mm_addParameter_F_def, c928_F_def] >>
+  simp[f923_jsurj_def, fagt_9_15_c1_aux_gr] >> rw[] >>
+  simp[EXISTS_OR_THM, RIGHT_AND_OVER_OR, LEFT_AND_OVER_OR]
+QED
+
+(* aux for 9.28-c1: m is injective on graph nodes and all edges, so it is in M'_2 *)
+Theorem fagt_9_28_c1_aux_m2:
+  c928_m IN agM2 mm_sig mm_SD I mm_TG
+Proof
+  mp_tac (SIMP_RULE bool_ss [LET_THM] fagt_9_28_c1_aux_homs) >>
+  PURE_REWRITE_TAC[c928_m_def] >> strip_tac >>
+  simp[agM2_def] >>
+  PURE_REWRITE_TAC[c928_E_def, c96_AG2_def, c1043_ob_def, c1043_mor_def, c928_F_def, c96_F_def] >>
+  simp[INJ_DEF, fagt_9_15_c1_aux_gr] >> rw[] >> simp[]
+QED
+
+(* aux for 9.28-c1: E with e_1, e_2 is an E-dependency relation of addClass and addParameter *)
+Theorem fagt_9_28_c1_aux_dep:
+  is_E_dependency_AGraphs_ATG mm_sig mm_SD I mm_TG (agE2p mm_sig mm_SD I mm_TG)
+    (((mm_addClass_L,mm_T),mm_addClass_tL), ((mm_addClass_K,mm_T),mm_addClass_tK),
+     ((mm_addClass_R,mm_T),mm_addClass_tR),
+     (((mm_addClass_K,mm_T),mm_addClass_tK),(mm_addClass_k,((mm_addClass_L,mm_T),mm_addClass_tL))),
+     (((mm_addClass_K,mm_T),mm_addClass_tK),(mm_addClass_k,((mm_addClass_R,mm_T),mm_addClass_tR))))
+    (((mm_addParameter_L,mm_T),mm_addParameter_tL), ((mm_addParameter_K,mm_T),mm_addParameter_tK),
+     ((mm_addParameter_R,mm_T),mm_addParameter_tR),
+     (((mm_addParameter_K,mm_T),mm_addParameter_tK),
+      (mm_addParameter_k,((mm_addParameter_L,mm_T),mm_addParameter_tL))),
+     (((mm_addParameter_K,mm_T),mm_addParameter_tK),
+      (mm_addParameter_k,((mm_addParameter_R,mm_T),mm_addParameter_tR))))
+    c928_E c928_e1 c928_e2
+Proof
+  strip_assume_tac fagt_9_6_u1_aux_norm >>
+  `is_typed_attr_gts mm_sig mm_SD I mm_TG mm_P` by
+    (assume_tac fagt_9_6_u1_aux_grammar >> fs[fagt_9_6_u1_def, fagt_9_4_grammar_def]) >>
+  mp_tac (ISPECL [``mm_sig``,``mm_SD``,``I : mm_el -> mm_el``,``mm_TG``,``mm_P``] fagt_9_5_c1) >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  qpat_x_assum `is_ahs _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_5_4_ahs_def]) >>
+  mp_tac (SIMP_RULE bool_ss [LET_THM] fagt_9_28_c1_aux_homs) >>
+  mp_tac (SIMP_RULE bool_ss [LET_THM] fagt_9_28_c1_aux_pos) >>
+  rpt strip_tac >>
+  PURE_REWRITE_TAC[fagt_9_24_def, fagt_5_20_def] >>
+  rpt conj_tac >>
+  TRY (qpat_x_assum `!L K R l r. _` irule >>
+       simp[c95_prods_def, mm_P_def, mm_addClass_def, mm_addParameter_def] >> NO_TAC) >>
+  TRY (simp[fagt_9_28_c1_aux_objs, fagt_9_28_c1_aux_e2p] >> NO_TAC) >>
+  TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  FIRST [qexistsl_tac [`c928_C1`, `c928_k1`, `c928_f1`] >> simp[fagt_9_28_c1_aux_objs] >> NO_TAC,
+         qexistsl_tac [`c928_C2`, `c928_k2`, `c928_f2`] >> simp[fagt_9_28_c1_aux_objs] >> NO_TAC]
 QED
