@@ -424,3 +424,78 @@ Proof
          qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
          simp c928_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC]
 QED
+
+(* aux for 9.28-c1: renaming by inj, then evaluating under c928_asg, evaluates under c928_asg o inj *)
+Theorem fagt_9_28_c1_aux_dmdin:
+  !inj s x.
+    (!s v. v IN mm_X s ==> inj v IN varsum mm_X mm_X s) /\ x IN mm_T.carrier s ==>
+    c928_din inj x IN c928_T.carrier s /\
+    c928_dm (c928_din inj x) =
+      MM_val (ext_asg fagt_8_5_c2 (\s v. c928_asg s (inj v)) (mm_untm x))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `wf_sig dsig /\ is_alg dsig fagt_8_5_c2` by simp[fagt_8_5_c2] >>
+  `?s0 t. s = MM_sort s0 /\ x = MM_tm t /\ t IN fagt_B_13 dsig mm_X s0` by
+    (Cases_on `?s0. s = MM_sort s0` >> gvs[fagt_9_6_u1_aux_car, fagt_B_16_aux_car] >>
+     metis_tac[fagt_9_6_u1_aux_car, NOT_IN_EMPTY]) >>
+  `is_alg dsig (term_alg dsig (varsum mm_X mm_X))` by simp[fagt_B_16_aux_alg] >>
+  `!s v. v IN mm_X s ==> TVar s (inj v) IN fagt_B_13 dsig (varsum mm_X mm_X) s` by
+    (rpt strip_tac >> simp[fagt_B_13_def, wf_term_def, term_sort_def] >>
+     simp[dsig_def] >> rename1 `mm_X ss` >> Cases_on `ss` >> simp[]) >>
+  `!s v. v IN varsum mm_X mm_X s ==> c928_asg s v IN fagt_8_5_c2.carrier s` by
+    (Cases >> simp[varsum_def, PULL_EXISTS] >> rpt strip_tac >>
+     fs[mm_X_def, c928_asg_def, c96_asg_def, c915_asg_def, fagt_8_5_c2_def, dsig_carrier_def] >>
+     rw[] >> simp[c915_add_def, c915_nat_def]) >>
+  `ext_asg (term_alg dsig (varsum mm_X mm_X)) (\s v. TVar s (inj v)) t IN
+     fagt_B_13 dsig (varsum mm_X mm_X) s0` by
+    (`wf_term dsig mm_X t /\ term_sort t = s0` by fs[fagt_B_13_def] >>
+     qspecl_then [`dsig`, `mm_X`, `term_alg dsig (varsum mm_X mm_X)`, `\s v. TVar s (inj v)`, `t`]
+       mp_tac fagt_B_16_aux_ext_in >> simp[fagt_B_16_aux_car]) >>
+  simp[c928_din_def, c928_dm_def, mm_untm_def, fagt_9_28_c1_aux_decenc,
+       cj 3 fagt_9_28_c1_aux_car, fagt_B_16_aux_car] >>
+  mp_tac (DISCH ``wf_sig dsig`` (ISPECL [``mm_X``, ``term_alg dsig (varsum mm_X mm_X)``,
+    ``fagt_8_5_c2``, ``b16_bar dsig (varsum mm_X mm_X) fagt_8_5_c2 c928_asg``,
+    ``\(ss:dsig_sort) vv. (TVar ss ((inj : mm_var -> mm_var + mm_var) vv) : (dsig_op, dsig_sort, mm_var + mm_var) sigma_term)``,
+    ``\(ss:dsig_sort) vv. c928_asg ss ((inj : mm_var -> mm_var + mm_var) vv)``]
+    (CONJUNCT2 (CONJUNCT2 (CONJUNCT2 (CONJUNCT2 (UNDISCH (ISPEC ``dsig`` fagt_B_16)))))))) >>
+  impl_tac >- first_assum ACCEPT_TAC >>
+  impl_tac
+  >- (simp[fagt_B_16_aux_car] >> conj_tac >- (irule fagt_B_16_aux_hom >> simp[]) >>
+      rpt strip_tac >> simp[b16_bar_def, fagt_B_14_def])
+  >> disch_then (qspecl_then [`s0`, `t`] mp_tac) >> simp[b16_bar_def]
+QED
+
+(* aux for 9.28-c1: m o e_1 = n_2 and m o e_2 = m_3, the comatch and match of Ex 9.6 *)
+Theorem fagt_9_28_c1_aux_comps:
+  let C = AGraphs_ATG mm_sig mm_SD I mm_TG in
+  C.comp ((mm_addClass_R,mm_T),mm_addClass_tR) c928_E c96_AG2 c928_m c928_e1 =
+    (((mm_addClass_R,mm_T),mm_addClass_tR),
+     (c1043_mor mm_T mm_addClass_R (\v. MM_it 4) (\e. e) (\e. MM_it 5) (\e. e) c915_dv, c96_AG2)) /\
+  C.comp ((mm_addParameter_L,mm_T),mm_addParameter_tL) c928_E c96_AG2 c928_m c928_e2 =
+    (((mm_addParameter_L,mm_T),mm_addParameter_tL),
+     (c1043_mor mm_T mm_addParameter_L
+        (\v. if v = MM_it 1 then MM_it 1 else if v = MM_it 2 then MM_it 4 else MM_it 6)
+        (\e. if e = MM_it 5 then MM_it 7 else MM_it 8)
+        (\e. if e = MM_it 4 then MM_it 3 else if e = MM_it 7 then MM_it 9
+             else if e = MM_it 8 then MM_it 10 else MM_it 11)
+        (\e. MM_it 12) (c96_dv 1), c96_AG2))
+Proof
+  `!s x. x IN mm_T.carrier s ==>
+         c928_din INL x IN c928_T.carrier s /\ c928_dm (c928_din INL x) = c915_dv x /\
+         c928_din INR x IN c928_T.carrier s /\ c928_dm (c928_din INR x) = c96_dv 1 x` by
+    (rpt gen_tac >> strip_tac >>
+     `(\s v. c928_asg s (INL v)) = c915_asg /\ (\s v. c928_asg s (INR v)) = c96_asg 1` by
+       simp[FUN_EQ_THM, c928_asg_def] >>
+     mp_tac (Q.SPECL [`INL`, `s`, `x`] fagt_9_28_c1_aux_dmdin) >>
+     mp_tac (Q.SPECL [`INR`, `s`, `x`] fagt_9_28_c1_aux_dmdin) >>
+     asm_simp_tac std_ss [varsum_def, IN_UNION, IN_IMAGE, c915_dv_def, c96_dv_def] >>
+     metis_tac[]) >>
+  PURE_REWRITE_TAC[LET_THM] >> BETA_TAC >>
+  PURE_REWRITE_TAC[c928_m_def, c928_e1_def, c928_e2_def, c928_E_def, c96_AG2_def, c1043_ob_def,
+                   fagt_4_11_c8_aux_comp, pairTheory.PAIR_EQ] >>
+  PURE_REWRITE_TAC[mm_addClass_R_def, mm_addParameter_L_def, mm_addClass_F_def,
+                   mm_addParameter_F_def, c928_F_def] >>
+  simp[fagt_8_6_def, egmor_comp_def, c1043_mor_def, FUN_EQ_THM, fagt_9_15_c1_aux_gr,
+       IN_BIGUNION, IN_IMAGE, PULL_EXISTS] >>
+  rw[] >> gvs[] >> metis_tac[]
+QED
