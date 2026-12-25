@@ -563,3 +563,17 @@ Proof
   drule e714_aux_12 >> strip_tac >> qexistsl_tac [`e714_jx52`,`q`] >>
   simp_tac (srw_ss()) [e714_I_def, e714_cf_def, e714_xf_def] >> asm_rewrite_tac[]
 QED
+
+(* aux for 7.14-c1: Acc(PC(a)) is equivalent to the explicit condition *)
+Theorem e714_aux_19:
+  !(H : (num,num) graph) n.
+    wf_graph H /\ is_gmor c714_R H n ==>
+    (acon_sat (tag_cat Graphs) (tag_mono Graphs) c714_R H (c714_R,(n,H))
+       (acc_of_con (tag_cat Graphs) (tag_mono (Graphs : ((num,num,num,num) gmor, (num,num) graph) cat)) (tag_mono Graphs) c714_R
+          (con_atom c714_P c714_C (c714_P,(c714_a,c714_C)) : ((num,num) graph, (num,num) graph # (num,num,num,num) gmor # (num,num) graph, num) constraint)) <=>
+     acon_sat (tag_cat Graphs) (tag_mono Graphs) c714_R H (c714_R,(n,H)) e714_acc)
+Proof
+  rpt strip_tac >> drule_all e714_aux_15 >> disch_then SUBST1_TAC >>
+  qspecl_then [`H`,`n`] mp_tac (INST_TYPE [``:'i`` |-> ``:num``] fagt_7_14_c2) >>
+  impl_tac >- asm_rewrite_tac[] >> metis_tac[]
+QED
