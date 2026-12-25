@@ -1,0 +1,362 @@
+## 9.1
+@compared: transcription and page image (book p. 182)
+\hol{is_typed_attr_production}: $l$ and $r$ are $\mathcal{M}$-morphisms of typed
+attributed graphs (\hol{is_M_typed_mor}) between $L$, $K$, $R$, which share one algebra
+`Alg`, and the algebra parts of $l$ and $r$ are the identity on `Alg` (`ARB` off the
+carriers, allowed difference 2). The book fixes `Alg` = $T_{DSIG}(X)$; here it is a
+parameter (DECISIONS 2026-12-20, Robert, option A). So the HOL notion is slightly more
+general: any shared algebra, not only a term algebra. Matches otherwise.
+
+## 9.2
+@compared: transcription and page image (book p. 182)
+\hol{attr_dpo_step}: a production (9.1), a match $m : L \to G$ in
+\hol{AGraphs_ATG}, and the two squares are pushouts there. The book's $G_0 \Rightarrow^*
+G_n$ is \hol{attr_gt_star}: the reflexive-transitive closure of direct steps by
+productions of $P$ and of isomorphisms, which gives the book's $n = 0$ case
+$G_0 \cong G'_0$. Matches.
+
+## 9.2-u1
+@compared: transcription and page image (book p. 182)
+An abbreviation; \hol{is_typed_agt_system} is defined as \hol{is_typed_attr_gts}
+(Def 9.4). Matches.
+
+## 9.3-c1
+@compared: transcription, issue statement and page images (book pp. 182-183)
+Freeness of $T_{DSIG}(X)$: $asg \mapsto \overline{asg}$ (\hol{b16_bar}) is a
+bijection from assignments $X \to D$ (`ARB` off $X$) onto the homomorphisms
+$T_{DSIG}(X) \to D$, and every such $m_D$ is the extension of its restriction to $X$.
+Matches the issue, which makes "completely determined" precise.
+
+## 9.3-c2
+@compared: transcription, issue statement and page image (book p. 183)
+"Without loss of generality" is stated up to isomorphism: for the given DPO diagram
+there are $D'$, $H'$ carrying $G$'s algebra $D^G$, isomorphisms $i : D \cong D'$,
+$j : H \cong H'$ commuting with $k, f, g, n$, the new diagram is again an
+\hol{attr_dpo_step} with the same $G$, $m$ and production, $f_D = g_D = id$ and
+$k_D = n_D = m_D$. `INFINITE` on the four graph element types. Both recorded
+(DECISIONS 2026-12-23, NEEDS-INFINITE). Matches.
+
+## 9.3-c3
+@compared: transcription, issue statement and page image (book p. 183)
+The algebra is given as a copy of $T_{DSIG}(X)$ (`iX` sortwise bijective, as
+DECISIONS 2026-12-23 on Def 8.7/8.8). \hol{avars} is the set of variables in attribute
+values (the book does not define $var$; the issue's reading). Proved: $var(K)
+\subseteq var(L) \subseteq X$, $var(K) \subseteq var(R) \subseteq X$, and every match
+maps every $x \in X_s$ into the carrier of $G$. Matches.
+
+## 9.4
+@compared: transcription and page image (book p. 183)
+\hol{is_typed_attr_gts}: an attributed type graph and a set $P$ of productions, each
+with its own algebra. \hol{is_typed_attr_grammar} adds a start object of
+\hol{AGraphs_ATG}; \hol{typed_attr_language} is $\{G \mid S \Rightarrow^* G\}$ with
+\hol{attr_gt_star} (9.2). $DSIG$ is the signature argument. Matches.
+
+## 9.5-c1
+@compared: transcription, issue statement and page image (book p. 183)
+$(\mathbf{AGraphs_{ATG}}, \mathcal{M})$ is adhesive HLR, the productions of $P$
+(\hol{c95_prods}, read as productions of the category) form an adhesive HLR system
+(\hol{is_ahs}), and every $l, r$ is in $\mathcal{M}$ (\hol{ag919_M}). Hypotheses
+are those of Thm 11.11: one element type `'s` for sorts and type-graph items, the
+disjointness conditions (allowed difference 12, which names this item), $zc$ the
+identity on sorts (DECISIONS 2026-12-23), `INFINITE` `'s`. So the claim is proved for
+normalised type graphs only, as recorded. Matches otherwise.
+
+## 9.6-u1
+@compared: transcription, issue statement and page images (book pp. 183-185)
+\hol{fagt_9_6_u1} = ((\hol{mm_sig}, \hol{mm_SD}, `I`, \hol{mm_TG}, \hol{mm_P}),
+\hol{mm_S}), over one element type \hol{mm_el} (DECISIONS 2026-12-25): DSIG of Ex 8.5
+and ATG of Ex 8.9 renamed, the data algebra \hol{mm_T} a copy of
+$T_{DSIG}(X)$, $S$ empty over the copy \hol{mm_D} of $D$. $X_{nat} = \{n, x, y\}$,
+$X_{string} = \{m, p, ptype, P1, P2\}$, $X_{pDK} = \{k\}$ (the book's $X_{int}$,
+$X_{String}$). Checked item by item against the drawings on pp. 184-185:
+addMethod, addClass, addParameter and exchangeParameter agree (with $n+1$ the term
+\hol{mm_n1} = $add(n, succ(zero))$). checkNewParameter is shifted by one ($n+1$ on
+$L$ and on the deleted $order$, $n$ on $R$), because the book's $n-1$ is not a $DSIG$
+term (MISPRINTS \#442, DECISIONS 2026-12-25). Matches.
+
+## 9.6-c1
+@compared: transcription, issue statement and page image (book p. 185)
+Five \hol{attr_dpo_step}s $S \Rightarrow AG_1 \Rightarrow \dots \Rightarrow AG_5$ by
+addMethod, addClass and three times addParameter, with the assignments $m \mapsto$
+"add", $ptype \mapsto$ "Nat", and $(p, k, n) \mapsto$ ("p1", in, 0), ("p2", in, 1),
+("p3", return, 2) (strings numbered as at 8.5), and $AG_5 \cong AG'$ (\hol{c96_AGp}:
+$AG$ of Ex 8.5/8.9 plus $pname_3$). The values of $m_4$, $m_5$ are the issue's
+inferred ones (DECISIONS 2026-12-25). Matches.
+
+## 9.7
+@compared: transcription, issue statement and page image (book p. 188)
+\hol{attr_applicable}: a production and some $D, k, f$ making (1) a pushout in
+\hol{AGraphs_ATG}. Uses $p = (L \leftarrow K \rightarrow R)$; the book prints $K$ for
+$R$ (MISPRINTS \#444). Matches.
+
+## 9.8
+@compared: transcription, issue statement and page images (book pp. 188-189)
+\hol{gluing_condition_AGraphs}: the objects and morphisms in \hol{AGraphs}, and per
+component $IP \cup DP \subseteq GP$ ($V_G$ and $E_G$ with dangling points, $E_{NA}$
+and $E_{EA}$ identification only; the book's sets are split by sort). \hol{dp_vg},
+\hol{dp_eg} use $m_{V_G}(a)$ and $m_{E_G}(a)$, correcting the book's ill-typed
+subscripts (MISPRINTS \#445). In \hol{AGraphs_ATG} the condition is that of the
+untyped parts (\hol{gluing_condition_AGraphs_ATG}). Matches.
+
+## 9.9
+@compared: transcription and page image (book p. 189)
+Three parts, as Fact 3.11 (DECISIONS 2026-12-24): (1) gluing condition $\Rightarrow$
+a pushout complement exists, with $f \in \mathcal{M}$, no size hypothesis; (2) a
+pushout complement exists $\Rightarrow$ gluing condition, under `INFINITE` on the four
+graph element types; (3) uniqueness up to an isomorphism commuting with $k$ and $f$,
+under `INFINITE` on these four and `'s`. The book's iff and uniqueness are covered.
+Matches.
+
+## 9.10-c1
+@compared: transcription, issue statement and page image (book p. 189)
+For a production, a match with an initial pushout over it
+(\hol{is_initial_pushout}) and $b^* : B \to K$ with $l \circ b^* = b$: the pushout
+$D$ of $b^*$ and $g$ exists, with $f : D \to G$, $f \circ k = m \circ l$,
+$f \circ c^* = c$, and $(K, L, D, G)$ is a pushout. The gluing condition of the issue
+is not a hypothesis; the existence of $b^*$ stands in for it (it is equivalent to the
+gluing condition, Thm 6.4 / Fact 10.7). Five `INFINITE` hypotheses, as in 9.9 (3);
+the 9.9 row of DECISIONS names 9.10 as a user. Matches.
+
+## 9.11
+@compared: transcription and page image (book p. 190)
+For an applicable production a DPO diagram exists, and any two DPO diagrams over the
+same $(p, m)$ are related by isomorphisms of $D$ and $H$ commuting with $k, f, n, g$.
+`INFINITE` on the five types (from 9.9 (3)). Matches.
+
+## 9.12
+@compared: transcription and page image (book p. 191)
+\hol{attr_par_indep}: two \hol{attr_dpo_step}s from $G$ and morphisms $i : L_1 \to
+D_2$, $j : L_2 \to D_1$ of \hol{AGraphs_ATG} with $f_2 \circ i = m_1$, $f_1 \circ j =
+m_2$. \hol{attr_seq_indep}: steps $G \Rightarrow H \Rightarrow G'$ and $i : R_1 \to
+D_2$, $j : L_2 \to D_1$ with $f_2 \circ i = n_1$, $g_1 \circ j = m_2$. Matches.
+
+## 9.13-c1
+@compared: transcription, issue statement and page image (book p. 191)
+For $l_1, l_2 \in \mathcal{M}$ and any $m_1, m_2$ into $G$: on $V_D$,
+$m_i(l_i(K_i)) = m_i(L_i)$ and so the intersection condition holds with equality; the
+same for each carrier of the algebra. The sequential case is the same lemma with
+$r_1, n_1$. Matches.
+
+## 9.13-c2
+@compared: transcription, issue statement and page image (book p. 191)
+(a) parallel and (b) sequential independence iff the four inclusions, one per
+component $V_G, E_G, E_{NA}, E_{EA}$, with images in $G$ resp. $H$. The book's
+"$l_1 \circ m_1(K_1)$" is read as $m_1(l_1(K_1))$, as in the issue. `INFINITE` on the
+four graph types (DECISIONS 2026-12-24). Matches.
+
+## 9.14
+@compared: transcription and page image (book p. 192)
+Both parts of the Local Church–Rosser Theorem for \hol{attr_par_indep} /
+\hol{attr_seq_indep}. Part 2 gives $H_2$, the step $H_2 \Rightarrow G'$ by $p_1$, and
+parallel independence of $G \Rightarrow H_1$ and $G \Rightarrow H_2$. Hypotheses are
+those of Thm 11.11 (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions), allowed difference 12, as 9.5-c1. Not
+named in difference 12's list, but covered by its clause on items that inherit the
+hypotheses. Matches.
+
+## 9.15-c1
+@compared: transcription, issue statement and page image (book p. 192)
+With $S$, $AG_1$, $AG_2$, $AG_1'$ as in the issue (\hol{c915_S} etc., over the copy of
+$D$): there are DPO diagrams making $S \Rightarrow AG_1 \Rightarrow AG_2$
+(addMethod, addClass, $m \mapsto$ "add", $ptype \mapsto$ "Nat") sequentially
+independent, $S \Rightarrow AG_1' \Rightarrow AG_2$ in the other order, and
+$S \Rightarrow AG_1$, $S \Rightarrow AG_1'$ parallel independent. Matches.
+
+## 9.15-c2
+@compared: transcription, issue statement and page image (book p. 192)
+For the given step $AG_1 \Rightarrow AG_2$ by addClass (context $D_2 = AG_1$) and every
+match $m_3$ of addParameter sending node 2 to the class node: no $j : L \to D_2$ with
+$g_2 \circ j = m_3$, and the two steps are not sequentially independent. Since the
+class node is the only one, this covers every match. Matches.
+
+## 9.16
+@compared: transcription and page image (book p. 192)
+\hol{is_parallel_attr_production}, \hol{is_parallel_attr_direct_trans}: Def 5.13
+(\hol{is_parallel_production}) in \hol{AGraphs_ATG} with $\mathcal{M}$, coproducts
+given as arguments. Matches.
+
+## 9.17-u1
+@compared: transcription, issue statement and page image (book p. 193)
+@finding: the construction is given as defining predicates only. \hol{fagt_9_17_u1} fixes the shape of the E-graph of $L_1 + L_2$ (disjoint unions, attribute values renamed into $T_{DSIG}(X_1 + X_2)$), with no theorem that it is a coproduct; \hol{fagt_9_17_u1_typed} has `is_coproduct` in \hol{AGraphs_ATG} as one of its conjuncts, so the book's claim that the coproduct in \hol{AGraphs} with the induced typing is a coproduct in \hol{AGraphs_ATG} is assumed, not proved. Coproduct existence is proved elsewhere (Lem 11.15, its hypotheses).
+\hol{fagt_9_17_u1}: $V_G, E_G, E_{NA}, E_{EA}$ are the tagged unions (`INL`, `INR`),
+$V_D$ the union of the carriers of the term algebra over \hol{varsum} $X_1\ X_2$,
+sources tagged and attribute values renamed by \hol{term_rename}. The data part as an
+algebra is not mentioned.
+
+## 9.17-c1
+@compared: transcription, issue statement and page image (book p. 193)
+Two parts, \hol{AGraphs} and \hol{AGraphs_ATG}: for any coproducts $K_0, L_0, R_0$ of
+the rule objects (algebras copies of $T_{DSIG}(X_i)$) and $l_i, r_i \in \mathcal{M}$,
+$l_1 + l_2$ and $r_1 + r_2$ exist uniquely and are in $\mathcal{M}$. `INFINITE` on the
+four graph types (DECISIONS 2026-12-24). Matches.
+
+## 9.18
+@compared: transcription and page image (book p. 193)
+Synthesis (a parallel production exists, and for each one a parallel direct
+transformation in correspondence \hol{par_seq_corr}), analysis (both sequences,
+sequentially independent, in correspondence), and the bijection as two uniqueness
+statements up to isomorphism. Hypotheses: those of Thm 11.11 (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions), difference 12, as 9.14,
+and an injection of the operation symbols into `'s` (difference 5, inherited from
+Lem 11.15's coproducts). Matches.
+
+## 9.19-u1
+@compared: transcription and page image (book p. 195)
+\hol{closed_under_po_pb_along_M}: for squares with $m, n \in \mathcal{M}$, pushouts
+carry $\mathcal{M}'$ from $f$ to $g$ and pullbacks from $g$ to $f$. \hol{ag919_M} is
+$\mathcal{M}$ of Def 8.10 as a class of triples. Matches.
+
+## 9.20
+@compared: transcription and page image (book p. 195)
+\hol{fagt_9_20} = \hol{has_pair_factorization} in \hol{AGraphs_ATG} (Def 5.25). Matches.
+
+## 9.21-u1
+@compared: transcription, issue statement and page image (book p. 195)
+\hol{is_coprod_pair_fact} in \hol{AGraphs_ATG}: $f = [f_1, f_2]$ on a coproduct,
+an $\mathcal{E}_0$–$\mathcal{M}_0$ factorisation $m \circ e$, $e_i = e \circ
+\iota_i$. Matches.
+
+## 9.21-c1
+@compared: transcription, issue statement and page image (book p. 196)
+Every morphism factors as $m \circ e$ with $e \in$ \hol{agE0} (surjective in every
+component and carrier) and $m \in$ \hol{agM0} (injective in every component), unique up
+to a unique isomorphism; $\mathcal{E}_0$ consists of epis and $\mathcal{M}_0$ of monos.
+Hypothesis: $zc$ injective on the sorts (DECISIONS 2026-12-23). Matches; split into
+c2 to c4.
+
+## 9.21-c2
+@compared: transcription and issue statement (our split of 9.21-c1; book p. 196)
+\hol{img_fact}: the image object (componentwise image, image subalgebra, typing
+restricted), $e$ the corestriction, $m$ the inclusion; $K$ is an object, $e, m$
+morphisms, $f = m \circ e$. Matches.
+
+## 9.21-c3
+@compared: transcription and issue statement (our split of 9.21-c1; book p. 196)
+$e \in \mathcal{E}_0$, $m \in \mathcal{M}_0$, and every morphism in $\mathcal{E}_0$
+(resp. $\mathcal{M}_0$) is epi (resp. mono). Matches.
+
+## 9.21-c4
+@compared: transcription and issue statement (our split of 9.21-c1; book p. 196)
+Uniqueness: for another $\mathcal{E}_0$–$\mathcal{M}_0$ factorisation there is a
+unique isomorphism commuting with both. Matches.
+
+## 9.22-u1
+@compared: transcription, issue statement and page images (book pp. 196-197)
+\hol{fagt_9_22_u1} is 9.21-u1 with \hol{agE0}, \hol{agM0}. Joint surjectivity and
+injectivity of the result are 9.22-c1. Matches.
+
+## 9.22-u2
+@compared: transcription, issue statement and page image (book p. 197)
+\hol{fagt_9_22_u2}: the construction of Fact 9.23 (\hol{f923_G0}, \hol{f923_m},
+\hol{f923_lift}), with the data algebras given as copies of the term algebras
+(`iX1`, `iX2`, `i0`) and the choice of $x_d$ in \hol{c922_asg}. Under the hypothesis
+of 9.23 (\hol{f923_hyp}). Matches.
+
+## 9.22-u3
+@compared: transcription, issue statement and page image (book p. 198)
+\hol{fagt_9_22_u3}: a coproduct, a factorisation $m \circ e$ of $[f_1, f_2]$,
+$(e_1, e_2) \in$ \hol{agE3p} (jointly surjective on $V_G$, $E_G$), $m \in$ \hol{agM3p}
+(injective on $V_G$, $E_G$), and $e$ bijective on $E_{NA}$, $E_{EA}$, $V_D$ and the
+carriers, i.e. the attribute edges and data of $K$ are those of the coproduct (the
+book's disjoint unions over $T_{DSIG}(X_1 + X_2)$). Uses $\mathcal{E}'_3$,
+$\mathcal{M}'_3$ where the book prints the index 2 (misprint note in issue \#938; no
+MISPRINTS.md row). Matches.
+
+## 9.22-u4
+@compared: transcription, issue statement and page image (book p. 199)
+\hol{fagt_9_22_u4} = \hol{closed_under_po_pb_along_M} and
+\hol{has_M_Mprime_po_pb_decomp}. The claims for $\mathcal{M}'_1$, $\mathcal{M}'_2$
+are 9.22-c4, c5. Matches.
+
+## 9.22-u5
+@compared: transcription and issue statement (our split of 9.22-c2; book p. 198)
+\hol{nat_sig}, the copy \hol{nat_T} of $T_{NAT}(\{x, y\})$, \hol{nat_std}
+($\mathbb{N}$), and four one-node graphs (\hol{nat_graph}) with attribute
+$add(zero, x)$, $add(y, succ(zero))$, $add(zero, succ(zero))$ and $2$. Each is an
+attributed graph. Matches.
+
+## 9.22-c1
+@compared: transcription, issue statement and page images (book pp. 196-197)
+Recorded encoding (DECISIONS 2026-12-24): data algebras as copies of $T_{DSIG}(X_i)$,
+any coproduct, the $\mathcal{E}_0$–$\mathcal{M}_0$ factorisation; the claim is proved
+for every such factorisation. $m \circ e_i = m_i$, $m$ mono, $(e_1, e_2)$ jointly
+epi and jointly surjective on the four graph components, and the data of $K$ is the
+quotient as a surjective homomorphism from $T_{DSIG}(X_1 + X_2)$ whose kernel is equal
+evaluation. Matches the issue.
+
+## 9.22-c2
+@compared: transcription, issue statement and page image (book p. 198)
+With the graphs of 9.22-u5: morphisms $m_1$ ($x \mapsto 2$), $m_2$ ($y \mapsto 1$),
+$e_1$, $e_2$ into $K$; the assignments unifying the two terms in $K$'s algebra are
+exactly $x \mapsto succ(zero)$, $y \mapsto zero$; and there is no morphism $K \to
+AG^3$ at all. Stronger than the book's "no $m$ with $m(add(zero, succ(zero))) = 2$".
+Matches.
+
+## 9.22-c3
+@compared: transcription, issue statement and page images (book pp. 198-199)
+@finding: in the drawing on p. 199 the middle node's two attribute edges end in two boxes, 1 and 2, the outer nodes' edges in box 1; read as data values, as the transcription does, these are two values. The HOL, following issue \#377, sends both edges to one value $d$; with two values and identity data parts there is no morphism $w$ onto the right graph. The change is not recorded in MISPRINTS.md or the issue NOTES. The HOL example is a valid counterexample, so the claim (the decomposition property fails for $\mathcal{M}'_3$) is proved.
+For any algebra $D$, value $d$ and node attribute $att$: $l \in \mathcal{M}$,
+$w \in$ \hol{agM3p}, $(1)+(2)$ a pushout, $(2)$ a pullback, neither $(1)$ nor $(2)$ a
+pushout, and \hol{has_M_Mprime_po_pb_decomp} fails for \hol{agM3p}.
+
+## 9.22-c4
+@compared: transcription, issue statement and page image (book p. 199)
+For $\mathcal{M}'_1$ = \hol{agM0}: closed under pushouts and pullbacks along
+$\mathcal{M}$, and the decomposition property. Lem 11.16 part 2; hypotheses as there
+(Thm 11.11's (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions), DECISIONS 2026-12-25). Matches.
+
+## 9.22-c5
+@compared: transcription, issue statement and page image (book p. 199)
+The same for $\mathcal{M}'_2$ = \hol{agM2} (injective on $V_G, E_G, E_{NA},
+E_{EA}$). Hypotheses as 9.22-c4: Thm 11.11's (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions) (DECISIONS 2026-12-25). Matches.
+
+## 9.23
+@compared: transcription, issue statement and page images (book pp. 199-201)
+Parts for \hol{AGraphs} and \hol{AGraphs_ATG}: if $AG^1$, $AG^2$ are attributed by
+variables only (\hol{f923_varattr}), there are $AG^0$ with algebra $D^0$, $e^1, e^2$,
+$m$ with $m \circ e^i = m^i$, $(e^1, e^2)$ jointly surjective on the four graph
+components (\hol{f923_jsurj}) and $m$ injective on them (\hol{f923_inj}). The data
+algebras are copies of $T_{DSIG}(X^i)$ and $T_{DSIG}(X^1 + X^2)$, the latter with
+disjoint carriers on $S'_D$, so that $AG^0$ is an object. The variables for $x_d$
+range over all sorts, as the issue NOTES require. Matches.
+
+## 9.24
+@compared: transcription and page image (book p. 202)
+\hol{is_E_dependency_AGraphs_ATG} = Def 5.20 (\hol{is_E_dependency}) in
+\hol{AGraphs_ATG} with \hol{ag919_M}. Matches.
+
+## 9.25
+@compared: transcription and page images (book pp. 202-203)
+\hol{is_E_concurrent_production_AGraphs_ATG}, \hol{is_E_related_AGraphs_ATG}:
+Def 5.21 in \hol{AGraphs_ATG}. Matches.
+
+## 9.26
+@compared: transcription and page image (book p. 203)
+Thm 5.23 for a typed AGT system: synthesis and analysis for every $E$-concurrent
+construction (\hol{is_E_concurrent_constr}), in correspondence
+\hol{is_concurrency_corr}; part 3 under \hol{epi_pairs} as uniqueness up to
+isomorphism both ways. Hypotheses of Thm 11.11 (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions), difference 12, as 9.14. Uses
+$p_1 *_E p_2$ where the figure prints $*_D$ (misprint note in issue \#949; no
+MISPRINTS.md row). Matches.
+
+## 9.27
+@compared: transcription and page images (book pp. 203-204)
+For an $\mathcal{E}'$–$\mathcal{M}'$ pair factorisation with $\mathcal{M}'$ =
+\hol{agM0} or \hol{agM2}, every two-step sequence has an $E$-dependency relation for
+which it is $E$-related. The book's proviso is kept literally. Hypotheses of
+Thm 11.11 (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions). Matches.
+
+## 9.28-c1
+@compared: transcription, issue statement and page image (book p. 204)
+With $\mathcal{E}'$ = \hol{agE2p}, $\mathcal{M}'$ = \hol{agM2} and the comatch $n_2$,
+match $m_3$ of Ex 9.6: $(e_1, e_2)$, $m$ factor them; the pushout complements $C_1$
+(Method, $noOfPars = (n,2)$) and $C_2$ (Method, Class with $cname = (ptype,1)$) exist;
+so $E$ is an $E$-dependency relation. $E$'s algebra is a copy of $T(X + X)$, the two
+copies by `INL`/`INR`. Checked against the drawing. Matches.
+
+## 9.28-c2
+@compared: transcription, issue statement and page images (book pp. 204-205)
+$L^* = C_1$, $R^*$ the pushout of $C_2 \leftarrow K_2 \to R_2$, $K^*$ the pullback of
+$C_1 \to E \leftarrow C_2$: $K^*$ one Method node without edges; $R^*$ with nodes 1,
+6, 4, $param$ and $type$, $noOfPars = order = (n,2)+1$, $pname = (p,2)$,
+$kind = (k,2)$, $cname = (ptype,1)$, as drawn on p. 205. The production is
+$E$-concurrent, $AG_1 \Rightarrow AG_2 \Rightarrow AG_3$ of Ex 9.6 is $E$-related,
+and $AG_1 \Rightarrow AG_3$ via $L^* \leftarrow K^* \to R^*$. Matches.
