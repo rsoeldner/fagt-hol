@@ -14,7 +14,8 @@ Proof
   metis_tac[]
 QED
 
-(* Claim 10.19-c2 p219 l47 | deps: Thm 10.18, Ex 9.22, Def 9.20, Def 5.27, Lem 11.16 | proof: book; INFINITE univ inherited from Lem 11.16 (ENCODING difference 5, DECISIONS row 10.19-c2) *)
+(* INFINITE univ(:'s) is inherited from Lem 11.16 (ENCODING difference 5, DECISIONS row 10.19-c2) *)
+(* Claim 10.19-c2 p219 l47 | deps: Thm 10.18, Ex 9.22, Def 9.20, Def 5.27, Lem 11.16 | proof: book *)
 Theorem fagt_10_19_c2:
   !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('s,'s,'s,'s,'s) egraph) M'.
     INFINITE univ(:'s) /\ wf_sig SIG /\ is_attr_type_graph SIG Sd zc TG /\
