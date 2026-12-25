@@ -119,3 +119,65 @@ Proof
   irule fagt_10_20_c1_aux_undo2 >> asm_rewrite_tac[pairTheory.PAIR_EQ] >>
   metis_tac[fagt_10_20_c1_aux_xinvd]
 QED
+
+(* aux for 10.20-c1: if the step Q => P2 is undone with the same context, then P2 => Q => P1 and P1 itself are joined at P1 *)
+Theorem fagt_10_20_c1_aux_undo1:
+  !p1 p2 A1 GL1 tL1 GK1 tK1 GR1 tR1 l1 r1 A2 GL2 tL2 GK2 tK2 GR2 tR2 l2 r2
+   Q o1 D1 k1 f1 P1 n1 g1 o2 D2 k2 f2 P2 n2 g2 m2 h2 e2.
+    p1 = (A1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1) /\ p2 = (A2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2) /\
+    attr_dpo_step mm_sig mm_SD I mm_TG A1 (GL1,tL1) (GK1,tK1) (GR1,tR1) l1 r1 Q o1 D1 k1 f1 P1 n1 g1 /\
+    attr_dpo_step mm_sig mm_SD I mm_TG A2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2 Q o2 D2 k2 f2 P2 n2 g2 /\
+    attr_dpo_step mm_sig mm_SD I mm_TG A2 (GL2,tL2) (GK2,tK2) (GR2,tR2) l2 r2 P2 m2 D2 h2 g2 Q e2 f2 ==>
+    c1020_sj Q (o1,D1,k1,f1,P1,n1,g1) (o2,D2,k2,f2,P2,n2,g2) [] [p2; p1]
+Proof
+  rpt gen_tac >> strip_tac >> asm_rewrite_tac[c1020_sj_def] >>
+  qpat_x_assum `p1 = _` kall_tac >> qpat_x_assum `p2 = _` kall_tac >>
+  mp_tac (Q.SPECL [`A1`,`GL1`,`tL1`,`GK1`,`tK1`,`GR1`,`tR1`,`l1`,`r1`,`A2`,`GL2`,`tL2`,`GK2`,`tK2`,`GR2`,`tR2`,`l2`,`r2`]
+    fagt_10_20_c1_aux_ctxpb) >>
+  disch_then drule_all >> strip_tac >>
+  qpat_assum `attr_dpo_step _ _ _ _ _ _ _ _ _ _ P2 _ _ _ _ _ _ _` (fn t2 =>
+    qpat_assum `attr_dpo_step _ _ _ _ _ _ _ _ _ _ Q o1 _ _ _ _ _ _` (fn t1 =>
+      qpat_assum `is_pullback _ _ _ _` (fn t3 =>
+        assume_tac (MATCH_MP fagt_10_4_c3_aux_two (LIST_CONJ [t2,t1,t3]))))) >>
+  imp_res_tac fagt_10_20_c1_aux_legs >>
+  `attr_derived_span mm_sig mm_SD I mm_TG [] P1 P1 P1
+     ((AGraphs_ATG mm_sig mm_SD I mm_TG).id P1) ((AGraphs_ATG mm_sig mm_SD I mm_TG).id P1)` by
+    (irule (cj 1 fagt_10_2_rules) >> asm_rewrite_tac[]) >>
+  qpat_assum `is_pullback _ _ _ _` (assume_tac o cj 1 o REWRITE_RULE [fagt_A_22_def]) >>
+  qpat_x_assum `is_category _` (strip_assume_tac o REWRITE_RULE [fagt_2_10_def]) >>
+  qmatch_asmsub_abbrev_tac `attr_derived_span _ _ _ _ ts P2 N P1 v w` >>
+  qexistsl_tac [`P1`,`[]`,`ts`,`P1`,`N`,`(AGraphs_ATG mm_sig mm_SD I mm_TG).id P1`,
+                `(AGraphs_ATG mm_sig mm_SD I mm_TG).id P1`,`v`,`w`,`N`,`z1`,`z2`,`w`,
+                `(AGraphs_ATG mm_sig mm_SD I mm_TG).id N`] >>
+  `MAP FST ts = [(A2,(GL2,tL2),(GK2,tK2),(GR2,tR2),l2,r2); (A1,(GL1,tL1),(GK1,tK1),(GR1,tR1),l1,r1)]` by
+    simp[Abbr `ts`] >>
+  `v IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom N P2 /\ w IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom N P1` by
+    (MAP_EVERY qunabbrev_tac [`v`,`w`] >> metis_tac[]) >>
+  asm_rewrite_tac[MAP] >> metis_tac[]
+QED
+
+(* aux for 10.20-c1: case (4): P2 =>exch Q =>cNP P1, and the mirror pair *)
+Theorem fagt_10_20_c1_aux_c4:
+  c1020_c4
+Proof
+  `!Q c1 c2. c1020_cp mm_checkNewParameter mm_exchangeParameter Q c1 c2 ==>
+     c1020_sj Q c1 c2 [] [mm_exchangeParameter; mm_checkNewParameter]` by
+    (rpt gen_tac >>
+     qspec_then `c1` strip_assume_tac fagt_10_20_c1_aux_seven >>
+     qspec_then `c2` strip_assume_tac fagt_10_20_c1_aux_seven >>
+     qspec_then `mm_exchangeParameter` strip_assume_tac fagt_10_20_c1_aux_prodparts >>
+     qspec_then `mm_checkNewParameter` strip_assume_tac fagt_10_20_c1_aux_prodparts >>
+     asm_rewrite_tac[c1020_cp_def, fagt_10_13_def] >> strip_tac >>
+     irule fagt_10_20_c1_aux_undo1 >> asm_rewrite_tac[pairTheory.PAIR_EQ] >>
+     metis_tac[fagt_10_20_c1_aux_xinvd]) >>
+  REWRITE_TAC[c1020_c4_def] >> conj_tac >- first_assum ACCEPT_TAC >>
+  rpt gen_tac >>
+  qspec_then `c1` strip_assume_tac fagt_10_20_c1_aux_seven >>
+  qspec_then `c2` strip_assume_tac fagt_10_20_c1_aux_seven >>
+  qspec_then `mm_exchangeParameter` strip_assume_tac fagt_10_20_c1_aux_prodparts >>
+  qspec_then `mm_checkNewParameter` strip_assume_tac fagt_10_20_c1_aux_prodparts >>
+  asm_rewrite_tac[c1020_cp_def, fagt_10_13_def] >> strip_tac >>
+  irule fagt_10_20_c1_aux_sjsym >>
+  irule fagt_10_20_c1_aux_undo1 >> asm_rewrite_tac[pairTheory.PAIR_EQ] >>
+  metis_tac[fagt_10_20_c1_aux_xinvd]
+QED
