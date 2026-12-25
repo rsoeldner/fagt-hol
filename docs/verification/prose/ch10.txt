@@ -1,0 +1,295 @@
+## 10.1
+@compared: transcription, issue statement and page images (book pp. 206-208)
+@finding: \hol{attr_ext_diagram} has only the identity rule for $n = 0$. The book gives the $n = 0$ diagram "up to isomorphism", and DECISIONS.md (2026-12-23) added the isomorphism rule to Def 6.7 because Thm 6.14 was false without it. That rule was not carried over to Def 10.1. Like Def 6.7, the relation records only the productions, not the steps of $t$. No theorem relates it to \hol{is_extension_diagram} on \hol{AGraphs_ATG}; Thm 10.10 and 10.11 use that notion, not this one. \hol{attr_ext_diagram} is used only in 10.14 and 10.15-c1, for one-step diagrams, where the gap does not matter.
+\hol{attr_ext_diagram}: inductive over a list of productions. The step rule asks for an
+\hol{attr_dpo_step} of $t$, an \hol{attr_dpo_step} of $t'$ by the same production with
+matches $k \circ m$, $d \circ j$, $k_1 \circ n$, and the two lower squares pushouts in
+\hol{AGraphs_ATG}. The book's misprint $id'_{G_0}$ (MISPRINTS \#455) does not arise.
+Apart from the finding, it matches.
+
+## 10.2
+@compared: transcription, issue statement and page images (book pp. 208-209)
+\hol{attr_derived_span}: inductive. The identity span for `[]`; for $G \cong G'$ the span
+$(id, i)$ with $i$ an isomorphism; one \hol{attr_dpo_step} gives $(f, g)$; appending a
+step (`SNOC`) composes through a pullback $(P)$ in \hol{AGraphs_ATG}, giving
+$(d_0 \circ d_2,\ g_n \circ d_3)$. The book's \textbf{AGraph}$_{ATG}$ and its reference
+to Def 9.4 are corrected (MISPRINTS \#456). Matches.
+
+## 10.3-c1
+@compared: transcription, issue statement and page image (book p. 209)
+@finding: the theorem assumes `INFINITE` on the five element types `'vg`, `'eg`, `'s`, `'ena`, `'eea`. That is allowed difference 5, needed because the pairs $(a,b)$ have to be coded into the element types. Neither DECISIONS.md nor NEEDS-INFINITE.md has a row for it (as 3.13, 4.2, 7.1-c1). 10.3-c5 proves the pullback without the hypothesis, at pair types.
+For typed attributed morphisms $f$, $g$ into $C$ there is a pullback $P$ in
+\hol{AGraphs_ATG}, typed by the common composite. Each of $V_G, V_D, E_G, E_{NA},
+E_{EA}$ and each carrier $D_s$ of $P$ is in bijection, through the projections, with
+$\{(a,b) \mid f(a) = g(b)\}$. "Constructed componentwise in \textbf{Sets}" is stated as these
+bijections. Matches the issue.
+`INFINITE` on `'vg`, `'eg`, `'s`, `'ena`, `'eea` (see the finding).
+
+## 10.3-c2
+@compared: transcription, issue statement and page image (book p. 209)
+@finding: `INFINITE` on `'vg`, `'eg`, `'ena`, `'eea` (allowed difference 5), with no DECISIONS.md or NEEDS-INFINITE.md row.
+Given a derived span $(d_0, d_1)$, a further step with $f_n$, and the pullback of
+$d_1$, $f_n$: $d_2, d_3 \in \mathcal{M}$ (\hol{atg_M}); the image of $D$ in $G_n$ is the
+intersection of the images of $D'$ and $D_n$, component by component and sort by sort;
+and both legs of the new derived span are in $\mathcal{M}$. "Largest preserved subgraph"
+is informal and not stated, as the issue says. Matches.
+`INFINITE` on the four graph element types (see the finding).
+
+## 10.3-c3
+@compared: issue statement (our split of 10.3-c1; book p. 209)
+\hol{fagt_10_3_c3}: the componentwise set pullback of two E-graph morphisms, with sources
+and targets taken pairwise. Proved: an E-graph, and both projections are E-graph
+morphisms. Matches.
+
+## 10.3-c4
+@compared: issue statement (our split of 10.3-c1; book p. 209)
+\hol{fagt_10_3_c4}: carriers $\{(a,b) \mid f_s(a) = g_s(b)\}$, operations
+componentwise on well-sorted arguments, `ARB` elsewhere (allowed difference 2). Proved:
+an algebra, and both projections are homomorphisms. Matches.
+
+## 10.3-c5
+@compared: issue statement (our split of 10.3-c1; book p. 209)
+For the pullback object \hol{pb_obj} built from 10.3-c3 and 10.3-c4: $V_D$ is the union
+of the carriers over $S'_D$, the carriers are pairwise disjoint, it is an attributed
+graph typed by the common composite, the projections are morphisms, the square commutes,
+and every commuting cone factors uniquely. Matches.
+
+## 10.4-c1
+@compared: transcription, issue statement and page image (book p. 209)
+The derived span of $S \Rightarrow AG_1$ by addMethod is
+$(id_S,\ S \to AG_1)$, and $S$ (\hol{c915_S}) has an empty graph part. The middle object
+is $S$ itself: "$\emptyset$" means an empty graph part over the full data algebra, as the
+issue notes. Data from 9.15-c1. Matches the drawing.
+
+## 10.4-c2
+@compared: transcription, issue statement and page image (book p. 209)
+The two-step transformation $S \Rightarrow AG_1 \Rightarrow AG_2$ has derived span
+$(id_S,\ S \to AG_2)$ with the composite morphism into $AG_2$; the pullback object is the
+empty graph $S$. Matches the drawing.
+
+## 10.4-c3
+@compared: transcription, issue statement and page images (book pp. 209-210)
+@finding: the book's drawing on p. 210 labels the left foot $AG_2$ and draws Method and Class there, although the transformation starts at $AG_1$. The issue NOTES record this; MISPRINTS.md has no row (as 9.22-u3).
+The derived span of $AG_1 \Rightarrow AG_2 \Rightarrow AG_3$ (addClass, then addParameter with
+$n \mapsto 0$, $p \mapsto p1$, $k \mapsto in$) is $(AG_1 \leftarrow D \to AG_3)$ with
+\hol{c1043_D} the Method node $v$ and its edge $mname = add$. \hol{c1043_AG3} has $v$,
+the Parameter, the Class, $param$, $type$ and the attributes $noOfPars = 1$,
+$order = 1$, $pname = p1$, $kind = in$, $cname = Nat$, as drawn. Matches.
+
+## 10.4-c4
+@compared: transcription, issue statement and page image (book p. 210)
+The three-step transformation $S \Rightarrow^* AG_3$ has derived span $(id_S,\ S \to AG_3)$,
+with $S$ empty on the graph part. Matches.
+
+## 10.5
+@compared: transcription, issue statement and page images (book pp. 210-211)
+\hol{is_bc_diagram}: objects and morphisms of \hol{AGraphs}, $b, c$ in $\mathcal{M}$
+(\hol{is_M_attr_mor}), the square commutes and is a pushout.
+\hol{is_bc_diagram_typed} adds a typed $f$, the typings $t^B = t^G \circ b$,
+$t^C = t^H \circ c$, and the same square typed in \hol{AGraphs_ATG}. Labels as corrected
+(MISPRINTS \#379: $b$ top, $c$ bottom, $g$ left, $f$ right). The definition is a frame:
+$B$, $C$ are any objects, the construction is 10.5-u1. Matches.
+
+## 10.5-u1
+@compared: transcription, issue statement and page images (book pp. 211-212)
+@finding: \hol{fagt_10_5_u1}, the predicate on $b$, $g$, $c$, cannot be applied to objects of \hol{AGraphs}: it was type-inferred over another algebra record. DECISIONS.md (row on Fact 10.7) records this. 10.6-c3 and 10.7 use the separate constants `bc_b`, `bc_g`, `bc_c` instead, and nothing states that these satisfy \hol{fagt_10_5_u1}.
+\hol{bc_boundary}: the intersection of all candidates (`bc_cand`), i.e. subgraphs of $G$
+with $V_D^{B'} = V_D^G$, closed under sources and targets, containing $V_G^*$, $E_G^*$,
+$E_{NA}^*$, $E_{EA}^*$; the algebra is $D^G$. The starred sets use the corrected
+components $f_{V_G}$, $f_{E_G}$ (MISPRINTS \#462). \hol{bc_context} is
+$(E_j^H \setminus f(E_j^G)) \cup f(E_j^B)$ per component with $V_D^H$ and $D^H$, as
+printed. Matches the book.
+
+## 10.5-u2
+@compared: issue statement (our split of 10.6-c1; book p. 212)
+@finding: \hol{bnd_graph} is a second definition of the boundary graph (candidates \hol{bnd_member}, required to be attributed graphs over $D^G$). No theorem says it equals \hol{bc_boundary} of 10.5-u1. 10.6-c1 and 10.6-c2 are about \hol{bnd_graph}; 10.6-c3 and 10.7 are about \hol{bc_boundary}. Both are the least candidate, so they agree, but the HOL does not show it.
+Proved: \hol{bnd_graph} is itself a candidate and lies inside every candidate, on all
+four graph components. Matches the issue.
+
+## 10.6-c1
+@compared: transcription, issue statement and page image (book p. 212)
+Two parts. There is an $f$ in \hol{AGraphs} for which $B^*$ (\hol{bnd_star_graph}) is not
+an attributed graph. For every $f$ the family of candidates is non-empty and
+\hol{bnd_graph} is its intersection, component by component, with $V_D^B = V_D^G$.
+Matches the issue (see 10.5-u2 for the boundary notion used).
+
+## 10.6-c2
+@compared: transcription, issue statement and page image (book p. 212)
+All bounds $X^* \subseteq X^B \subseteq X^G$, $V_D^B = V_D^G$, \hol{bnd_graph} an attributed
+graph over $D^G$; the closure formulas for $V_G^B$, $E_G^B$, and $E_{NA}^B = E_{NA}^*$,
+$E_{EA}^B = E_{EA}^*$; the two "proper extension iff" conditions; and
+$t_{NA}(E_{NA}^*), t_{EA}(E_{EA}^*) \subseteq V_D^B$. The issue sharpens the book's
+"if" to "iff" and uses $E_G^B$ where the book has $E_G^*$; the issue NOTES give the
+reason (edges added through $E_{EA}^*$). The conjunction of 10.6-c4, c5, c6. Matches the issue.
+
+## 10.6-c3
+@compared: transcription, issue statement and page image (book p. 212)
+Same statement as Fact 10.7 part 2 with \hol{agraphs_atg_M}: the diagram of
+\hol{bc_boundary}, \hol{bc_context}, `bc_b`, `bc_g`, `bc_c` satisfies
+\hol{is_bc_diagram_typed} and is an \hol{is_initial_pushout} over $f$. `INFINITE` on
+the four graph element types, as Fact 10.7 (DECISIONS row on 10.7, Robert). Matches.
+
+## 10.6-c4
+@compared: issue statement (our split of 10.6-c2; book p. 212)
+The bounds and the attributed-graph property of \hol{bnd_graph}. Matches.
+
+## 10.6-c5
+@compared: issue statement (our split of 10.6-c2; book p. 212)
+The closure formulas and the two "proper extension iff" conditions. Matches.
+
+## 10.6-c6
+@compared: issue statement (our split of 10.6-c2; book p. 212)
+$t_{NA}^G(E_{NA}^*) \subseteq V_D^B$ and $t_{EA}^G(E_{EA}^*) \subseteq V_D^B$. Matches.
+
+## 10.7
+@compared: transcription, issue statement and page image (book p. 212)
+Part 1: for every $f$ in \hol{AGraphs}, the concrete diagram is a
+boundary--context diagram and an initial pushout in `tag_cat` (\hol{AGraphs}) with
+\hol{agraphs_M} (allowed difference 10: Def 6.1 needs morphisms that know their
+endpoints). Part 2: the typed diagram in \hol{AGraphs_ATG} with \hol{atg_M}
+(\hol{fagt_10_7_2}), and again with \hol{agraphs_atg_M} in \hol{fagt_10_7}. `INFINITE` on
+the four graph element types (DECISIONS, Robert 2026-12-23). The proof is direct,
+not through Lem 11.17 as in the book. Matches.
+
+## 10.8-u1
+@compared: issue statement and page image (our split of 10.8-c1; book p. 213)
+$L$ over $T_{DSIG}(X)$ (\hol{ex96_T}), $AG_2$ over $D$ of Ex 8.5, and $m_3$ with
+$1 \mapsto v$, $2 \mapsto c$, data part the extension of \hol{ex108_asg}
+($n \mapsto 0$, $p \mapsto p1$, $k \mapsto in$). Proved: both typings are morphisms
+into \hol{ex89_TG}, $m_3$ is a morphism, and the typing equations hold. The carriers
+differ, so this is stated with Def 8.4 morphisms, not inside \hol{AGraphs_ATG}; the issue
+records this (corrected 2026-12-25). Matches the drawing.
+
+## 10.8-c1
+@compared: transcription, issue statement and page image (book p. 213)
+$m_3$ is injective on nodes and node-attribute edges (no identification points);
+$V_G^* = \{1, 2\}$; $B$ has nodes $1, 2$, no edges, $V_D^B = V_D^L$; $C$ has
+$v, c$ and the edges $mname$, $cname$ of $AG_2$. Matches the drawing.
+
+## 10.9
+@compared: transcription, issue statement and page image (book p. 213)
+\hol{attr_consistent}: a derived span (10.2), $k_0$ in \hol{AGraphs_ATG}, and some
+initial pushout $(B, C, b_0, u, c)$ over $k_0$ with $b : B \to D$ in $\mathcal{M}$ and
+$d_0 \circ b = b_0$. The book says "the initial PO"; initial pushouts are unique up to
+isomorphism, so the existential reading is equivalent. Matches.
+
+## 10.10
+@compared: transcription, issue statement and page image (book p. 214)
+@finding: two differences. (a) The conclusion is \hol{is_extension_diagram} over the productions `MAP ag1010_prod (MAP FST ts)`, which does not tie the upper row to $t$. The same restriction as 6.14; 10.11 has the faithful form \hol{is_extension_over}. (b) Hypotheses are those of Thm 11.11 (normalised type graph, `zc` the identity on sorts, `INFINITE` `'s`), allowed difference 12. ENCODING.md lists 10.14 and 10.15-c1 among the items that inherit them, not 10.10, 10.11, 10.18 or 10.19-c1. There is no DECISIONS row for 10.10 or 10.11 (10.18 has one).
+Given \hol{attr_consistent}, there is $k_n$ with an extension diagram in
+\hol{AGraphs_ATG}, \hol{agraphs_atg_M}. Proved as an instance of Thm 6.14, as the book
+says.
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+
+## 10.11
+@compared: transcription, issue statement and page image (book p. 214)
+@finding: hypotheses of Thm 11.11 (allowed difference 12), with no DECISIONS row and not listed in ENCODING.md difference 12; see 10.10.
+Hypotheses: $\mathcal{M}'$ closed under pushouts and pullbacks along $\mathcal{M}$, a derived
+span, \hol{is_extension_over} (the faithful extension diagram of 6.16), an initial
+pushout over $k_0$, $k_0 \in \mathcal{M}'$. Conclusions: the extension diagram; item 1,
+consistency, with $b$ and $d_0 \circ b = b_0$; item 2, pushouts (3), (4) with
+$h, k_n \in \mathcal{M}'$; item 3, initial pushouts over $h$ and $k_n$ with the same
+boundary--context morphism $u$. The book's "initial pushouts over
+$\mathcal{M}'$-morphisms" hypothesis is not needed (Fact 10.7). Matches.
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+
+## 10.12-c1
+@compared: transcription, issue statement and page image (book p. 214)
+For any $H$ and $k_0 : S \to H$ that is sortwise bijective on data: $S$ is empty,
+$der(t) = (id_S, d_n)$, every initial pushout over $k_0$ has an empty boundary graph
+part, $k_0$ is consistent, and there are $H'$, $k_n$ with an extension diagram, a
+direct transformation $H \Rightarrow H'$ via $der(t)$, and a pushout of
+$AG_3 \leftarrow S \to H$. "Disjoint union" is stated as that pushout over the empty
+graph. The data hypothesis is from the issue (Thm 10.11 needs $k_0 \in \mathcal{M}'$);
+the source comment says the proof does not use it. The extension diagram is over the
+productions only, as in 10.10. Matches the issue.
+
+## 10.13
+@compared: transcription, issue statement and page image (book p. 215)
+\hol{attr_critical_pair}: an $\mathcal{E}'$--$\mathcal{M}'$ pair factorization
+(\hol{fagt_9_20}), two \hol{attr_dpo_step}s from $K$, not parallel independent
+(Def 9.12), and the pair of matches in $\mathcal{E}'$. The section reference is
+corrected (MISPRINTS \#468). Matches.
+
+## 10.14
+@compared: transcription, issue statement and page image (book p. 215)
+For two parallel dependent steps from $G$ there are a critical pair from $K_0$,
+$m : K_0 \to G$ in $\mathcal{M}'$ with $m \circ o_i = m_i$, and one-step extension
+diagrams (10.1) along $m$. Hypotheses: \hol{fagt_9_20}, the
+$\mathcal{M}$--$\mathcal{M}'$ decomposition property, and those of Thm 11.11: the DISJOINT
+conditions, `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12, which
+names this item). DECISIONS row 2026-12-23. Matches.
+
+## 10.15-c1
+@compared: transcription, issue statement and page image (book p. 215)
+For $\mathcal{M}'_1$ = \hol{agM0} and $\mathcal{M}'_2$ = \hol{agM2} the decomposition
+property holds, and the conclusion of 10.14 holds for every pair factorization with one
+of these $\mathcal{M}'$. The classes $\mathcal{E}'_i$ are not named, because their existence
+(9.22-c4/c5) was not merged; DECISIONS 2026-12-24 records it. Matches up to that.
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+
+## 10.16-c2
+@compared: transcription, issue statement and page image (book p. 216)
+\hol{c1016_cpn} $p_1\ p_2\ k$: exactly $k$ critical pairs up to an isomorphism of the
+overlaps' graph parts that commutes with both matches. The pairs are restricted, as in Remark 10.19,
+to overlaps with an \hol{agM2} morphism into a graph of the language. Proved: 2, 2, 2, 4,
+6 for the five cases, 0 for all other pairs, and \emph{not} 5 or 11. The book's 5, 11
+and 22 are corrected to 4, 6 and 16 (MISPRINTS \#471, DECISIONS 2026-12-25): the extra
+pairs violate the identification condition (\hol{fagt_10_16_c2_aux_noid}). The total is
+not a conjunct. Matches the corrected issue.
+
+## 10.16-c3
+@compared: transcription, issue statement and page images (book pp. 216-217)
+Both pairs of matches are jointly surjective on the graph part (\hol{f923_jsurj}); the
+pair from $K = L$ with $o_1 = o_2 = id$ and the pair from $K'$ (\hol{c1016_Kp}, nodes
+$1, 2, 2'$) are \hol{attr_critical_pair}s for \hol{agE2p}, \hol{agM2}. Parallel
+dependence is part of \hol{attr_critical_pair}. Matches the drawing on p. 217.
+
+## 10.17
+@compared: transcription, issue statement and page images (book pp. 218-219)
+\hol{attr_strictly_confluent_pair}: a critical pair, derived spans of
+$P_1 \Rightarrow^* K'$ and $P_2 \Rightarrow^* K'$ using productions of $P$, the pullback $N$ of
+$f_1$, $f_2$, and $z_3$, $z_4$ making (2), (3), (4) commute. The production set $P$ is an
+added argument (DECISIONS 2026-12-25, as Def 6.26). Matches.
+
+## 10.18
+@compared: transcription, issue statement and page image (book p. 219)
+Hypotheses: those of Thm 11.14 (normalised type graph), \hol{is_typed_attr_gts},
+\hol{fagt_9_20}, \hol{mprime_closed_along_M}, the decomposition property, and
+"every critical pair of productions of $P$ is strictly confluent". Conclusion: local
+confluence in \hol{attr_gt_direct} / \hol{attr_gt_star}. DECISIONS 2026-12-25. Matches.
+The Thm 11.14 hypotheses are those of Thm 11.11: the DISJOINT conditions of a normalised type graph, `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+
+## 10.19-c1
+@compared: transcription, issue statement and page image (book p. 219)
+As 10.18, with a grammar and start graph $S$. The premise is required only for critical
+pairs whose overlap has an $\mathcal{M}'$-morphism into a graph of the language, and the
+conclusion is local confluence at graphs $G$ of the language. That is the issue's
+reading of the elliptical sentence. Matches.
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+
+## 10.19-c2
+@compared: transcription, issue statement and page image (book p. 219)
+For $\mathcal{M}' \in \{$\hol{agM0}, \hol{agM2}$\}$: closed under pushouts and
+pullbacks along $\mathcal{M}$ (both forms) and the decomposition property. Hypotheses of
+Lem 11.16 part 2, including `INFINITE` `'s` (DECISIONS 2026-12-25). Matches.
+Also normalised (DISJOINT conditions) with `zc` the identity on sorts.
+
+## 10.20-c1
+@compared: transcription, issue statement and page image (book p. 220)
+Five case predicates (\hol{c1020_c1} to \hol{c1020_c5}). Each says that every
+critical pair of the case (\hol{c1020_cp}: Def 10.13 with \hol{agE2p}, \hol{agM2}, and an
+\hol{agM2} morphism into the language) is joined by the listed productions with the
+strictness data of 10.17 (\hol{c1020_sj}). Case (1) uses addParameter then
+exchangeParameter on the $P_1$ side; \hol{c1020_c1r} proves that the printed join
+(one addParameter step on each side) fails (MISPRINTS \#474). Case (3) adds
+$P_1 \cong P_2$ when both matches give $n$ the same value. Both orders of the mixed cases
+are stated. Recorded in DECISIONS 2026-12-25. Matches the corrected issue.
+
+## 10.20-c2
+@compared: transcription, issue statement and page image (book p. 220)
+Every critical pair of two productions of MethodModeling in the language is
+\hol{attr_strictly_confluent_pair}, and MethodModeling is locally confluent at graphs
+of its language. The book cites Thm 10.18 for the whole grammar; only language pairs
+are joined, so the proof goes through Remark 10.19 (10.19-c1, 10.19-c2). DECISIONS
+2026-12-25 records this. Matches the issue.
