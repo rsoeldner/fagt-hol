@@ -339,3 +339,77 @@ Proof
     simp_tac (srw_ss()) [e714_T_def] >>
   metis_tac[]
 QED
+
+(* aux for 7.14-c1: the positive facts of an injective morphism *)
+Theorem e714_aux_9:
+  !(G : (num,num) graph) (H : (num,num) graph) p.
+    gmor_inj G H p ==>
+    (!v. v IN G.V ==> p.fV v IN H.V) /\ (!x. x IN G.E ==> p.fE x IN H.E) /\
+    (!x. x IN G.E ==> p.fV (G.s x) = H.s (p.fE x)) /\
+    (!x. x IN G.E ==> p.fV (G.t x) = H.t (p.fE x)) /\
+    (!v1 v2. v1 IN G.V /\ v2 IN G.V /\ p.fV v1 = p.fV v2 ==> v1 = v2) /\
+    (!e1 e2. e1 IN G.E /\ e2 IN G.E /\ p.fE e1 = p.fE e2 ==> e1 = e2)
+Proof
+  rpt gen_tac >> PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >> metis_tac[]
+QED
+
+(* aux for 7.14-c1: the edge of S_j and its ends; for j <= 4 it is no loop at p_j(v) *)
+Theorem e714_aux_10:
+  !j. 1 <= j /\ j <= 5 ==>
+      (e714_S j).E = {0} /\ e714_pv j IN (e714_S j).V /\
+      (j <= 4 ==> ~((e714_S j).s 0 = e714_pv j /\ (e714_S j).t 0 = e714_pv j))
+Proof
+  gen_tac >> strip_tac >>
+  `j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5` by decide_tac >> gvs[] >> EVAL_TAC
+QED
+
+(* aux for 7.14-c1: for j <= 4, if every node of H has a loop, injective S_j -> H extend to T_j *)
+Theorem e714_aux_11:
+  !j (H : (num,num) graph) p.
+    1 <= j /\ j <= 4 /\ (!v. v IN H.V ==> ?e. e IN H.E /\ H.s e = v /\ H.t e = v) /\
+    gmor_inj (e714_S j) H p ==>
+    ?q. gmor_inj (e714_T j) H q /\ gmor_comp (e714_S j) q (e714_t j) = p
+Proof
+  rpt strip_tac >>
+  `(e714_S j).E = {0} /\ e714_pv j IN (e714_S j).V /\
+   ~((e714_S j).s 0 = e714_pv j /\ (e714_S j).t 0 = e714_pv j)` by
+    metis_tac[e714_aux_10, DECIDE ``j <= 4 ==> j <= 5n``] >>
+  `wf_graph (e714_S j)` by metis_tac[e714_aux_1, DECIDE ``j <= 4 ==> j <= 5n``] >>
+  `(e714_S j).s 0 IN (e714_S j).V /\ (e714_S j).t 0 IN (e714_S j).V` by
+    (fs[fagt_2_1_def] >> metis_tac[IN_SING]) >>
+  drule e714_aux_9 >> strip_tac >>
+  `?e. e IN H.E /\ H.s e = p.fV (e714_pv j) /\ H.t e = p.fV (e714_pv j)` by metis_tac[] >>
+  `!e0. e0 IN (e714_S j).E ==> p.fE e0 <> e` by
+    (rpt strip_tac >> `e0 = 0` by metis_tac[IN_SING] >>
+     qpat_x_assum `~(_ /\ _)` mp_tac >> rewrite_tac[] >> metis_tac[IN_SING]) >>
+  irule e714_aux_7 >> rpt conj_tac >> TRY decide_tac >>
+  TRY (first_assum ACCEPT_TAC) >> qexists_tac `e` >> asm_rewrite_tac[] >> first_assum ACCEPT_TAC
+QED
+
+(* aux for 7.14-c1: every injective S_5 -> H factors injectively through t_52 o t_5 *)
+Theorem e714_aux_12:
+  !(H : (num,num) graph) p.
+    gmor_inj e714_S5 H p ==>
+    ?q. gmor_inj c714_C H q /\ gmor_comp e714_S5 q (gmor_comp e714_S5 e714_t52 (e714_t 5)) = p
+Proof
+  rpt strip_tac >>
+  `is_gmor e714_S5 H p` by fs[fagt_2_4_inj_def] >>
+  drule e714_aux_9 >> strip_tac >>
+  qexists_tac `e714_mor c714_C (\x. p.fV 4) (\x. p.fE 0)` >>
+  `e714_S5.V = {4} /\ e714_S5.E = {0} /\ e714_S5.s 0 = 4 /\ e714_S5.t 0 = 4` by EVAL_TAC >>
+  `p.fV 4 IN H.V /\ p.fE 0 IN H.E /\ H.s (p.fE 0) = p.fV 4 /\ H.t (p.fE 0) = p.fV 4` by
+    metis_tac[IN_SING] >>
+  conj_tac
+  >- (simp_tac (srw_ss()) [fagt_2_4_inj_def, fagt_2_4_def, e714_mor_def, restrict_def, c714_C_def] >>
+      asm_rewrite_tac[])
+  >> drule e714_aux_6 >> disch_then (fn th => rewrite_tac[th]) >>
+  asm_rewrite_tac[IN_SING] >>
+  simp_tac (srw_ss()) [gmor_comp_def, e714_mor_def, restrict_def, e714_t52_def, e714_t_def,
+                       e714_T_def, e714_S_def, c714_C_def] >>
+  asm_rewrite_tac[IN_SING] >> simp_tac (srw_ss()) [e714_S5_def] >>
+  `!v. v <> 4 ==> p.fV v = ARB` by (fs[fagt_2_4_def] >> metis_tac[IN_SING]) >>
+  `!x. x <> 0 ==> p.fE x = ARB` by (fs[fagt_2_4_def] >> metis_tac[IN_SING]) >>
+  simp_tac (srw_ss()) [gmor_component_equality, FUN_EQ_THM] >>
+  conj_tac >> gen_tac >> COND_CASES_TAC >> asm_rewrite_tac[] >>
+  metis_tac[]
+QED
