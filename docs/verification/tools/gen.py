@@ -371,6 +371,9 @@ def book_tex(s):
     # a few transcriptions (Ex 3.49) are one math formula with \text{...} and no $
     if "$" not in s and "\\text{" in s and "\\begin" not in s:
         s = "$" + s + "$"
+    # statements of our own splits are plain text (AGraphs_ATG, g.f): escape them
+    elif "$" not in s and "\\" not in s:
+        s = esc(s)
     return s
 
 
@@ -421,6 +424,7 @@ def issue_diagrams(x):
 def norm_ws(s):
     s = re.sub(r"\\begin\{tikzcd\}.*?\\end\{tikzcd\}", "", s, flags=re.S)
     s = re.sub(r"(?m)^(% facts|\s*Facts?):.*$", "", s)
+    s = re.sub(r"(?m)^\s*%.*$", "", s)
     return " ".join(re.sub(r"\[diagrams?[^\]]*\]", "", s).split())
 
 
@@ -534,7 +538,7 @@ class Doc:
             st = issue_statement(x)
             if st is None:
                 self.errs.append(f"{where}: issue #{x['number']} has no statement block")
-            elif norm_ws(st) != norm_ws(book_tex(r.get("statement_latex") or "")):
+            elif norm_ws(book_tex(st)) != norm_ws(book_tex(r.get("statement_latex") or "")):
                 out.append(r"\field{Statement the HOL theorem was reviewed against} (issue \#"
                            + str(x["number"]) + "; differs from the printed text, see the notes)")
                 # plain-text "Facts:" lines of an issue block are not LaTeX
