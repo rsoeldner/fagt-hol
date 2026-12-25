@@ -1,6 +1,6 @@
 Theory agraph10_20c1c1d
 
-Ancestors agraph10_20c1c1c agraph10_20c1c1b agraph10_20c1c2a agraph10_20c1x2 agraph10_20c1x agraph10_20c1a agraph10_16c2e agraph10_16c2b agraph10_16c2a agraph10_16c2j agraph10_13 agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph9_2 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph4_11c9 agraph4_11c8 algB_11on algB_11c1 algB_8 algB_7 catA_1 pred_set
+Ancestors agraph10_20c1c1c agraph10_20c1c1b agraph10_20c1c2a agraph10_20c1x2 agraph10_20c1x agraph10_20c1a agraph10_16c2e agraph10_16c2b agraph10_16c2a agraph10_16c2j agraph10_13 agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph9_2 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 agraph4_11c9 agraph4_11c8 agraph8_5c2 algB_11on algB_11c1 algB_8 algB_7 catA_1 pred_set
 
 (* aux for 10.20-c1: the types of the data of a typed graph over mm_TG are the sorts *)
 Theorem fagt_10_20_c1_aux_c1_tyd:
@@ -69,7 +69,11 @@ Proof
   `is_hom mm_sig d d (\s y. if y IN d.carrier s then y else ARB)` by
     (irule fagt_B_11_c1_aux_7 >> fs[fagt_8_4_def]) >>
   `a IN G.VD` by
-    (`wf_egraph G` by fs[fagt_8_4_def] >> fs[fagt_8_1_def, c1020a_rd_def] >> metis_tac[]) >>
+    (`wf_egraph G` by (qpat_x_assum `is_attr_graph _ _ G _` mp_tac >> simp_tac bool_ss [fagt_8_4_def]) >>
+     `!e. e IN G.ENA ==> G.targetNA e IN G.VD` by metis_tac[fagt_8_1_def] >>
+     `x IN G.ENA /\ G.targetNA x = a` by
+       (qpat_x_assum `c1020a_rd G _ _ _` mp_tac >> simp_tac bool_ss [c1020a_rd_def, IN_INSERT]) >>
+     metis_tac[]) >>
   `is_egmor G G' (FST (c1020a_mp d (u,v,w,x) (u',v',w',x')))` by
     (irule fagt_10_20_c1_aux_c1_mpeg >> asm_rewrite_tac[] >> metis_tac[]) >>
   `(AGraphs mm_sig mm_SD).comp (G,d) (G',d) (mm_TG,final_alg_on I mm_sig) t'
@@ -84,12 +88,11 @@ Proof
      Cases_on `t` >> Cases_on `t'` >> fs[c1020a_rd_def, fagt_8_6_def] >>
      simp[egmor_comp_def, egmor_component_equality, FUN_EQ_THM] >>
      rpt conj_tac >> rpt gen_tac >> rw[] >> fs[] >> metis_tac[]) >>
-  `!s y. s IN mm_SD /\ y IN d.carrier s ==> y IN BIGUNION (IMAGE d.carrier mm_SD)` by
-    (simp[] >> metis_tac[]) >>
   fs[fagt_8_8_def, fagt_A_5_def] >>
   simp[fagt_8_6_def, fagt_8_4_mor_def] >>
   rewrite_tac[c1020a_mp_def] >> qabbrev_tac `vd = BIGUNION (IMAGE d.carrier mm_SD)` >>
-  simp[] >> rpt strip_tac >> metis_tac[]
+  `!s y. s IN mm_SD /\ y IN d.carrier s ==> y IN vd` by (simp[Abbr `vd`] >> metis_tac[]) >>
+  simp[] >> rpt strip_tac >> res_tac >> simp[]
 QED
 
 (* aux for 10.20-c1: the maps of items compose to the identity *)
@@ -106,7 +109,7 @@ Proof
   rewrite_tac[c1020a_mp_def] >> qabbrev_tac `vd = BIGUNION (IMAGE d.carrier mm_SD)` >>
   simp[fagt_10_20_c1_aux_xcomp, fagt_8_8_def, fagt_A_5_def, fagt_8_6_def,
        egmor_comp_def, egmor_id_def, FUN_EQ_THM] >>
-  fs[c1020a_rd_def] >> rpt conj_tac >> rpt gen_tac >> rw[] >> fs[]
+  fs[c1020a_rd_def] >> Cases_on `v' = w'` >> gvs[] >> rpt conj_tac >> rpt gen_tac >> rw[] >> gvs[]
 QED
 
 (* aux for 10.20-c1: the map of items is an isomorphism *)
@@ -170,14 +173,15 @@ Proof
   `?tl tl'. mm_addParameter_tL = (tl,tl') /\ ?tg tg'. t = (tg,tg')` by metis_tac[pairTheory.PAIR] >>
   drule fagt_10_16_c2_aux_b_mor >> strip_tac >> fs[] >>
   `f = m` by fs[] >> BasicProvers.VAR_EQ_TAC >>
-  imp_res_tac fagt_10_20_c1_aux_c2_dv >> qexists_tac `dv` >>
+  rename1 `is_egmor mm_addParameter_L G (FST m)` >>
+  qpat_assum `is_hom mm_sig mm_T d _` (strip_assume_tac o MATCH_MP fagt_10_20_c1_aux_c2_dv) >>
+  qexists_tac `dv` >>
   `mm_addParameter_L.VG = {MM_it 1; MM_it 2} /\ mm_addParameter_L.ENA = {MM_it 4} /\
    mm_addParameter_L.EG = {} /\ mm_addParameter_L.EEA = {} /\
    mm_addParameter_L.targetNA (MM_it 4) = mm_vn /\
    mm_addParameter_L.VD = BIGUNION (IMAGE mm_T.carrier mm_SD) /\
-   tl.fENA (MM_it 4) = MM_ena T_noOfPars` by
-    (`tl = FST mm_addParameter_tL` by simp[] >> pop_assum SUBST1_TAC >>
-     rpt (pop_assum kall_tac) >>
+   (FST mm_addParameter_tL).fENA (MM_it 4) = MM_ena T_noOfPars` by
+    (rpt (pop_assum kall_tac) >>
      simp[mm_addParameter_tL_def, mm_ty_def, mm_addParameter_typ_def,
           mm_addParameter_L_def, mm_addParameter_F_def, mm_gr_def, mm_fn_def]) >>
   `mm_vn IN mm_T.carrier (MM_sort DS_nat) /\ MM_sort DS_nat IN mm_SD` by
@@ -186,13 +190,16 @@ Proof
     (rpt strip_tac >> res_tac >> asm_simp_tac std_ss []) >>
   qpat_x_assum `is_egmor mm_addParameter_L G _` (strip_assume_tac o REWRITE_RULE[fagt_8_1_egmor_def]) >>
   rpt conj_tac
-  >- metis_tac[]
+  >- (qpat_x_assum `SND m = _` (rewrite_tac o single o GSYM) >> first_assum ACCEPT_TAC)
   >- (rewrite_tac[c1020a_mt_def] >> conj_tac
-      >- (rewrite_tac[egmor_component_equality] >> simp_tac (srw_ss()) [FUN_EQ_THM] >>
-          rpt conj_tac >> rpt gen_tac >> rw[] >> fs[] >> metis_tac[])
+      >- (`!y. y IN BIGUNION (IMAGE mm_T.carrier mm_SD) ==> (FST m).fVD y = dv y` by
+            (simp_tac (srw_ss()) [PULL_EXISTS] >> metis_tac[]) >>
+          qabbrev_tac `vt = BIGUNION (IMAGE mm_T.carrier mm_SD)` >>
+          rewrite_tac[egmor_component_equality] >> simp_tac (srw_ss()) [FUN_EQ_THM] >>
+          rpt conj_tac >> rpt gen_tac >> rw[] >> fs[])
       >> first_assum ACCEPT_TAC)
   >- (`(FST m).fVD (mm_addParameter_L.targetNA (MM_it 4)) = G.targetNA ((FST m).fENA (MM_it 4))` by
         (first_x_assum irule >> asm_simp_tac (srw_ss()) []) >>
       metis_tac[])
-  >> `MM_it 4 IN mm_addParameter_L.ENA` by asm_simp_tac (srw_ss()) [] >> metis_tac[]
+  >> `MM_it 4 IN mm_addParameter_L.ENA` by asm_simp_tac (srw_ss()) [] >> metis_tac[pairTheory.FST]
 QED
