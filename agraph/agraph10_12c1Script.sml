@@ -100,12 +100,10 @@ Definition c1012_dn_def:
                 (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c1043_AG3))
 End
 
-(* k0 IN M' with M' as in Thm 10.11: the book applies Thm 10.11, which needs it (issue formalisation note) *)
+(* k0 IN M': the data-part iso of Thm 10.11 (issue formalisation note); the proof does not need it *)
 (* Claim 10.12-c1 p214 l43 | deps: Thm 10.10, Thm 10.11, Ex 10.4, Def 10.9, Def 10.5 | proof: own *)
 Theorem fagt_10_12_c1:
   !M' H k0.
-    po_closed_along_M (AGraphs_ATG mm_sig mm_SD I mm_TG) (agraphs_atg_M mm_sig mm_SD I mm_TG) M' /\
-    pb_closed_along_M (AGraphs_ATG mm_sig mm_SD I mm_TG) (agraphs_atg_M mm_sig mm_SD I mm_TG) M' /\
     H IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj /\
     k0 IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c915_S H /\ k0 IN M' ==>
     (FST (FST c915_S)).VG = {} /\ (FST (FST c915_S)).EG = {} /\
