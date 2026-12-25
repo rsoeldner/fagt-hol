@@ -463,3 +463,57 @@ Proof
          (qpat_x_assum `m IN _` mp_tac >> simp[fagt_12_2_c2_aux_hom] >> rpt strip_tac >> gvs[]) >> NO_TAC,
          (rpt strip_tac >> gvs[egmor_comp_def, c126c_x2m_def, c126c_mor_def]) >> NO_TAC]
 QED
+
+(* Claim 12.6-c2 p241 l34 | deps: Def 12.5, Ex 9.6, Ex 9.22 | proof: own *)
+Theorem fagt_12_6_c2:
+  !(SIG : ('o,'s) alg_sig) Sd zc (TG : ('eea,'eg,'ena,'vd,'vg) egraph)
+   Method Class Parameter noOfPars param kind
+   (X : 's -> 'x set) TX iX h k ret pk a c v pe np ke nt tL tX Mp G D tG m.
+    wf_sig SIG /\ pk IN Sd /\ k IN X pk /\ ret IN SIG.ops ([], pk) /\ np <> ke /\
+    is_hom SIG (term_alg SIG X) TX iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
+    is_hom SIG TX TX h /\ h pk (iX pk (TVar pk k)) = TX.opfn ret [] /\
+    (!s x. x IN X s /\ ~(s = pk /\ x = k) ==> h s (iX s (TVar s x)) = iX s (TVar s x)) /\
+    Method <> Class /\ Method <> Parameter /\ Class <> Parameter /\ noOfPars <> kind /\
+    (FST tX).fVG a = Method /\ (FST tX).fVG c = Class /\ (FST tX).fVG v = Parameter /\
+    (FST tX).fEG pe = param /\ (FST tX).fENA np = noOfPars /\ (FST tX).fENA ke = kind /\
+    ((c126c_L Sd TX a c np nt, TX), tL) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((c126c_X2 Sd TX a c v pe np ke nt (TX.opfn ret []), TX), tX) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    (((c126c_L Sd TX a c np nt, TX), tL),
+     (c126c_x2m (c126c_L Sd TX a c np nt) (c126c_X2 Sd TX a c v pe np ke nt (TX.opfn ret []))
+        Sd TX a c np h,
+      ((c126c_X2 Sd TX a c v pe np ke nt (TX.opfn ret []), TX), tX))) IN
+      (AGraphs_ATG SIG Sd zc TG).hom ((c126c_L Sd TX a c np nt, TX), tL)
+        ((c126c_X2 Sd TX a c v pe np ke nt (TX.opfn ret []), TX), tX) /\
+    (Mp = agM2 SIG Sd zc TG \/ Mp = c123_all SIG Sd zc TG) /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    m IN (AGraphs_ATG SIG Sd zc TG).hom ((c126c_L Sd TX a c np nt, TX), tL) ((G,D),tG) ==>
+    (~agraph_nac_sat SIG Sd zc TG Mp ((c126c_L Sd TX a c np nt, TX), tL) ((G,D),tG) m
+        ((c126c_X2 Sd TX a c v pe np ke nt (TX.opfn ret []), TX), tX)
+        (((c126c_L Sd TX a c np nt, TX), tL),
+         (c126c_x2m (c126c_L Sd TX a c np nt) (c126c_X2 Sd TX a c v pe np ke nt (TX.opfn ret []))
+            Sd TX a c np h,
+          ((c126c_X2 Sd TX a c v pe np ke nt (TX.opfn ret []), TX), tX))) <=>
+     SND (FST (SND m)) pk (iX pk (TVar pk k)) = D.opfn ret [] /\
+     ?w ep ek. w IN G.VG /\ (FST tG).fVG w = Parameter /\
+               ep IN G.EG /\ (FST tG).fEG ep = param /\
+               G.sourceG ep = (FST (FST (SND m))).fVG a /\ G.targetG ep = w /\
+               ek IN G.ENA /\ (FST tG).fENA ek = kind /\
+               G.sourceNA ek = w /\ G.targetNA ek = D.opfn ret [])
+Proof
+  rpt gen_tac >> strip_tac >> (
+  asm_rewrite_tac[fagt_12_5_def, fagt_7_8_nac_def] >>
+  `((c126c_L Sd TX a c np nt, TX), tL) IN (AGraphs_ATG SIG Sd zc TG).obj` by simp[] >>
+  asm_rewrite_tac[] >> eq_tac
+  >- (strip_tac >>
+      qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`X`,`TX`,`iX`,`h`,`k`,`ret`,`pk`,`a`,`c`,`v`,`pe`,`np`,
+                   `ke`,`nt`,`tL`,`tX`,`G`,`D`,`tG`,`m`,`p`] mp_tac fagt_12_6_c2_aux_fwd >>
+      impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
+      strip_tac >> asm_rewrite_tac[] >> metis_tac[])
+  >> strip_tac >>
+  qspecl_then [`SIG`,`Sd`,`zc`,`TG`,`X`,`TX`,`iX`,`h`,`k`,`ret`,`pk`,`a`,`c`,`v`,`pe`,`np`,
+               `ke`,`nt`,`tL`,`tX`,`G`,`D`,`tG`,`m`,`w`,`ep`,`ek`] mp_tac fagt_12_6_c2_aux_bwd >>
+  impl_tac >- (asm_rewrite_tac[] >> gvs[]) >>
+  strip_tac >> qexists_tac `p` >> asm_rewrite_tac[] >>
+  gvs[c123_all_def] >> metis_tac[])
+QED
