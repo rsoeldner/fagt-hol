@@ -243,7 +243,8 @@ Proof
   qpat_x_assum `is_pushout _ _ _ _` kall_tac >>
   qpat_x_assum `gmor_inj D A m` kall_tac >>
   `(gbd2 A A' f).s = A.s /\ (gbd2 A A' f).t = A.t /\
-   (gctx2 A A' f).s = A'.s /\ (gctx2 A A' f).t = A'.t` by simp[gbd2_def, gctx2_def] >>
+   (gctx2 A A' f).s = A'.s /\ (gctx2 A A' f).t = A'.t` by
+    (rpt (pop_assum kall_tac) >> simp[gbd2_def, gctx2_def]) >>
   `(!c. c IN E.E ==> E.s c IN E.V /\ E.t c IN E.V) /\
    (!c. c IN D.E ==> D.s c IN D.V /\ D.t c IN D.V) /\
    (!c. c IN (gbd2 A A' f).E ==> A.s c IN (gbd2 A A' f).V /\ A.t c IN (gbd2 A A' f).V) /\
