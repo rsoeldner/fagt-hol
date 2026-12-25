@@ -252,18 +252,22 @@ Proof
     (fs[fagt_2_1_def] >> metis_tac[]) >>
   `(!a. a IN (gbd2 A A' f).V ==> (gbu2 A A' f).fV a IN (gctx2 A A' f).V) /\
    (!a. a IN (gbd2 A A' f).E ==> (gbu2 A A' f).fE a IN (gctx2 A A' f).E)` by
-    fs[fagt_2_4_def] >>
+    (qpat_x_assum `is_gmor (gbd2 A A' f) (gctx2 A A' f) _` mp_tac >> rpt (pop_assum kall_tac) >>
+     rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
   qspecl_then [`A`,`A'`,`f`] strip_assume_tac fagt_6_2_c2_aux_3 >>
   qspec_then `gbd2 A A' f` strip_assume_tac fagt_3_34_aux_4 >>
   qspec_then `gctx2 A A' f` strip_assume_tac fagt_3_34_aux_4 >>
   `(!a. a IN A.V ==> f.fV a IN A'.V) /\ (!e. e IN A.E ==> f.fE e IN A'.E)` by
-    fs[fagt_2_4_def] >>
+    (qpat_x_assum `is_gmor A A' f` mp_tac >> rpt (pop_assum kall_tac) >>
+     rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
   `(!a. a IN D.V ==> m.fV a IN A.V) /\ (!e. e IN D.E ==> m.fE e IN A.E) /\
    (!e. e IN D.E ==> m.fV (D.s e) = A.s (m.fE e) /\ m.fV (D.t e) = A.t (m.fE e))` by
-    fs[fagt_2_4_def] >>
+    (qpat_x_assum `is_gmor D A m` mp_tac >> rpt (pop_assum kall_tac) >>
+     rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
   `(!a. a IN D.V ==> v.fV a IN E.V) /\ (!a. a IN D.E ==> v.fE a IN E.E) /\
    (!a. a NOTIN D.V ==> v.fV a = ARB) /\ (!a. a NOTIN D.E ==> v.fE a = ARB)` by
-    fs[fagt_2_4_def] >>
+    (qpat_x_assum `is_gmor D E v` mp_tac >> rpt (pop_assum kall_tac) >>
+     rewrite_tac[fagt_2_4_def] >> metis_tac[]) >>
   `(!c. c IN E.V ==> n.fV c IN A'.V) /\ (!c. c IN E.E ==> n.fE c IN A'.E) /\
    (!c. c IN E.E ==> n.fV (E.s c) = A'.s (n.fE c) /\ n.fV (E.t c) = A'.t (n.fE c))` by
     (qpat_x_assum `is_gmor E A' n` mp_tac >> rpt (pop_assum kall_tac) >>
