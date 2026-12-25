@@ -1,6 +1,6 @@
 Theory hlr6_2c2
 
-Ancestors hlr6_2c1 agraph11_17 agraph11_11 graph3_20 hlr6_1 catA_1 graph3_34b graph3_34a graph3_18 graph2_3 graph2_2 graph2_1 pred_set
+Ancestors hlr6_2c1 agraph11_17 agraph11_11 graph3_20 hlr6_1 catA_1 graph3_34b graph3_34a graph3_18 graph2_3 graph2_2b graph2_2 graph2_1 pred_set
 
 (* aux for 6.2-c2: the boundary edges, those identified with another edge by f *)
 Definition gbd2E_def:
@@ -516,4 +516,76 @@ Proof
       asm_rewrite_tac[] >> metis_tac[fagt_2_15_aux_16])
   >- (simp_tac (srw_ss()) [tag_mono_def] >> metis_tac[fagt_2_15_aux_16])
   >- (irule fagt_6_2_c2_aux_4 >> asm_rewrite_tac[])
+QED
+
+(* Claim 6.2-c2 p126 l45 | deps: Def 6.1, Def 2.1, Def 2.4 | proof: elsewhere *)
+Theorem fagt_6_2_c2:
+  (!(A : ('v,'e) graph) A' f.
+     wf_graph A /\ wf_graph A' /\ is_gmor A A' f ==>
+     subgraph (gbd2 A A' f) A /\
+     {a | a IN A.V /\ ?e. e IN A'.E /\ (!x. x IN A.E ==> f.fE x <> e) /\
+                         (A'.s e = f.fV a \/ A'.t e = f.fV a)} SUBSET (gbd2 A A' f).V /\
+     {a | a IN A.V /\ ?y. y IN A.V /\ y <> a /\ f.fV a = f.fV y} SUBSET (gbd2 A A' f).V /\
+     {x | x IN A.E /\ ?y. y IN A.E /\ y <> x /\ f.fE x = f.fE y} SUBSET (gbd2 A A' f).E /\
+     (!H. subgraph H A /\
+          {a | a IN A.V /\ ?e. e IN A'.E /\ (!x. x IN A.E ==> f.fE x <> e) /\
+                              (A'.s e = f.fV a \/ A'.t e = f.fV a)} SUBSET H.V /\
+          {a | a IN A.V /\ ?y. y IN A.V /\ y <> a /\ f.fV a = f.fV y} SUBSET H.V /\
+          {x | x IN A.E /\ ?y. y IN A.E /\ y <> x /\ f.fE x = f.fE y} SUBSET H.E ==>
+          subgraph (gbd2 A A' f) H) /\
+     (gctx2 A A' f).V =
+       {x | x IN A'.V /\ !a. a IN A.V ==> f.fV a <> x} UNION IMAGE f.fV (gbd2 A A' f).V /\
+     (gctx2 A A' f).E =
+       {x | x IN A'.E /\ !a. a IN A.E ==> f.fE a <> x} UNION IMAGE f.fE (gbd2 A A' f).E /\
+     (gctx2 A A' f).s = A'.s /\ (gctx2 A A' f).t = A'.t /\
+     (!a. a IN (gbd2 A A' f).V ==> (gbu2 A A' f).fV a = f.fV a) /\
+     (!e. e IN (gbd2 A A' f).E ==> (gbu2 A A' f).fE e = f.fE e) /\
+     (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+      is_initial_pushout (tag_cat Graphs) trg_M A A' (A,(f,A'))
+        (gbd2 A A' f) (gctx2 A A' f)
+        (gbd2 A A' f,(gmor_id (gbd2 A A' f),A))
+        (gbd2 A A' f,(gbu2 A A' f,gctx2 A A' f))
+        (gctx2 A A' f,(gmor_id (gctx2 A A' f),A')))) /\
+  (INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+   !(A : ('v,'e) graph) A' h.
+     A IN (tag_cat Graphs).obj /\ A' IN (tag_cat Graphs).obj /\
+     h IN (tag_cat Graphs).hom A A' ==>
+     ?B0 C0 b0 u0 c0.
+       is_initial_pushout (tag_cat Graphs) (tag_mono Graphs) A A' h B0 C0 b0 u0 c0)
+Proof
+  conj_tac
+  >- (rpt gen_tac >> strip_tac >>
+      qspecl_then [`A`,`A'`,`f`] mp_tac fagt_6_2_c2_aux_1 >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      qspecl_then [`A`,`A'`,`f`] strip_assume_tac fagt_6_2_c2_aux_3 >>
+      `(!a. a IN A.V ==> f.fV a IN A'.V) /\ (!e. e IN A.E ==> f.fE e IN A'.E)` by
+        fs[fagt_2_4_def] >>
+      `!e. e IN A.E ==> A.s e IN A.V /\ A.t e IN A.V` by fs[fagt_2_1_def] >>
+      rpt conj_tac
+      >- (asm_rewrite_tac[subgraph_def, SUBSET_DEF] >> metis_tac[])
+      >- (rewrite_tac[SUBSET_DEF] >> asm_simp_tac (srw_ss()) [] >> metis_tac[])
+      >- (rewrite_tac[SUBSET_DEF] >> asm_simp_tac (srw_ss()) [] >> metis_tac[])
+      >- (rewrite_tac[SUBSET_DEF] >> asm_simp_tac (srw_ss()) [] >> metis_tac[])
+      >- (gen_tac >> rewrite_tac[subgraph_def, SUBSET_DEF] >>
+          simp_tac (srw_ss()) [] >> strip_tac >> asm_rewrite_tac[] >>
+          `!e. e IN H.E ==> H.s e IN H.V /\ H.t e IN H.V` by fs[fagt_2_1_def] >>
+          rpt conj_tac >> TRY (metis_tac[]) >>
+          gen_tac >> asm_rewrite_tac[] >> strip_tac >> metis_tac[])
+      >- (asm_simp_tac (srw_ss()) [EXTENSION] >> metis_tac[])
+      >- (asm_simp_tac (srw_ss()) [EXTENSION] >> metis_tac[])
+      >- asm_rewrite_tac[]
+      >- asm_rewrite_tac[]
+      >- metis_tac[]
+      >- metis_tac[]
+      >- (strip_tac >> rewrite_tac[fagt_6_2_c1_aux_1] >>
+          irule fagt_6_2_c2_aux_6 >> asm_rewrite_tac[]))
+  >- (rpt strip_tac >>
+      `?f. h = (A,(f,A')) /\ is_gmor A A' f` by
+        (qpat_x_assum `h IN _` mp_tac >> simp[fagt_11_11_aux_1, Graphs_def]) >>
+      `wf_graph A /\ wf_graph A'` by fs[fagt_11_11_aux_1, Graphs_def] >>
+      qexistsl_tac [`gbd2 A A' f`,`gctx2 A A' f`,
+                    `(gbd2 A A' f,(gmor_id (gbd2 A A' f),A))`,
+                    `(gbd2 A A' f,(gbu2 A A' f,gctx2 A A' f))`,
+                    `(gctx2 A A' f,(gmor_id (gctx2 A A' f),A'))`] >>
+      asm_rewrite_tac[] >> irule fagt_6_2_c2_aux_6 >> asm_rewrite_tac[])
 QED
