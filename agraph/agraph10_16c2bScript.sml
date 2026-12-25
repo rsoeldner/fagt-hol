@@ -1,6 +1,6 @@
 Theory agraph10_16c2b
 
-Ancestors agraph10_16c2a agraph10_16c3a agraph9_15c1 agraph9_13c2 agraph9_4 agraph9_2 agraph9_1 agraph12_2c3 agraph9_6u1 agraph9_6u1a agraph10_7 case13_13 agraph4_11c10b agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c1 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 graph2_3 graph2_2 algB_16 algB_15 algB_14 algB_11on algB_8 algB_7 algB_1 catA_1b catA_1 relation alist list pred_set pair
+Ancestors agraph10_16c2a agraph10_16c3a agraph9_15c1 agraph9_13c2 agraph9_4 agraph9_2 agraph9_1 agraph12_2c3 agraph9_6u1 agraph9_6u1a agraph10_7 case13_13 agraph4_11c10b agraph4_11c9 agraph4_11c8 agraph8_12 agraph8_11c4 agraph8_11c1 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_4 agraph8_1 graph2_3 graph2_2 algB_16 algB_15 algB_14 algB_11on algB_8 algB_7 algB_1 catA_1b catA_1 relation alist list pred_set pair
 
 (* aux for 10.16-c2: the facts go back along injective morphisms keeping types *)
 Theorem fagt_10_16_c2_aux_b_eg:
@@ -764,4 +764,200 @@ Proof
   REWRITE_TAC[fagt_10_16_c2_aux_b_checkNewParameter_tab, IN_INSERT, NOT_IN_EMPTY] >>
   rpt strip_tac >> gvs[fagt_10_16_c2_aux_b_checkNewParameter_tab] >>
   metis_tac[DECIDE ``!a b. a <= b + 1n /\ a <> b + 1 ==> a <= b``]
+QED
+
+(* aux for 10.16-c2: the inductive invariant: the facts hold for the values under some evaluation in D *)
+Definition c1016b_INV_def:
+  c1016b_INV (G : ((mm_el,mm_el,mm_el,mm_el,mm_el) egraph # (mm_el,dsig_op,mm_el) alg) #
+                  ((mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor #
+                   (mm_el -> mm_el -> mm_el))) <=>
+    ?h. is_hom mm_sig (SND (FST G)) mm_D h /\
+        c1016b_ci (FST (FST G)) (FST (SND G)) (\x. c1016b_num (h (MM_sort DS_nat) x))
+End
+
+(* aux for 10.16-c2: the invariant gives the facts *)
+Theorem fagt_10_16_c2_aux_b_INVinv:
+  !G. c1016b_INV G ==> c1016_inv (FST (FST G)) (FST (SND G))
+Proof
+  REWRITE_TAC[c1016b_INV_def, c1016b_ci_def, c1016_inv_def] >> BETA_TAC >>
+  rpt strip_tac >> metis_tac[]
+QED
+
+(* aux for 10.16-c2: the algebra part of an M-morphism is bijective on every carrier *)
+Theorem fagt_10_16_c2_aux_b_Mbij:
+  !D0 D1 G0 G1 f. is_M_attr_mor mm_sig mm_SD (D0,D1) (G0,G1) f ==>
+    is_hom mm_sig D1 G1 (SND f) /\ !s. BIJ (SND f s) (D1.carrier s) (G1.carrier s)
+Proof
+  rpt gen_tac >> REWRITE_TAC[fagt_8_10_def] >> strip_tac >>
+  `is_hom mm_sig D1 G1 (SND f)` by fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  asm_rewrite_tac[] >> gen_tac >> Cases_on `s IN mm_sig.sorts`
+  >- metis_tac[SND] >>
+  `D1.carrier s = {} /\ G1.carrier s = {}` by metis_tac[fagt_B_8_def, fagt_B_7_def] >>
+  simp[]
+QED
+
+(* aux for 10.16-c2: an isomorphism keeps the invariant *)
+Theorem fagt_10_16_c2_aux_b_iso:
+  !G H i. iso (AGraphs_ATG mm_sig mm_SD I mm_TG) G H i /\ c1016b_INV G ==> c1016b_INV H
+Proof
+  rpt strip_tac >>
+  `?j. iso (AGraphs_ATG mm_sig mm_SD I mm_TG) H G j` by
+    (qpat_x_assum `iso _ _ _ _` mp_tac >> REWRITE_TAC[fagt_A_9_def] >> metis_tac[]) >>
+  `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
+  `j IN atg_M mm_sig mm_SD I mm_TG` by metis_tac[fagt_4_11_c9_aux_isoM] >>
+  `j IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom H G` by metis_tac[fagt_A_9_def] >>
+  `?G0 G1 tG. G = ((G0,G1),tG)` by metis_tac[pair_CASES] >>
+  `?H0 H1 tH. H = ((H0,H1),tH)` by metis_tac[pair_CASES] >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  drule fagt_10_16_c2_aux_b_mor >> strip_tac >> BasicProvers.VAR_EQ_TAC >>
+  `is_M_attr_mor mm_sig mm_SD (H0,H1) (G0,G1) f` by
+    metis_tac[fagt_4_11_c8_aux_memM, fagt_8_10_typed_def] >>
+  drule fagt_10_16_c2_aux_b_Minj >> strip_tac >>
+  qpat_x_assum `c1016b_INV _` (strip_assume_tac o REWRITE_RULE [c1016b_INV_def, FST, SND]) >>
+  REWRITE_TAC[c1016b_INV_def, FST, SND] >>
+  qexists_tac `\s x. if x IN H1.carrier s then h s (SND f s x) else ARB` >> conj_tac
+  >- (irule fagt_8_11_c1_aux_hom >> metis_tac[]) >>
+  irule fagt_10_16_c2_aux_b_pull >>
+  qexistsl_tac [`FST f`,`G0`,`FST tG`,`\x. c1016b_num (h (MM_sort DS_nat) x)`] >>
+  asm_rewrite_tac[] >>
+  irule fagt_10_16_c2_aux_b_mk >> goal_assum (first_assum o mp_then Any mp_tac) >> simp[]
+QED
+
+(* aux for 10.16-c2: the identity of an algebra is a homomorphism *)
+Theorem fagt_10_16_c2_aux_b_id:
+  !A : (mm_el,dsig_op,mm_el) alg. is_alg mm_sig A ==>
+    is_hom mm_sig A A (\s x. if x IN A.carrier s then x else ARB)
+Proof
+  rpt strip_tac >> simp[fagt_B_8_def] >> rpt strip_tac >>
+  `A.opfn op args IN A.carrier s` by metis_tac[fagt_B_7_def] >> simp[] >>
+  AP_TERM_TAC >> irule listTheory.LIST_EQ >> simp[]
+QED
+
+(* aux for 10.16-c2: the start graph has the invariant *)
+Theorem fagt_10_16_c2_aux_b_base:
+  c1016b_INV mm_S
+Proof
+  REWRITE_TAC[c1016b_INV_def, mm_S_def, FST, SND] >>
+  qexists_tac `\s x. if x IN mm_D.carrier s then x else ARB` >> conj_tac
+  >- (irule fagt_10_16_c2_aux_b_id >> simp[fagt_9_6_u1_aux_alg]) >>
+  simp[c1016b_ci_def, mm_gr_def]
+QED
+
+(* aux for 10.16-c2: a step by a production that keeps the facts keeps the invariant *)
+Theorem fagt_10_16_c2_aux_b_step:
+  !GL tL GK tK GR tR l r G m D k f H n g.
+    attr_dpo_step mm_sig mm_SD I mm_TG mm_T (GL,tL) (GK,tK) (GR,tR) l r G m D k f H n g /\
+    c1016b_inc GK GL (FST l) /\ c1016b_inc GK GR (FST r) /\
+    c1016b_keep GL (FST tL) GK GR (FST tR) /\ c1016b_INV G ==> c1016b_INV H
+Proof
+  rpt gen_tac >> REWRITE_TAC[fagt_9_2_def, fagt_9_1_def] >> strip_tac >>
+  `?G0 G1 tG. G = ((G0,G1),tG)` by metis_tac[pair_CASES] >>
+  `?H0 H1 tH. H = ((H0,H1),tH)` by metis_tac[pair_CASES] >>
+  `?D0 D1 tD. D = ((D0,D1),tD)` by metis_tac[pair_CASES] >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  `k IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((GK,mm_T),tK) ((D0,D1),tD) /\
+   f IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((D0,D1),tD) ((G0,G1),tG)` by
+    metis_tac[fagt_2_16_def] >>
+  `g IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((D0,D1),tD) ((H0,H1),tH) /\
+   (((GR,mm_T),tR),(n,((H0,H1),tH))) IN
+     (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((GR,mm_T),tR) ((H0,H1),tH)` by
+    metis_tac[fagt_2_16_def] >>
+  `?k0 f0 g0. k = (((GK,mm_T),tK),(k0,((D0,D1),tD))) /\ f = (((D0,D1),tD),(f0,((G0,G1),tG))) /\
+     g = (((D0,D1),tD),(g0,((H0,H1),tH)))` by metis_tac[fagt_10_16_c2_aux_b_mor] >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  `is_hom mm_sig mm_T G1 (SND m)` by
+    (qpat_x_assum `(((GL,mm_T),tL),_) IN _` (strip_assume_tac o MATCH_MP fagt_10_16_c2_aux_b_mor) >>
+     gvs[]) >>
+  `is_hom mm_sig mm_T D1 (SND k0)` by
+    (qpat_x_assum `(((GK,mm_T),tK),_) IN _` (strip_assume_tac o MATCH_MP fagt_10_16_c2_aux_b_mor) >>
+     gvs[]) >>
+  qpat_x_assum `c1016b_INV _` (strip_assume_tac o REWRITE_RULE [c1016b_INV_def, FST, SND]) >>
+  `is_M_attr_mor mm_sig mm_SD (D0,D1) (G0,G1) f0 /\
+   (!s x. x IN mm_T.carrier s ==> SND f0 s (SND k0 s x) = SND m s (SND l s x))` by
+    metis_tac[fagt_10_16_c2_aux_b_po] >>
+  `is_M_attr_mor mm_sig mm_SD (D0,D1) (H0,H1) g0 /\
+   (!s x. x IN mm_T.carrier s ==> SND g0 s (SND k0 s x) = SND n s (SND r s x))` by
+    metis_tac[fagt_10_16_c2_aux_b_po] >>
+  `is_hom mm_sig D1 G1 (SND f0)` by metis_tac[fagt_10_16_c2_aux_b_Mbij] >>
+  `is_hom mm_sig D1 H1 (SND g0) /\ !s. BIJ (SND g0 s) (D1.carrier s) (H1.carrier s)` by
+    metis_tac[fagt_10_16_c2_aux_b_Mbij] >>
+  `?gi. is_hom mm_sig H1 D1 gi /\ !s x. x IN D1.carrier s ==> gi s (SND g0 s x) = x` by
+    metis_tac[fagt_8_11_c4] >>
+  `?hD. is_hom mm_sig D1 mm_D hD /\ !s x. x IN D1.carrier s ==> hD s x = h s (SND f0 s x)` by
+    (qexists_tac `\s x. if x IN D1.carrier s then h s (SND f0 s x) else ARB` >> conj_tac
+     >- (irule fagt_8_11_c1_aux_hom >> metis_tac[]) >> simp_tac bool_ss []) >>
+  `?hH. is_hom mm_sig H1 mm_D hH /\ !s x. x IN H1.carrier s ==> hH s x = hD s (gi s x)` by
+    (qexists_tac `\s x. if x IN H1.carrier s then hD s (gi s x) else ARB` >> conj_tac
+     >- (irule fagt_8_11_c1_aux_hom >> metis_tac[]) >> simp_tac bool_ss []) >>
+  `?hT. is_hom mm_sig mm_T mm_D hT /\ !s x. x IN mm_T.carrier s ==> hT s x = h s (SND m s x)` by
+    (qexists_tac `\s x. if x IN mm_T.carrier s then h s (SND m s x) else ARB` >> conj_tac
+     >- (irule fagt_8_11_c1_aux_hom >> metis_tac[]) >> simp_tac bool_ss []) >>
+  `!s x. x IN D1.carrier s ==> SND g0 s x IN H1.carrier s` by metis_tac[fagt_B_8_def] >>
+  `!s x. x IN mm_T.carrier s ==> SND k0 s x IN D1.carrier s` by metis_tac[fagt_B_8_def] >>
+  `!s x. x IN mm_T.carrier s ==> SND l s x = x /\ SND r s x = x` by asm_simp_tac bool_ss [] >>
+  `!s x. x IN D1.carrier s ==> hH s (SND g0 s x) = hD s x` by metis_tac[] >>
+  `!s x. x IN mm_T.carrier s ==> hH s (SND n s x) = hT s x` by metis_tac[] >>
+  REWRITE_TAC[c1016b_INV_def, FST, SND] >> qexists_tac `hH` >> conj_tac >- first_assum ACCEPT_TAC >>
+  qpat_x_assum `c1016b_keep _ _ _ _ _` (irule o REWRITE_RULE [c1016b_keep_def]) >>
+  qexistsl_tac [`D0`,`G0`,`FST tD`,`\x. c1016b_num (hD (MM_sort DS_nat) x)`,`FST f0`,`FST g0`,
+    `FST tG`,`\x. c1016b_num (h (MM_sort DS_nat) x)`,`FST k0`,`FST m`,`FST n`,
+    `\x. c1016b_num (hT (MM_sort DS_nat) x)`] >>
+  asm_rewrite_tac[] >> rpt conj_tac
+  >- (BETA_TAC >> irule fagt_10_16_c2_aux_b_n1 >> first_assum ACCEPT_TAC) >>
+  irule fagt_10_16_c2_aux_b_half >> BETA_TAC >> metis_tac[]
+QED
+
+(* aux for 10.16-c2: each production is over mm_T, has inclusions, and keeps the facts *)
+Theorem fagt_10_16_c2_aux_b_prods:
+  !Alg GL tL GK tK GR tR l r.
+    (Alg,(GL,tL),(GK,tK),(GR,tR),l,r) IN mm_P ==>
+    Alg = mm_T /\ c1016b_inc GK GL (FST l) /\ c1016b_inc GK GR (FST r) /\
+    c1016b_keep GL (FST tL) GK GR (FST tR)
+Proof
+  rpt gen_tac >> REWRITE_TAC[mm_P_def, IN_INSERT, NOT_IN_EMPTY] >> strip_tac >>
+  pop_assum (strip_assume_tac o REWRITE_RULE [mm_addMethod_def, mm_addClass_def, mm_addParameter_def,
+    mm_exchangeParameter_def, mm_checkNewParameter_def, PAIR_EQ]) >>
+  rpt BasicProvers.VAR_EQ_TAC >>
+  REWRITE_TAC[fagt_10_16_c2_aux_b_addMethod, fagt_10_16_c2_aux_b_addClass,
+    fagt_10_16_c2_aux_b_addParameter, fagt_10_16_c2_aux_b_exchangeParameter,
+    fagt_10_16_c2_aux_b_checkNewParameter] >>
+  simp[c1016b_inc_def, mm_addMethod_k_def, mm_addClass_k_def, mm_addParameter_k_def,
+    mm_exchangeParameter_k_def, mm_checkNewParameter_k_def, mm_inc_def, egmor_id_def,
+    mm_addMethod_L_def, mm_addMethod_K_def, mm_addMethod_R_def, mm_addMethod_F_def,
+    mm_addClass_L_def, mm_addClass_K_def, mm_addClass_R_def, mm_addClass_F_def,
+    mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_R_def, mm_addParameter_F_def,
+    mm_exchangeParameter_L_def, mm_exchangeParameter_K_def, mm_exchangeParameter_R_def,
+    mm_exchangeParameter_F_def, mm_checkNewParameter_L_def, mm_checkNewParameter_K_def,
+    mm_checkNewParameter_R_def, mm_checkNewParameter_F_def, mm_gr_def] >>
+  metis_tac[]
+QED
+
+(* aux for 10.16-c2: derivations keep the invariant *)
+Theorem fagt_10_16_c2_aux_b_star:
+  !G H. attr_gt_star mm_sig mm_SD I mm_TG mm_P G H ==> c1016b_INV G ==> c1016b_INV H
+Proof
+  REWRITE_TAC[attr_gt_star_def] >> ho_match_mp_tac RTC_INDUCT >> conj_tac
+  >- REWRITE_TAC[] >>
+  BETA_TAC >> rpt strip_tac >> first_x_assum irule
+  >- (qpat_x_assum `attr_gt_direct _ _ _ _ _ _ _` (strip_assume_tac o REWRITE_RULE [attr_gt_direct_def]) >>
+      drule fagt_10_16_c2_aux_b_prods >> strip_tac >> BasicProvers.VAR_EQ_TAC >>
+      metis_tac[fagt_10_16_c2_aux_b_step]) >>
+  metis_tac[fagt_10_16_c2_aux_b_iso]
+QED
+
+(* aux for 10.16-c2: every graph of the language has the facts *)
+Theorem fagt_10_16_c2_aux_inv:
+  !G. G IN typed_attr_language fagt_9_6_u1 ==> c1016_inv (FST (FST G)) (FST (SND G))
+Proof
+  simp[fagt_9_6_u1_def, fagt_9_4_lang_def] >> rpt strip_tac >>
+  irule fagt_10_16_c2_aux_b_INVinv >>
+  metis_tac[fagt_10_16_c2_aux_b_star, fagt_10_16_c2_aux_b_base]
+QED
+
+(* aux for 10.16-c2: the overlap of a critical pair in the language has the facts *)
+Theorem fagt_10_16_c2_aux_invK:
+  !p1 p2 Q o1 o2. c1016_lcp p1 p2 Q o1 o2 ==> c1016_inv (FST (FST Q)) (FST (SND Q))
+Proof
+  REWRITE_TAC[c1016_lcp_def] >> rpt strip_tac >>
+  metis_tac[fagt_10_16_c2_aux_b_sub, fagt_10_16_c2_aux_inv]
 QED
