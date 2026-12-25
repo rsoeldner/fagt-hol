@@ -221,3 +221,32 @@ Proof
           metis_tac[]))
   >- (Cases_on `x IN P.ENA` >> simp[])
 QED
+
+(* aux for 12.6-c2: x2 is the identity on graph items of L and h on data *)
+Definition c126c_x2m_def:
+  c126c_x2m L X2 Sd TX (a : 'vg) (c : 'vg) (np : 'ena) h =
+    (c126c_mor L X2 Sd TX (\x. if x = a \/ x = c then x else ARB) (\e:'eg. ARB:'eg)
+       (\e. if e = np then np else ARB) h, h)
+End
+
+(* aux for 12.6-c2: the middle of a composite in AGraphs_ATG *)
+Theorem fagt_12_6_c2_aux_comp:
+  !SIG Sd zc TG X Y Z g f.
+    FST (SND ((AGraphs_ATG SIG Sd zc TG).comp X Y Z g f)) =
+    (egmor_comp (FST (FST X)) (FST (FST (SND g))) (FST (FST (SND f))),
+     (\s x. if x IN (SND (FST X)).carrier s
+            then (SND (FST (SND g))) s ((SND (FST (SND f))) s x) else ARB))
+Proof
+  simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def]
+QED
+
+(* aux for 12.6-c2: the sort of a data element of an attributed graph's algebra is unique *)
+Theorem fagt_12_6_c2_aux_srt:
+  !SIG Sd P A s s' x.
+    is_attr_graph SIG Sd P A /\ s IN Sd /\ s' IN Sd /\ x IN A.carrier s /\ x IN A.carrier s' ==>
+    s' = s
+Proof
+  rpt strip_tac >> CCONTR_TAC >>
+  `DISJOINT (A.carrier s') (A.carrier s)` by fs[fagt_8_4_def] >>
+  fs[DISJOINT_ALT] >> metis_tac[]
+QED
