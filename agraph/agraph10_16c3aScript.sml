@@ -313,3 +313,40 @@ Proof
   fs[ip_ena_def, gp_ena_def] >>
   rpt gen_tac >> CCONTR_TAC >> fs[] >> metis_tac[]
 QED
+
+(* aux for 10.16-c3: two matches of addParameter that satisfy the gluing condition, agree on the noOfPars edge and are jointly surjective give a critical pair *)
+Theorem fagt_10_16_c3_aux_cpg:
+  !G tG m1 m2.
+    (((mm_addParameter_L,mm_T),mm_addParameter_tL),(m1,(G,tG))) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((mm_addParameter_L,mm_T),mm_addParameter_tL) (G,tG) /\
+    (((mm_addParameter_L,mm_T),mm_addParameter_tL),(m2,(G,tG))) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((mm_addParameter_L,mm_T),mm_addParameter_tL) (G,tG) /\
+    gluing_condition_AGraphs mm_sig mm_SD (mm_addParameter_L,mm_T) (mm_addParameter_K,mm_T)
+      (mm_addParameter_R,mm_T) G mm_addParameter_k mm_addParameter_k m1 /\
+    gluing_condition_AGraphs mm_sig mm_SD (mm_addParameter_L,mm_T) (mm_addParameter_K,mm_T)
+      (mm_addParameter_R,mm_T) G mm_addParameter_k mm_addParameter_k m2 /\
+    (FST m1).fENA (MM_it 4) = (FST m2).fENA (MM_it 4) /\
+    f923_jsurj mm_addParameter_L mm_addParameter_L (FST G) (FST m1) (FST m2) ==>
+    ?D1 k1 f1 P1 n1 g1 D2 k2 f2 P2 n2 g2.
+      attr_critical_pair mm_sig mm_SD I mm_TG (agE2p mm_sig mm_SD I mm_TG) (agM2 mm_sig mm_SD I mm_TG)
+        mm_addParameter mm_addParameter (G,tG)
+        (m1,D1,k1,f1,P1,n1,g1) (m2,D2,k2,f2,P2,n2,g2)
+Proof
+  rpt strip_tac >>
+  `INFINITE univ(:mm_el)` by simp[fagt_9_6_u1_aux_norm] >>
+  `MM_it 4 IN mm_addParameter_L.ENA /\ mm_addParameter_K.ENA = {}` by
+    simp[mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_F_def, mm_gr_def] >>
+  qspecl_then [`mm_sig`,`mm_SD`,`I`,`mm_TG`,`mm_T`,`mm_addParameter_L`,`mm_addParameter_tL`,
+               `mm_addParameter_K`,`mm_addParameter_tK`,`mm_addParameter_R`,`mm_addParameter_tR`,
+               `mm_addParameter_k`,`mm_addParameter_k`,`G`,`tG`] mp_tac fagt_10_16_c3_aux_step >>
+  simp[fagt_9_6_u1_aux_addParameter] >> strip_tac >>
+  first_assum (qspec_then `m1` mp_tac) >> impl_tac >- simp[] >> strip_tac >>
+  first_x_assum (qspec_then `m2` mp_tac) >> impl_tac >- simp[] >> strip_tac >>
+  rename1 `attr_dpo_step _ _ _ _ _ _ _ _ _ _ _ m2 D2 k2 f2 P2 n2 g2` >>
+  qexistsl_tac [`D`,`k`,`f`,`H`,`n`,`g`,`D2`,`k2`,`f2`,`P2`,`n2`,`g2`] >>
+  simp[mm_addParameter_def] >> irule fagt_10_16_c3_aux_cp >>
+  simp[fagt_10_16_c3_aux_pf] >> conj_tac
+  >- (qexists_tac `MM_it 4` >> rpt strip_tac >>
+      first_x_assum (qspecl_then [`y`,`MM_it 4`] mp_tac) >> simp[] >> metis_tac[])
+  >> simp[agE2p_def]
+QED
