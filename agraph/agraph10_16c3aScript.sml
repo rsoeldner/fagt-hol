@@ -1,6 +1,6 @@
 Theory agraph10_16c3a
 
-Ancestors agraph9_23 agraph12_2c3 agraph9_20 hlr5_25 agraph8_12 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_11c1 algB_8 catA_1 pred_set pair
+Ancestors agraph9_6u1a agraph9_23 agraph12_2c3 agraph9_20 hlr5_25 agraph8_12 agraph8_8 agraph8_6 agraph8_4 agraph8_1 algB_11c1 algB_8 catA_1 pred_set pair
 
 (* aux for 10.16-c3: the class E'_2 of Constr 9.22-u2, pairs with one codomain jointly surjective on graph nodes and all kinds of edges *)
 Definition agE2p_def:
@@ -148,4 +148,70 @@ Proof
   simp[Abbr`tK`] >>
   simp[c1016_jm_def, egmor_id_def, INJ_DEF] >>
   fs[Abbr`J`, c1016_jimg_def, f923_jsurj_def, SUBSET_DEF] >> metis_tac[]
+QED
+
+(* aux for 10.16-c3: the morphism between graphs of mm_gr that renames the items by rn and is the identity on data *)
+Definition mm_map_def:
+  mm_map (A : (mm_el, dsig_op, mm_el) alg) (G : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph) rn =
+    (<| fVG := (\v. if v IN G.VG then rn v else ARB) ;
+        fVD := (\x. if x IN G.VD then x else ARB) ;
+        fEG := (\e. if e IN G.EG then rn e else ARB) ;
+        fENA := (\e. if e IN G.ENA then rn e else ARB) ;
+        fEEA := (\e. if e IN G.EEA then rn e else ARB) |>,
+     (\s x. if x IN A.carrier s then x else ARB))
+End
+
+(* aux for 10.16-c3: a renaming that keeps structure, types and data values is a morphism of AGraphs_ATG *)
+Theorem fagt_10_16_c3_aux_map:
+  !(A : (mm_el, dsig_op, mm_el) alg) Fm ty V E NA EA Fm' ty' V' E' NA' EA' rn.
+    is_alg mm_sig A /\
+    (!s1 s2. s1 IN mm_SD /\ s2 IN mm_SD /\ s1 <> s2 ==> DISJOINT (A.carrier s1) (A.carrier s2)) /\
+    mm_ok A Fm ty V E NA EA /\ mm_ok A Fm' ty' V' E' NA' EA' /\
+    (!v. v IN V ==> rn v IN V' /\ mm_fn ty' (rn v) = mm_fn ty v) /\
+    (!e. e IN E ==> rn e IN E' /\ mm_fn ty' (rn e) = mm_fn ty e /\
+         mm_fn (FST Fm') (rn e) = rn (mm_fn (FST Fm) e) /\
+         mm_fn (FST (SND Fm')) (rn e) = rn (mm_fn (FST (SND Fm)) e)) /\
+    (!e. e IN NA ==> rn e IN NA' /\ mm_fn ty' (rn e) = mm_fn ty e /\
+         mm_fn (FST (SND (SND Fm'))) (rn e) = rn (mm_fn (FST (SND (SND Fm))) e) /\
+         mm_fn (FST (SND (SND (SND Fm')))) (rn e) = mm_fn (FST (SND (SND (SND Fm)))) e) /\
+    (!e. e IN EA ==> rn e IN EA' /\ mm_fn ty' (rn e) = mm_fn ty e /\
+         mm_fn (FST (SND (SND (SND (SND Fm'))))) (rn e) =
+           rn (mm_fn (FST (SND (SND (SND (SND Fm))))) e) /\
+         mm_fn (SND (SND (SND (SND (SND Fm'))))) (rn e) =
+           mm_fn (SND (SND (SND (SND (SND Fm))))) e) ==>
+    (((mm_gr A Fm V E NA EA, A), mm_ty A ty (mm_gr A Fm V E NA EA)),
+     (mm_map A (mm_gr A Fm V E NA EA) rn,
+      ((mm_gr A Fm' V' E' NA' EA', A), mm_ty A ty' (mm_gr A Fm' V' E' NA' EA')))) IN
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+      ((mm_gr A Fm V E NA EA, A), mm_ty A ty (mm_gr A Fm V E NA EA))
+      ((mm_gr A Fm' V' E' NA' EA', A), mm_ty A ty' (mm_gr A Fm' V' E' NA' EA'))
+Proof
+  rpt gen_tac >> PairCases_on `Fm` >> PairCases_on `Fm'` >> simp[] >> strip_tac >>
+  `((mm_gr A (Fm0,Fm1,Fm2,Fm3,Fm4,Fm5) V E NA EA, A),
+    mm_ty A ty (mm_gr A (Fm0,Fm1,Fm2,Fm3,Fm4,Fm5) V E NA EA)) IN
+     (AGraphs_ATG mm_sig mm_SD I mm_TG).obj /\
+   ((mm_gr A (Fm'0,Fm'1,Fm'2,Fm'3,Fm'4,Fm'5) V' E' NA' EA', A),
+    mm_ty A ty' (mm_gr A (Fm'0,Fm'1,Fm'2,Fm'3,Fm'4,Fm'5) V' E' NA' EA')) IN
+     (AGraphs_ATG mm_sig mm_SD I mm_TG).obj` by metis_tac[fagt_9_6_u1_aux_obj] >>
+  `is_hom mm_sig A A (\s x. if x IN A.carrier s then x else ARB)` by
+    metis_tac[fagt_B_11_c1_aux_7] >>
+  fs[fagt_8_8_def, fagt_A_5_def] >>
+  `is_attr_graph mm_sig mm_SD (mm_gr A (Fm0,Fm1,Fm2,Fm3,Fm4,Fm5) V E NA EA) A /\
+   is_attr_graph mm_sig mm_SD (mm_gr A (Fm'0,Fm'1,Fm'2,Fm'3,Fm'4,Fm'5) V' E' NA' EA') A` by
+    fs[fagt_8_6_def] >>
+  conj_tac
+  >- (simp[fagt_8_6_def, fagt_8_4_mor_def, mm_map_def] >>
+      simp[fagt_8_1_egmor_def, mm_gr_def] >> rw[] >>
+      gvs[mm_gr_def, IN_BIGUNION, IN_IMAGE, PULL_EXISTS] >>
+      rpt (qpat_x_assum `_ IN (AGraphs _ _).obj` kall_tac) >>
+      rpt (qpat_x_assum `_ IN (AGraphs _ _).hom _ _` kall_tac) >>
+      rpt (qpat_x_assum `is_attr_graph _ _ _ _` kall_tac) >>
+      TRY (qpat_x_assum `!s. v NOTIN s \/ _` (qspec_then `A.carrier x` mp_tac) >>
+           simp[] >> disch_then (qspec_then `x` mp_tac) >> simp[] >> NO_TAC) >>
+      `(!x. x IN mm_TG.ENA ==> mm_TG.targetNA x IN mm_SD) /\
+       (!x. x IN mm_TG.EEA ==> mm_TG.targetEA x IN mm_SD)` by simp[fagt_9_6_u1_aux_tg] >>
+      fs[mm_ok_def] >> res_tac >> fs[] >> metis_tac[])
+  >> simp[fagt_8_6_def, mm_map_def, mm_ty_def, egmor_comp_def, egmor_component_equality,
+          FUN_EQ_THM] >>
+  simp[mm_gr_def] >> rw[] >> fs[] >> metis_tac[]
 QED
