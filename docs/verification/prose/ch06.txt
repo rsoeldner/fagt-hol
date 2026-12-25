@@ -1,0 +1,299 @@
+## 6.1
+@compared: transcription, issue statement and page image (book p. 126)
+\hol{is_initial_pushout}: $b \in \mathcal{M}$, square (1) a pushout over $f$, and for every
+pushout (2) over $f$ with $b' \in \mathcal{M}$ exactly one pair $(b^*, c^*)$ in
+$\mathcal{M}$ with both triangles and (3) a pushout. Square (3) reuses the arrow
+$u : B \to C$ of (1) and $v : D \to E$ of (2), as the NOTES read the unnamed arrows. The
+ambient (weak) adhesive HLR category is not part of the definition. Matches.
+
+## 6.2-c1
+@compared: transcription, issue statement and page image (book p. 126)
+For every injective $f$, the theorem describes \hol{gbd} ($B$: nodes whose image meets an
+edge outside $f(A)$, no edges) and \hol{gctx} ($C$ as in the book) with no hypothesis.
+Initiality in \hol{tag_cat} Graphs with \hol{trg_M} (equal to \hol{tag_mono} Graphs)
+needs `INFINITE` node and edge types. DECISIONS.md (2026-12-25) records this: over a
+one-element node type the claim is false (\hol{fagt_6_2_c1_aux_cex}), so the hypothesis
+is allowed difference 5. The instance of the drawing gives $B = \{3\}$ and
+$C = (\{3,4\}, \{3 \to 4\})$. Matches.
+
+## 6.2-c2
+@compared: transcription, issue statement and page image (book p. 126)
+\hol{gbd2} is a subgraph of $A$ that contains the three sets of the issue, and it is the
+smallest such subgraph. \hol{gctx2} adds the images of $B$'s edges to the injective case.
+Initiality holds for every morphism, and initial pushouts exist over every morphism of
+\hol{tag_cat} Graphs, both under `INFINITE` as in 6.2-c1 (same DECISIONS.md row). The
+explicit $C$ is ours (the book asserts existence and describes $B$ only). Matches.
+
+## 6.3
+@compared: transcription, issue statement and page image (book pp. 126-127)
+\hol{gluing_condition}: $p$ a production, $m \in \mathbf{C}(L,G)$, and some initial
+pushout over $m$ whose boundary factors as $b = l \circ b^*$. The book says "the" initial
+pushout; initial pushouts are unique up to isomorphism, so "some" and "the" agree. The
+closing remark ($b^* \in \mathcal{M}$) is not part of the definition. Matches.
+
+## 6.4
+@compared: transcription, issue statement and page image (book p. 127)
+Under \hol{is_ahs}, (weak) adhesive HLR, $p \in P$ and initial pushouts over every
+morphism: gluing condition iff some pushout complement $(D,k,f)$ exists, and any two are
+related by an isomorphism commuting with $k$ and $f$. Matches.
+
+## 6.5
+@compared: transcription, issue statement and page images (book pp. 127-129)
+Hypotheses as in the book and NOTES: (weak) adhesive HLR, $\mathcal{M}'$ closed under
+pushouts and pullbacks along $\mathcal{M}$ (\hol{po_closed_along_M},
+\hol{pb_closed_along_M}), initial pushouts over $\mathcal{M}'$-morphisms, (1) initial
+over $h_0 \in \mathcal{M}'$, (2a) and (2b) pushouts with $d_0, d_1 \in \mathcal{M}$. The
+conclusion gives (3) initial over $d \in \mathcal{M}'$ with the factorisation of the
+boundary, and (4) initial over $h_1 \in \mathcal{M}'$ with boundary $d_1 \circ b$ and the
+same $u$. Matches.
+
+## 6.5-u1
+@compared: transcription, issue statement and page images (book pp. 128-129)
+Step I with only pullback closure, as the NOTES say: from (5) initial over
+$a \in \mathcal{M}'$ and (6) with $m \in \mathcal{M}$, a square (7) initial over
+$d \in \mathcal{M}'$ with the same $u$, $m \circ b' = b$, $n \circ c' = c$, and
+$b', c' \in \mathcal{M}$. Matches.
+
+## 6.5-u2
+@compared: transcription, issue statement and page image (book p. 129)
+Step II: with pushout closure and initial pushouts over $\mathcal{M}'$, the composite
+$(5)+(10)$, with boundary $m \circ b$ and context $n \circ c$, is initial over
+$d \in \mathcal{M}'$. The stray words of the book (MISPRINTS.md) do not affect it.
+Matches. Split: 6.5-c1 and 6.5-c2 are its proof steps.
+
+## 6.5-c1
+@compared: issue statement (our split of 6.5-u2, book p. 129)
+A pushout over $f$ that is isomorphic to an initial one, by isomorphisms of boundary and
+context compatible with all maps, is initial. Stated for weak adhesive HLR categories,
+which include the adhesive ones. Matches the issue.
+
+## 6.5-c2
+@compared: issue statement (our split of 6.5-u2, book p. 129)
+The comparison maps between (11) and $(5)+(10)$ exist, and any such maps satisfy
+$l' \circ l = \mathrm{id}_B$, $k' \circ k = \mathrm{id}_C$, and $l'$, $k'$ are
+isomorphisms. Matches the issue.
+
+## 6.6-u1
+@compared: transcription, issue statement and page image (book p. 128)
+\hol{po_closed_along_M}: pushout with $m, n \in \mathcal{M}$ and $f \in \mathcal{M}'$
+gives $g \in \mathcal{M}'$. \hol{pb_closed_along_M}: pullback with $m, n \in \mathcal{M}$
+and $g \in \mathcal{M}'$ gives $f \in \mathcal{M}'$, the reading of the NOTES for the
+"analogous" definition. Matches.
+
+## 6.7
+@compared: transcription, issue statement and page image (book p. 130)
+\hol{is_extension_diagram}: inductive, a list of productions; the step rule asks for the
+DPO of $t$, the DPO of $t'$ with matches $k \circ m$, $d \circ j$, $k_1 \circ n$, and the
+two lower squares pushouts. Two $n = 0$ rules: the identity diagram and the diagram up to
+isomorphism; the second was added by DECISIONS.md (2026-12-23) because the book allows
+$G_0 \cong G_0'$ and Thm 6.14 was false without it. The relation records only the
+productions, not the steps of $t$; see 6.14 and 6.16. Matches the definition.
+
+## 6.8-c1
+@compared: transcription, issue statement and page images (book pp. 130-131)
+Graphs over `num` with \hol{e57_M}: $S'$ = \hol{e68_S} is $S$ plus edge 3 from node 1
+($b$) to node 3 ($d$); $G'$ = \hol{e68_G}, $H' = D'$ = \hol{e68_D} add the same edge. All
+four DPOs and the extension diagram over $S \Rightarrow G \Rightarrow H$ and the inclusion
+are proved. Checked against the drawing on p. 131. The remark on \hol{e57_M} at 5.12
+applies.
+
+## 6.9
+@compared: transcription, issue statement and page image (book p. 131)
+\hol{derived_span}: inductive, with the identity span, the span $G \leftarrow G
+\rightarrow G'$ for an isomorphism (the book's $n = 0$ case $G_0 \cong G_0'$), the span of
+a direct step, and the last step composed via a pullback (P) with legs $d_0 \circ d_2$,
+$g_n \circ d_3$. Any pullback is allowed, so the span is a relation, as the NOTES
+suggest. Matches.
+
+## 6.10-c1
+@compared: transcription, issue statement and page image (book p. 131)
+@finding: stated for \hol{bspan}, an own inductive relation composing step spans by
+pullbacks in any bracketing; any two such spans are isomorphic over both legs. No theorem
+says that a span of Def 6.9 (\hol{derived_span}) is a \hol{bspan}, so "the derived span
+is unique up to isomorphism" is shown only for the bracketings \hol{bspan} produces. The
+missing link is short (the left-nested rule is a special case) but not stated.
+Otherwise the theorem is what the issue asks.
+
+## 6.11-u1
+@compared: transcription, issue statement and page image (book p. 132)
+$K$ = \hol{e613_K} has nodes $0..3$ and edge 0 ($a \to b$), the intersection of $S$ and
+$D_4$. The square is a pullback in \hol{tag_cat} Graphs, and the span with legs
+$f \circ k_1$, $g' \circ k_2$ is a \hol{derived_span} of the two-step transformation
+\hol{e613_ts}. Matches the drawing.
+
+## 6.12
+@compared: transcription, issue statement and page image (book p. 132)
+\hol{is_consistent}: $D$ is a derived span of the step list, and there are an initial pushout
+over $k_0$ and $b \in \mathcal{M}$ with $d_0 \circ b = b_0$. Matches.
+
+## 6.13-c1
+@compared: transcription, issue statement and page images (book pp. 132-133)
+$B$ = \hol{e613_B} (nodes 1, 3, i.e. $b$, $d$), $C$ = \hol{e613_C} (plus edge 3,
+$b \to d$). The square is initial over $k$ in \hol{tag_cat} Graphs with \hol{tag_mono};
+$B \hookrightarrow K$ is a mono with $f \circ k_1 \circ b = b_0$, and $k$ is consistent.
+Checked against the drawing on p. 133. Matches.
+
+## 6.14
+@compared: transcription, issue statement and page images (book pp. 133-135)
+@finding: two differences from the book. (a) It assumes \hol{is_adhesive_hlr_category};
+the chapter allows weak ones. The DECISIONS.md row on 6.28 notes this and proves the
+induction again for the weak case (\hol{fagt_6_28_aux_wmain}); there is no row for 6.14.
+(b) The conclusion is \hol{is_extension_diagram} over the list `MAP FST ts`, which records only
+the productions; the upper row of that diagram need not be $t$ itself (DECISIONS.md row on
+6.16 gives an example where the two differ). The book says "an extension diagram over $t$".
+The helper \hol{fagt_6_14_aux_main} has the same restriction. The faithful form is in
+6.16 (\hol{is_extension_over}), whose conclusion also yields consistency.
+
+## 6.15-c1
+@compared: transcription, issue statement and page images (book pp. 131, 135)
+Existence of the two extension steps of $S \Rightarrow G \Rightarrow H$ along the
+inclusion $S \hookrightarrow S'$, and that any such $G_1'$, $G_n'$ are isomorphic to
+$G'$, $H'$ of 6.8-c1 over $k_1$, $k_n$. Proved directly in Graphs with \hol{e57_M}, not
+through Thm 6.14. Matches the issue.
+
+## 6.16
+@compared: transcription, issue statement and page images (book pp. 136-138)
+The hypothesis "transformation with derived span and extension diagram (1)" is
+\hol{is_extension_over} (DECISIONS.md, 2026-12-23): the diagram over $t$ itself, built
+like Def 6.9. Hypotheses: (weak) adhesive HLR, $\mathcal{M}'$ closed under pushouts and
+pullbacks along $\mathcal{M}$, initial pushouts over $\mathcal{M}'$, (2) initial over
+$k_0 \in \mathcal{M}'$. Conclusion: the derived span and the extension diagram, item 1
+(consistency with $b$), item 2 (pushouts (3), (4) with $h, k_n \in \mathcal{M}'$) and
+item 3 (initial pushouts (5), (6) with the same $u$). Matches.
+
+## 6.17-c1
+@compared: transcription, issue statement and page images (book pp. 138-139)
+Graphs over `num` (\hol{g617_graph}; nodes $a..d$ = 0..3, edge $e_i$ = $i$). Both squares
+are pushouts of graphs (\hol{gpo}), and $d$, $k'$ are injective on nodes and edges. The
+transformation via $der(t)$ is stated as these two pushouts, as the issue does. Matches.
+
+## 6.17-c2
+@compared: transcription, issue statement and page image (book p. 139)
+Both squares are initial pushouts in \hol{tag_cat} Graphs with \hol{g617_M} (tagged
+injective morphisms), with the same $B \hookrightarrow C$; DECISIONS.md (2026-12-24)
+records the class. No size hypothesis is needed for these finite graphs over `num`.
+Matches.
+
+## 6.18
+@compared: transcription, issue statement and page images (book pp. 139-140)
+Given $G' \Rightarrow H'$ via $p, m'$, $s \in \mathcal{M}$ and $s \circ m = m'$: a step
+$G \Rightarrow H$ via $p, m$ with the lower squares pushouts (the left also a pullback),
+the equations $d \circ k = k'$, $h \circ n = n'$, $h \circ g = g' \circ d$, and the
+extension diagram. Matches.
+
+## 6.19-u1
+@compared: transcription, issue statement and page image (book p. 140)
+\hol{mprime_closed_along_M} is the conjunction of the two closure properties of 6.6-u1.
+Matches.
+
+## 6.19-c1
+@compared: transcription, issue statement and page images (book pp. 139-140)
+Thm 6.18 with $s \in \mathcal{M}'$ and \hol{has_M_Mprime_po_pb_decomp} (Def 5.27) in
+place of $s \in \mathcal{M}$. Matches.
+
+## 6.20
+@compared: transcription, issue statement and page image (book p. 141)
+\hol{is_critical_pair}: the context (\hol{is_ahs}, closure of $\mathcal{M}'$, the pair
+factorisation) together with parallel dependence and $(o_1, o_2) \in \mathcal{E}'$.
+Matches.
+
+## 6.21-c1
+@compared: transcription, issue statement and page images (book pp. 141-142)
+The five pairs are \hol{critical_pair} of Def 3.32-u1 (graphs, jointly epimorphic
+matches), not Def 6.20; Def 6.20 would need \hol{is_ahs}, which fails for \hol{e57_M}.
+Each listed pair is proved to be critical. The book's "exactly these five" is not stated:
+the issue asks for existence only, and its NOTES give a further critical pair (three
+parallel edges), so the book's list is incomplete. This is not marked as a book error in
+MISPRINTS.md. Matches the issue.
+
+## 6.22
+@compared: transcription, issue statement and page images (book pp. 142-144)
+For parallel dependent steps, a critical pair with $(o_1,o_2) \in \mathcal{E}'$ and
+$m \in \mathcal{M}'$ with $m \circ o_i = m_i$, and one-step extension diagrams from $K$
+along $m$ ending at $H_i$. \hol{is_extension_diagram} records only the production, so its
+lower step has match $m \circ o_i = m_i$ but its own context; it agrees with the given
+step up to isomorphism (pushout complements along $\mathcal{M}$ are unique, 4.26), and
+the $n = 0$ rule allows the end to be reached up to isomorphism. Matches the book up to
+isomorphism.
+
+## 6.23-c1
+@compared: transcription, issue statement and page image (book p. 144)
+$K_0$ = \hol{e623_K0} (nodes $a$, $c$), $P_1$ = \hol{e623_P1} (plus $c \to a$),
+$P_2 = D_2$ the node $a$. The inclusion $K_0 \hookrightarrow S$ is injective and
+recovers both matches. The pair is critical (Def 3.32-u1), and the four squares are
+proved to be pushouts explicitly. The extension diagrams are stated as well. Matches the
+issue.
+
+## 6.24
+@compared: transcription, issue statement and page image (book p. 144)
+\hol{is_confluent_pair}, \hol{is_locally_confluent} (direct steps with $p_1, p_2 \in P$,
+joined by transformations over $P$) and \hol{is_confluent}. Length-0 transformations are
+up to isomorphism, as the NOTES say. Matches.
+
+## 6.25
+@compared: transcription, issue statement and page images (book pp. 144-145)
+\hol{terminating} of the direct-step relation over $P$ (Def C.1-u1), local confluence,
+then confluence. Matches. Split: 6.25-c1 and 6.25-c2 are proof steps.
+
+## 6.25-c1
+@compared: issue statement (our split of 6.25)
+Transformations over $P$ compose. Matches the issue.
+
+## 6.25-c2
+@compared: issue statement (our split of 6.25)
+Direct steps and transformations transport along an isomorphism $G \cong G'$, with
+$H \cong H'$. Matches the issue.
+
+## 6.26
+@compared: transcription, issue statement and page image (book p. 145)
+\hol{is_strictly_confluent_pair}: a critical pair, confluent, with $K'$, transformations
+over $P$ with derived spans, the pullback $N$ of $f_1$, $f_2$ and $z_3$, $z_4$ making
+(2), (3), (4) commute. Matches.
+
+## 6.27-c1
+@compared: transcription, issue statement and page image (book p. 145)
+The conjunction of 6.27-c2 to 6.27-c5. As in 6.21-c1, the pairs are graph critical pairs,
+and strict confluence is written out in Graphs with \hol{e57_M} rather than as
+\hol{is_strictly_confluent_pair}. Covers only the five listed pairs. Matches the issue.
+
+## 6.27-c2
+@compared: transcription, issue statement and page images (book pp. 145-146)
+Pairs (i) and (ii): $K' = R_2$, the empty transformation on $P_1$, addVertex then addEdge
+on $P_2$, the pullbacks, derived spans and the three equations. Checked against the
+drawing on p. 146. Matches.
+
+## 6.27-c3
+@compared: transcription, issue statement and page image (book p. 146)
+Pair (iii): the critical pair, and the empty-graph data with empty transformations.
+Matches.
+
+## 6.27-c4
+@compared: transcription, issue statement and page image (book p. 146)
+Pair (iv): $K' = K_4$ with empty transformations. Matches.
+
+## 6.27-c5
+@compared: transcription, issue statement and page image (book p. 146)
+Pair (v): $o_2$ = \hol{e6_swap}; addEdge on both sides into $K' = L_4$, with the pullback
+$N$ and inclusions. Matches.
+
+## 6.28
+@compared: transcription, issue statement and page images (book pp. 147-149)
+Hypotheses as in the book: \hol{is_ahs}, the pair factorisation, $\mathcal{M}'$ closed
+along $\mathcal{M}$, initial pushouts over $\mathcal{M}'$, the PO-PB decomposition, and
+"all critical pairs strictly confluent" as an implication for $p_1, p_2 \in P$. Conclusion
+\hol{is_locally_confluent}. Covers the weak case (DECISIONS.md, 2026-12-23). Matches.
+
+## 6.29-u1
+@compared: transcription, issue statement and page images (book pp. 151-152)
+The five properties are separate predicates, as the NOTES suggest: binary coproducts,
+weak epi-$\mathcal{M}'$ factorisation, $\mathcal{M}'$ closed under composition and
+decomposition, closure under pushouts and pullbacks along $\mathcal{M}$ (with only
+$m \in \mathcal{M}$, resp. $n \in \mathcal{M}$, as the book states it), and the PO-PB
+decomposition. Matches.
+
+## 6.29-c1
+@compared: transcription, issue statement and page image (book p. 149)
+The quantified part of local confluence for the four productions of Ex 5.5 in Graphs with
+\hol{e57_M}. \hol{is_locally_confluent} itself is not stated because \hol{is_ahs} fails
+for \hol{e57_M} (DECISIONS.md, 2026-12-24; allowed difference 10). Proved directly, not
+through Thm 6.28, so the incomplete list of 6.21-c1 does not matter. Matches the issue.

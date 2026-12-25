@@ -374,6 +374,11 @@ def book_tex(s):
     # statements of our own splits are plain text (AGraphs_ATG, g.f): escape them
     elif "$" not in s and "\\" not in s:
         s = esc(s)
+    elif "\\begin" not in s and "\\[" not in s:
+        # HOL names (is_transformation_P) written outside math in our split statements
+        parts = re.split(r"(\$\$.*?\$\$|\$[^$]*\$)", s, flags=re.S)
+        s = "".join(p if p.startswith("$") else re.sub(r"(?<![\\\w])([A-Za-z]\w*)_(?=\w)", lambda m: m.group(0).replace("_", r"\_"), p)
+                     if re.search(r"[a-z]{2,}_[a-zA-Z]{2,}", p) else p for p in parts)
     return s
 
 
@@ -584,7 +589,7 @@ class Doc:
                     if not self.proj(c) or c in row["heads"]:
                         continue
                     uses.append(c)
-                uses = sorted(set(uses), key=lambda c: c.split("$", 1)[1].lower())
+                uses = sorted(set(uses), key=lambda c: (c.split("$", 1)[1].lower(), c))
                 if uses:
                     out.append(r"{\small Project names used: " + self.refs(uses, iid) + ".}")
         # checks
@@ -612,7 +617,7 @@ class Doc:
             c = self.canon(c)
             if c not in seen:
                 seen.append(c)
-        seen.sort(key=lambda c: c.split("$", 1)[1].lower())
+        seen.sort(key=lambda c: (c.split("$", 1)[1].lower(), c))
         return ", ".join(self.ref(c, iid) for c in seen)
 
     def ref(self, c, iid):
@@ -692,7 +697,7 @@ class Doc:
             bythy[c.split("$")[0]].append(c)
         for thy in sorted(bythy):
             out.append(r"\section*{Theory " + esc(thy) + "}")
-            for c in sorted(bythy[thy], key=lambda c: c.split("$", 1)[1].lower()):
+            for c in sorted(bythy[thy], key=lambda c: (c.split("$", 1)[1].lower(), c)):
                 name = c.split("$", 1)[1]
                 out.append(r"\phantomsection\label{h:" + label(c) + "}")
                 if c in self.d.types or c in self.d.datatypes:
@@ -729,7 +734,7 @@ class Doc:
                     out.append(r"\par\noindent " + holname(name) + ": " + holname(row["name"]) + loc + cm)
                     out.append(verb(row["text"]))
                     uses = sorted({c2 for c2 in row["consts"] + row["tyops"] if self.proj(c2) and c2 not in row["heads"]},
-                                  key=lambda c: c.split("$", 1)[1].lower())
+                                  key=lambda c: (c.split("$", 1)[1].lower(), c))
                     if uses:
                         out.append(r"{\small Uses: " + self.refs(uses, None) + ".}")
         return "\n".join(out)
