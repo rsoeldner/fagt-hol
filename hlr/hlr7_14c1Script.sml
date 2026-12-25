@@ -468,3 +468,98 @@ Proof
   rpt conj_tac >> rpt gen_tac >> rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >>
   gvs[] >> metis_tac[]
 QED
+
+(* aux for 7.14-c1: the morphisms of the atoms are injective between graphs *)
+Theorem e714_aux_16:
+  !j i. 1 <= j /\ j <= 5 /\ i IN e714_I j ==>
+        wf_graph (e714_cf j i) /\ gmor_inj (e714_S j) (e714_cf j i) (e714_xf j i)
+Proof
+  rpt gen_tac >> strip_tac >>
+  Cases_on `j = 5 /\ i = e714_jx52`
+  >- (qpat_x_assum `j = 5 /\ _` strip_assume_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+      `e714_S 5 = e714_S5` by simp_tac (srw_ss()) [e714_S_def] >>
+      asm_rewrite_tac[e714_cf_def, e714_xf_def, e714_aux_2b, c714_aux_1])
+  >> `e714_cf j i = e714_T j /\ e714_xf j i = e714_t j` by
+       asm_rewrite_tac[e714_cf_def, e714_xf_def] >>
+  asm_rewrite_tac[] >> metis_tac[e714_aux_2]
+QED
+
+(* aux for 7.14-c1: t_52 o t_5 sends the node u of S_5 to the node of C *)
+Theorem e714_aux_17:
+  (gmor_comp e714_S5 e714_t52 (e714_t 5)).fV 4 = 0
+Proof
+  simp_tac (srw_ss()) [gmor_comp_def, restrict_def, e714_t52_def, e714_t_def, e714_mor_def,
+                       e714_T_def, e714_S_def, e714_S5_def]
+QED
+
+(* aux for 7.14-c1: one atom in terms of injective graph morphisms *)
+Theorem e714_aux_18:
+  !j (H : (num,num) graph) n.
+    1 <= j /\ j <= 5 /\ wf_graph H /\ is_gmor c714_R H n ==>
+    (acon_sat (tag_cat Graphs) (tag_mono Graphs) c714_R H (c714_R,(n,H)) (e714_atom j) <=>
+     !p. gmor_inj (e714_S j) H p /\ gmor_comp c714_R p (e714_s j) = n ==>
+         ?i q. i IN e714_I j /\ gmor_inj (e714_cf j i) H q /\
+               gmor_comp (e714_S j) q (e714_xf j i) = p)
+Proof
+  rpt gen_tac >> strip_tac >>
+  PURE_REWRITE_TAC[e714_atom_def, e714_tg_def] >> PURE_REWRITE_TAC[e714_aux_3] >>
+  `wf_graph c714_R` by simp_tac bool_ss [c714_aux_1] >>
+  `wf_graph (e714_S j) /\ is_gmor c714_R (e714_S j) (e714_s j)` by metis_tac[e714_aux_1] >>
+  `!i. i IN e714_I j ==> wf_graph (e714_cf j i) /\ is_gmor (e714_S j) (e714_cf j i) (e714_xf j i)` by
+    metis_tac[e714_aux_16, fagt_2_4_inj_def] >>
+  eq_tac >- (strip_tac >> first_assum ACCEPT_TAC) >>
+  strip_tac >> rpt conj_tac >> first_assum ACCEPT_TAC
+QED
+
+(* aux for 7.14-c1: the explicit condition holds for n exactly when every node of H has a loop *)
+Theorem e714_aux_15:
+  !(H : (num,num) graph) n.
+    wf_graph H /\ is_gmor c714_R H n ==>
+    (acon_sat (tag_cat Graphs) (tag_mono Graphs) c714_R H (c714_R,(n,H)) e714_acc <=>
+     !v. v IN H.V ==> ?e. e IN H.E /\ H.s e = v /\ H.t e = v)
+Proof
+  rpt strip_tac >> PURE_REWRITE_TAC[e714_aux_5] >> asm_rewrite_tac[] >> eq_tac
+  >- (strip_tac >> qx_gen_tac `w` >> strip_tac >>
+      qspecl_then [`H`,`n`,`w`] mp_tac e714_aux_14 >> impl_tac >- asm_rewrite_tac[] >>
+      strip_tac >>
+      `!p. gmor_inj (e714_S j) H p /\ gmor_comp c714_R p (e714_s j) = n ==>
+           ?i q. i IN e714_I j /\ gmor_inj (e714_cf j i) H q /\
+                 gmor_comp (e714_S j) q (e714_xf j i) = p` by metis_tac[e714_aux_18] >>
+      pop_assum (qspec_then `e714_pm j n w` mp_tac) >> impl_tac >- asm_rewrite_tac[] >>
+      strip_tac >>
+      `e714_pv j IN (e714_S j).V` by metis_tac[e714_aux_10] >>
+      Cases_on `j = 5 /\ i = e714_jx52`
+      >- (qpat_x_assum `j = 5 /\ _` strip_assume_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+          `e714_S 5 = e714_S5 /\ e714_pv 5 = 4` by simp_tac (srw_ss()) [e714_S_def, e714_pv_def] >>
+          `e714_cf 5 e714_jx52 = c714_C /\
+           e714_xf 5 e714_jx52 = gmor_comp e714_S5 e714_t52 (e714_t 5)` by
+            rewrite_tac[e714_cf_def, e714_xf_def] >>
+          RULE_ASSUM_TAC (REWRITE_RULE [ASSUME ``e714_S 5 = e714_S5``, ASSUME ``e714_pv 5 = 4``,
+             ASSUME ``e714_cf 5 e714_jx52 = c714_C``,
+             ASSUME ``e714_xf 5 e714_jx52 = gmor_comp e714_S5 e714_t52 (e714_t 5)``]) >>
+          `q.fV 0 = w` by metis_tac[e714_aux_13, e714_aux_17] >>
+          `c714_C.E = {0} /\ c714_C.s 0 = 0 /\ c714_C.t 0 = 0` by EVAL_TAC >>
+          drule e714_aux_9 >> strip_tac >> qexists_tac `q.fE 0` >> metis_tac[IN_SING])
+      >> `e714_cf j i = e714_T j /\ e714_xf j i = e714_t j` by
+           asm_rewrite_tac[e714_cf_def, e714_xf_def] >>
+      RULE_ASSUM_TAC (REWRITE_RULE [ASSUME ``e714_cf j i = e714_T j``,
+                                    ASSUME ``e714_xf j i = e714_t j``]) >>
+      `(e714_t j).fV (e714_pv j) = e714_pv j` by
+        (rewrite_tac[e714_t_def, e714_mor_def, restrict_def] >> simp_tac (srw_ss()) [] >> asm_rewrite_tac[]) >>
+      `q.fV (e714_pv j) = w` by metis_tac[e714_aux_13] >>
+      drule e714_aux_8 >> strip_tac >> qexists_tac `q.fE 1` >> metis_tac[])
+  >> strip_tac >> qx_gen_tac `j` >> strip_tac >>
+  qspecl_then [`j`,`H`,`n`] mp_tac e714_aux_18 >> impl_tac >- asm_rewrite_tac[] >>
+  disch_then SUBST1_TAC >> rpt strip_tac >>
+  Cases_on `j <= 4`
+  >- (qspecl_then [`j`,`H`,`p`] mp_tac e714_aux_11 >> impl_tac >- asm_rewrite_tac[] >>
+      strip_tac >> qexistsl_tac [`e714_jx j`,`q`] >>
+      `j <> 5` by decide_tac >>
+      asm_rewrite_tac[e714_I_def, e714_cf_def, e714_xf_def, IN_SING])
+  >> `j = 5` by decide_tac >> BasicProvers.VAR_EQ_TAC >>
+  `e714_S 5 = e714_S5` by simp_tac (srw_ss()) [e714_S_def] >>
+  pop_assum (fn eq => RULE_ASSUM_TAC (REWRITE_RULE [eq]) >> REWRITE_TAC [eq]) >>
+  qpat_x_assum `gmor_inj e714_S5 H p` assume_tac >>
+  drule e714_aux_12 >> strip_tac >> qexistsl_tac [`e714_jx52`,`q`] >>
+  simp_tac (srw_ss()) [e714_I_def, e714_cf_def, e714_xf_def] >> asm_rewrite_tac[]
+QED
