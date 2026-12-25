@@ -226,3 +226,44 @@ Proof
   simp[fagt_10_20_c1_aux_xsw, DISJ_IMP_THM, FORALL_AND_THM]
 QED
 
+(* aux for 10.20-c1: a step with exchangeParameter is undone by a step with exchangeParameter *)
+Theorem fagt_10_20_c1_aux_xinv:
+  !G H. c1020_step mm_exchangeParameter G H ==> c1020_step mm_exchangeParameter H G
+Proof
+  rpt gen_tac >>
+  REWRITE_TAC[mm_exchangeParameter_def, c1020_step_def, fagt_9_2_def, fagt_10_20_c1_aux_xobs] >>
+  strip_tac >>
+  `G IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj` by (imp_res_tac fagt_5_23_aux_po_parts) >>
+  drule_then assume_tac fagt_4_11_c9_aux_cat >>
+  strip_assume_tac fagt_10_20_c1_aux_xisos >>
+  qabbrev_tac `C = AGraphs_ATG mm_sig mm_SD I mm_TG` >>
+  qabbrev_tac `oL = c1020x_ob {MM_it 6; MM_it 7}` >>
+  qabbrev_tac `oR = c1020x_ob {MM_it 8; MM_it 9}` >>
+  qabbrev_tac `oK = c1020x_ob {}` >>
+  `is_pushout C (oK,oL,D,H)
+     ((oK,(mm_exchangeParameter_k,oL)), C.comp oK oK D k (c1020x_mor {} {}))
+     (g, C.comp oL oR H (oR,(n,H)) (c1020x_mor {MM_it 6; MM_it 7} {MM_it 8; MM_it 9}))` by
+    (irule fagt_10_20_c1_aux_xsq >> asm_rewrite_tac[] >>
+     conj_tac >- (imp_res_tac fagt_5_23_aux_po_parts >> asm_rewrite_tac[]) >>
+     qexists_tac `(oK,(mm_exchangeParameter_k,oR))` >> asm_rewrite_tac[] >>
+     MAP_EVERY qunabbrev_tac [`C`,`oL`,`oR`,`oK`] >>
+     MATCH_ACCEPT_TAC fagt_10_20_c1_aux_xsqc) >>
+  `is_pushout C (oK,oR,D,G)
+     ((oK,(mm_exchangeParameter_k,oR)), C.comp oK oK D k (c1020x_mor {} {}))
+     (f, C.comp oR oL G (oL,(m,G)) (c1020x_mor {MM_it 8; MM_it 9} {MM_it 6; MM_it 7}))` by
+    (irule fagt_10_20_c1_aux_xsq >> asm_rewrite_tac[] >>
+     conj_tac >- (imp_res_tac fagt_5_23_aux_po_parts >> asm_rewrite_tac[]) >>
+     qexists_tac `(oK,(mm_exchangeParameter_k,oL))` >> asm_rewrite_tac[] >>
+     MAP_EVERY qunabbrev_tac [`C`,`oL`,`oR`,`oK`] >>
+     MATCH_ACCEPT_TAC fagt_10_20_c1_aux_xsqc) >>
+  `!P Q R N M. C.comp P Q R N M =
+     (P, ((AGraphs mm_sig mm_SD).comp (FST P) (FST Q) (FST R) (FST (SND N)) (FST (SND M)), R))` by
+    (qunabbrev_tac `C` >> REWRITE_TAC[fagt_10_20_c1_aux_xcomp]) >>
+  qabbrev_tac `kk = C.comp oK oK D k (c1020x_mor {} {})` >>
+  qpat_x_assum `is_pushout C (oK,oL,D,G) _ _` kall_tac >>
+  qpat_x_assum `is_pushout C (oK,oR,D,H) _ _` kall_tac >>
+  qpat_x_assum `!P Q R N M. _` (fn th => RULE_ASSUM_TAC (PURE_REWRITE_RULE [th])) >>
+  imp_res_tac fagt_5_23_aux_po_parts >>
+  rpt (goal_assum (first_assum o mp_then Any mp_tac)) >>
+  asm_rewrite_tac[]
+QED
