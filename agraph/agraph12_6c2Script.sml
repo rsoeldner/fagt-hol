@@ -143,3 +143,37 @@ Proof
   >- (simp[agM2_def] >> rpt conj_tac >>
       TRY (simp[c126c_mor_def] >> gvs[INJ_DEF] >> NO_TAC) >> first_assum ACCEPT_TAC)
 QED
+
+(* aux for 12.6-c2: homomorphisms out of an isomorphic copy of T(X) are fixed by the variables *)
+Theorem fagt_12_6_c2_aux_hu:
+  !(SIG : ('o,'s) alg_sig) (X : 's -> 'x set) TX iX D f g.
+    wf_sig SIG /\ is_hom SIG (term_alg SIG X) TX iX /\
+    (!s. BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)) /\
+    is_hom SIG TX D f /\ is_hom SIG TX D g /\
+    (!s x. x IN X s ==> f s (iX s (TVar s x)) = g s (iX s (TVar s x))) ==> f = g
+Proof
+  rpt strip_tac >>
+  `is_hom SIG (term_alg SIG X) D (\s x. if x IN (term_alg SIG X).carrier s then f s (iX s x) else ARB) /\
+   is_hom SIG (term_alg SIG X) D (\s x. if x IN (term_alg SIG X).carrier s then g s (iX s x) else ARB)` by
+    (conj_tac >> irule fagt_B_11_c1_aux_8 >> metis_tac[]) >>
+  qabbrev_tac `hf = (\s x. if x IN (term_alg SIG X).carrier s then f s (iX s x) else ARB)` >>
+  qabbrev_tac `hg = (\s x. if x IN (term_alg SIG X).carrier s then g s (iX s x) else ARB)` >>
+  `hf = b16_bar SIG X D (\s x. hf s (TVar s x)) /\
+   hg = b16_bar SIG X D (\s x. hf s (TVar s x))` by
+    (conj_tac >> irule fagt_B_16_aux_uniq >> simp[] >>
+     simp[Abbr `hf`, Abbr `hg`] >> rw[] >> metis_tac[]) >>
+  `hf = hg` by metis_tac[] >>
+  `!s t. t IN (term_alg SIG X).carrier s ==> f s (iX s t) = g s (iX s t)` by
+    (rpt strip_tac >> qpat_x_assum `hf = hg` mp_tac >>
+     simp[Abbr `hf`, Abbr `hg`, FUN_EQ_THM] >>
+     disch_then (qspecl_then [`s`, `t`] mp_tac) >> simp[]) >>
+  simp[FUN_EQ_THM] >> qx_genl_tac [`s`, `y`] >>
+  Cases_on `y IN TX.carrier s`
+  >- (`?t. t IN (term_alg SIG X).carrier s /\ iX s t = y` by
+        (`BIJ (iX s) ((term_alg SIG X).carrier s) (TX.carrier s)` by simp[] >>
+         fs[BIJ_DEF, SURJ_DEF]) >>
+      metis_tac[])
+  >- (`f s y = ARB /\ g s y = ARB` suffices_by simp[] >>
+      qpat_x_assum `is_hom SIG TX D f` mp_tac >> qpat_x_assum `is_hom SIG TX D g` mp_tac >>
+      rewrite_tac[fagt_B_8_def] >> metis_tac[])
+QED
