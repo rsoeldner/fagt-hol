@@ -2,8 +2,8 @@ Theory graph2_3u1
 
 Ancestors graph2_1 pred_set
 
-(* Constr 2.3-u1 p22 l3 | deps: Def 2.1 | proof: book *)
 (* nodes u, v, x, y are 0, 1, 2, 3; edges a, b are 0, 1 *)
+(* Constr 2.3-u1 p22 l3 | deps: Def 2.1 | proof: book *)
 Definition fagt_2_3_u1_def:
   fagt_2_3_u1 = <| V := {0n; 1n; 2n; 3n} ; E := {0n; 1n} ;
                    s := \e. if e = 0 \/ e = 1 then 0n else ARB ;
