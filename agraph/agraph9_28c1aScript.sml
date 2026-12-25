@@ -1,6 +1,6 @@
 Theory agraph9_28c1a
 
-Ancestors agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_17u1 agraph9_6u1 agraph9_6u1a agraph4_11c8 agraph8_12 agraph8_9c2 agraph8_8 agraph8_7 agraph8_5c2 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 catA_1 alist list pred_set
+Ancestors agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_17u1 agraph9_6u1 agraph9_6u1a agraph4_11c8 agraph8_12 agraph8_9c2 agraph8_8 agraph8_7 agraph8_5c2 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 agraph8_6 agraph8_4 agraph8_1 catA_1 alist list pred_set relation
 
 (* aux for 9.28-c1: a total injective coding of the terms over X+X as terms over X *)
 Definition c928_enc_def:
@@ -296,4 +296,88 @@ Proof
   rpt conj_tac >> irule fagt_10_4_c3_aux_mor >> rpt conj_tac >>
   TRY (simp c928_ss >> NO_TAC) >>
   simp c928_ss >> rw[] >> TRY (irule fagt_8_12_aux_idhom) >> simp c928_ss
+QED
+
+(* aux for 9.28-c1: the componentwise pushout of 10.4-c3 over any data algebra Aa *)
+Theorem fagt_9_28_c1_aux_apo:
+  !(Aa : (mm_el, dsig_op, mm_el) alg) sGp tGp sNAp tNAp sEAp tEAp typ VK EK NAK EAK VR ER NAR EAR
+     sGa tGa sNAa tNAa sEAa tEAa tya V E NA EA
+     sGh tGh sNAh tNAh sEAh tEAh VH EH NAH EAH fV fE fNA fEA dv.
+    is_alg mm_sig Aa /\ mm_ok mm_T (sGp,tGp,sNAp,tNAp,sEAp,tEAp) typ VR ER NAR EAR /\
+    VK SUBSET VR /\ EK SUBSET ER /\ NAK SUBSET NAR /\ EAK SUBSET EAR /\
+    mm_ok Aa (sGa,tGa,sNAa,tNAa,sEAa,tEAa) tya V E NA EA /\
+    (!x y. x IN VR /\ y IN VR /\ fV x = fV y ==> x = y) /\
+    (!x y. x IN ER /\ y IN ER /\ fE x = fE y ==> x = y) /\
+    (!x y. x IN NAR /\ y IN NAR /\ fNA x = fNA y ==> x = y) /\
+    (!x y. x IN EAR /\ y IN EAR /\ fEA x = fEA y ==> x = y) /\
+    (!x. x IN VK ==> fV x IN V) /\ (!x. x IN VR /\ x NOTIN VK ==> fV x NOTIN V) /\
+    (!x. x IN EK ==> fE x IN E) /\ (!x. x IN ER /\ x NOTIN EK ==> fE x NOTIN E) /\
+    (!x. x IN NAK ==> fNA x IN NA) /\ (!x. x IN NAR /\ x NOTIN NAK ==> fNA x NOTIN NA) /\
+    (!x. x IN EAK ==> fEA x IN EA) /\ (!x. x IN EAR /\ x NOTIN EAK ==> fEA x NOTIN EA) /\
+    VH = V UNION IMAGE fV (VR DIFF VK) /\ EH = E UNION IMAGE fE (ER DIFF EK) /\
+    NAH = NA UNION IMAGE fNA (NAR DIFF NAK) /\ EAH = EA UNION IMAGE fEA (EAR DIFF EAK) /\
+    (!e. e IN ER ==> mm_fn sGh (fE e) = fV (mm_fn sGp e) /\ mm_fn tGh (fE e) = fV (mm_fn tGp e)) /\
+    (!e. e IN NAR ==> mm_fn sNAh (fNA e) = fV (mm_fn sNAp e) /\
+                      mm_fn tNAh (fNA e) = dv (mm_fn tNAp e)) /\
+    (!e. e IN EAR ==> mm_fn sEAh (fEA e) = fE (mm_fn sEAp e) /\
+                      mm_fn tEAh (fEA e) = dv (mm_fn tEAp e)) /\
+    (!e. e IN E ==> mm_fn sGh e = mm_fn sGa e /\ mm_fn tGh e = mm_fn tGa e) /\
+    (!e. e IN NA ==> mm_fn sNAh e = mm_fn sNAa e /\ mm_fn tNAh e = mm_fn tNAa e) /\
+    (!e. e IN EA ==> mm_fn sEAh e = mm_fn sEAa e /\ mm_fn tEAh e = mm_fn tEAa e) ==>
+    apo (mm_gr mm_T (sGp,tGp,sNAp,tNAp,sEAp,tEAp) VK EK NAK EAK, mm_T)
+        (mm_gr mm_T (sGp,tGp,sNAp,tNAp,sEAp,tEAp) VR ER NAR EAR, mm_T)
+        (mm_gr Aa (sGa,tGa,sNAa,tNAa,sEAa,tEAa) V E NA EA, Aa)
+        (mm_inc mm_T (mm_gr mm_T (sGp,tGp,sNAp,tNAp,sEAp,tEAp) VK EK NAK EAK))
+        (c1043_mor mm_T (mm_gr mm_T (sGp,tGp,sNAp,tNAp,sEAp,tEAp) VK EK NAK EAK) fV fE fNA fEA dv)
+        (mm_gr Aa (sGh,tGh,sNAh,tNAh,sEAh,tEAh) VH EH NAH EAH, Aa)
+        (c1043_mor Aa (mm_gr Aa (sGa,tGa,sNAa,tNAa,sEAa,tEAa) V E NA EA)
+           (\v. v) (\e. e) (\e. e) (\e. e) (\x. x))
+        (c1043_mor mm_T (mm_gr mm_T (sGp,tGp,sNAp,tNAp,sEAp,tEAp) VR ER NAR EAR) fV fE fNA fEA dv)
+Proof
+  rpt strip_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+  `(!x. x IN mm_TG.ENA ==> mm_TG.targetNA x IN mm_SD) /\
+   (!x. x IN mm_TG.EEA ==> mm_TG.targetEA x IN mm_SD)` by simp[fagt_9_6_u1_aux_tg] >>
+  `spo VK VR V (\x. if x IN VK then x else ARB) (\x. if x IN VK then fV x else ARB)
+     (V UNION IMAGE fV (VR DIFF VK)) (\c. if c IN V then c else ARB)
+     (\b. if b IN VR then fV b else ARB)` by
+    (irule fagt_10_4_c3_aux_spo >> metis_tac[]) >>
+  `spo EK ER E (\x. if x IN EK then x else ARB) (\x. if x IN EK then fE x else ARB)
+     (E UNION IMAGE fE (ER DIFF EK)) (\c. if c IN E then c else ARB)
+     (\b. if b IN ER then fE b else ARB)` by
+    (irule fagt_10_4_c3_aux_spo >> metis_tac[]) >>
+  `spo NAK NAR NA (\x. if x IN NAK then x else ARB) (\x. if x IN NAK then fNA x else ARB)
+     (NA UNION IMAGE fNA (NAR DIFF NAK)) (\c. if c IN NA then c else ARB)
+     (\b. if b IN NAR then fNA b else ARB)` by
+    (irule fagt_10_4_c3_aux_spo >> metis_tac[]) >>
+  `spo EAK EAR EA (\x. if x IN EAK then x else ARB) (\x. if x IN EAK then fEA x else ARB)
+     (EA UNION IMAGE fEA (EAR DIFF EAK)) (\c. if c IN EA then c else ARB)
+     (\b. if b IN EAR then fEA b else ARB)` by
+    (irule fagt_10_4_c3_aux_spo >> metis_tac[]) >>
+  `(!e. e IN ER ==> mm_fn sGp e IN VR /\ mm_fn tGp e IN VR) /\
+   (!e. e IN NAR ==> mm_fn sNAp e IN VR /\
+                     mm_fn tNAp e IN BIGUNION (IMAGE mm_T.carrier mm_SD)) /\
+   (!e. e IN EAR ==> mm_fn sEAp e IN ER /\
+                     mm_fn tEAp e IN BIGUNION (IMAGE mm_T.carrier mm_SD))` by
+    (qpat_x_assum `mm_ok mm_T _ _ _ _ _ _` mp_tac >>
+     PURE_REWRITE_TAC[mm_ok_def] >> strip_tac >>
+     simp_tac std_ss [IN_BIGUNION, IN_IMAGE, PULL_EXISTS] >> metis_tac[]) >>
+  `(!e. e IN E ==> mm_fn sGa e IN V /\ mm_fn tGa e IN V) /\
+   (!e. e IN NA ==> mm_fn sNAa e IN V /\
+                    mm_fn tNAa e IN BIGUNION (IMAGE Aa.carrier mm_SD)) /\
+   (!e. e IN EA ==> mm_fn sEAa e IN E /\
+                    mm_fn tEAa e IN BIGUNION (IMAGE Aa.carrier mm_SD))` by
+    (qpat_x_assum `mm_ok Aa _ _ _ _ _ _` mp_tac >>
+     PURE_REWRITE_TAC[mm_ok_def] >> strip_tac >>
+     simp_tac std_ss [IN_BIGUNION, IN_IMAGE, PULL_EXISTS] >> metis_tac[]) >>
+  PURE_REWRITE_TAC[apo_def, mm_inc_def, c1043_mor_def, pairTheory.FST, pairTheory.SND,
+                   egmor_id_def, fagt_9_15_c1_aux_gr] >>
+  qabbrev_tac `UT = BIGUNION (IMAGE mm_T.carrier mm_SD)` >>
+  qabbrev_tac `UD = BIGUNION (IMAGE Aa.carrier mm_SD)` >>
+  simp_tac (srw_ss()) [fagt_9_15_c1_aux_gr] >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  rpt (qpat_x_assum `spo _ _ _ _ _ _ _ _` kall_tac) >>
+  rpt (qpat_x_assum `mm_ok _ _ _ _ _ _ _` kall_tac) >>
+  TRY (simp_tac std_ss [FUN_EQ_THM] >>
+       FIRST [MATCH_ACCEPT_TAC fagt_10_4_c3_aux_inv1, MATCH_ACCEPT_TAC fagt_10_4_c3_aux_inv2]) >>
+  rpt strip_tac >> IF_CASES_TAC >> metis_tac[]
 QED
