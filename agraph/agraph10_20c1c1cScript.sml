@@ -34,13 +34,72 @@ Definition c1020a_vals_def:
     q1 IN d.carrier (MM_sort DS_pDK) /\ q2 IN d.carrier (MM_sort DS_pDK)
 End
 
+(* aux for 10.20-c1: the values of the maps of this graph *)
+Theorem fagt_10_20_c1_aux_c1_tab:
+  !c2 a b e p1 q1 p2 q2. ?sG tG sNA tNA sEA tEA.
+    c1020a_F c2 a b e p1 q1 p2 q2 = (sG,tG,sNA,tNA,sEA,tEA) /\
+    mm_fn sG (MM_it 6) = MM_it 1 /\ mm_fn sG (MM_it 7) = MM_it 1 /\
+    mm_fn sG (MM_it 8) = MM_it 4 /\ mm_fn sG (MM_it 9) = MM_it 5 /\
+    mm_fn tG (MM_it 6) = MM_it 4 /\ mm_fn tG (MM_it 7) = MM_it 5 /\
+    mm_fn tG (MM_it 8) = MM_it 2 /\ mm_fn tG (MM_it 9) = c2 /\
+    mm_fn sNA (MM_it 10) = MM_it 1 /\ mm_fn sNA (MM_it 11) = MM_it 1 /\ mm_fn sNA (MM_it 12) = MM_it 1 /\
+    mm_fn sNA (MM_it 13) = MM_it 4 /\ mm_fn sNA (MM_it 14) = MM_it 4 /\
+    mm_fn sNA (MM_it 15) = MM_it 5 /\ mm_fn sNA (MM_it 16) = MM_it 5 /\
+    mm_fn tNA (MM_it 10) = a /\ mm_fn tNA (MM_it 11) = b /\ mm_fn tNA (MM_it 12) = e /\
+    mm_fn tNA (MM_it 13) = p1 /\ mm_fn tNA (MM_it 14) = q1 /\
+    mm_fn tNA (MM_it 15) = p2 /\ mm_fn tNA (MM_it 16) = q2 /\
+    mm_fn sEA (MM_it 17) = MM_it 6 /\ mm_fn sEA (MM_it 18) = MM_it 7 /\
+    mm_fn sEA (MM_it 19) = MM_it 6 /\ mm_fn sEA (MM_it 20) = MM_it 7 /\
+    mm_fn tEA (MM_it 17) = b /\ mm_fn tEA (MM_it 18) = b /\
+    mm_fn tEA (MM_it 19) = e /\ mm_fn tEA (MM_it 20) = e
+Proof
+  rpt gen_tac >> simp_tac bool_ss [c1020a_F_def, pairTheory.PAIR_EQ] >>
+  EVAL_TAC
+QED
+
+(* aux for 10.20-c1: the types of its items *)
+Theorem fagt_10_20_c1_aux_c1_tyt:
+  mm_fn c1020a_ty (MM_it 1) = MM_vg T_Method /\ mm_fn c1020a_ty (MM_it 2) = MM_vg T_Class /\
+  mm_fn c1020a_ty (MM_it 3) = MM_vg T_Class /\ mm_fn c1020a_ty (MM_it 4) = MM_vg T_Parameter /\
+  mm_fn c1020a_ty (MM_it 5) = MM_vg T_Parameter /\ mm_fn c1020a_ty (MM_it 6) = MM_eg T_param /\
+  mm_fn c1020a_ty (MM_it 7) = MM_eg T_param /\ mm_fn c1020a_ty (MM_it 8) = MM_eg T_type /\
+  mm_fn c1020a_ty (MM_it 9) = MM_eg T_type /\ mm_fn c1020a_ty (MM_it 10) = MM_ena T_noOfPars /\
+  mm_fn c1020a_ty (MM_it 11) = MM_ena T_noOfPars /\ mm_fn c1020a_ty (MM_it 12) = MM_ena T_noOfPars /\
+  mm_fn c1020a_ty (MM_it 13) = MM_ena T_pname /\ mm_fn c1020a_ty (MM_it 14) = MM_ena T_kind /\
+  mm_fn c1020a_ty (MM_it 15) = MM_ena T_pname /\ mm_fn c1020a_ty (MM_it 16) = MM_ena T_kind /\
+  mm_fn c1020a_ty (MM_it 17) = MM_eea T_order /\ mm_fn c1020a_ty (MM_it 18) = MM_eea T_order /\
+  mm_fn c1020a_ty (MM_it 19) = MM_eea T_order /\ mm_fn c1020a_ty (MM_it 20) = MM_eea T_order
+Proof
+  EVAL_TAC
+QED
+
+(* aux for 10.20-c1: the type graph at the types used *)
+Theorem fagt_10_20_c1_aux_c1_tgt:
+  MM_vg T_Method IN mm_TG.VG /\ MM_vg T_Class IN mm_TG.VG /\ MM_vg T_Parameter IN mm_TG.VG /\
+  MM_eg T_param IN mm_TG.EG /\ MM_eg T_type IN mm_TG.EG /\
+  MM_ena T_noOfPars IN mm_TG.ENA /\ MM_ena T_pname IN mm_TG.ENA /\ MM_ena T_kind IN mm_TG.ENA /\
+  MM_eea T_order IN mm_TG.EEA /\
+  mm_TG.sourceG (MM_eg T_param) = MM_vg T_Method /\ mm_TG.targetG (MM_eg T_param) = MM_vg T_Parameter /\
+  mm_TG.sourceG (MM_eg T_type) = MM_vg T_Parameter /\ mm_TG.targetG (MM_eg T_type) = MM_vg T_Class /\
+  mm_TG.sourceNA (MM_ena T_noOfPars) = MM_vg T_Method /\ mm_TG.targetNA (MM_ena T_noOfPars) = MM_sort DS_nat /\
+  mm_TG.sourceNA (MM_ena T_pname) = MM_vg T_Parameter /\ mm_TG.targetNA (MM_ena T_pname) = MM_sort DS_string /\
+  mm_TG.sourceNA (MM_ena T_kind) = MM_vg T_Parameter /\ mm_TG.targetNA (MM_ena T_kind) = MM_sort DS_pDK /\
+  mm_TG.sourceEA (MM_eea T_order) = MM_eg T_param /\ mm_TG.targetEA (MM_eea T_order) = MM_sort DS_nat
+Proof
+  simp[mm_TG_def, ex89_TG_def]
+QED
+
 (* aux for 10.20-c1: the graph Q of the join is typed *)
 Theorem fagt_10_20_c1_aux_c1_okQ:
   !d c2 a b e p1 q1 p2 q2. c1020a_vals d c2 a b e p1 q1 p2 q2 ==>
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2} {} {MM_it 10} {}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph D of the join is typed *)
@@ -48,8 +107,12 @@ Theorem fagt_10_20_c1_aux_c1_okD:
   !d c2 a b e p1 q1 p2 q2. c1020a_vals d c2 a b e p1 q1 p2 q2 ==>
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2} {} {} {}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph P1 of the join is typed *)
@@ -58,8 +121,12 @@ Theorem fagt_10_20_c1_aux_c1_okP1:
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2; MM_it 4} {MM_it 6; MM_it 8}
       {MM_it 11; MM_it 13; MM_it 14} {MM_it 17}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph P2 of the join is typed *)
@@ -68,8 +135,12 @@ Theorem fagt_10_20_c1_aux_c1_okP2:
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2; MM_it 5} {MM_it 7; MM_it 9}
       {MM_it 11; MM_it 15; MM_it 16} {MM_it 18}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph E3 of the join is typed *)
@@ -78,8 +149,12 @@ Theorem fagt_10_20_c1_aux_c1_okE3:
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2; MM_it 4} {MM_it 6; MM_it 8}
       {MM_it 13; MM_it 14} {MM_it 17}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph X1 of the join is typed *)
@@ -88,8 +163,12 @@ Theorem fagt_10_20_c1_aux_c1_okX1:
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2; MM_it 4; MM_it 5} {MM_it 6; MM_it
       7; MM_it 8; MM_it 9} {MM_it 12; MM_it 13; MM_it 14; MM_it 15; MM_it 16} {MM_it 17; MM_it 20}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph E4 of the join is typed *)
@@ -98,8 +177,12 @@ Theorem fagt_10_20_c1_aux_c1_okE4:
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2; MM_it 4; MM_it 5} {MM_it 6; MM_it
       7; MM_it 8; MM_it 9} {MM_it 12; MM_it 13; MM_it 14; MM_it 15; MM_it 16} {}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph X of the join is typed *)
@@ -108,8 +191,12 @@ Theorem fagt_10_20_c1_aux_c1_okX:
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2; MM_it 4; MM_it 5} {MM_it 6; MM_it
       7; MM_it 8; MM_it 9} {MM_it 12; MM_it 13; MM_it 14; MM_it 15; MM_it 16} {MM_it 18; MM_it 19}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graph E5 of the join is typed *)
@@ -118,8 +205,12 @@ Theorem fagt_10_20_c1_aux_c1_okE5:
     mm_ok d (c1020a_F c2 a b e p1 q1 p2 q2) c1020a_ty {MM_it 1; MM_it 2; c2; MM_it 5} {MM_it 7; MM_it 9}
       {MM_it 15; MM_it 16} {MM_it 18}
 Proof
-  rpt gen_tac >> strip_tac >> gvs[c1020a_vals_def] >>
-  simp[mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, c1020a_F_def, c1020a_ty_def, DISJ_IMP_THM, FORALL_AND_THM]
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`c2`,`a`,`b`,`e`,`p1`,`q1`,`p2`,`q2`] strip_assume_tac fagt_10_20_c1_aux_c1_tab >>
+  `mm_fn c1020a_ty c2 = MM_vg T_Class` by fs[c1020a_vals_def, fagt_10_20_c1_aux_c1_tyt] >>
+  fs[c1020a_vals_def] >>
+  asm_simp_tac (bool_ss ++ boolSimps.DNF_ss)
+    [mm_ok_def, IN_INSERT, NOT_IN_EMPTY, fagt_10_20_c1_aux_c1_tyt, fagt_10_20_c1_aux_c1_tgt]
 QED
 
 (* aux for 10.20-c1: the graphs of exchangeParameter are typed *)
