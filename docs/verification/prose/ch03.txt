@@ -1,0 +1,301 @@
+Prose for chapter 3. Format as in ch02.txt.
+
+## ch3
+Chapter 3 defines productions, direct transformations as double pushouts, the gluing
+condition, independence, the Local Church--Rosser and Parallelism Theorems, critical
+pairs, confluence, termination and application conditions, all in \texttt{Graphs} and
+\texttt{GraphsTG TG}. Every definition has an untyped and a typed form; where the book
+writes "(typed)", the HOL usually has both, either as two theorems or as conjuncts of one.
+The examples of the chapter all use the grammar \emph{MutualExclusion} of Example 3.6,
+which the book only draws; it is encoded once as Construction 3.6-u1 (DECISIONS.md rows
+of 2026-12-21) with nodes and edges numbered, and the document author checked every
+graph of it against the drawings. The number coding of the type graph is: nodes
+$P=0$, $T=1$, $R=2$, $F1=3$, $F2=4$; edges non-active $=0$, start $=1$, active $=2$,
+setTurn $=3$, $P\to F1 = 4$, $F1\to R = 5$, $T\to P = 6$, $T\to R = 7$, crit $=8$,
+check $=9$, $P\to F2 = 10$, $F2\to R = 11$. Several theorems that compare a given pushout
+with the constructed one assume infinite node and edge types (allowed difference 5).
+
+## 3.1
+@compared: transcription and page image (book p. 37)
+`is_prod L K R l r` says that $L$, $K$, $R$ are graphs and $l$, $r$ injective graph
+morphisms (\hol{gmor_inj}); a production is the 5-tuple, not a record. The typed form is
+the helper \hol{is_tprod}: the three graphs are typed over `TG` and $l$, $r$ are typed
+morphisms as well. The inverse production of the book's second sentence is the helper
+\hol{prod_inv} (and \hol{tprod_inv}), which swaps $L, l$ with $R, r$. Nothing differs.
+
+## 3.2
+@compared: transcription and page image (book p. 38)
+`dpo_step L K R l r G m D k f H n g` is the whole DPO diagram: a production, a match
+$m \in$ `Graphs.hom L G`, and the two squares as pushouts in `Graphs`. $D$, $k$, $f$, $H$,
+$n$, $g$ are arguments, so the direct transformation is the diagram, as the book says.
+The typed form \hol{tdpo_step} is the same in `GraphsTG TG`. The book's
+$G_0 \overset{*}{\Rightarrow} G_n$ (including $n = 0$ with $G_0 \cong G_n$) is the helper
+\hol{gt_star}: the reflexive-transitive closure of "one step by a production of $P$, or an
+isomorphism". This allows isomorphisms between steps, which changes nothing up to
+isomorphism, since a step followed by an isomorphism is again a step. \hol{gt_star}
+relates graphs only; the sequence itself is not kept.
+
+## 3.3
+@compared: transcription and page image (book p. 38)
+Both parts swap the two squares: from a step by $p$ with match $m$ and comatch $n$ we get
+a step by $p^{-1}$ with match $n$, the same context $D$, and comatch $m$, ending in the
+same $G$ (not only an isomorphic one). Untyped and typed. Nothing differs.
+
+## 3.4
+@compared: transcription and page image (book p. 38)
+The HOL theorem shows only the language, `graph_language P S = {G | gt_star P S G}`.
+The other notions of Def 3.4 are helpers: \hol{is_gts} and \hol{is_tgts} (every member of
+$P$ is a production, a typed production over a graph `TG`), \hol{is_graph_grammar} and
+\hol{is_typed_graph_grammar} (a system and a start graph), \hol{typed_graph_language}.
+$P$ is a set of 5-tuples with no finiteness condition. Through \hol{gt_star} the language
+is closed under isomorphism, as the book's $n = 0$ clause gives. The conjunct
+`gt_star P S S` in the grammar definitions always holds (reflexivity); it is harmless.
+
+## 3.6-u1
+@compared: transcription, issue statement and page images (book pp. 39--41)
+Our own item (DECISIONS.md, 2026-12-21): the data of Example 3.6, which the book only
+draws. \hol{mutual_exclusion} is the tuple of the type graph \hol{ME_TG}, the production
+set \hol{ME_prods} and the start graph \hol{sf_S} with its typing \hol{sf_tS}. The
+document author checked every node, edge and typing of the type graph, the five
+productions (setFlag `sf_*`, setTurn1 `st1_*`, setTurn2 `st2_*`, enter `en_*`, exit
+`ex_*`) and $S$ against the drawings on pp. 39--40; all agree, with the number coding
+given at the start of the chapter. In $S$ the nodes are $0 = $ process 1, $1 = $ process 2,
+$2 = T$, $3 = R$. The theorem \hol{fagt_3_6_u1} proves that all of it is well formed and
+that the tuple is a typed graph grammar.
+
+## 3.6-c1
+@compared: transcription, issue statement and page images (book pp. 41--42)
+The five steps $S \Rightarrow G_1 \Rightarrow \dots \Rightarrow G_5$ (items 3.6-c3 to
+3.6-c7) and $S \overset{*}{\Rightarrow} G_5$ via \hol{tgt_star}. The graphs are the
+pushout objects chosen by the provers, equal to the book's up to isomorphism; in
+particular $G_3$ is the graph of $G_2$ with a different typing (see 3.6-c5). The document
+author compared $G_1$ to $G_5$ with the drawings on pp. 41--42.
+
+## 3.6-c2
+@compared: transcription, issue statement and page image (book pp. 42--43)
+The book's claim is a picture: the derivation graph with 16 states, in which no state has
+both processes in their critical section. The issue makes it an invariant, which the HOL
+proves: in every typed graph of the language of \emph{MutualExclusion} any two edges
+typed crit (edge type 8) are equal, so at most one process is critical. The HOL does not
+state the shape of the derivation graph (that it has exactly these 16 states); the
+mutual-exclusion property itself is the stronger part and is proved for all reachable
+graphs, including those reached with non-injective matches.
+
+## 3.6-c3
+@compared: issue statement and page image (book p. 41)
+Our split of 3.6-c1 (DECISIONS.md, 2026-12-21). $S \overset{setFlag,m}{\Longrightarrow}
+G_1$ with \hol{sf_m} sending $p$ to process 2 (node 1) and $r$ to $R$; $D$ is $S$ without
+the two loops of process 2; $G_1$ as drawn on p. 41. Matches the figure.
+
+## 3.6-c4
+@compared: issue statement and page image (book p. 41)
+$G_1 \overset{setTurn1,m_1}{\Longrightarrow} G_2$: the turn edge moves from process 1 to
+process 2 and the setTurn loop becomes check. Matches the figure.
+
+## 3.6-c5
+@compared: issue statement and page images (book pp. 41--42)
+$G_2 \overset{enter,m_2}{\Longrightarrow} G_3$. The pushout object chosen for $G_3$ is
+the graph `t1_H` of $G_2$ itself with the typing \hol{e5_tH}: the deleted $F1$ node and
+its edges, and the deleted check loop, are reused as the new $F2$ node, its edges and the
+crit loop. This is a pushout of the square, so it is the book's $G_3$ up to isomorphism.
+
+## 3.6-c6
+@compared: issue statement and page image (book p. 42)
+$G_3 \overset{setFlag,m_3}{\Longrightarrow} G_4$ with $m_3$ on process 1. Matches the
+figure.
+
+## 3.6-c7
+@compared: issue statement and page image (book p. 42)
+$G_4 \overset{exit,m_4}{\Longrightarrow} G_5$ on process 2. Matches the figure.
+
+## 3.7
+@compared: transcription and page image (book p. 44)
+Applicability is the existence of $D$, $k$, $f$ with (1) a pushout, plus `is_prod`; the
+typed form \hol{tapplicable} likewise in `GraphsTG TG`. $R$ and $r$ only appear in the
+production condition. Nothing differs.
+
+## 3.8-c1
+@compared: transcription, issue statement and page image (book p. 44)
+Stated over \hol{sf_TG}, not over the type graph \hol{ME_TG} of 3.6-u1: \hol{sf_TG} is the
+part of $TG$ with nodes $P$, $T$, $R$, $F1$ and edges 0--7 (no crit, check, $F2$). The
+item predates 3.6-u1. The graphs, the production and the match are those of Example 3.6.
+Applicability over the subgraph and over $TG$ agree in substance (all graphs involved are
+typed into the subgraph), but no theorem relates them and DECISIONS.md has no row.
+
+## 3.8-c2
+@compared: transcription, issue statement and page image (book p. 44)
+$deleteProcess$ (`dp_*`: one $P$ node, empty $K$ and $R$) is not applicable to $S$ via
+\hol{dp_m}, which maps the node to process 2. Over \hol{sf_TG}, as 3.8-c1. Otherwise as in
+the book.
+
+## 3.9
+@compared: transcription and page images (book pp. 44--45)
+The helpers \hol{gluing_points}, \hol{identification_points} (pairs of a node set and an
+edge set) and \hol{dangling_points} (a node set) are the book's $GP$, $IP$, $DP$ word for
+word. The condition $IP \cup DP \subseteq GP$ is split by component: nodes
+$IP_V \cup DP \subseteq GP_V$ and edges $IP_E \subseteq GP_E$, which is the book's
+condition since $DP$ has nodes only. The definition also requires a production, a graph
+$G$ and a graph morphism $m$; the typed form \hol{tgluing_condition} requires the typed
+versions. Nothing else differs.
+
+## 3.10-c1
+@compared: transcription, issue statement and page image (book p. 45)
+The three sets computed for setFlag and $m$: $GP = $ both nodes of $L$ (nodes 0, 1), no
+edges; $IP = \emptyset$; $DP = \{1\}$, the resource node. Then the gluing condition holds,
+untyped and typed. Over \hol{sf_TG}, as 3.8-c1.
+
+## 3.10-c2
+@compared: transcription, issue statement and page image (book p. 45)
+For $deleteProcess$ and $m'$: $GP = \emptyset$, $IP = \emptyset$, $DP = \{0\}$ (the process
+node), so the gluing condition fails, untyped and typed. Over \hol{sf_TG}, as 3.8-c1.
+
+## 3.11
+@compared: transcription, issue statement and page image (book p. 45)
+Stated as two implications and a uniqueness part, for `Graphs` and for `GraphsTG TG`
+(DECISIONS.md, 2026-12-24). "Gluing condition implies a context graph exists" has no
+extra hypothesis. "A context graph exists implies the gluing condition" and "$D$ is
+unique up to isomorphism" assume `INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed
+difference 5). Without them both are false, and the HOL proves it: theory
+\texttt{graph3\_11cex} refutes them at nodes `bool`, edges `unit`, where a graph can be a
+pushout object only by accident of the small types. Uniqueness is stated as an
+isomorphism $i : D \to D'$ with $i \circ k = k'$ and $f' \circ i = f$, which is more than
+"$D$ unique up to isomorphism". The typed type graph has its own element types.
+
+## 3.12-u1
+@compared: transcription and page image (book pp. 45--46)
+`is_po_complement C (K,L,G) l m (D,k,f)` is defined in any category as "(1) is a
+pushout"; the complement is the triple $(D, k, f)$. Nothing differs.
+
+## 3.13
+@compared: transcription, issue statement and page images (book pp. 46--47)
+The HOL states the result of the construction, not its steps: if the gluing condition
+holds, a direct transformation exists, and any two are related by isomorphisms
+$i : D \to D'$ and $j : H \to H'$ that commute with all morphisms of the diagram. Untyped
+and typed. Three differences. (1) The hypothesis is the gluing condition, where the book
+says "applicable"; the two are equivalent by Fact 3.11 under the same size hypothesis.
+(2) The whole theorem, existence included, assumes `INFINITE univ(:'v)` and
+`INFINITE univ(:'e)` (allowed difference 5): $H$ needs new elements for $R \setminus r(K)$.
+No DECISIONS.md or NEEDS-INFINITE.md row names this item, unlike 3.11 and 3.18. (3) The
+set formulas $D = (G \setminus m(L)) \cup m(l(K))$ and $H = D \mathbin{\dot\cup}
+(R \setminus r(K))$ are not stated; $D$ is built that way in the proof of 3.11
+(\texttt{ctx\_graph}).
+
+## 3.14-u1
+@compared: issue statement and page image (book p. 47)
+Our split of Example 3.14. The data are those of 3.6-c3, bundled as \hol{fagt_3_14_u1};
+the theorem \hol{fagt_3_14_u1_po} proves the step and its two pushouts. $D$
+(\hol{sf_D}) has all four nodes of $S$ and lacks exactly the two loops of process 2;
+$G_1$ adds the active and setTurn loops, the $F1$ node and its two edges. This is what
+the book's two sentences say.
+
+## 3.15
+@compared: transcription and page images (book pp. 47--48)
+Four definitions: parallel and sequential, untyped and typed. Each includes the two
+steps and the book's inclusion of images, separately for nodes and edges (images taken
+with `IMAGE` of the component functions). Sequential independence uses the comatch $n_1$,
+so it depends on the chosen diagram, as in the book. Nothing differs.
+
+## 3.16-c1
+@compared: transcription, issue statement and page image (book p. 48)
+Sequential independence of a step by $p_1$ (match $m_1$, comatch $n_1$) followed by a
+step by $p_2$ is equivalent to parallel independence of the inverse step (the swapped
+diagram of Fact 3.3, with match $n_1$) and the step by $p_2$. Only untyped: the typed
+form of the remark is not stated.
+
+## 3.16-u1
+@compared: transcription and page image (book p. 48)
+Dependence is the two steps together with the negation of independence, parallel and
+sequential, untyped and typed. Nothing differs.
+
+## 3.17-c1
+@compared: transcription, issue statement and page image (book p. 48)
+The steps by setFlag with \hol{sf_m} (process 2) and \hol{sfp_m} (process 1, the lower one
+in the figure) are parallel independent, over \hol{ME_TG}. Matches the book.
+
+## 3.17-c2
+@compared: transcription, issue statement and page image (book pp. 48--49)
+The steps $G_2 \Rightarrow G_3$ (enter) and $G_3 \Rightarrow G_4$ (setFlag) of 3.6-c5
+and 3.6-c6 are sequentially independent. Matches the book.
+
+## 3.17-c3
+@compared: transcription, issue statement and page image (book p. 49)
+The steps $S \Rightarrow G_1$ (setFlag) and $G_1 \Rightarrow G_2$ (setTurn1) are
+sequentially dependent. The book prints $G_5$ as the target of the second step; it is
+$G_2$, and the HOL uses $G_2$ (`t1_H`). The issue notes the slip; MISPRINTS.md has no row
+for it.
+
+## 3.18
+@compared: transcription, issue statement and page images (book pp. 49--50)
+Four parts: parallel and sequential, untyped and typed, each "independent iff there are
+$i$, $j$ with the two equations", with $i$, $j$ morphisms of the category. All four assume
+`INFINITE univ(:'v)` and `INFINITE univ(:'e)` (NEEDS-INFINITE.md row 3.18, allowed
+difference 5): the proof reads the elementwise properties of a pushout off the
+constructed one, which needs fresh copies. The typed type graph has its own element
+types. Otherwise as in the book.
+
+## 3.19-c1
+@compared: transcription, issue statement and page image (book p. 50)
+For the steps of 3.17-c1, $i : L \to D_2$ sends the process node to process 2 (node 1) and
+$j : L \to D_1$ sends it to process 1 (node 0), with $f_2 \circ i = m$ and
+$f_1 \circ j = m'$. The HOL states $i$, $j$ as graph morphisms (\hol{is_gmor}), not as
+typed ones; the book says "graph morphism" too. Matches the book.
+
+## 3.19-c2
+@compared: transcription, issue statement and page image (book p. 50)
+For the steps of 3.17-c2, $i : R_1 \to D''_2$ (process node to process 2) and
+$j : L_2 \to D'_1$ (process node to process 1) with the two equations; untyped morphisms
+as in 3.19-c1. Matches the book.
+
+## 3.20
+@compared: transcription, issue statement and page images (book pp. 50--51)
+Four parts: both directions, untyped and typed (DECISIONS.md, 2026-12-24). The
+conclusions are as in the book; the sequential-to-parallel direction gives $H_2$ and the
+two steps with parallel independence, like the book. All parts assume
+`INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed difference 5). The typed parts
+need `wf_graph TG` and, unlike 3.18, a type graph with the same element types as the
+graphs (`TG : ('v,'e) graph`), because the adhesivity of `GraphsTG TG` (Fact 4.16) was
+only available at those types. A type graph over other types is not covered. The proof
+goes through Theorem 5.12 in the tagged category (allowed difference 10); this does not
+show in the statement.
+
+## 3.21-u1
+@compared: issue statement and page images (book pp. 51--52)
+Our own item (DECISIONS.md, 2026-12-21): the graphs $G'$, $X$, $G'_3$ of Example 3.21 with
+their typings, numbered $0 = $ process 1, $1 = $ process 2, $2 = T$, $3 = R$, $4 = F1$,
+$5 = $ the second $F1$. The document author checked all three against the drawings;
+they agree.
+
+## 3.21-c1
+@compared: transcription, issue statement and page image (book p. 51)
+Both sequences $S \Rightarrow G_1 \Rightarrow X$ and $S \Rightarrow G' \Rightarrow X$
+are sequentially independent; the steps themselves are part of the definition, so their
+existence is proved too. Both sequences end in the same graph \hol{ex321_X}, not only in
+isomorphic ones. Matches the book.
+
+## 3.21-c2
+@compared: transcription, issue statement and page image (book p. 52)
+Three conjuncts: $G_2 \Rightarrow G_3 \Rightarrow G_4$ (enter, setFlag) is sequentially
+independent; $G_2 \Rightarrow G'_3 \Rightarrow G_4$ (setFlag, enter) is sequentially
+independent and ends in the same $G_4$; and the two first steps from $G_2$ are parallel
+independent. The match of setFlag into $G_2$ is \hol{e6_m}, the same function as $m_3$,
+which is possible because $G_3$ has the same underlying graph as $G_2$ (3.6-c5).
+Matches the book.
+
+## 3.22
+@compared: transcription and page image (book p. 52)
+The four definitions instantiate Def 5.16 (\hol{is_parallel_production},
+\hol{is_parallel_direct_trans}) in `Graphs` and `GraphsTG TG`, with M the injective
+morphisms (\hol{gr322_M}). The book's disjoint union is any coproduct, given by its
+injections (arguments `c1`, `c2`, `c3`); $l_1 \dot\cup l_2$ and $r_1 \dot\cup r_2$ are
+fixed by the equations of Def 5.16, which determine them by the coproduct property. So
+the parallel production is defined up to isomorphism, the categorical reading.
+
+## 3.23-c1
+@compared: transcription, issue statement and page image (book p. 52)
+The parallel production enter + setFlag is built with a concrete coproduct of
+`num`-graphs (\hol{c323_pc}: left elements to even numbers, right ones to odd); the match
+is the induced morphism from the matches \hol{e5_m} and \hol{e6_m}, and the result is the
+book's $G_4$. The book writes the match as $m_2 + m_3$ although $m_3$ has codomain $G_3$
+(issue note: the component into $G_2$ is $m'_3$ of Example 3.21). In the HOL both are the
+same function \hol{e6_m}, because $G_3$ and $G_2$ have the same underlying graph
+(3.6-c5), so the book's formula is literally right here.
