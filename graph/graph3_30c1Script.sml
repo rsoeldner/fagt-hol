@@ -1,6 +1,6 @@
 Theory graph3_30c1
 
-Ancestors graph3_29 graph3_20 catA_1 graph3_34d graph3_34a graph3_33t agraph11_17 agraph11_11 hlr6_2c2 graph3_27u1 graph3_6c1 graph3_6u1 graph3_2 graph2_2 graph2_1 pred_set
+Ancestors graph3_29 graph3_1 hlr6_14 hlr6_12 hlr6_9 hlr5_2 hlr5_1 graph2_3b graph2_2b graph3_6c7 graph3_6c6 graph3_6c5 graph3_6c4 graph3_6c3 graph3_8c1 graph3_20 catA_1 graph3_34d graph3_34a graph3_33t agraph11_17 agraph11_11 hlr6_2c2 graph3_27u1 graph3_6c1 graph3_6u1 graph3_2 graph2_2 graph2_1 pred_set
 
 (* aux for 3.30-c1: G'_0 = S plus a turn t' = 6, a resource r' = 7 and edges t' -> p_1 = 0 (10), t' -> r' (11) *)
 Definition e330_G0'_def:
@@ -217,4 +217,62 @@ Proof
       simp_tac (srw_ss()) [] >> asm_rewrite_tac[] >>
       qspecl_then [`A0`,`A'0`,`f`] mp_tac fagt_6_2_c2_aux_4 >>
       simp_tac bool_ss [Abbr `B`, Abbr `Cc`, Abbr `u`] >> asm_rewrite_tac[])
+QED
+
+(* aux for 3.30-c1: an inclusion followed by an inclusion is the inclusion *)
+Theorem e330_comp_id:
+  !(X : ('v,'e) graph) Y.
+    X.V SUBSET Y.V /\ X.E SUBSET Y.E ==> gmor_comp X (gmor_id Y) (gmor_id X) = gmor_id X
+Proof
+  rw[gmor_comp_def, gmor_id_def, restrict_def, FUN_EQ_THM, SUBSET_DEF] >>
+  rw[] >> metis_tac[]
+QED
+
+(* aux for 3.30-c1: subgraphs compose *)
+Theorem e330_sub_trans:
+  !(X : ('v,'e) graph) Y Z. subgraph X Y /\ subgraph Y Z ==> subgraph X Z
+Proof
+  rw[subgraph_def, SUBSET_DEF]
+QED
+
+(* aux for 3.30-c1: a typed DPO step is a direct transformation of the tagged category over its monomorphisms *)
+Theorem e330_step:
+  !(TG : (num,num) graph) (L : (num,num) graph) tL Kc tK R tR l r G tG m D tD k f H tH n g.
+    wf_graph TG /\ tdpo_step TG L tL Kc tK R tR l r G tG m D tD k f H tH n g ==>
+    is_direct_trans (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+      ((L,tL),(Kc,tK),(R,tR),((Kc,tK),(l,(L,tL))),((Kc,tK),(r,(R,tR))))
+      ((G,tG),(D,tD),(H,tH))
+      (((L,tL),(m,(G,tG))),((Kc,tK),(k,(D,tD))),((R,tR),(n,(H,tH))),
+       ((D,tD),(f,(G,tG))),((D,tD),(g,(H,tH))))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `!(G1 : (num,num) graph) G2 type1 type2 f.
+     wf_graph G1 /\ is_typed_graph TG G1 type1 /\ wf_graph G2 /\ is_typed_graph TG G2 type2 ==>
+     (mono (GraphsTG TG) (G1,type1) (G2,type2) f <=>
+      is_typed_gmor TG G1 type1 G2 type2 f /\ gmor_inj G1 G2 f)` by
+    metis_tac[MATCH_MP fagt_3_20_aux_6 (CONJ INFINITE_NUM_UNIV INFINITE_NUM_UNIV)] >>
+  qpat_x_assum `tdpo_step _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _` mp_tac >>
+  rewrite_tac[tdpo_step_def, is_tprod_def] >> strip_tac >>
+  `mono (GraphsTG TG) (Kc,tK) (L,tL) l /\ mono (GraphsTG TG) (Kc,tK) (R,tR) r` by
+    metis_tac[] >>
+  simp_tac (srw_ss()) [fagt_5_2_def, fagt_5_1_def, fagt_11_11_aux_6, fagt_11_11_aux_1,
+    tag_mono_def] >> asm_rewrite_tac[] >>
+  fs[fagt_2_16_def, GraphsTG_def]
+QED
+
+(* aux for 3.30-c1: one step whose span consists of inclusions is a derived span of inclusions *)
+Theorem e330_base:
+  !(TG : ('v,'e) graph) p (G : ('v,'e) graph) tG D tD H tH m k n.
+    is_direct_trans (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG)) p ((G,tG),(D,tD),(H,tH))
+      (m,k,n,((D,tD),(gmor_id D,(G,tG))),((D,tD),(gmor_id D,(H,tH)))) ==>
+    derived_span (tag_cat (GraphsTG TG)) (tag_mono (GraphsTG TG))
+      [(p,((G,tG),(D,tD),(H,tH)),(m,k,n,((D,tD),(gmor_id D,(G,tG))),((D,tD),(gmor_id D,(H,tH)))))]
+      (G,tG) (D,tD) (H,tH) ((D,tD),(gmor_id D,(G,tG))) ((D,tD),(gmor_id D,(H,tH))) /\
+    subgraph D G /\ subgraph D H
+Proof
+  rpt gen_tac >> strip_tac >> conj_tac
+  >- (irule (CONJUNCT1 (CONJUNCT2 (CONJUNCT2 fagt_6_9_rules))) >> first_assum ACCEPT_TAC) >>
+  PairCases_on `p` >>
+  fs[fagt_5_2_def, fagt_11_11_aux_1, GraphsTG_def, fagt_2_6_mor_def] >>
+  metis_tac[fagt_2_24_c1_gmor_incl_subgraph, graph_incl_def]
 QED
