@@ -177,3 +177,47 @@ Proof
       qpat_x_assum `is_hom SIG TX D f` mp_tac >> qpat_x_assum `is_hom SIG TX D g` mp_tac >>
       rewrite_tac[fagt_B_8_def] >> metis_tac[])
 QED
+
+(* aux for 12.6-c2: a morphism of AGraphs_ATG, unpacked with its typing on nodes and edges *)
+Theorem fagt_12_6_c2_aux_unp:
+  !SIG Sd zc TG P A tP G D tG M.
+    M IN (AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG) ==>
+    ?qG qD.
+      M = (((P,A),tP),((qG,qD),((G,D),tG))) /\
+      is_egmor P G qG /\ is_hom SIG A D qD /\
+      (!s x. s IN Sd /\ x IN A.carrier s ==> qG.fVD x = qD s x) /\
+      (!x. x IN P.VG ==> (FST tG).fVG (qG.fVG x) = (FST tP).fVG x) /\
+      (!e. e IN P.EG ==> (FST tG).fEG (qG.fEG e) = (FST tP).fEG e) /\
+      (!e. e IN P.ENA ==> (FST tG).fENA (qG.fENA e) = (FST tP).fENA e)
+Proof
+  rpt gen_tac >> PairCases_on `tP` >> PairCases_on `tG` >>
+  simp[fagt_12_2_c2_aux_hom] >> strip_tac >>
+  PairCases_on `m` >> gvs[] >>
+  fs[fagt_8_6_def, fagt_8_4_mor_def] >>
+  qpat_x_assum `egmor_comp _ _ _ = _` mp_tac >>
+  simp[egmor_comp_def, egmor_component_equality, FUN_EQ_THM] >>
+  metis_tac[]
+QED
+
+(* aux for 12.6-c2: morphisms of AGraphs out of a graph without graph edges are fixed on nodes, attribute edges and data *)
+Theorem fagt_12_6_c2_aux_uq:
+  !SIG Sd P A Q f g.
+    P.EG = {} /\ P.EEA = {} /\ P.VD = BIGUNION (IMAGE A.carrier Sd) /\
+    f IN (AGraphs SIG Sd).hom (P, A) Q /\ g IN (AGraphs SIG Sd).hom (P, A) Q /\
+    (!x. x IN P.VG ==> (FST f).fVG x = (FST g).fVG x) /\
+    (!e. e IN P.ENA ==> (FST f).fENA e = (FST g).fENA e) /\
+    SND f = SND g ==> f = g
+Proof
+  rpt gen_tac >> PairCases_on `f` >> PairCases_on `g` >> PairCases_on `Q` >>
+  simp[fagt_8_6_def, fagt_8_4_mor_def] >> strip_tac >> gvs[] >>
+  fs[fagt_8_1_egmor_def] >>
+  simp[egmor_component_equality, FUN_EQ_THM] >> rpt conj_tac >> gen_tac >>
+  TRY (simp[] >> NO_TAC)
+  >- (Cases_on `x IN P.VG` >> simp[])
+  >- (Cases_on `?s. s IN Sd /\ x IN A.carrier s`
+      >- (fs[] >> metis_tac[])
+      >- (`f0.fVD x = ARB /\ g0.fVD x = ARB` suffices_by simp[] >>
+          `x NOTIN P.VD` by (asm_rewrite_tac[] >> simp[IN_BIGUNION, IN_IMAGE] >> metis_tac[]) >>
+          metis_tac[]))
+  >- (Cases_on `x IN P.ENA` >> simp[])
+QED
