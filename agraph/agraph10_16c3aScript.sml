@@ -350,3 +350,22 @@ Proof
       first_x_assum (qspecl_then [`y`,`MM_it 4`] mp_tac) >> simp[] >> metis_tac[])
   >> simp[agE2p_def]
 QED
+
+(* aux for 10.16-c3: addParameter keeps all nodes and L has one attribute edge and no others, so every match satisfies the gluing condition *)
+Theorem fagt_10_16_c3_aux_glue:
+  !G tG m.
+    (((mm_addParameter_L,mm_T),mm_addParameter_tL),(m,(G,tG))) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((mm_addParameter_L,mm_T),mm_addParameter_tL) (G,tG) ==>
+    gluing_condition_AGraphs mm_sig mm_SD (mm_addParameter_L,mm_T) (mm_addParameter_K,mm_T)
+      (mm_addParameter_R,mm_T) G mm_addParameter_k mm_addParameter_k m
+Proof
+  rpt strip_tac >>
+  assume_tac fagt_9_6_u1_aux_addParameter >>
+  fs[fagt_9_1_def, fagt_8_10_typed_def, fagt_8_7_mor_def, fagt_8_7_def] >>
+  fs[fagt_8_8_def, fagt_A_28_c3_aux_3] >>
+  simp[fagt_9_8_def, ip_vg_def, ip_eg_def, ip_ena_def, ip_eea_def, dp_vg_def, dp_eg_def,
+       gp_vg_def, gp_eg_def, gp_ena_def, gp_eea_def] >>
+  simp[mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_F_def, mm_gr_def,
+       mm_addParameter_k_def, mm_inc_def, egmor_id_def] >>
+  rpt strip_tac >> qexists_tac `a` >> gvs[]
+QED
