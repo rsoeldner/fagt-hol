@@ -1,4 +1,5 @@
 import json
+import os
 import review
 
 
@@ -201,3 +202,24 @@ def test_prompt_tells_the_reviewer_it_has_no_tools():
     prompts = []
     review.review("5", run=_fake_run([]), log_path="/dev/null", pi=lambda p: (prompts.append(p) or "PASS", {}))
     assert "NO tools" in prompts[0]
+
+
+def test_long_prompt_goes_in_a_file_not_in_argv(monkeypatch):
+    # Linux refuses a single argument over 128 KiB (E2BIG): 10.20-c1 had 24 theories
+    seen = {}
+
+    class P:
+        returncode, stdout, stderr = 0, "", ""
+
+    def fake_run(cmd, **kw):
+        seen["cmd"] = cmd
+        seen["file"] = cmd[-1][1:]
+        seen["text"] = open(cmd[-1][1:], encoding="utf-8").read()
+        return P()
+
+    monkeypatch.setattr(review.subprocess, "run", fake_run)
+    prompt = "é" * 200000 + "END"
+    review.run_pi(prompt)
+    assert seen["cmd"][-1].startswith("@") and seen["text"] == prompt
+    assert max(len(a.encode()) for a in seen["cmd"]) < 131072
+    assert not os.path.exists(seen["file"])
