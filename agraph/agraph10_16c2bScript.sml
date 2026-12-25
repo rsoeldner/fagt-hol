@@ -323,3 +323,163 @@ Proof
   >- (qpat_x_assum `!a b. _ ==> _ <= _` (qspecl_then [`f.fENA a`,`m.fEEA y`] mp_tac) >> metis_tac[])
   >> metis_tac[]
 QED
+
+(* aux for 10.16-c2: the operations of an algebra over DSIG moved along e *)
+Theorem fagt_10_16_c2_aux_b_op:
+  !(e : 'a -> mm_el) d A op w s args.
+    (!x. d (e x) = x) /\ op IN dsig.ops (w,s) /\ LENGTH args = LENGTH w /\
+    (!i. i < LENGTH w ==> EL i args IN A.carrier (EL i w)) ==>
+    (mm_lift e d A).opfn op (MAP e args) = e (A.opfn op args)
+Proof
+  rpt strip_tac >>
+  `MAP d (MAP e args) = args` by simp[MAP_MAP_o, combinTheory.o_DEF] >>
+  simp[mm_lift_def] >> rw[] >>
+  `F` suffices_by simp[] >> pop_assum mp_tac >> simp[] >>
+  qexistsl_tac [`MAP MM_sort w`,`MM_sort s`] >>
+  simp[fagt_9_6_u1_aux_ops, EL_MAP, mm_lcar_def]
+QED
+
+(* aux for 10.16-c2: the operations zero, succ and add of D *)
+Theorem fagt_10_16_c2_aux_b_opD:
+  mm_D.opfn DS_zero [] = MM_val (V_nat 0) /\
+  (!a. mm_D.opfn DS_succ [MM_val (V_nat a)] = MM_val (V_nat (a + 1))) /\
+  (!a b. mm_D.opfn DS_add [MM_val (V_nat a); MM_val (V_nat b)] = MM_val (V_nat (a + b)))
+Proof
+  simp[mm_D_def] >> rpt conj_tac >> rpt gen_tac
+  >- (qspecl_then [`MM_val`,`mm_unval`,`fagt_8_5_c2`,`DS_zero`,`[]`,`DS_nat`,`[]`] mp_tac
+        (INST_TYPE [alpha |-> ``:dsig_val``] fagt_10_16_c2_aux_b_op) >>
+      simp[mm_unval_def, dsig_def, fagt_9_15_c1_aux_zero])
+  >- (qspecl_then [`MM_val`,`mm_unval`,`fagt_8_5_c2`,`DS_succ`,`[DS_nat]`,`DS_nat`,`[V_nat a]`] mp_tac
+        (INST_TYPE [alpha |-> ``:dsig_val``] fagt_10_16_c2_aux_b_op) >>
+      impl_tac >- simp[mm_unval_def, dsig_def, fagt_8_5_c2_def, dsig_carrier_def] >>
+      simp[] >> disch_then kall_tac >>
+      simp[fagt_8_5_c2_def] >> rw[dsig_opfn_def] >>
+      `F` suffices_by simp[] >> pop_assum mp_tac >> simp[] >>
+      qexistsl_tac [`[DS_nat]`,`DS_nat`] >> simp[dsig_def, dsig_carrier_def])
+  >> qspecl_then [`MM_val`,`mm_unval`,`fagt_8_5_c2`,`DS_add`,`[DS_nat;DS_nat]`,`DS_nat`,`[V_nat a;V_nat b]`] mp_tac
+        (INST_TYPE [alpha |-> ``:dsig_val``] fagt_10_16_c2_aux_b_op) >>
+  impl_tac
+  >- (simp[mm_unval_def, dsig_def] >> Cases >> simp[fagt_8_5_c2_def, dsig_carrier_def] >>
+      Cases_on `n` >> simp[dsig_carrier_def]) >>
+  simp[] >> disch_then kall_tac >>
+  simp[fagt_8_5_c2_def] >> rw[dsig_opfn_def] >>
+  `F` suffices_by simp[] >> pop_assum mp_tac >> simp[] >>
+  qexistsl_tac [`[DS_nat;DS_nat]`,`DS_nat`] >> simp[dsig_def] >>
+  Cases >> simp[dsig_carrier_def] >> Cases_on `n` >> simp[dsig_carrier_def]
+QED
+
+(* aux for 10.16-c2: the term n+1 as operations of the term algebra *)
+Theorem fagt_10_16_c2_aux_b_opT:
+  mm_T.opfn DS_zero [] = mm_zero /\
+  mm_T.opfn DS_succ [mm_zero] IN mm_T.carrier (MM_sort DS_nat) /\
+  mm_T.opfn DS_add [mm_vn; mm_T.opfn DS_succ [mm_zero]] = mm_n1
+Proof
+  `wf_sig dsig` by simp[fagt_8_5_c2] >>
+  `!w s. DS_zero IN dsig.ops (w,s) <=> w = [] /\ s = DS_nat` by (rw[dsig_def] >> rw[] >> gvs[]) >>
+  `!w s. DS_succ IN dsig.ops (w,s) <=> w = [DS_nat] /\ s = DS_nat` by (rw[dsig_def] >> rw[] >> gvs[]) >>
+  `!w s. DS_add IN dsig.ops (w,s) <=> w = [DS_nat;DS_nat] /\ s = DS_nat` by (rw[dsig_def] >> rw[] >> gvs[]) >>
+  `DS_nat IN dsig.sorts` by simp[dsig_def] >>
+  `TConst DS_nat DS_zero IN fagt_B_13 dsig mm_X DS_nat /\ TVar DS_nat MV_n IN fagt_B_13 dsig mm_X DS_nat` by
+    simp[fagt_B_13_def, wf_term_def, term_sort_def, mm_X_def] >>
+  `TOp DS_nat DS_succ [TConst DS_nat DS_zero] IN fagt_B_13 dsig mm_X DS_nat` by
+    (fs[fagt_B_13_def] >> simp[wf_term_def, term_sort_def]) >>
+  `mm_T.opfn DS_zero [] = mm_zero` by
+    (qspecl_then [`MM_tm`,`mm_untm`,`term_alg dsig mm_X`,`DS_zero`,`[]`,`DS_nat`,`[]`] mp_tac
+       (INST_TYPE [alpha |-> ``:(dsig_op, dsig_sort, mm_var) sigma_term``] fagt_10_16_c2_aux_b_op) >>
+     simp[mm_untm_def, mm_T_def, mm_zero_def, fagt_B_15_def]) >>
+  `mm_T.opfn DS_succ [mm_zero] = MM_tm (TOp DS_nat DS_succ [TConst DS_nat DS_zero])` by
+    (qspecl_then [`MM_tm`,`mm_untm`,`term_alg dsig mm_X`,`DS_succ`,`[DS_nat]`,`DS_nat`,`[TConst DS_nat DS_zero]`] mp_tac
+       (INST_TYPE [alpha |-> ``:(dsig_op, dsig_sort, mm_var) sigma_term``] fagt_10_16_c2_aux_b_op) >>
+     simp[mm_untm_def, mm_T_def, mm_zero_def, fagt_B_15_def]) >>
+  `!i. i < 2 ==> EL i [TVar DS_nat MV_n; TOp DS_nat DS_succ [TConst DS_nat DS_zero]] IN
+         fagt_B_13 dsig mm_X (EL i [DS_nat;DS_nat])` by
+    (Cases >> simp[] >> Cases_on `n` >> simp[]) >>
+  simp[] >> conj_tac
+  >- simp[fagt_9_6_u1_aux_car, fagt_B_15_def] >>
+  qspecl_then [`MM_tm`,`mm_untm`,`term_alg dsig mm_X`,`DS_add`,`[DS_nat;DS_nat]`,`DS_nat`,
+     `[TVar DS_nat MV_n; TOp DS_nat DS_succ [TConst DS_nat DS_zero]]`] mp_tac
+       (INST_TYPE [alpha |-> ``:(dsig_op, dsig_sort, mm_var) sigma_term``] fagt_10_16_c2_aux_b_op) >>
+  simp[mm_untm_def, mm_T_def, mm_vn_def, mm_n1_def, fagt_B_15_def]
+QED
+
+(* aux for 10.16-c2: the elements of D of sort nat *)
+Theorem fagt_10_16_c2_aux_b_carD:
+  !x. x IN mm_D.carrier (MM_sort DS_nat) <=> ?a. x = MM_val (V_nat a)
+Proof
+  simp[fagt_9_6_u1_aux_car, fagt_8_5_c2_def, dsig_carrier_def] >> gen_tac >> eq_tac >> rw[] >>
+  metis_tac[]
+QED
+
+(* aux for 10.16-c2: a homomorphism into D gives n+1 the successor of the value of n *)
+Theorem fagt_10_16_c2_aux_b_n1:
+  !e. is_hom mm_sig mm_T mm_D e ==>
+      c1016b_num (e (MM_sort DS_nat) mm_n1) = c1016b_num (e (MM_sort DS_nat) mm_vn) + 1
+Proof
+  rpt strip_tac >>
+  qpat_x_assum `is_hom _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_B_8_def]) >>
+  `DS_zero IN mm_sig.ops ([],MM_sort DS_nat) /\ DS_succ IN mm_sig.ops ([MM_sort DS_nat],MM_sort DS_nat) /\
+   DS_add IN mm_sig.ops ([MM_sort DS_nat; MM_sort DS_nat],MM_sort DS_nat)` by
+    (rpt conj_tac
+     >- (qspecl_then [`[]`,`DS_nat`] mp_tac (cj 1 fagt_9_6_u1_aux_ops) >> simp[dsig_def])
+     >- (qspecl_then [`[DS_nat]`,`DS_nat`] mp_tac (cj 1 fagt_9_6_u1_aux_ops) >> simp[dsig_def])
+     >> qspecl_then [`[DS_nat;DS_nat]`,`DS_nat`] mp_tac (cj 1 fagt_9_6_u1_aux_ops) >> simp[dsig_def]) >>
+  strip_assume_tac fagt_10_16_c2_aux_b_opT >> strip_assume_tac fagt_9_6_u1_aux_terms >>
+  `e (MM_sort DS_nat) mm_zero = MM_val (V_nat 0)` by
+    (first_x_assum (qspecl_then [`[]`,`MM_sort DS_nat`,`DS_zero`,`[]`] mp_tac) >>
+     simp[fagt_10_16_c2_aux_b_opD]) >>
+  `e (MM_sort DS_nat) (mm_T.opfn DS_succ [mm_zero]) = MM_val (V_nat 1)` by
+    (first_x_assum (qspecl_then [`[MM_sort DS_nat]`,`MM_sort DS_nat`,`DS_succ`,`[mm_zero]`] mp_tac) >>
+     simp[fagt_10_16_c2_aux_b_opD]) >>
+  `?a. e (MM_sort DS_nat) mm_vn = MM_val (V_nat a)` by
+    metis_tac[fagt_10_16_c2_aux_b_carD] >>
+  `e (MM_sort DS_nat) mm_n1 = MM_val (V_nat (a + 1))` by
+    (first_x_assum (qspecl_then [`[MM_sort DS_nat;MM_sort DS_nat]`,`MM_sort DS_nat`,`DS_add`,
+        `[mm_vn; mm_T.opfn DS_succ [mm_zero]]`] mp_tac) >>
+     impl_tac >- (simp[] >> Cases >> simp[] >> Cases_on `n` >> simp[]) >>
+     simp[fagt_10_16_c2_aux_b_opD]) >>
+  simp[c1016b_num_def]
+QED
+
+(* aux for 10.16-c2: the values of noOfPars and order are of sort nat *)
+Theorem fagt_10_16_c2_aux_b_nat:
+  !Q0 Q1 tQ.
+    is_attr_graph mm_sig mm_SD Q0 Q1 /\ is_egmor Q0 mm_TG (FST tQ) /\
+    is_hom mm_sig Q1 (final_alg_on I mm_sig) (SND tQ) /\
+    (!s x. s IN mm_SD /\ x IN Q1.carrier s ==> (FST tQ).fVD x = SND tQ s x) ==>
+    (!a. a IN Q0.ENA /\ (FST tQ).fENA a = MM_ena T_noOfPars ==>
+         Q0.targetNA a IN Q1.carrier (MM_sort DS_nat)) /\
+    (!b. b IN Q0.EEA ==> Q0.targetEA b IN Q1.carrier (MM_sort DS_nat))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `!x. x IN Q0.VD /\ (FST tQ).fVD x = MM_sort DS_nat ==> x IN Q1.carrier (MM_sort DS_nat)` by
+    (rpt strip_tac >>
+     `?s. s IN mm_SD /\ x IN Q1.carrier s` by
+       (qpat_x_assum `is_attr_graph _ _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_4_def]) >>
+        qpat_x_assum `x IN _` mp_tac >> asm_rewrite_tac[] >> simp[PULL_EXISTS] >> metis_tac[]) >>
+     `s IN mm_sig.sorts` by metis_tac[fagt_9_6_u1_aux_tg, SUBSET_DEF] >>
+     `SND tQ s x IN (final_alg_on I mm_sig).carrier s` by metis_tac[fagt_B_8_def] >>
+     `SND tQ s x = s` by (pop_assum mp_tac >> simp[final_alg_on_carrier]) >> metis_tac[]) >>
+  `wf_egraph Q0` by fs[fagt_8_4_def] >>
+  qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >>
+  qpat_x_assum `wf_egraph _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def]) >>
+  `mm_TG.targetNA (MM_ena T_noOfPars) = MM_sort DS_nat /\
+   (!x. x IN mm_TG.EEA ==> mm_TG.targetEA x = MM_sort DS_nat)` by
+    (simp[mm_TG_def, ex89_TG_def] >> rw[] >> simp[]) >>
+  metis_tac[]
+QED
+
+(* aux for 10.16-c2: a typed morphism that keeps values is a map as above *)
+Theorem fagt_10_16_c2_aux_b_mk:
+  !Q0 Q1 tQ G0 G1 tG f qv gv.
+    (((Q0,Q1),tQ),(f,((G0,G1),tG))) IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom ((Q0,Q1),tQ) ((G0,G1),tG) /\
+    (!x. x IN Q1.carrier (MM_sort DS_nat) ==> gv (SND f (MM_sort DS_nat) x) = qv x) ==>
+    c1016b_mor Q0 (FST tQ) qv G0 (FST tG) gv (FST f)
+Proof
+  rpt strip_tac >> drule fagt_10_16_c2_aux_b_mor >> strip_tac >> fs[] >> rpt BasicProvers.VAR_EQ_TAC >>
+  qspecl_then [`Q0`,`Q1`,`tQ`] mp_tac fagt_10_16_c2_aux_b_nat >> impl_tac >- asm_rewrite_tac[] >>
+  strip_tac >>
+  `MM_sort DS_nat IN mm_SD` by simp[mm_SD_def, dsig_SD_def] >>
+  qpat_x_assum `is_egmor Q0 G0 _` (strip_assume_tac o GSYM o REWRITE_RULE [fagt_8_1_egmor_def]) >>
+  qpat_x_assum `wf_egraph Q0` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def]) >>
+  REWRITE_TAC[c1016b_mor_def] >> rpt conj_tac >> rpt gen_tac >> strip_tac >> metis_tac[]
+QED
