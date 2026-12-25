@@ -169,3 +169,49 @@ Proof
   >> rpt strip_tac >> drule fagt_10_16_c2_aux_lcpsym >> strip_tac >>
   first_x_assum drule >> metis_tac[fagt_10_16_c2_aux_simsym]
 QED
+
+(* aux for 10.16-c2: sources, targets and data of W: Method 1, Classes 2, 3, Parameters 4, 5, 6 of 1 typed by 2, all with name s and kind in, orders 1, 2, 3, noOfPars 3 *)
+Definition c1016_WF_def:
+  c1016_WF =
+    ([(MM_it 7,MM_it 1); (MM_it 8,MM_it 1); (MM_it 9,MM_it 1);
+      (MM_it 10,MM_it 4); (MM_it 11,MM_it 5); (MM_it 12,MM_it 6)],
+     [(MM_it 7,MM_it 4); (MM_it 8,MM_it 5); (MM_it 9,MM_it 6);
+      (MM_it 10,MM_it 2); (MM_it 11,MM_it 2); (MM_it 12,MM_it 2)],
+     [(MM_it 13,MM_it 1); (MM_it 14,MM_it 1); (MM_it 15,MM_it 2); (MM_it 16,MM_it 3);
+      (MM_it 17,MM_it 4); (MM_it 18,MM_it 5); (MM_it 19,MM_it 6);
+      (MM_it 20,MM_it 4); (MM_it 21,MM_it 5); (MM_it 22,MM_it 6)],
+     [(MM_it 13,MM_val (V_string [])); (MM_it 14,MM_val (V_nat 3));
+      (MM_it 15,MM_val (V_string [])); (MM_it 16,MM_val (V_string []));
+      (MM_it 17,MM_val (V_string [])); (MM_it 18,MM_val (V_string [])); (MM_it 19,MM_val (V_string []));
+      (MM_it 20,MM_val (V_pdk PK_in)); (MM_it 21,MM_val (V_pdk PK_in)); (MM_it 22,MM_val (V_pdk PK_in))],
+     [(MM_it 23,MM_it 7); (MM_it 24,MM_it 8); (MM_it 25,MM_it 9)],
+     [(MM_it 23,MM_val (V_nat 1)); (MM_it 24,MM_val (V_nat 2)); (MM_it 25,MM_val (V_nat 3))])
+End
+
+(* aux for 10.16-c2: the types of the items of W *)
+Definition c1016_Wty_def:
+  c1016_Wty =
+    [(MM_it 1,MM_vg T_Method); (MM_it 2,MM_vg T_Class); (MM_it 3,MM_vg T_Class);
+     (MM_it 4,MM_vg T_Parameter); (MM_it 5,MM_vg T_Parameter); (MM_it 6,MM_vg T_Parameter);
+     (MM_it 7,MM_eg T_param); (MM_it 8,MM_eg T_param); (MM_it 9,MM_eg T_param);
+     (MM_it 10,MM_eg T_type); (MM_it 11,MM_eg T_type); (MM_it 12,MM_eg T_type);
+     (MM_it 13,MM_ena T_mname); (MM_it 14,MM_ena T_noOfPars);
+     (MM_it 15,MM_ena T_cname); (MM_it 16,MM_ena T_cname);
+     (MM_it 17,MM_ena T_pname); (MM_it 18,MM_ena T_pname); (MM_it 19,MM_ena T_pname);
+     (MM_it 20,MM_ena T_kind); (MM_it 21,MM_ena T_kind); (MM_it 22,MM_ena T_kind);
+     (MM_it 23,MM_eea T_order); (MM_it 24,MM_eea T_order); (MM_it 25,MM_eea T_order)]
+End
+
+(* aux for 10.16-c2: the E-graph of W over D *)
+Definition c1016_Wg_def:
+  c1016_Wg = mm_gr mm_D c1016_WF {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6}
+               {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12}
+               {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19;
+                MM_it 20; MM_it 21; MM_it 22}
+               {MM_it 23; MM_it 24; MM_it 25}
+End
+
+(* aux for 10.16-c2: W, a typed attributed graph derivable from the empty graph into which every critical pair of the count embeds *)
+Definition c1016_W_def:
+  c1016_W = ((c1016_Wg, mm_D), mm_ty mm_D c1016_Wty c1016_Wg)
+End
