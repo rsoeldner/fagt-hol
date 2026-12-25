@@ -148,6 +148,54 @@ val c16h_ss = [mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, fagt_9_6_u1_aux_ter
                DISJ_IMP_THM, FORALL_AND_THM, mm_exchangeParameter_typ_def, c16h_typ_def,
                mm_checkNewParameter_typ_def, c16h_rn_def, c16h_q_def, c16h_r_def];
 
+(* aux for 10.16-c2: the match of exchangeParameter is a morphism, case T T *)
+Theorem fagt_10_16_c2_aux_ho1TT:
+  (((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL),(c16h_o1 T T,c16h_Q T)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL) (c16h_Q T)
+Proof
+  simp[mm_exchangeParameter_tL_def, mm_exchangeParameter_L_def, c16h_o1_def, c16h_Q_def, c16h_K_def,
+       mm_exchangeParameter_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16h_ss
+QED
+
+(* aux for 10.16-c2: the match of exchangeParameter is a morphism, case T F *)
+Theorem fagt_10_16_c2_aux_ho1TF:
+  (((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL),(c16h_o1 T F,c16h_Q F)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL) (c16h_Q F)
+Proof
+  simp[mm_exchangeParameter_tL_def, mm_exchangeParameter_L_def, c16h_o1_def, c16h_Q_def, c16h_K_def,
+       mm_exchangeParameter_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16h_ss
+QED
+
+(* aux for 10.16-c2: the match of exchangeParameter is a morphism, case F T *)
+Theorem fagt_10_16_c2_aux_ho1FT:
+  (((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL),(c16h_o1 F T,c16h_Q T)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL) (c16h_Q T)
+Proof
+  simp[mm_exchangeParameter_tL_def, mm_exchangeParameter_L_def, c16h_o1_def, c16h_Q_def, c16h_K_def,
+       mm_exchangeParameter_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16h_ss
+QED
+
+(* aux for 10.16-c2: the match of exchangeParameter is a morphism, case F F *)
+Theorem fagt_10_16_c2_aux_ho1FF:
+  (((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL),(c16h_o1 F F,c16h_Q F)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL) (c16h_Q F)
+Proof
+  simp[mm_exchangeParameter_tL_def, mm_exchangeParameter_L_def, c16h_o1_def, c16h_Q_def, c16h_K_def,
+       mm_exchangeParameter_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16h_ss
+QED
+
 (* aux for 10.16-c2: the match of exchangeParameter is a morphism *)
 Theorem fagt_10_16_c2_aux_ho1:
   !b c.
@@ -155,10 +203,33 @@ Theorem fagt_10_16_c2_aux_ho1:
       (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
         ((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL) (c16h_Q c)
 Proof
-  rpt gen_tac >>
-  simp[mm_exchangeParameter_tL_def, mm_exchangeParameter_L_def, c16h_o1_def, c16h_Q_def, c16h_K_def,
-       mm_exchangeParameter_F_def] >>
-  irule fagt_10_16_c2_aux_fmor >> Cases_on `b` >> Cases_on `c` >> simp c16h_ss
+  Cases >> Cases >>
+  simp[fagt_10_16_c2_aux_ho1TT, fagt_10_16_c2_aux_ho1TF, fagt_10_16_c2_aux_ho1FT,
+       fagt_10_16_c2_aux_ho1FF]
+QED
+
+(* aux for 10.16-c2: the match of checkNewParameter is a morphism, case T *)
+Theorem fagt_10_16_c2_aux_ho2T:
+  (((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL),(c16h_o2,c16h_Q T)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL) (c16h_Q T)
+Proof
+  simp[mm_checkNewParameter_tL_def, mm_checkNewParameter_L_def, c16h_o2_def, c16h_Q_def, c16h_K_def,
+       mm_checkNewParameter_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16h_ss
+QED
+
+(* aux for 10.16-c2: the match of checkNewParameter is a morphism, case F *)
+Theorem fagt_10_16_c2_aux_ho2F:
+  (((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL),(c16h_o2,c16h_Q F)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL) (c16h_Q F)
+Proof
+  simp[mm_checkNewParameter_tL_def, mm_checkNewParameter_L_def, c16h_o2_def, c16h_Q_def, c16h_K_def,
+       mm_checkNewParameter_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16h_ss
 QED
 
 (* aux for 10.16-c2: the match of checkNewParameter is a morphism *)
@@ -168,10 +239,7 @@ Theorem fagt_10_16_c2_aux_ho2:
       (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
         ((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL) (c16h_Q c)
 Proof
-  rpt strip_tac >>
-  simp[mm_checkNewParameter_tL_def, mm_checkNewParameter_L_def, c16h_o2_def, c16h_Q_def, c16h_K_def,
-       mm_checkNewParameter_F_def] >>
-  irule fagt_10_16_c2_aux_fmor >> Cases_on `c` >> simp c16h_ss
+  Cases >> simp[fagt_10_16_c2_aux_ho2T, fagt_10_16_c2_aux_ho2F]
 QED
 
 (* aux for 10.16-c2: the overlap embeds into W by an M'_2 morphism *)
@@ -183,7 +251,9 @@ Proof
   Cases >>
   (conj_asm1_tac
    >- (simp[c16h_Q_def, c16h_w_def, c16h_K_def, c1016_W_def, c1016_Wg_def, c1016_WF_def] >>
-       irule fagt_10_16_c2_aux_fmor >>
+       irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >>
+       TRY (ACCEPT_TAC (REWRITE_RULE [c1016_WF_def] fagt_10_16_c2_aux_fWok)) >>
+       simp[DISJ_IMP_THM, FORALL_AND_THM] >>
        simp(c1016_Wty_def :: fagt_9_6_u1_aux_car :: fagt_8_5_c2_def :: dsig_carrier_def ::
             REWRITE_RULE [fagt_9_6_u1_aux_car, IN_IMAGE] fagt_9_6_u1_aux_terms :: c16h_ss))
    >> asm_simp_tac (srw_ss()) [agM2_def] >> pop_assum kall_tac >>

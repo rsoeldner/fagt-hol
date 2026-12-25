@@ -84,6 +84,42 @@ val c16g_ss = [mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, fagt_9_6_u1_aux_ter
                DISJ_IMP_THM, FORALL_AND_THM, c16g_typ_def, c16g_r_def,
                mm_checkNewParameter_typ_def];
 
+(* aux for 10.16-c2: the matches are morphisms, case F F *)
+Theorem fagt_10_16_c2_aux_gmFF:
+  (((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL),(c16g_m F,c16g_Q F)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL) (c16g_Q F)
+Proof
+  simp[mm_checkNewParameter_tL_def, mm_checkNewParameter_L_def, c16g_m_def, c16g_Q_def, c16g_K_def,
+       mm_checkNewParameter_F_def, c16g_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16g_ss
+QED
+
+(* aux for 10.16-c2: the matches are morphisms, case F T *)
+Theorem fagt_10_16_c2_aux_gmFT:
+  (((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL),(c16g_m F,c16g_Q T)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL) (c16g_Q T)
+Proof
+  simp[mm_checkNewParameter_tL_def, mm_checkNewParameter_L_def, c16g_m_def, c16g_Q_def, c16g_K_def,
+       mm_checkNewParameter_F_def, c16g_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16g_ss
+QED
+
+(* aux for 10.16-c2: the matches are morphisms, case T T *)
+Theorem fagt_10_16_c2_aux_gmTT:
+  (((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL),(c16g_m T,c16g_Q T)) IN
+      (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
+        ((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL) (c16g_Q T)
+Proof
+  simp[mm_checkNewParameter_tL_def, mm_checkNewParameter_L_def, c16g_m_def, c16g_Q_def, c16g_K_def,
+       mm_checkNewParameter_F_def, c16g_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >> simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp c16g_ss
+QED
+
 (* aux for 10.16-c2: the two matches are morphisms *)
 Theorem fagt_10_16_c2_aux_gm:
   !b b'. (b ==> b') ==>
@@ -91,10 +127,7 @@ Theorem fagt_10_16_c2_aux_gm:
       (AGraphs_ATG mm_sig mm_SD I mm_TG).hom
         ((mm_checkNewParameter_L,mm_T),mm_checkNewParameter_tL) (c16g_Q b')
 Proof
-  rpt strip_tac >>
-  simp[mm_checkNewParameter_tL_def, mm_checkNewParameter_L_def, c16g_m_def, c16g_Q_def, c16g_K_def,
-       mm_checkNewParameter_F_def, c16g_F_def] >>
-  irule fagt_10_16_c2_aux_fmor >> Cases_on `b` >> Cases_on `b'` >> fs[] >> simp c16g_ss
+  Cases >> Cases >> simp[fagt_10_16_c2_aux_gmFF, fagt_10_16_c2_aux_gmFT, fagt_10_16_c2_aux_gmTT]
 QED
 
 (* aux for 10.16-c2: the overlap embeds into W by an M'_2 morphism *)
@@ -106,6 +139,7 @@ Proof
   >- (simp[c16g_Q_def, c16g_w_def, c16g_K_def, c1016_W_def, c1016_Wg_def, c1016_WF_def,
            c16g_F_def] >>
       irule fagt_10_16_c2_aux_fmor >> Cases_on `b` >> rpt conj_tac >>
+      TRY (ACCEPT_TAC (REWRITE_RULE [c1016_WF_def] fagt_10_16_c2_aux_fWok)) >>
       simp[DISJ_IMP_THM, FORALL_AND_THM, fagt_10_16_c2_aux_ge] >>
       simp(fagt_10_16_c2_aux_ge :: c1016_Wty_def :: fagt_9_6_u1_aux_car :: fagt_8_5_c2_def :: dsig_carrier_def ::
            REWRITE_RULE [fagt_9_6_u1_aux_car, IN_IMAGE] fagt_9_6_u1_aux_terms :: c16g_ss))
@@ -521,10 +555,11 @@ Proof
   Cases_on `f1.fVG (MM_it 3) = f2.fVG (MM_it 3)`
   >- (fs[c16g_K_def, c16g_F_def, fagt_10_16_c2_aux_gL, fagt_10_16_c2_aux_gmv, fagt_10_16_c2_aux_grv,
          fagt_9_15_c1_aux_gr, DISJ_IMP_THM, FORALL_AND_THM] >>
-      rpt conj_tac >> simp[BIJ_DEF, INJ_DEF, SURJ_DEF] >> rpt strip_tac >> gvs[] >>
-      TRY (qpat_x_assum `x IN _` (fn th => first_x_assum (strip_assume_tac o C MATCH_MP th)) >>
-           gvs[] >> dsimp[] >> NO_TAC) >>
-      CCONTR_TAC >> gvs[])
+      rpt conj_tac >>
+      (simp[BIJ_DEF, INJ_DEF, SURJ_DEF] >> rpt strip_tac >> gvs[] >>
+       TRY (qpat_x_assum `x IN _` (fn th => first_x_assum (strip_assume_tac o C MATCH_MP th)) >>
+            gvs[] >> dsimp[] >> NO_TAC) >>
+       CCONTR_TAC >> gvs[]))
   >> `f1.fEG (MM_it 4) <> f2.fEG (MM_it 4) /\ f1.fEG (MM_it 5) <> f2.fEG (MM_it 5) /\
       f1.fENA (MM_it 9) <> f2.fENA (MM_it 9) /\ f1.fENA (MM_it 10) <> f2.fENA (MM_it 10)` by
     metis_tac[] >>

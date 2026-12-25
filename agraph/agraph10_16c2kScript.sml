@@ -736,22 +736,49 @@ Proof
   qexists_tac `H` >> simp[] >> metis_tac[]
 QED
 
+(* aux for 10.16-c2: the start graph is isomorphic to the empty graph of the derivation *)
+Theorem fagt_10_16_c2_aux_W_iso0:
+  ?i. iso (AGraphs_ATG mm_sig mm_SD I mm_TG) mm_S (c1016k_ob c1016k_F c1016k_ty {} {} {} {}) i
+Proof
+  `mm_S = c1016k_ob ([],[],[],[],[],[]) [] {} {} {} {}` by simp[mm_S_def, c1016k_ob_def] >>
+  pop_assum SUBST1_TAC >> irule fagt_10_16_c2_aux_W_iso >> rpt conj_tac >> simp c1016k_ss
+QED
+
+(* aux for 10.16-c2: the end graph of the derivation satisfies the side conditions of mm_gr graphs *)
+Theorem fagt_10_16_c2_aux_W_okF:
+  mm_ok mm_D c1016k_F c1016k_ty {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6} {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12} {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19; MM_it 20; MM_it 21; MM_it 22} {MM_it 23; MM_it 24; MM_it 25}
+Proof
+  simp c1016k_ss
+QED
+
+(* aux for 10.16-c2: W satisfies the side conditions of mm_gr graphs *)
+Theorem fagt_10_16_c2_aux_W_okW:
+  mm_ok mm_D c1016_WF c1016_Wty {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6} {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12} {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19; MM_it 20; MM_it 21; MM_it 22} {MM_it 23; MM_it 24; MM_it 25}
+Proof
+  simp c1016k_ss
+QED
+
+(* aux for 10.16-c2: the end graph of the derivation and W agree up to the identity *)
+Theorem fagt_10_16_c2_aux_W_cm:
+  c1016k_cm c1016k_F c1016k_ty c1016_WF c1016_Wty I I {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6} {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12} {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19; MM_it 20; MM_it 21; MM_it 22} {MM_it 23; MM_it 24; MM_it 25}
+Proof
+  simp c1016k_ss
+QED
+
+(* aux for 10.16-c2: the end graph of the derivation is isomorphic to W *)
+Theorem fagt_10_16_c2_aux_W_iso1:
+  ?i. iso (AGraphs_ATG mm_sig mm_SD I mm_TG) (c1016k_ob c1016k_F c1016k_ty {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6} {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12} {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19; MM_it 20; MM_it 21; MM_it 22} {MM_it 23; MM_it 24; MM_it 25}) c1016_W i
+Proof
+  `c1016_W = c1016k_ob c1016_WF c1016_Wty {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6} {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12} {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19; MM_it 20; MM_it 21; MM_it 22} {MM_it 23; MM_it 24; MM_it 25}` by simp[c1016_W_def, c1016_Wg_def, c1016k_ob_def] >>
+  pop_assum SUBST1_TAC >> irule fagt_10_16_c2_aux_W_iso >>
+  simp[fagt_10_16_c2_aux_W_okF, fagt_10_16_c2_aux_W_okW, fagt_10_16_c2_aux_W_cm]
+QED
+
 (* aux for 10.16-c2: W is derivable from the empty graph in MethodModeling *)
 Theorem fagt_10_16_c2_aux_Wlang:
   c1016_W IN typed_attr_language fagt_9_6_u1
 Proof
-  `?i. iso (AGraphs_ATG mm_sig mm_SD I mm_TG) mm_S
-     (c1016k_ob c1016k_F c1016k_ty {} {} {} {}) i` by
-    (`mm_S = c1016k_ob ([],[],[],[],[],[]) [] {} {} {} {}` by simp[mm_S_def, c1016k_ob_def] >>
-     pop_assum SUBST1_TAC >> irule fagt_10_16_c2_aux_W_iso >> simp c1016k_ss) >>
-  `?i. iso (AGraphs_ATG mm_sig mm_SD I mm_TG)
-     (c1016k_ob c1016k_F c1016k_ty {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6} {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12} {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19; MM_it 20; MM_it 21; MM_it 22} {MM_it 23; MM_it 24; MM_it 25}) c1016_W i` by
-    (`c1016_W = c1016k_ob c1016_WF c1016_Wty {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6}
-       {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12}
-       {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19; MM_it 20; MM_it 21; MM_it 22}
-       {MM_it 23; MM_it 24; MM_it 25}` by
-       simp[c1016_W_def, c1016_Wg_def, c1016k_ob_def] >>
-     pop_assum SUBST1_TAC >> irule fagt_10_16_c2_aux_W_iso >> simp c1016k_ss) >>
+  assume_tac fagt_10_16_c2_aux_W_iso0 >> assume_tac fagt_10_16_c2_aux_W_iso1 >> fs[] >>
   simp[fagt_9_6_u1_def, fagt_9_4_lang_def] >>
   `attr_gt_star mm_sig mm_SD I mm_TG mm_P c1016_W c1016_W` by simp[attr_gt_star_def] >>
   metis_tac[fagt_10_16_c2_aux_W_star, fagt_10_16_c2_aux_W_s1, fagt_10_16_c2_aux_W_s2, fagt_10_16_c2_aux_W_s3, fagt_10_16_c2_aux_W_s4, fagt_10_16_c2_aux_W_s5, fagt_10_16_c2_aux_W_s6]

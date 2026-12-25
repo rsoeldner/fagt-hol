@@ -226,17 +226,29 @@ Proof
   irule fagt_10_16_c2_aux_fmor >> simp c16f_ss
 QED
 
-(* aux for 10.16-c2: the overlap embeds into W by an M'_2 morphism *)
-Theorem fagt_10_16_c2_aux_fw:
-  !c. c = MM_it 2 \/ c = MM_it 16 ==>
-    (c16f_Q c,(c16f_w c,c1016_W)) IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (c16f_Q c) c1016_W /\
-    (c16f_Q c,(c16f_w c,c1016_W)) IN agM2 mm_sig mm_SD I mm_TG
+(* aux for 10.16-c2: W satisfies the side conditions of mm_gr graphs over D *)
+Theorem fagt_10_16_c2_aux_fWok:
+  mm_ok mm_D c1016_WF c1016_Wty {MM_it 1; MM_it 2; MM_it 3; MM_it 4; MM_it 5; MM_it 6}
+    {MM_it 7; MM_it 8; MM_it 9; MM_it 10; MM_it 11; MM_it 12}
+    {MM_it 13; MM_it 14; MM_it 15; MM_it 16; MM_it 17; MM_it 18; MM_it 19;
+     MM_it 20; MM_it 21; MM_it 22}
+    {MM_it 23; MM_it 24; MM_it 25}
 Proof
-  gen_tac >> disch_then (DISJ_CASES_THEN SUBST_ALL_TAC) >>
+  simp[c1016_WF_def, c1016_Wty_def, mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def,
+       fagt_9_6_u1_aux_car, fagt_8_5_c2_def, dsig_carrier_def, DISJ_IMP_THM, FORALL_AND_THM]
+QED
+
+(* aux for 10.16-c2: the overlap embeds into W by an M'_2 morphism, Class 2 *)
+Theorem fagt_10_16_c2_aux_fw2:
+  (c16f_Q (MM_it 2),(c16f_w (MM_it 2),c1016_W)) IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (c16f_Q (MM_it 2)) c1016_W /\
+    (c16f_Q (MM_it 2),(c16f_w (MM_it 2),c1016_W)) IN agM2 mm_sig mm_SD I mm_TG
+Proof
   (conj_asm1_tac
    >- (simp[c16f_Q_def, c16f_w_def, c16f_K_def, c1016_W_def, c1016_Wg_def, c1016_WF_def,
             mm_checkNewParameter_F_def] >>
-       irule fagt_10_16_c2_aux_fmor >>
+       irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >>
+       TRY (ACCEPT_TAC (REWRITE_RULE [c1016_WF_def] fagt_10_16_c2_aux_fWok)) >>
+       simp[DISJ_IMP_THM, FORALL_AND_THM] >>
        simp(c1016_Wty_def :: fagt_9_6_u1_aux_car :: fagt_8_5_c2_def :: dsig_carrier_def ::
             REWRITE_RULE [fagt_9_6_u1_aux_car, IN_IMAGE] fagt_9_6_u1_aux_terms :: c16f_ss))
    >> asm_simp_tac (srw_ss()) [agM2_def] >> pop_assum kall_tac >>
@@ -246,6 +258,34 @@ Proof
    simp_tac (srw_ss()) [] >> strip_tac >> gvs[mm_fn_def])
 QED
 
+(* aux for 10.16-c2: the overlap embeds into W by an M'_2 morphism, Class 16 *)
+Theorem fagt_10_16_c2_aux_fw16:
+  (c16f_Q (MM_it 16),(c16f_w (MM_it 16),c1016_W)) IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (c16f_Q (MM_it 16)) c1016_W /\
+    (c16f_Q (MM_it 16),(c16f_w (MM_it 16),c1016_W)) IN agM2 mm_sig mm_SD I mm_TG
+Proof
+  (conj_asm1_tac
+   >- (simp[c16f_Q_def, c16f_w_def, c16f_K_def, c1016_W_def, c1016_Wg_def, c1016_WF_def,
+            mm_checkNewParameter_F_def] >>
+       irule fagt_10_16_c2_aux_fmor >> rpt conj_tac >>
+       TRY (ACCEPT_TAC (REWRITE_RULE [c1016_WF_def] fagt_10_16_c2_aux_fWok)) >>
+       simp[DISJ_IMP_THM, FORALL_AND_THM] >>
+       simp(c1016_Wty_def :: fagt_9_6_u1_aux_car :: fagt_8_5_c2_def :: dsig_carrier_def ::
+            REWRITE_RULE [fagt_9_6_u1_aux_car, IN_IMAGE] fagt_9_6_u1_aux_terms :: c16f_ss))
+   >> asm_simp_tac (srw_ss()) [agM2_def] >> pop_assum kall_tac >>
+   simp[c16f_Q_def, c16f_w_def, c16f_K_def, c1016_W_def, c1016_Wg_def, c1016_WF_def,
+        mm_checkNewParameter_F_def, c16f_mor_def, fagt_9_15_c1_aux_gr] >>
+   rewrite_tac[INJ_DEF] >> rpt conj_tac >> rpt gen_tac >>
+   simp_tac (srw_ss()) [] >> strip_tac >> gvs[mm_fn_def])
+QED
+
+(* aux for 10.16-c2: the overlap embeds into W by an M'_2 morphism *)
+Theorem fagt_10_16_c2_aux_fw:
+  !c. c = MM_it 2 \/ c = MM_it 16 ==>
+    (c16f_Q c,(c16f_w c,c1016_W)) IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (c16f_Q c) c1016_W /\
+    (c16f_Q c,(c16f_w c,c1016_W)) IN agM2 mm_sig mm_SD I mm_TG
+Proof
+  rpt strip_tac >> gvs[fagt_10_16_c2_aux_fw2, fagt_10_16_c2_aux_fw16]
+QED
 (* aux for 10.16-c2: the inclusion identifies nothing and leaves no edge dangling *)
 Theorem fagt_10_16_c2_aux_fip:
   !c. ip_vg (mm_checkNewParameter_L,mm_T) c16f_o2 = {} /\ ip_eg (mm_checkNewParameter_L,mm_T) c16f_o2 = {} /\
@@ -479,10 +519,11 @@ Proof
        mm_checkNewParameter_F_def, fagt_9_15_c1_aux_gr, DISJ_IMP_THM, FORALL_AND_THM] >>
   qexistsl_tac [`\x. if x = MM_it 16 then f1.fVG (MM_it 2) else f2.fVG x`, `f2.fEG`, `f2.fENA`,
                 `f2.fEEA`] >>
-  rpt conj_tac >> simp[BIJ_DEF, INJ_DEF, SURJ_DEF] >> gvs[] >> rpt strip_tac >> gvs[] >>
-  TRY (qpat_x_assum `x IN _` (fn th => first_x_assum (strip_assume_tac o C MATCH_MP th)) >>
-       gvs[] >> dsimp[] >> NO_TAC) >>
-  CCONTR_TAC >> gvs[])
+  rpt conj_tac >>
+  (simp[BIJ_DEF, INJ_DEF, SURJ_DEF] >> gvs[] >> rpt strip_tac >> gvs[] >>
+   TRY (qpat_x_assum `x IN _` (fn th => first_x_assum (strip_assume_tac o C MATCH_MP th)) >>
+        gvs[] >> dsimp[] >> NO_TAC) >>
+   CCONTR_TAC >> gvs[]))
 QED
 
 (* aux for 10.16-c2: (addParameter, checkNewParameter) has 2 critical pairs in the language *)
