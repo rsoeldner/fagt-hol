@@ -342,6 +342,10 @@ Definition c16g_at_def:
     f.fVG (MM_it 3) <> f.fVG (MM_it 6)
 End
 
+(* aux for 10.16-c2: c16g_at item by item *)
+val c16g_ats = SIMP_RULE (srw_ss()) [DISJ_IMP_THM, FORALL_AND_THM, mm_checkNewParameter_typ_def,
+                                     mm_fn_def] c16g_at_def;
+
 (* aux for 10.16-c2: an E-graph morphism out of L that keeps types satisfies c16g_at *)
 Theorem fagt_10_16_c2_aux_gat:
   !g t f. is_egmor mm_checkNewParameter_L g f /\
@@ -387,10 +391,21 @@ Proof
   `!e1 e2. e1 IN g.EG /\ e2 IN g.EG /\ t.fEG e1 = MM_eg T_param /\ t.fEG e2 = MM_eg T_param /\
            g.targetG e1 = g.targetG e2 ==> e1 = e2` by fs[c1016_inv_def] >>
   qpat_x_assum `c1016_inv _ _` kall_tac >>
-  fs[c16g_at_def, DISJ_IMP_THM, FORALL_AND_THM, mm_checkNewParameter_typ_def, mm_fn_def] >>
-  conj_asm1_tac >- (dsimp[] >> metis_tac[]) >>
-  fs[DISJ_IMP_THM, FORALL_AND_THM] >>
-  rpt conj_tac >> dsimp[] >> rpt conj_tac >> strip_tac >> fs[] >> gvs[]
+  rpt (qpat_x_assum `c16g_at _ _ _` (strip_assume_tac o REWRITE_RULE [c16g_ats])) >>
+  `f1.fVG (MM_it 3) <> f2.fVG (MM_it 3) /\ f1.fVG (MM_it 3) <> f2.fVG (MM_it 6) /\
+   f1.fVG (MM_it 6) <> f2.fVG (MM_it 3) /\ f1.fVG (MM_it 6) <> f2.fVG (MM_it 6)` by
+    (rpt conj_tac >> metis_tac[]) >>
+  qpat_x_assum `!e1 e2. _` kall_tac >>
+  `f1.fEG (MM_it 7) <> f2.fEG (MM_it 7)` by metis_tac[] >>
+  simp_tac (srw_ss() ++ boolSimps.DNF_ss) [] >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> 
+  TRY (disch_then (fn th => mp_tac (Q.AP_TERM `(g : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph).sourceG` th) >>
+         mp_tac (Q.AP_TERM `(t : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor).fEG` th)) >>
+       asm_simp_tac (srw_ss()) [] >> NO_TAC) >>
+  TRY (disch_then (fn th => mp_tac (Q.AP_TERM `(g : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph).sourceNA` th) >>
+         mp_tac (Q.AP_TERM `(t : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor).fENA` th)) >>
+       asm_simp_tac (srw_ss()) [] >> NO_TAC) >>
+  metis_tac[]
 QED
 
 (* aux for 10.16-c2: in a critical pair the two Methods are identified *)
@@ -403,8 +418,9 @@ Proof
   CCONTR_TAC >>
   qspecl_then [`FST (FST Q)`,`FST (SND Q)`,`FST o1`,`FST o2`] mp_tac fagt_10_16_c2_aux_gsh >>
   impl_tac >- simp[] >> strip_tac >>
-  qpat_x_assum `c1016_lcp _ _ _ _ _` mp_tac >>
-  simp[c1016_lcp_def, fagt_10_13_def, mm_checkNewParameter_def] >> rpt gen_tac >> strip_tac >>
+  qpat_x_assum `c1016_lcp _ _ _ _ _`
+    (strip_assume_tac o SIMP_RULE (srw_ss())
+       [c1016_lcp_def, fagt_10_13_def, mm_checkNewParameter_def]) >>
   `INFINITE univ(:mm_el)` by simp[fagt_9_6_u1_aux_norm] >>
   qpat_x_assum `~attr_par_indep _ _ _ _ _ _ _ _ _` mp_tac >>
   qspecl_then [`mm_sig`,`mm_SD`,`I`,`mm_TG`,`mm_T`,`mm_checkNewParameter_L`,`mm_checkNewParameter_tL`,
@@ -419,10 +435,12 @@ Proof
   rpt (qpat_x_assum `attr_dpo_step _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _` kall_tac) >>
   qpat_x_assum `f923_jsurj _ _ _ _ _` kall_tac >>
   simp[mm_checkNewParameter_k_def, mm_inc_def, egmor_id_def, fagt_10_16_c2_aux_imid] >>
-  fs[c16g_at_def, DISJ_IMP_THM, FORALL_AND_THM, mm_checkNewParameter_typ_def, mm_fn_def] >>
-  simp[mm_checkNewParameter_L_def, mm_checkNewParameter_K_def, mm_checkNewParameter_F_def,
+  rpt (qpat_x_assum `c16g_at _ _ _` (strip_assume_tac o REWRITE_RULE [c16g_ats])) >>
+  fs[DISJ_IMP_THM, FORALL_AND_THM] >>
+  simp[fagt_10_16_c2_aux_gL, mm_checkNewParameter_K_def, mm_checkNewParameter_F_def,
        fagt_9_15_c1_aux_gr] >>
-  simp[SUBSET_DEF] >> rpt conj_tac >> rpt strip_tac >> gvs[] >> gvs[]
+  simp[SUBSET_DEF] >> rpt conj_tac >> rpt strip_tac >> gvs[] >> gvs[] >>
+  rewrite_tac[EXTENSION, IN_INTER, IN_INSERT, NOT_IN_EMPTY] >> rpt strip_tac >> metis_tac[]
 QED
 
 (* aux for 10.16-c2: with one Method the matches share all but the kept Parameter, and all if they share it *)
@@ -437,19 +455,41 @@ Theorem fagt_10_16_c2_aux_gall:
        f2.fENA (MM_it 9) = f1.fENA (MM_it 9) /\ f2.fENA (MM_it 10) = f1.fENA (MM_it 10))
 Proof
   rpt gen_tac >> strip_tac >>
-  fs[c1016_inv_def, c16g_at_def, DISJ_IMP_THM, FORALL_AND_THM, mm_checkNewParameter_typ_def,
-     mm_fn_def] >>
-  `f2.fENA (MM_it 13) = f1.fENA (MM_it 13)` by (first_x_assum irule >> simp[]) >>
-  `f2.fEEA (MM_it 14) = f1.fEEA (MM_it 14)` by
-    (qpat_x_assum `!a1 a2. _ /\ _ /\ _ /\ g.targetEA a1 = g.targetEA a2 ==> _` irule >> simp[]) >>
-  `f2.fEG (MM_it 7) = f1.fEG (MM_it 7)` by metis_tac[] >>
-  `f2.fVG (MM_it 6) = f1.fVG (MM_it 6)` by metis_tac[] >>
-  `f2.fEG (MM_it 8) = f1.fEG (MM_it 8)` by
-    (qpat_x_assum `!e1 e2. _ /\ _ /\ _ /\ _ /\ g.sourceG e1 = g.sourceG e2 ==> _` irule >> simp[]) >>
-  `f2.fVG (MM_it 2) = f1.fVG (MM_it 2)` by metis_tac[] >>
-  `f2.fENA (MM_it 11) = f1.fENA (MM_it 11) /\ f2.fENA (MM_it 12) = f1.fENA (MM_it 12)` by
-    (conj_tac >> first_x_assum irule >> simp[]) >>
-  simp[] >> strip_tac >> rpt conj_tac >> first_x_assum irule >> simp[]
+  rpt (qpat_x_assum `c16g_at _ _ _` (strip_assume_tac o REWRITE_RULE [c16g_ats])) >>
+  qpat_x_assum `c1016_inv _ _` (fn th =>
+    let val [c1,c2,c3,c4,c5] = CONJUNCTS (REWRITE_RULE [c1016_inv_def] th) in
+        qspecl_then [`f2.fENA (MM_it 13)`,`f1.fENA (MM_it 13)`] mp_tac c3 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        qspecl_then [`f2.fEEA (MM_it 14)`,`f1.fEEA (MM_it 14)`] mp_tac c5 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        `f2.fEG (MM_it 7) = f1.fEG (MM_it 7)` by metis_tac[] >>
+        `f2.fVG (MM_it 6) = f1.fVG (MM_it 6)` by metis_tac[] >>
+        qspecl_then [`f2.fEG (MM_it 8)`,`f1.fEG (MM_it 8)`] mp_tac c2 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        `f2.fVG (MM_it 2) = f1.fVG (MM_it 2)` by metis_tac[] >>
+        qspecl_then [`f2.fENA (MM_it 11)`,`f1.fENA (MM_it 11)`] mp_tac c3 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        qspecl_then [`f2.fENA (MM_it 12)`,`f1.fENA (MM_it 12)`] mp_tac c3 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        rpt (conj_tac >- first_assum ACCEPT_TAC) >> strip_tac >>
+        qspecl_then [`f2.fEG (MM_it 4)`,`f1.fEG (MM_it 4)`] mp_tac c1 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        qspecl_then [`f2.fEG (MM_it 5)`,`f1.fEG (MM_it 5)`] mp_tac c2 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        qspecl_then [`f2.fENA (MM_it 9)`,`f1.fENA (MM_it 9)`] mp_tac c3 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        qspecl_then [`f2.fENA (MM_it 10)`,`f1.fENA (MM_it 10)`] mp_tac c3 >>
+        impl_tac >- asm_simp_tac (srw_ss()) [] >> strip_tac >>
+        rpt conj_tac >> first_assum ACCEPT_TAC
+    end)
+QED
+
+(* aux for 10.16-c2: a map with distinct values on a list is a bijection onto them *)
+Theorem fagt_10_16_c2_aux_gbij:
+  !f l t. ALL_DISTINCT (MAP f l) /\ set (MAP f l) = t ==> BIJ f (set l) t
+Proof
+  rw[BIJ_DEF, INJ_DEF, SURJ_DEF, MEM_MAP] >>
+  metis_tac[ALL_DISTINCT_MAP_INJ, EL_ALL_DISTINCT_EL_EQ, MEM_EL, LENGTH_MAP, EL_MAP]
 QED
 
 (* aux for 10.16-c2: every critical pair is isomorphic to one of the two overlaps, b when the kept Parameters differ *)
@@ -465,7 +505,7 @@ Proof
   qspecl_then [`g`,`t`,`f1`,`f2`] mp_tac fagt_10_16_c2_aux_gall >> impl_tac >- simp[] >>
   qpat_x_assum `c1016_inv _ _` kall_tac >> strip_tac >>
   qexists_tac `f1.fVG (MM_it 3) <> f2.fVG (MM_it 3)` >>
-  fs[c16g_at_def, DISJ_IMP_THM, FORALL_AND_THM, mm_checkNewParameter_typ_def, mm_fn_def] >>
+  rpt (qpat_x_assum `c16g_at _ _ _` (strip_assume_tac o REWRITE_RULE [c16g_ats])) >>
   `f1.fEG (MM_it 4) <> f1.fEG (MM_it 7) /\ f1.fEG (MM_it 5) <> f1.fEG (MM_it 8) /\
    f1.fENA (MM_it 9) <> f1.fENA (MM_it 11) /\ f1.fENA (MM_it 10) <> f1.fENA (MM_it 12) /\
    f2.fEG (MM_it 4) <> f1.fEG (MM_it 7) /\ f2.fEG (MM_it 5) <> f1.fEG (MM_it 8) /\
@@ -488,12 +528,59 @@ Proof
   >> `f1.fEG (MM_it 4) <> f2.fEG (MM_it 4) /\ f1.fEG (MM_it 5) <> f2.fEG (MM_it 5) /\
       f1.fENA (MM_it 9) <> f2.fENA (MM_it 9) /\ f1.fENA (MM_it 10) <> f2.fENA (MM_it 10)` by
     metis_tac[] >>
-  fs[c16g_K_def, c16g_F_def, fagt_10_16_c2_aux_gL, fagt_10_16_c2_aux_gmv, fagt_10_16_c2_aux_grv,
-     fagt_9_15_c1_aux_gr, DISJ_IMP_THM, FORALL_AND_THM] >>
-  rpt conj_tac >> simp[BIJ_DEF, INJ_DEF, SURJ_DEF] >> rpt strip_tac >> gvs[] >>
-  TRY (qpat_x_assum `x IN _` (fn th => first_x_assum (strip_assume_tac o C MATCH_MP th)) >>
-       gvs[] >> dsimp[] >> NO_TAC) >>
-  CCONTR_TAC >> gvs[]
+  qpat_x_assum `!x. x IN g.EEA ==> _` (fn eea => qpat_x_assum `!x. x IN g.ENA ==> _` (fn ena =>
+    qpat_x_assum `!x. x IN g.EG ==> _` (fn eg => qpat_x_assum `!x. x IN g.VG ==> _` (fn vg =>
+      map_every (assume_tac o REWRITE_RULE [fagt_10_16_c2_aux_gL]) [vg, eg, ena, eea])))) >>
+  `g.VG = {f1.fVG (MM_it 1); f1.fVG (MM_it 2); f1.fVG (MM_it 3); f1.fVG (MM_it 6); f2.fVG (MM_it 3)}` by
+    (rewrite_tac[EXTENSION] >> gen_tac >> eq_tac
+     >- (disch_then (fn th => first_x_assum (mp_tac o C MATCH_MP th)) >>
+         simp_tac (srw_ss()) [] >> strip_tac >>
+         rpt BasicProvers.VAR_EQ_TAC >> asm_simp_tac (srw_ss()) [])
+     >> rewrite_tac[IN_INSERT, NOT_IN_EMPTY] >> strip_tac >> BasicProvers.VAR_EQ_TAC >>
+     first_assum ACCEPT_TAC) >>
+  `g.EG = {f1.fEG (MM_it 4); f1.fEG (MM_it 5); f1.fEG (MM_it 7); f1.fEG (MM_it 8); f2.fEG (MM_it 4); f2.fEG (MM_it 5)}` by
+    (rewrite_tac[EXTENSION] >> gen_tac >> eq_tac
+     >- (disch_then (fn th => first_x_assum (mp_tac o C MATCH_MP th)) >>
+         simp_tac (srw_ss()) [] >> strip_tac >>
+         rpt BasicProvers.VAR_EQ_TAC >> asm_simp_tac (srw_ss()) [])
+     >> rewrite_tac[IN_INSERT, NOT_IN_EMPTY] >> strip_tac >> BasicProvers.VAR_EQ_TAC >>
+     first_assum ACCEPT_TAC) >>
+  `g.ENA = {f1.fENA (MM_it 9); f1.fENA (MM_it 10); f1.fENA (MM_it 11); f1.fENA (MM_it 12); f1.fENA (MM_it 13); f2.fENA (MM_it 9); f2.fENA (MM_it 10)}` by
+    (rewrite_tac[EXTENSION] >> gen_tac >> eq_tac
+     >- (disch_then (fn th => first_x_assum (mp_tac o C MATCH_MP th)) >>
+         simp_tac (srw_ss()) [] >> strip_tac >>
+         rpt BasicProvers.VAR_EQ_TAC >> asm_simp_tac (srw_ss()) [])
+     >> rewrite_tac[IN_INSERT, NOT_IN_EMPTY] >> strip_tac >> BasicProvers.VAR_EQ_TAC >>
+     first_assum ACCEPT_TAC) >>
+  `g.EEA = {f1.fEEA (MM_it 14)}` by
+    (rewrite_tac[EXTENSION] >> gen_tac >> eq_tac
+     >- (disch_then (fn th => first_x_assum (mp_tac o C MATCH_MP th)) >>
+         simp_tac (srw_ss()) [] >> strip_tac >>
+         rpt BasicProvers.VAR_EQ_TAC >> asm_simp_tac (srw_ss()) [])
+     >> rewrite_tac[IN_INSERT, NOT_IN_EMPTY] >> strip_tac >> BasicProvers.VAR_EQ_TAC >>
+     first_assum ACCEPT_TAC) >>
+  asm_simp_tac (srw_ss()) [c16g_K_def, c16g_F_def, fagt_10_16_c2_aux_gL, fagt_9_15_c1_aux_gr,
+    INSERT_UNION_EQ, DISJ_IMP_THM, FORALL_AND_THM, fagt_10_16_c2_aux_gmv, fagt_10_16_c2_aux_grv] >>
+  rpt conj_tac
+  >- (qmatch_goalsub_abbrev_tac `BIJ h _ _` >>
+      Q.ISPECL_THEN [`h`,`[MM_it 1; MM_it 2; MM_it 3; MM_it 6; MM_it 16]`] mp_tac
+        fagt_10_16_c2_aux_gbij >>
+      asm_simp_tac (srw_ss()) [Abbr`h`] >> disch_then irule >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      TRY (disch_then (mp_tac o Q.AP_TERM `(t : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor).fVG`) >>
+           asm_simp_tac (srw_ss()) [] >> NO_TAC) >> metis_tac[])
+  >- (qmatch_goalsub_abbrev_tac `BIJ h _ _` >>
+      Q.ISPECL_THEN [`h`,`[MM_it 4; MM_it 5; MM_it 7; MM_it 8; MM_it 17; MM_it 18]`] mp_tac
+        fagt_10_16_c2_aux_gbij >>
+      asm_simp_tac (srw_ss()) [Abbr`h`] >> disch_then irule >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      TRY (disch_then (mp_tac o Q.AP_TERM `(t : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor).fEG`) >>
+           asm_simp_tac (srw_ss()) [] >> NO_TAC) >> metis_tac[])
+  >- (qmatch_goalsub_abbrev_tac `BIJ h _ _` >>
+      Q.ISPECL_THEN [`h`,`[MM_it 9; MM_it 10; MM_it 11; MM_it 12; MM_it 13; MM_it 19; MM_it 20]`] mp_tac
+        fagt_10_16_c2_aux_gbij >>
+      asm_simp_tac (srw_ss()) [Abbr`h`] >> disch_then irule >> rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+      TRY (disch_then (mp_tac o Q.AP_TERM `(t : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor).fENA`) >>
+           asm_simp_tac (srw_ss()) [] >> NO_TAC) >> metis_tac[])
+  >> simp[BIJ_DEF, INJ_DEF, SURJ_DEF]
 QED
 
 (* aux for 10.16-c2: (checkNewParameter, checkNewParameter) has 2 critical pairs in the language *)
