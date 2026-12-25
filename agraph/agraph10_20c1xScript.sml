@@ -81,3 +81,148 @@ Proof
   metis_tac[fagt_5_23_aux_po_iso]
 QED
 
+(* aux for 10.20-c1: the exchange of the two Parameters, 1 <-> 2, 4 <-> 5, 6 <-> 9, 7 <-> 8 *)
+Definition c1020x_sw_def:
+  c1020x_sw =
+    mm_fn [(MM_it 1,MM_it 2); (MM_it 2,MM_it 1); (MM_it 3,MM_it 3); (MM_it 4,MM_it 5);
+           (MM_it 5,MM_it 4); (MM_it 6,MM_it 9); (MM_it 9,MM_it 6); (MM_it 7,MM_it 8);
+           (MM_it 8,MM_it 7)]
+End
+
+(* aux for 10.20-c1: the values of the exchange *)
+Theorem fagt_10_20_c1_aux_xsw:
+  c1020x_sw (MM_it 1) = MM_it 2 /\ c1020x_sw (MM_it 2) = MM_it 1 /\ c1020x_sw (MM_it 3) = MM_it 3 /\
+  c1020x_sw (MM_it 4) = MM_it 5 /\ c1020x_sw (MM_it 5) = MM_it 4 /\
+  c1020x_sw (MM_it 6) = MM_it 9 /\ c1020x_sw (MM_it 9) = MM_it 6 /\
+  c1020x_sw (MM_it 7) = MM_it 8 /\ c1020x_sw (MM_it 8) = MM_it 7
+Proof
+  simp[c1020x_sw_def, mm_fn_def]
+QED
+
+(* aux for 10.20-c1: the graph of exchangeParameter with the order edges EA, over mm_T and typed *)
+Definition c1020x_ob_def:
+  c1020x_ob EA =
+    ((mm_gr mm_T mm_exchangeParameter_F {MM_it 1; MM_it 2; MM_it 3} {MM_it 4; MM_it 5} ({} : mm_el set) EA, mm_T),
+     mm_ty mm_T mm_exchangeParameter_typ
+       (mm_gr mm_T mm_exchangeParameter_F {MM_it 1; MM_it 2; MM_it 3} {MM_it 4; MM_it 5} ({} : mm_el set) EA))
+End
+
+(* aux for 10.20-c1: the exchange as a morphism, the identity on data *)
+Definition c1020x_mor_def:
+  c1020x_mor EA EA' =
+    (c1020x_ob EA, (c16f_mor mm_T (FST (FST (c1020x_ob EA))) c1020x_sw I, c1020x_ob EA'))
+End
+
+(* aux for 10.20-c1: L, K, R of exchangeParameter as c1020x_ob *)
+Theorem fagt_10_20_c1_aux_xobs:
+  ((mm_exchangeParameter_L,mm_T),mm_exchangeParameter_tL) = c1020x_ob {MM_it 6; MM_it 7} /\
+  ((mm_exchangeParameter_K,mm_T),mm_exchangeParameter_tK) = c1020x_ob {} /\
+  ((mm_exchangeParameter_R,mm_T),mm_exchangeParameter_tR) = c1020x_ob {MM_it 8; MM_it 9}
+Proof
+  simp[c1020x_ob_def, mm_exchangeParameter_L_def, mm_exchangeParameter_K_def,
+       mm_exchangeParameter_R_def, mm_exchangeParameter_tL_def, mm_exchangeParameter_tK_def,
+       mm_exchangeParameter_tR_def]
+QED
+
+(* aux for 10.20-c1: the exchange is a morphism when it maps the order edges EA into EA' *)
+Theorem fagt_10_20_c1_aux_xhom:
+  !EA EA'.
+    EA SUBSET {MM_it 6; MM_it 7; MM_it 8; MM_it 9} /\
+    EA' SUBSET {MM_it 6; MM_it 7; MM_it 8; MM_it 9} /\
+    (!e. e IN EA ==> c1020x_sw e IN EA') ==>
+    c1020x_mor EA EA' IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (c1020x_ob EA) (c1020x_ob EA')
+Proof
+  rpt strip_tac >>
+  `is_hom mm_sig mm_T mm_T (\s x. if x IN mm_T.carrier s then I x else ARB)` by
+    (simp[] >> metis_tac[fagt_B_11_c1_aux_7, fagt_9_6_u1_aux_alg]) >>
+  `!X. X SUBSET {MM_it 6; MM_it 7; MM_it 8; MM_it 9} ==>
+       mm_ok mm_T mm_exchangeParameter_F mm_exchangeParameter_typ
+         {MM_it 1; MM_it 2; MM_it 3} {MM_it 4; MM_it 5} {} X` by
+    (rpt strip_tac >>
+     simp[mm_exchangeParameter_F_def, mm_ok_def] >>
+     simp[mm_exchangeParameter_typ_def, mm_fn_def, mm_TG_def, ex89_TG_def, DISJ_IMP_THM,
+          FORALL_AND_THM] >>
+     gen_tac >> strip_tac >>
+     `e IN {MM_it 6; MM_it 7; MM_it 8; MM_it 9}` by metis_tac[SUBSET_DEF] >>
+     fs[fagt_9_6_u1_aux_terms]) >>
+  fs[c1020x_mor_def, c1020x_ob_def, mm_exchangeParameter_F_def] >>
+  irule fagt_10_16_c2_aux_fmor >>
+  asm_rewrite_tac[fagt_9_6_u1_aux_alg, fagt_9_6_u1_aux_disj, NOT_IN_EMPTY] >>
+  rpt conj_tac >>
+  TRY (first_x_assum irule >> asm_rewrite_tac[] >> NO_TAC) >>
+  TRY (qpat_x_assum `is_hom _ _ _ _` mp_tac >> simp[] >> NO_TAC) >>
+  gen_tac >> strip_tac >>
+  TRY (`c1020x_sw e IN EA'` by metis_tac[] >>
+       `e IN {MM_it 6; MM_it 7; MM_it 8; MM_it 9}` by metis_tac[SUBSET_DEF]) >>
+  qpat_x_assum `!X. _` kall_tac >> qpat_x_assum `!e. _` kall_tac >>
+  gvs[c1020x_sw_def, mm_exchangeParameter_typ_def, mm_fn_def]
+QED
+
+(* aux for 10.20-c1: the exchange twice is the identity *)
+Theorem fagt_10_20_c1_aux_xinvol:
+  !EA EA'.
+    EA SUBSET {MM_it 6; MM_it 7; MM_it 8; MM_it 9} /\ (!e. e IN EA ==> c1020x_sw e IN EA') ==>
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).comp (c1020x_ob EA) (c1020x_ob EA') (c1020x_ob EA)
+      (c1020x_mor EA' EA) (c1020x_mor EA EA') =
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).id (c1020x_ob EA)
+Proof
+  rpt strip_tac >>
+  `!e. e IN EA ==> c1020x_sw (c1020x_sw e) = e` by
+    (rpt strip_tac >>
+     `e IN {MM_it 6; MM_it 7; MM_it 8; MM_it 9}` by metis_tac[SUBSET_DEF] >>
+     fs[fagt_10_20_c1_aux_xsw]) >>
+  REWRITE_TAC[fagt_10_20_c1_aux_xcomp] >>
+  simp_tac (srw_ss()) [fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, c1020x_mor_def, c1020x_ob_def,
+       c16f_mor_def, egmor_comp_def, egmor_id_def, mm_exchangeParameter_F_def, mm_gr_def,
+       FUN_EQ_THM] >>
+  rpt conj_tac >> rpt gen_tac >> rw[] >> fs[fagt_10_20_c1_aux_xsw]
+QED
+
+(* aux for 10.20-c1: the exchange is an isomorphism when it maps EA and EA' into each other *)
+Theorem fagt_10_20_c1_aux_xmoriso:
+  !EA EA'.
+    EA SUBSET {MM_it 6; MM_it 7; MM_it 8; MM_it 9} /\
+    EA' SUBSET {MM_it 6; MM_it 7; MM_it 8; MM_it 9} /\
+    (!e. e IN EA ==> c1020x_sw e IN EA') /\ (!e. e IN EA' ==> c1020x_sw e IN EA) ==>
+    iso (AGraphs_ATG mm_sig mm_SD I mm_TG) (c1020x_ob EA) (c1020x_ob EA') (c1020x_mor EA EA')
+Proof
+  rpt strip_tac >>
+  `c1020x_mor EA EA' IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (c1020x_ob EA) (c1020x_ob EA') /\
+   c1020x_mor EA' EA IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (c1020x_ob EA') (c1020x_ob EA)` by
+    (conj_tac >> irule fagt_10_20_c1_aux_xhom >> asm_rewrite_tac[]) >>
+  REWRITE_TAC[fagt_A_9_def] >> asm_rewrite_tac[] >>
+  rpt conj_tac
+  >- fs[fagt_8_8_def, fagt_A_5_def]
+  >- fs[fagt_8_8_def, fagt_A_5_def]
+  >> qexists_tac `c1020x_mor EA' EA` >> asm_rewrite_tac[] >>
+  conj_tac >> irule fagt_10_20_c1_aux_xinvol >> asm_rewrite_tac[]
+QED
+
+(* aux for 10.20-c1: the exchange commutes with the inclusion of K *)
+Theorem fagt_10_20_c1_aux_xsqc:
+  !EA EA'.
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).comp (c1020x_ob {}) (c1020x_ob EA) (c1020x_ob EA')
+      (c1020x_mor EA EA') (c1020x_ob {}, (mm_exchangeParameter_k, c1020x_ob EA)) =
+    (AGraphs_ATG mm_sig mm_SD I mm_TG).comp (c1020x_ob {}) (c1020x_ob {}) (c1020x_ob EA')
+      (c1020x_ob {}, (mm_exchangeParameter_k, c1020x_ob EA')) (c1020x_mor {} {})
+Proof
+  rpt gen_tac >>
+  REWRITE_TAC[fagt_10_20_c1_aux_xcomp] >>
+  simp_tac (srw_ss()) [fagt_8_6_def, c1020x_mor_def, c1020x_ob_def, c16f_mor_def,
+       mm_exchangeParameter_k_def, mm_exchangeParameter_K_def, mm_inc_def,
+       egmor_comp_def, egmor_id_def, mm_exchangeParameter_F_def, mm_gr_def, FUN_EQ_THM] >>
+  rpt conj_tac >> rpt gen_tac >> rw[] >> fs[fagt_10_20_c1_aux_xsw]
+QED
+
+(* aux for 10.20-c1: the isos L -> R, R -> L and K -> K of the exchange *)
+Theorem fagt_10_20_c1_aux_xisos:
+  iso (AGraphs_ATG mm_sig mm_SD I mm_TG) (c1020x_ob {MM_it 6; MM_it 7}) (c1020x_ob {MM_it 8; MM_it 9})
+      (c1020x_mor {MM_it 6; MM_it 7} {MM_it 8; MM_it 9}) /\
+  iso (AGraphs_ATG mm_sig mm_SD I mm_TG) (c1020x_ob {MM_it 8; MM_it 9}) (c1020x_ob {MM_it 6; MM_it 7})
+      (c1020x_mor {MM_it 8; MM_it 9} {MM_it 6; MM_it 7}) /\
+  iso (AGraphs_ATG mm_sig mm_SD I mm_TG) (c1020x_ob {}) (c1020x_ob {}) (c1020x_mor {} {})
+Proof
+  rpt conj_tac >> irule fagt_10_20_c1_aux_xmoriso >>
+  simp[fagt_10_20_c1_aux_xsw, DISJ_IMP_THM, FORALL_AND_THM]
+QED
+
