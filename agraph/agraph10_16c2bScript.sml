@@ -620,3 +620,148 @@ Proof
   c1016b_ptac [mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_R_def, mm_addParameter_tL_def,
                mm_addParameter_tR_def, mm_addParameter_F_def, mm_addParameter_typ_def]
 QED
+
+(* aux for 10.16-c2: tactic that takes the facts of D at the items its of the production, by its table tab *)
+fun c1016b_inst its th =
+  let val (v,_) = dest_forall (concl th)
+      val nm = #1 (dest_var v)
+      val vs = #1 (strip_forall (concl th))
+      val rest = filter (fn u => not (mem (#1 (dest_var u)) ["x","y"])) vs
+      fun go t [] = [GENL rest t]
+        | go t (u::us) = if op_mem aconv u rest then go (SPEC u t) us
+                         else List.concat (map (fn i => go (SPEC i t) us) its)
+  in go th vs end handle HOL_ERR _ => [th];
+fun c1016b_gtac tab ns =
+  let val its = map (fn n => mk_comb (``MM_it``, numSyntax.term_of_int n)) ns
+  in rpt (disch_then (fn th => MAP_EVERY (strip_assume_tac o SIMP_RULE (srw_ss()) [tab]) (c1016b_inst its th))) end;
+
+(* aux for 10.16-c2: the items, maps and types of exchangeParameter *)
+Theorem fagt_10_16_c2_aux_b_exchangeParameter_tab:
+  mm_exchangeParameter_L.VG = {MM_it 1; MM_it 2; MM_it 3} /\
+  mm_exchangeParameter_L.EG = {MM_it 4; MM_it 5} /\
+  mm_exchangeParameter_L.ENA = {} /\
+  mm_exchangeParameter_L.EEA = {MM_it 6; MM_it 7} /\
+  mm_exchangeParameter_L.sourceG (MM_it 4) = MM_it 3 /\
+  mm_exchangeParameter_L.targetG (MM_it 4) = MM_it 1 /\
+  (FST mm_exchangeParameter_tL).fEG (MM_it 4) = MM_eg T_param /\
+  mm_exchangeParameter_L.sourceG (MM_it 5) = MM_it 3 /\
+  mm_exchangeParameter_L.targetG (MM_it 5) = MM_it 2 /\
+  (FST mm_exchangeParameter_tL).fEG (MM_it 5) = MM_eg T_param /\
+  mm_exchangeParameter_L.sourceEA (MM_it 6) = MM_it 4 /\
+  mm_exchangeParameter_L.targetEA (MM_it 6) = mm_vx /\
+  mm_exchangeParameter_L.sourceEA (MM_it 7) = MM_it 5 /\
+  mm_exchangeParameter_L.targetEA (MM_it 7) = mm_vy /\
+  mm_exchangeParameter_K.VG = {MM_it 1; MM_it 2; MM_it 3} /\
+  mm_exchangeParameter_K.EG = {MM_it 4; MM_it 5} /\
+  mm_exchangeParameter_K.ENA = {} /\
+  mm_exchangeParameter_K.EEA = {} /\
+  mm_exchangeParameter_R.VG = {MM_it 1; MM_it 2; MM_it 3} /\
+  mm_exchangeParameter_R.EG = {MM_it 4; MM_it 5} /\
+  mm_exchangeParameter_R.ENA = {} /\
+  mm_exchangeParameter_R.EEA = {MM_it 8; MM_it 9} /\
+  mm_exchangeParameter_R.sourceG (MM_it 4) = MM_it 3 /\
+  mm_exchangeParameter_R.targetG (MM_it 4) = MM_it 1 /\
+  (FST mm_exchangeParameter_tR).fEG (MM_it 4) = MM_eg T_param /\
+  mm_exchangeParameter_R.sourceG (MM_it 5) = MM_it 3 /\
+  mm_exchangeParameter_R.targetG (MM_it 5) = MM_it 2 /\
+  (FST mm_exchangeParameter_tR).fEG (MM_it 5) = MM_eg T_param /\
+  mm_exchangeParameter_R.sourceEA (MM_it 8) = MM_it 4 /\
+  mm_exchangeParameter_R.targetEA (MM_it 8) = mm_vy /\
+  mm_exchangeParameter_R.sourceEA (MM_it 9) = MM_it 5 /\
+  mm_exchangeParameter_R.targetEA (MM_it 9) = mm_vx
+Proof
+  rpt conj_tac >>
+  simp[mm_exchangeParameter_L_def, mm_exchangeParameter_K_def, mm_exchangeParameter_R_def, mm_exchangeParameter_tL_def,
+       mm_exchangeParameter_tR_def, mm_exchangeParameter_F_def, mm_exchangeParameter_typ_def,
+       mm_gr_def, mm_ty_def, mm_fn_def]
+QED
+
+(* aux for 10.16-c2: exchangeParameter keeps the facts *)
+Theorem fagt_10_16_c2_aux_b_exchangeParameter:
+  c1016b_keep mm_exchangeParameter_L (FST mm_exchangeParameter_tL) mm_exchangeParameter_K
+              mm_exchangeParameter_R (FST mm_exchangeParameter_tR)
+Proof
+  c1016b_ptac0 >>
+  c1016b_gtac fagt_10_16_c2_aux_b_exchangeParameter_tab [4,5,6,7] >>
+  rpt conj_tac >> rpt gen_tac >>
+  REWRITE_TAC[fagt_10_16_c2_aux_b_exchangeParameter_tab, IN_INSERT, NOT_IN_EMPTY] >>
+  rpt strip_tac >> gvs[fagt_10_16_c2_aux_b_exchangeParameter_tab] >> metis_tac[]
+QED
+
+(* aux for 10.16-c2: the items, maps and types of checkNewParameter *)
+Theorem fagt_10_16_c2_aux_b_checkNewParameter_tab:
+  mm_checkNewParameter_L.VG = {MM_it 1; MM_it 2; MM_it 3; MM_it 6} /\
+  mm_checkNewParameter_L.EG = {MM_it 4; MM_it 5; MM_it 7; MM_it 8} /\
+  mm_checkNewParameter_L.ENA = {MM_it 9; MM_it 10; MM_it 11; MM_it 12; MM_it 13} /\
+  mm_checkNewParameter_L.EEA = {MM_it 14} /\
+  mm_checkNewParameter_L.sourceG (MM_it 4) = MM_it 1 /\
+  mm_checkNewParameter_L.targetG (MM_it 4) = MM_it 3 /\
+  (FST mm_checkNewParameter_tL).fEG (MM_it 4) = MM_eg T_param /\
+  mm_checkNewParameter_L.sourceG (MM_it 5) = MM_it 3 /\
+  mm_checkNewParameter_L.targetG (MM_it 5) = MM_it 2 /\
+  (FST mm_checkNewParameter_tL).fEG (MM_it 5) = MM_eg T_type /\
+  mm_checkNewParameter_L.sourceG (MM_it 7) = MM_it 1 /\
+  mm_checkNewParameter_L.targetG (MM_it 7) = MM_it 6 /\
+  (FST mm_checkNewParameter_tL).fEG (MM_it 7) = MM_eg T_param /\
+  mm_checkNewParameter_L.sourceG (MM_it 8) = MM_it 6 /\
+  mm_checkNewParameter_L.targetG (MM_it 8) = MM_it 2 /\
+  (FST mm_checkNewParameter_tL).fEG (MM_it 8) = MM_eg T_type /\
+  mm_checkNewParameter_L.sourceNA (MM_it 9) = MM_it 3 /\
+  mm_checkNewParameter_L.targetNA (MM_it 9) = mm_vp /\
+  (FST mm_checkNewParameter_tL).fENA (MM_it 9) = MM_ena T_pname /\
+  mm_checkNewParameter_L.sourceNA (MM_it 10) = MM_it 3 /\
+  mm_checkNewParameter_L.targetNA (MM_it 10) = mm_vk /\
+  (FST mm_checkNewParameter_tL).fENA (MM_it 10) = MM_ena T_kind /\
+  mm_checkNewParameter_L.sourceNA (MM_it 11) = MM_it 6 /\
+  mm_checkNewParameter_L.targetNA (MM_it 11) = mm_vp /\
+  (FST mm_checkNewParameter_tL).fENA (MM_it 11) = MM_ena T_pname /\
+  mm_checkNewParameter_L.sourceNA (MM_it 12) = MM_it 6 /\
+  mm_checkNewParameter_L.targetNA (MM_it 12) = mm_vk /\
+  (FST mm_checkNewParameter_tL).fENA (MM_it 12) = MM_ena T_kind /\
+  mm_checkNewParameter_L.sourceNA (MM_it 13) = MM_it 1 /\
+  mm_checkNewParameter_L.targetNA (MM_it 13) = mm_n1 /\
+  (FST mm_checkNewParameter_tL).fENA (MM_it 13) = MM_ena T_noOfPars /\
+  mm_checkNewParameter_L.sourceEA (MM_it 14) = MM_it 7 /\
+  mm_checkNewParameter_L.targetEA (MM_it 14) = mm_n1 /\
+  mm_checkNewParameter_K.VG = {MM_it 1; MM_it 2; MM_it 3} /\
+  mm_checkNewParameter_K.EG = {MM_it 4; MM_it 5} /\
+  mm_checkNewParameter_K.ENA = {MM_it 9; MM_it 10} /\
+  mm_checkNewParameter_K.EEA = {} /\
+  mm_checkNewParameter_R.VG = {MM_it 1; MM_it 2; MM_it 3} /\
+  mm_checkNewParameter_R.EG = {MM_it 4; MM_it 5} /\
+  mm_checkNewParameter_R.ENA = {MM_it 9; MM_it 10; MM_it 15} /\
+  mm_checkNewParameter_R.EEA = {} /\
+  mm_checkNewParameter_R.sourceG (MM_it 4) = MM_it 1 /\
+  mm_checkNewParameter_R.targetG (MM_it 4) = MM_it 3 /\
+  (FST mm_checkNewParameter_tR).fEG (MM_it 4) = MM_eg T_param /\
+  mm_checkNewParameter_R.sourceG (MM_it 5) = MM_it 3 /\
+  mm_checkNewParameter_R.targetG (MM_it 5) = MM_it 2 /\
+  (FST mm_checkNewParameter_tR).fEG (MM_it 5) = MM_eg T_type /\
+  mm_checkNewParameter_R.sourceNA (MM_it 9) = MM_it 3 /\
+  mm_checkNewParameter_R.targetNA (MM_it 9) = mm_vp /\
+  (FST mm_checkNewParameter_tR).fENA (MM_it 9) = MM_ena T_pname /\
+  mm_checkNewParameter_R.sourceNA (MM_it 10) = MM_it 3 /\
+  mm_checkNewParameter_R.targetNA (MM_it 10) = mm_vk /\
+  (FST mm_checkNewParameter_tR).fENA (MM_it 10) = MM_ena T_kind /\
+  mm_checkNewParameter_R.sourceNA (MM_it 15) = MM_it 1 /\
+  mm_checkNewParameter_R.targetNA (MM_it 15) = mm_vn /\
+  (FST mm_checkNewParameter_tR).fENA (MM_it 15) = MM_ena T_noOfPars
+Proof
+  rpt conj_tac >>
+  simp[mm_checkNewParameter_L_def, mm_checkNewParameter_K_def, mm_checkNewParameter_R_def, mm_checkNewParameter_tL_def,
+       mm_checkNewParameter_tR_def, mm_checkNewParameter_F_def, mm_checkNewParameter_typ_def,
+       mm_gr_def, mm_ty_def, mm_fn_def]
+QED
+
+(* aux for 10.16-c2: checkNewParameter keeps the facts *)
+Theorem fagt_10_16_c2_aux_b_checkNewParameter:
+  c1016b_keep mm_checkNewParameter_L (FST mm_checkNewParameter_tL) mm_checkNewParameter_K
+              mm_checkNewParameter_R (FST mm_checkNewParameter_tR)
+Proof
+  c1016b_ptac0 >>
+  c1016b_gtac fagt_10_16_c2_aux_b_checkNewParameter_tab [4,5,13,14] >>
+  rpt conj_tac >> rpt gen_tac >>
+  REWRITE_TAC[fagt_10_16_c2_aux_b_checkNewParameter_tab, IN_INSERT, NOT_IN_EMPTY] >>
+  rpt strip_tac >> gvs[fagt_10_16_c2_aux_b_checkNewParameter_tab] >>
+  metis_tac[DECIDE ``!a b. a <= b + 1n /\ a <> b + 1 ==> a <= b``]
+QED
