@@ -167,3 +167,75 @@ Proof
   irule fagt_10_4_c3_aux_mor >> simp c1043_ss >>
   irule fagt_8_12_aux_idhom >> simp c1043_ss
 QED
+
+(* aux for 10.4-c3: the inclusion of AG_1 into AG_2 of 9.15-c1 *)
+Definition c1043_g1_def:
+  c1043_g1 =
+    (c915_AG1, (c915_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1} {} {MM_it 2; MM_it 3} {})
+                  (\v. v) (\e. e) (\x. x), c915_AG2))
+End
+
+(* aux for 10.4-c3: the inclusion of D_2 into AG_2 *)
+Definition c1043_f2_def:
+  c1043_f2 =
+    (c1043_D2, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {})
+                  (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c915_AG2))
+End
+
+(* aux for 10.4-c3: the inclusion of D_2 into AG_3 *)
+Definition c1043_g2_def:
+  c1043_g2 =
+    (c1043_D2, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {})
+                  (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c1043_AG3))
+End
+
+(* aux for 10.4-c3: fagt_10_4_c3_aux_morid with identities on edges and attribute edges *)
+Theorem fagt_10_4_c3_aux_morid2:
+  !A Fm V NA fV fNA dv.
+    c915_mor A (mm_gr A Fm V {} NA {}) fV fNA dv =
+    c1043_mor A (mm_gr A Fm V {} NA {}) fV (\e. e) fNA (\e. e) dv
+Proof
+  metis_tac[fagt_10_4_c3_aux_morid]
+QED
+
+(* aux for 10.4-c3: D with its inclusions into D_2 and AG_1 is the pullback of D_2 -> AG_2 <- AG_1 *)
+Theorem fagt_10_4_c3_aux_pbD:
+  is_pullback (AGraphs_ATG mm_sig mm_SD I mm_TG) (c1043_D, c1043_D2, c915_AG1, c915_AG2)
+    (c1043_g1, c1043_f2)
+    (c1043_inc c915_Fa c915_ty {MM_it 1} {} {MM_it 2} {} {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {},
+     c1043_inc c915_Fa c915_ty {MM_it 1} {} {MM_it 2} {} {MM_it 1} {} {MM_it 2; MM_it 3} {})
+Proof
+  REWRITE_TAC[c1043_g1_def, c1043_f2_def, fagt_10_4_c3_aux_obs, c1043_D_def, c1043_D2_def,
+    fagt_10_4_c3_aux_morid2] >>
+  PURE_REWRITE_TAC[GSYM c1043_inc_def] >>
+  irule fagt_10_4_c3_aux_pb >> rpt conj_tac >>
+  TRY (simp[SUBSET_DEF] >> NO_TAC) >>
+  TRY (simp[EXTENSION] >> rw[] >> eq_tac >> rw[] >> NO_TAC) >>
+  simp (c915_Fa_def :: c1043_ss)
+QED
+
+(* aux for 10.4-c3: the left leg, id after the inclusion of D into AG_1 *)
+Theorem fagt_10_4_c3_aux_left:
+  (AGraphs_ATG mm_sig mm_SD I mm_TG).comp c1043_D c915_AG1 c915_AG1
+    ((AGraphs_ATG mm_sig mm_SD I mm_TG).id c915_AG1)
+    (c1043_inc c915_Fa c915_ty {MM_it 1} {} {MM_it 2} {} {MM_it 1} {} {MM_it 2; MM_it 3} {}) =
+  c1043_inc c915_Fa c915_ty {MM_it 1} {} {MM_it 2} {} {MM_it 1} {} {MM_it 2; MM_it 3} {}
+Proof
+  simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, egmor_comp_def, egmor_id_def,
+       c1043_mor_def, c1043_inc_def, c1043_ob_def, c1043_D_def, fagt_10_4_c3_aux_obs,
+       c915_ob_def, c915_Fa_def, mm_gr_def, FUN_EQ_THM] >>
+  rw[] >> fs[]
+QED
+
+(* aux for 10.4-c3: the right leg, the inclusion of D_2 into AG_3 after that of D into D_2 *)
+Theorem fagt_10_4_c3_aux_right:
+  (AGraphs_ATG mm_sig mm_SD I mm_TG).comp c1043_D c1043_D2 c1043_AG3 c1043_g2
+    (c1043_inc c915_Fa c915_ty {MM_it 1} {} {MM_it 2} {} {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {}) =
+  (c1043_D, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1} {} {MM_it 2} {})
+               (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c1043_AG3))
+Proof
+  simp[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, egmor_comp_def, c1043_g2_def,
+       c1043_mor_def, c1043_inc_def, c1043_ob_def, c1043_D_def, c1043_D2_def,
+       c915_Fa_def, mm_gr_def, FUN_EQ_THM] >>
+  rw[] >> fs[]
+QED
