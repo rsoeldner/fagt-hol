@@ -1,0 +1,184 @@
+Theory agraph9_28c2b
+
+Ancestors agraph9_28c2a agraph9_28c1d agraph9_28c1c agraph9_28c1b agraph9_28c1a agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph8_12 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_1 agraph4_11c8 algB_11c1 algB_16 algB_15 algB_14 catA_1 alist list pred_set
+
+(* aux for 9.28-c2: maps of R*: those of E plus parameter 6, edges 7, 8, attributes 9, 10, 11, 12 *)
+Definition c928_F2_def:
+  c928_F2 = ([(MM_it 7,MM_it 1); (MM_it 8,MM_it 6)], [(MM_it 7,MM_it 6); (MM_it 8,MM_it 4)],
+             [(MM_it 3,MM_it 1); (MM_it 5,MM_it 4); (MM_it 9,MM_it 1); (MM_it 10,MM_it 6);
+              (MM_it 11,MM_it 6)],
+             [(MM_it 3,c928_n2); (MM_it 5,c928_pt1); (MM_it 9,c928_din INR mm_n1);
+              (MM_it 10,c928_din INR mm_vp); (MM_it 11,c928_din INR mm_vk)],
+             [(MM_it 12,MM_it 7)], [(MM_it 12,c928_din INR mm_n1)])
+End
+
+(* aux for 9.28-c2: K*: the Method node 1, no attribute edges *)
+Definition c928_Ks_def:
+  c928_Ks = c1043_ob c928_T c928_F c96_ty {MM_it 1} {} {} {}
+End
+
+(* aux for 9.28-c2: R*: 1:Method, 6:Parameter, 4:Class, param 7, type 8, noOfPars 9, pname 10, kind 11, order 12, cname 5 *)
+Definition c928_Rs_def:
+  c928_Rs = c1043_ob c928_T c928_F2 c96_ty {MM_it 1; MM_it 4; MM_it 6} {MM_it 7; MM_it 8}
+              {MM_it 5; MM_it 9; MM_it 10; MM_it 11} {MM_it 12}
+End
+
+(* aux for 9.28-c2: K* -> C_1, the inclusion *)
+Definition c928_kk1_def:
+  c928_kk1 = c928_inc c928_F c96_ty {MM_it 1} {} {} {} {MM_it 1} {} {MM_it 3} {}
+End
+
+(* aux for 9.28-c2: K* -> C_2, the inclusion *)
+Definition c928_kk2_def:
+  c928_kk2 = c928_inc c928_F c96_ty {MM_it 1} {} {} {} {MM_it 1; MM_it 4} {} {MM_it 5} {}
+End
+
+(* aux for 9.28-c2: C_2 -> R*, the inclusion *)
+Definition c928_rC_def:
+  c928_rC = (c928_C2,
+             (c1043_mor c928_T (mm_gr c928_T c928_F {MM_it 1; MM_it 4} {} {MM_it 5} {})
+                (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c928_Rs))
+End
+
+(* aux for 9.28-c2: R_2 -> R*, items as the comatch n_3 of Ex 9.6, data renamed by INR *)
+Definition c928_q2_def:
+  c928_q2 = (((mm_addParameter_R,mm_T),mm_addParameter_tR),
+             (c1043_mor mm_T mm_addParameter_R
+                (\v. if v = MM_it 1 then MM_it 1 else if v = MM_it 2 then MM_it 4 else MM_it 6)
+                (\e. if e = MM_it 5 then MM_it 7 else MM_it 8)
+                (\e. if e = MM_it 4 then MM_it 3 else if e = MM_it 7 then MM_it 9
+                     else if e = MM_it 8 then MM_it 10 else MM_it 11)
+                (\e. MM_it 12) (c928_din INR), c928_Rs))
+End
+
+(* aux for 9.28-c2: r* : K* -> R*, the inclusion *)
+Definition c928_r_def:
+  c928_r = (c928_Ks,
+            (c1043_mor c928_T (mm_gr c928_T c928_F {MM_it 1} {} {} {})
+               (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c928_Rs))
+End
+
+(* aux for 9.28-c2: C_1 -> D_1 = AG_1, identity on items, evaluation on data *)
+Definition c928_c1_def:
+  c928_c1 = (c928_C1,
+             (c1043_mor c928_T (mm_gr c928_T c928_F {MM_it 1} {} {MM_it 3} {})
+                (\v. v) (\e. e) (\e. e) (\e. e) c928_dm, c96_AG1))
+End
+
+(* aux for 9.28-c2: C_2 -> D_2 = D_3 of Ex 9.6, identity on items, evaluation on data *)
+Definition c928_c2_def:
+  c928_c2 = (c928_C2,
+             (c1043_mor c928_T (mm_gr c928_T c928_F {MM_it 1; MM_it 4} {} {MM_it 5} {})
+                (\v. v) (\e. e) (\e. e) (\e. e) c928_dm, c96_D3))
+End
+
+(* aux for 9.28-c2: an inclusion between mm_gr graphs whose maps agree on the smaller one is in M *)
+Theorem fagt_9_28_c2_aux_incM:
+  !(A : (mm_el, dsig_op, mm_el) alg) sG tG sNA tNA sEA tEA sG' tG' sNA' tNA' sEA' tEA' ty
+     V E NA EA V' E' NA' EA'.
+    is_alg mm_sig A /\
+    (!s1 s2. s1 IN mm_SD /\ s2 IN mm_SD /\ s1 <> s2 ==> DISJOINT (A.carrier s1) (A.carrier s2)) /\
+    mm_ok A (sG,tG,sNA,tNA,sEA,tEA) ty V E NA EA /\
+    mm_ok A (sG',tG',sNA',tNA',sEA',tEA') ty V' E' NA' EA' /\
+    V SUBSET V' /\ E SUBSET E' /\ NA SUBSET NA' /\ EA SUBSET EA' /\
+    (!e. e IN E ==> mm_fn sG' e = mm_fn sG e /\ mm_fn tG' e = mm_fn tG e) /\
+    (!e. e IN NA ==> mm_fn sNA' e = mm_fn sNA e /\ mm_fn tNA' e = mm_fn tNA e) /\
+    (!e. e IN EA ==> mm_fn sEA' e = mm_fn sEA e /\ mm_fn tEA' e = mm_fn tEA e) ==>
+    is_M_typed_mor mm_sig mm_SD I mm_TG
+      (mm_gr A (sG,tG,sNA,tNA,sEA,tEA) V E NA EA, A)
+      (mm_ty A ty (mm_gr A (sG,tG,sNA,tNA,sEA,tEA) V E NA EA))
+      (mm_gr A (sG',tG',sNA',tNA',sEA',tEA') V' E' NA' EA', A)
+      (mm_ty A ty (mm_gr A (sG',tG',sNA',tNA',sEA',tEA') V' E' NA' EA'))
+      (c1043_mor A (mm_gr A (sG,tG,sNA,tNA,sEA,tEA) V E NA EA)
+         (\v. v) (\e. e) (\e. e) (\e. e) (\x. x))
+Proof
+  rpt strip_tac >> simp[fagt_8_10_typed_def] >>
+  `is_typed_attr_gmor mm_sig mm_SD I mm_TG
+      (mm_gr A (sG,tG,sNA,tNA,sEA,tEA) V E NA EA, A)
+      (mm_ty A ty (mm_gr A (sG,tG,sNA,tNA,sEA,tEA) V E NA EA))
+      (mm_gr A (sG',tG',sNA',tNA',sEA',tEA') V' E' NA' EA', A)
+      (mm_ty A ty (mm_gr A (sG',tG',sNA',tNA',sEA',tEA') V' E' NA' EA'))
+      (c1043_mor A (mm_gr A (sG,tG,sNA,tNA,sEA,tEA) V E NA EA)
+         (\v. v) (\e. e) (\e. e) (\e. e) (\x. x))` by
+    (irule fagt_10_4_c3_aux_mor >> simp[fagt_B_11_c1_aux_7] >>
+     fs[SUBSET_DEF, mm_ok_def]) >>
+  fs[fagt_8_7_mor_def, fagt_8_10_def] >>
+  simp[c1043_mor_def, mm_gr_def, INJ_DEF, BIJ_DEF, SURJ_DEF] >> fs[SUBSET_DEF] >>
+  rw[] >> metis_tac[]
+QED
+
+(* aux for 9.28-c2: unfolding for the side conditions *)
+val c928b_ss = [mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, fagt_9_6_u1_aux_terms,
+               REWRITE_RULE [fagt_9_6_u1_aux_car, IN_IMAGE] fagt_9_6_u1_aux_terms,
+               fagt_9_6_u1_aux_car, fagt_8_5_c2_def, dsig_carrier_def, c915_add_def,
+               c915_nat_def, fagt_9_6_u1_aux_disj, fagt_9_6_u1_aux_alg, c96_ty_def,
+               mm_addClass_typ_def, mm_addParameter_typ_def, fagt_9_28_c1_aux_alg,
+               fagt_9_28_c1_aux_dval, fagt_9_28_c1_aux_dinhoms, fagt_9_28_c1_aux_dmhom,
+               fagt_9_28_c1_aux_dinin, DISJ_IMP_THM, FORALL_AND_THM, SUBSET_DEF];
+
+(* aux for 9.28-c2: the data values of R* lie in c928_T *)
+Theorem fagt_9_28_c2_aux_rsval:
+  c928_din INR mm_n1 IN c928_T.carrier (MM_sort DS_nat) /\
+  c928_din INR mm_vp IN c928_T.carrier (MM_sort DS_string) /\
+  c928_din INR mm_vk IN c928_T.carrier (MM_sort DS_pDK)
+Proof
+  metis_tac[fagt_9_28_c1_aux_dinin, fagt_9_6_u1_aux_terms]
+QED
+
+(* aux for 9.28-c2: K* and R* are objects of AGraphs_ATG *)
+Theorem fagt_9_28_c2_aux_objs:
+  c928_Ks IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj /\
+  c928_Rs IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj
+Proof
+  REWRITE_TAC[c928_Ks_def, c928_Rs_def, c1043_ob_def] >>
+  rpt conj_tac >> irule fagt_9_6_u1_aux_obj >> PURE_REWRITE_TAC[c928_F_def, c928_F2_def] >>
+  simp (fagt_9_28_c2_aux_rsval :: c928b_ss)
+QED
+
+(* aux for 9.28-c2: kk_1, kk_2, rC, q_2, r*, c_1, c_2 are morphisms of AGraphs_ATG *)
+Theorem fagt_9_28_c2_aux_homs:
+  let C = AGraphs_ATG mm_sig mm_SD I mm_TG in
+  c928_kk1 IN C.hom c928_Ks c928_C1 /\ c928_kk2 IN C.hom c928_Ks c928_C2 /\
+  c928_rC IN C.hom c928_C2 c928_Rs /\
+  c928_q2 IN C.hom ((mm_addParameter_R,mm_T),mm_addParameter_tR) c928_Rs /\
+  c928_r IN C.hom c928_Ks c928_Rs /\
+  c928_c1 IN C.hom c928_C1 c96_AG1 /\ c928_c2 IN C.hom c928_C2 c96_D3
+Proof
+  `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
+  PURE_REWRITE_TAC[LET_THM] >> BETA_TAC >>
+  PURE_REWRITE_TAC[c928_kk1_def, c928_kk2_def, c928_inc_def, c928_rC_def, c928_q2_def,
+    c928_r_def, c928_c1_def, c928_c2_def, c928_Ks_def, c928_Rs_def, c928_C1_def, c928_C2_def,
+    c96_AG1_def, c96_D3_def, c1043_ob_def, mm_addParameter_R_def, mm_addParameter_tR_def] >>
+  ASM_SIMP_TAC bool_ss [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ] >>
+  PURE_REWRITE_TAC[c928_F_def, c928_F2_def, mm_addParameter_F_def, c96_F_def] >>
+  rpt conj_tac >> irule fagt_10_4_c3_aux_mor >> rpt conj_tac >>
+  TRY (simp (fagt_9_28_c2_aux_rsval :: c928b_ss) >> NO_TAC) >>
+  simp (fagt_9_28_c2_aux_rsval :: c928b_ss) >> rw[] >> TRY (irule fagt_8_12_aux_idhom) >>
+  simp (fagt_9_28_c2_aux_rsval :: c928b_ss)
+QED
+
+(* aux for 9.28-c2: f_1, f_2 are inclusions c928_inc *)
+Theorem fagt_9_28_c2_aux_fincs:
+  c928_f1 = c928_inc c928_F c96_ty {MM_it 1} {} {MM_it 3} {} {MM_it 1; MM_it 4} {} {MM_it 3; MM_it 5} {} /\
+  c928_f2 = c928_inc c928_F c96_ty {MM_it 1; MM_it 4} {} {MM_it 5} {} {MM_it 1; MM_it 4} {} {MM_it 3; MM_it 5} {}
+Proof
+  simp[c928_f1_def, c928_f2_def, c928_inc_def, c928_C1_def, c928_C2_def, c928_E_def]
+QED
+
+(* aux for 9.28-c2: the identity-shaped c1043_mor is mm_inc *)
+Theorem fagt_9_28_c2_aux_incmm:
+  !A G. c1043_mor A G (\v. v) (\e. e) (\e. e) (\e. e) (\x. x) = mm_inc A G
+Proof
+  simp[c1043_mor_def, mm_inc_def, egmor_id_def]
+QED
+
+(* aux for 9.28-c2: K* is the pullback of C_1 -> E <- C_2 *)
+Theorem fagt_9_28_c2_aux_kpb:
+  is_pullback (AGraphs_ATG mm_sig mm_SD I mm_TG) (c928_Ks,c928_C1,c928_C2,c928_E)
+    (c928_f2,c928_f1) (c928_kk1,c928_kk2)
+Proof
+  REWRITE_TAC[fagt_9_28_c2_aux_fincs, c928_kk1_def, c928_kk2_def, c928_Ks_def, c928_C1_def,
+    c928_C2_def, c928_E_def] >>
+  irule fagt_9_28_c2_aux_pb >> PURE_REWRITE_TAC[c928_F_def] >>
+  simp c928b_ss >> simp[EXTENSION] >> metis_tac[]
+QED
