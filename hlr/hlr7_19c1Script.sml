@@ -240,9 +240,6 @@ Proof
   asm_simp_tac bool_ss [] >> simp[]
 QED
 
-(* aux for 7.19-c1: tagged nets and morphisms *)
-Overload c719_tg = ``c715_tg``
-
 (* aux for 7.19-c1: P(x, x_1) as an atom over the singleton index set *)
 Definition c719_P_def:
   c719_P X x (C1 : (num,num) ptnet) x1 =
@@ -292,4 +289,39 @@ Proof
       simp_tac bool_ss [fagt_4_21_aux_47] >> asm_rewrite_tac[] >>
       fs[fagt_4_21_u1_inj_def]) >>
   disch_then ACCEPT_TAC
+QED
+
+(* Claim 7.19-c1 p163 l28 | deps: Def 7.16, Thm 7.17, Ex 7.15, Def 6.3 | proof: book *)
+Theorem fagt_7_19_c1:
+  acon_equiv (tag_cat PTNets) (ptnets_M : ((num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet) set) c719_L
+    (lp_acon (tag_cat PTNets) (ptnets_M : ((num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet) set)
+       (ptnets_M : ((num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet) set) c719_L c719_K c715_R
+       (c715_tg c719_K c719_L (c715_incl c719_K)) (c715_tg c719_K c715_R (c715_incl c719_K))
+       (acon_neg (c719_P c715_S2 (c715_s 2) (c715_U 2 1) (c715_incl c715_S2))))
+    (acon_neg (c719_Q c719_Y c719_y c719_D (c715_incl c719_Y))) /\
+  c719_y.fP 1 = c719_y.fP 2 /\
+  is_pushout PTNets (c719_K,c719_L,c719_Z,c719_Y) (c715_incl c719_K,c719_k)
+    (c715_incl c719_Z,c719_y) /\
+  !(G : (num,num) ptnet) m.
+    gluing_condition (tag_cat PTNets) ptnets_M
+      (c719_L,c719_K,c715_R,c715_tg c719_K c719_L (c715_incl c719_K),
+       c715_tg c719_K c715_R (c715_incl c719_K)) G (c715_tg c719_L G m) ==>
+    !t1 t2. t1 IN c719_L.trans /\ t2 IN c719_L.trans /\ m.fT t1 = m.fT t2 ==> t1 = t2
+Proof
+  `INFINITE univ(:num)` by simp[INFINITE_NUM_UNIV] >>
+  `is_category (tag_cat (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat))` by
+    (irule fagt_11_11_aux_3 >> rewrite_tac[fagt_4_21_aux_cat]) >>
+  `is_weak_adhesive_hlr_category (tag_cat (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat)) ptnets_M` by
+    (irule fagt_4_21_aux_weak >> asm_rewrite_tac[]) >>
+  rpt conj_tac
+  >- (assume_tac c719_aux_lp_atom >>
+      fs[acon_equiv_def, fagt_7_16_def, fagt_7_6_def])
+  >- simp[c719_y_def, restrict_def]
+  >- rewrite_tac[c719_aux_pos]
+  >> rpt gen_tac >> strip_tac >>
+  drule_all fagt_6_4_aux_to_context >> rw[c715_tg_def] >>
+  drule fagt_11_11_aux_10 >> rw[] >>
+  drule_all fagt_4_21_aux_37 >> strip_tac >>
+  `c719_K.trans = {}` by simp[c719_K_def] >>
+  irule c719_aux_sets_inj >> fs[] >> metis_tac[]
 QED
