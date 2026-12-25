@@ -226,12 +226,17 @@ Proof
   simp[fagt_10_20_c1_aux_xsw, DISJ_IMP_THM, FORALL_AND_THM]
 QED
 
-(* aux for 10.20-c1: a step with exchangeParameter is undone by a step with exchangeParameter *)
-Theorem fagt_10_20_c1_aux_xinv:
-  !G H. c1020_step mm_exchangeParameter G H ==> c1020_step mm_exchangeParameter H G
+(* aux for 10.20-c1: a step with exchangeParameter is undone by one with the same context and swapped legs *)
+Theorem fagt_10_20_c1_aux_xinvd:
+  !A GL tL GK tK GR tR l r G m D k f H n g.
+    mm_exchangeParameter = (A,(GL,tL),(GK,tK),(GR,tR),l,r) /\
+    attr_dpo_step mm_sig mm_SD I mm_TG A (GL,tL) (GK,tK) (GR,tR) l r G m D k f H n g ==>
+    ?m' k' n'. attr_dpo_step mm_sig mm_SD I mm_TG A (GL,tL) (GK,tK) (GR,tR) l r H m' D k' g G n' f
 Proof
-  rpt gen_tac >>
-  REWRITE_TAC[mm_exchangeParameter_def, c1020_step_def, fagt_9_2_def, fagt_10_20_c1_aux_xobs] >>
+  rpt gen_tac >> REWRITE_TAC[mm_exchangeParameter_def, pairTheory.PAIR_EQ] >>
+  disch_then (fn th => mp_tac (CONJUNCT2 th) >>
+    EVERY (map (SUBST_ALL_TAC o SYM) (CONJUNCTS (CONJUNCT1 th)))) >>
+  REWRITE_TAC[fagt_9_2_def, fagt_10_20_c1_aux_xobs] >>
   strip_tac >>
   `G IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj` by (imp_res_tac fagt_5_23_aux_po_parts) >>
   drule_then assume_tac fagt_4_11_c9_aux_cat >>
@@ -266,4 +271,15 @@ Proof
   imp_res_tac fagt_5_23_aux_po_parts >>
   rpt (goal_assum (first_assum o mp_then Any mp_tac)) >>
   asm_rewrite_tac[]
+QED
+
+(* aux for 10.20-c1: a step with exchangeParameter is undone by a step with exchangeParameter *)
+Theorem fagt_10_20_c1_aux_xinv:
+  !G H. c1020_step mm_exchangeParameter G H ==> c1020_step mm_exchangeParameter H G
+Proof
+  rpt gen_tac >>
+  `?A GL tL GK tK GR tR l r. mm_exchangeParameter = (A,(GL,tL),(GK,tK),(GR,tR),l,r)` by
+    metis_tac[pairTheory.PAIR] >>
+  asm_rewrite_tac[c1020_step_def] >> strip_tac >>
+  drule_all fagt_10_20_c1_aux_xinvd >> metis_tac[]
 QED
