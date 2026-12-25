@@ -109,7 +109,9 @@ QED
 
 (* aux for 10.20-c1: the matches with parameter names empty and a give a critical pair in the language *)
 Theorem fagt_10_20_c1_aux_s_cp:
-  ?P1 P2. c1020_cp mm_addParameter mm_addParameter c1020s_K (c1020s_o []) P1 (c1020s_o [26]) P2
+  ?D1 k1 f1 P1 n1 g1 D2 k2 f2 P2 n2 g2.
+    c1020_cp mm_addParameter mm_addParameter c1020s_K
+      (c1020s_o [],D1,k1,f1,P1,n1,g1) (c1020s_o [26],D2,k2,f2,P2,n2,g2)
 Proof
   simp[c1020_cp_def] >>
   `?m. m IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c1020s_K c1016_W /\ m IN agM2 mm_sig mm_SD I mm_TG` by
