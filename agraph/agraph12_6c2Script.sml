@@ -1,0 +1,145 @@
+Theory agraph12_6c2
+
+Ancestors agraph12_6c1 algB_11on agraph12_5 hlr7_8 agraph12_3c1 agraph12_2c3 agraph12_2c2 agraph11_5 agraph9_19u1 agraph8_10 agraph4_11c9 agraph8_12 agraph8_8 agraph8_7 agraph8_6 agraph8_4 agraph8_1 algB_16 algB_15 algB_11c1 algB_11 algB_8 algB_7 algB_1 catA_1 pred_set
+
+(* aux for 12.6-c2: L has a Method node a with a noOfPars edge np to nt, and a Class node c *)
+Definition c126c_L_def:
+  c126c_L (Sd : 's set) (D : ('a,'o,'s) alg) (a : 'vg) (c : 'vg) (np : 'ena) (nt : 'a) =
+    <| VG := {a; c}; EG := ({} : 'eg set);
+       VD := BIGUNION (IMAGE D.carrier Sd);
+       ENA := {np}; EEA := ({} : 'eea set);
+       sourceG := (\x. ARB); targetG := (\x. ARB);
+       sourceNA := (\x. a); targetNA := (\x. nt);
+       sourceEA := (\x. ARB); targetEA := (\x. ARB) |>
+End
+
+(* aux for 12.6-c2: X2 adds a Parameter node v, a param edge pe from a to v and a kind edge ke from v to rt *)
+Definition c126c_X2_def:
+  c126c_X2 (Sd : 's set) (D : ('a,'o,'s) alg) (a : 'vg) (c : 'vg) (v : 'vg) (pe : 'eg)
+           (np : 'ena) (ke : 'ena) (nt : 'a) (rt : 'a) =
+    <| VG := {a; c; v}; EG := {pe};
+       VD := BIGUNION (IMAGE D.carrier Sd);
+       ENA := {np; ke}; EEA := ({} : 'eea set);
+       sourceG := (\x. a); targetG := (\x. v);
+       sourceNA := (\x. if x = np then a else v);
+       targetNA := (\x. if x = np then nt else rt);
+       sourceEA := (\x. ARB); targetEA := (\x. ARB) |>
+End
+
+(* aux for 12.6-c2: an E-graph morphism given on graph nodes, graph edges, attribute edges and data *)
+Definition c126c_mor_def:
+  c126c_mor (P : ('eea1,'eg1,'ena1,'vd1,'vg1) egraph) (G : ('eea2,'eg2,'ena2,'vd2,'vg2) egraph)
+            (Sd : 's set) (A : ('vd1,'o,'s) alg)
+            (fV : 'vg1 -> 'vg2) (fE : 'eg1 -> 'eg2) (fNA : 'ena1 -> 'ena2) (f : 's -> 'vd1 -> 'vd2) =
+    <| fVG := fV; fEG := fE; fENA := fNA;
+       fEEA := (\x:'eea1. (ARB:'eea2));
+       fVD := (\x. if x IN BIGUNION (IMAGE A.carrier Sd)
+                   then f (@s. s IN Sd /\ x IN A.carrier s) x else ARB) |>
+End
+
+(* aux for 12.6-c2: the data node part of c126c_mor *)
+Theorem fagt_12_6_c2_aux_fvd:
+  !P G Sd A fV fE fNA f s x.
+    (!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+             DISJOINT (A.carrier s1) (A.carrier s2)) /\
+    s IN Sd /\ x IN A.carrier s ==> (c126c_mor P G Sd A fV fE fNA f).fVD x = f s x
+Proof
+  rpt strip_tac >>
+  `(@s'. s' IN Sd /\ x IN A.carrier s') = s` by
+    (irule SELECT_UNIQUE >> rw[] >> eq_tac >> rw[] >> CCONTR_TAC >>
+     `DISJOINT (A.carrier y) (A.carrier s)` by metis_tac[] >>
+     fs[DISJOINT_ALT] >> metis_tac[]) >>
+  simp[c126c_mor_def] >> metis_tac[]
+QED
+
+(* aux for 12.6-c2: c126c_mor is an M'_2 morphism of AGraphs_ATG *)
+Theorem fagt_12_6_c2_aux_mk:
+  !SIG Sd zc TG P A tP G D tG fV fE fNA f.
+    wf_sig SIG /\
+    ((P,A),tP) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    ((G,D),tG) IN (AGraphs_ATG SIG Sd zc TG).obj /\
+    P.EEA = {} /\
+    is_hom SIG A D f /\
+    (!x. x IN P.VG ==> fV x IN G.VG /\ (FST tG).fVG (fV x) = (FST tP).fVG x) /\
+    (!x. x NOTIN P.VG ==> fV x = ARB) /\ INJ fV P.VG G.VG /\
+    (!e. e IN P.EG ==>
+         fE e IN G.EG /\ (FST tG).fEG (fE e) = (FST tP).fEG e /\
+         G.sourceG (fE e) = fV (P.sourceG e) /\ G.targetG (fE e) = fV (P.targetG e)) /\
+    (!e. e NOTIN P.EG ==> fE e = ARB) /\ INJ fE P.EG G.EG /\
+    (!e. e IN P.ENA ==>
+         fNA e IN G.ENA /\ (FST tG).fENA (fNA e) = (FST tP).fENA e /\
+         G.sourceNA (fNA e) = fV (P.sourceNA e) /\
+         (!s. s IN Sd /\ P.targetNA e IN A.carrier s ==>
+              G.targetNA (fNA e) = f s (P.targetNA e))) /\
+    (!e. e NOTIN P.ENA ==> fNA e = ARB) /\ INJ fNA P.ENA G.ENA ==>
+    (((P,A),tP), ((c126c_mor P G Sd A fV fE fNA f, f), ((G,D),tG))) IN
+      (AGraphs_ATG SIG Sd zc TG).hom ((P,A),tP) ((G,D),tG) /\
+    (((P,A),tP), ((c126c_mor P G Sd A fV fE fNA f, f), ((G,D),tG))) IN agM2 SIG Sd zc TG
+Proof
+  rpt gen_tac >> PairCases_on `tP` >> PairCases_on `tG` >> strip_tac >>
+  `is_attr_graph SIG Sd P A /\ is_attr_graph SIG Sd G D /\
+   is_attr_gmor SIG Sd P A TG (final_alg_on zc SIG) tP0 tP1 /\
+   is_attr_gmor SIG Sd G D TG (final_alg_on zc SIG) tG0 tG1` by
+    fs[fagt_8_8_def, fagt_A_5_def, fagt_8_6_def] >>
+  `is_hom SIG A (final_alg_on zc SIG) tP1 /\ is_hom SIG D (final_alg_on zc SIG) tG1 /\
+   is_egmor P TG tP0 /\ is_egmor G TG tG0 /\
+   (!s x. s IN Sd /\ x IN A.carrier s ==> tP0.fVD x = tP1 s x) /\
+   (!s x. s IN Sd /\ x IN D.carrier s ==> tG0.fVD x = tG1 s x) /\
+   is_alg SIG A /\ is_alg SIG D /\ wf_egraph P` by
+    fs[fagt_8_4_mor_def, fagt_8_4_def] >>
+  `tP1 = (\s x. if x IN A.carrier s then zc s else ARB) /\
+   tG1 = (\s x. if x IN D.carrier s then zc s else ARB)` by
+    metis_tac[final_alg_on_hom_unique] >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+           DISJOINT (A.carrier s1) (A.carrier s2)` by fs[fagt_8_4_def] >>
+  `!s1 s2. s1 IN Sd /\ s2 IN Sd /\ s1 <> s2 ==>
+           DISJOINT (D.carrier s1) (D.carrier s2)` by fs[fagt_8_4_def] >>
+  `(!x. x IN P.VD <=> ?s. s IN Sd /\ x IN A.carrier s) /\
+   (!x. x IN G.VD <=> ?s. s IN Sd /\ x IN D.carrier s)` by
+    (fs[fagt_8_4_def] >> rw[] >> metis_tac[]) >>
+  `!s x. s IN Sd /\ x IN A.carrier s ==>
+         (c126c_mor P G Sd A fV fE fNA f).fVD x = f s x` by
+    metis_tac[fagt_12_6_c2_aux_fvd] >>
+  `!x. x NOTIN P.VD ==> (c126c_mor P G Sd A fV fE fNA f).fVD x = ARB` by
+    (qpat_x_assum `!x. x IN P.VD <=> _` (assume_tac o GSYM) >>
+     simp[c126c_mor_def] >> rw[] >> metis_tac[]) >>
+  `(c126c_mor P G Sd A fV fE fNA f).fVG = fV /\
+   (c126c_mor P G Sd A fV fE fNA f).fENA = fNA /\
+   (c126c_mor P G Sd A fV fE fNA f).fEG = fE /\
+   (c126c_mor P G Sd A fV fE fNA f).fEEA = (\x. ARB)` by simp[c126c_mor_def] >>
+  `!s x. x IN A.carrier s ==> f s x IN D.carrier s` by fs[fagt_B_8_def] >>
+  `is_egmor P G (c126c_mor P G Sd A fV fE fNA f)` by
+    (simp[fagt_8_1_egmor_def] >> rpt conj_tac >> rpt strip_tac >>
+     FIRST [(`P.targetNA e IN P.VD` by fs[fagt_8_1_def] >>
+             `?s. s IN Sd /\ P.targetNA e IN A.carrier s` by metis_tac[] >>
+             `(c126c_mor P G Sd A fV fE fNA f).fVD (P.targetNA e) = f s (P.targetNA e)` by
+               metis_tac[] >>
+             metis_tac[]) >> NO_TAC,
+            (`?s. s IN Sd /\ v IN A.carrier s` by metis_tac[] >>
+             `(c126c_mor P G Sd A fV fE fNA f).fVD v = f s v` by metis_tac[] >>
+             `f s v IN D.carrier s` by metis_tac[] >> simp[] >> metis_tac[]) >> NO_TAC,
+            (simp[] >> NO_TAC),
+            metis_tac[]]) >>
+  `(c126c_mor P G Sd A fV fE fNA f, f) IN (AGraphs SIG Sd).hom (P,A) (G,D)` by
+    simp[fagt_8_6_def, fagt_8_4_mor_def] >>
+  `(AGraphs SIG Sd).comp (P,A) (G,D) (TG, final_alg_on zc SIG) (tG0,tG1)
+     (c126c_mor P G Sd A fV fE fNA f, f) = (tP0,tP1)` by
+    (simp[fagt_8_6_def, egmor_comp_def] >>
+     simp[egmor_component_equality, FUN_EQ_THM] >> rpt conj_tac >> gen_tac >>
+     FIRST [(rw[] >> fs[fagt_8_1_egmor_def]) >> NO_TAC,
+            (reverse (Cases_on `?s. s IN Sd /\ x IN A.carrier s`)
+             >- (`x NOTIN P.VD` by metis_tac[] >> simp[] >>
+                 qpat_x_assum `is_egmor P TG tP0`
+                   (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >> simp[])
+             >- (simp[] >> fs[] >>
+                 `f s x IN D.carrier s` by fs[fagt_B_8_def] >>
+                 `tG0.fVD (f s x) = zc s` by (res_tac >> gvs[]) >>
+                 `tP0.fVD x = zc s` by (res_tac >> gvs[]) >>
+                 `(c126c_mor P G Sd A fV fE fNA f).fVD x = f s x` by metis_tac[] >>
+                 simp[])) >> NO_TAC]) >>
+  qpat_x_assum `tP1 = _` kall_tac >> qpat_x_assum `tG1 = _` kall_tac >>
+  conj_asm1_tac
+  >- (simp[fagt_12_2_c2_aux_hom] >> fs[fagt_8_8_def, fagt_A_5_def])
+  >- (simp[agM2_def] >> rpt conj_tac >>
+      TRY (simp[c126c_mor_def] >> gvs[INJ_DEF] >> NO_TAC) >> first_assum ACCEPT_TAC)
+QED
