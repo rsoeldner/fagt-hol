@@ -252,3 +252,90 @@ Proof
   `j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5` by decide_tac >>
   rpt (qpat_x_assum `!P. _` kall_tac) >> gvs[e714_aux_4]
 QED
+
+(* aux for 7.14-c1: a composite equals a morphism when it does on the items of the source *)
+Theorem e714_aux_6:
+  !(G : (num,num) graph) (H : (num,num) graph) p q f.
+    is_gmor G H p ==>
+    (gmor_comp G q f = p <=>
+     (!v. v IN G.V ==> q.fV (f.fV v) = p.fV v) /\
+     (!e. e IN G.E ==> q.fE (f.fE e) = p.fE e))
+Proof
+  rpt strip_tac >> eq_tac >> strip_tac
+  >- (pop_assum (SUBST1_TAC o SYM) >> simp[gmor_comp_def, restrict_def])
+  >> rw[gmor_comp_def, gmor_component_equality, FUN_EQ_THM, restrict_def] >>
+  rw[] >> fs[fagt_2_4_def]
+QED
+
+(* aux for 7.14-c1: G0 with a new loop d at w *)
+Definition e714_addloop_def:
+  e714_addloop (G0 : (num,num) graph) w d =
+    <| V := G0.V; E := G0.E UNION {d};
+       s := (\e. if e = d then w else G0.s e); t := (\e. if e = d then w else G0.t e) |>
+End
+
+(* aux for 7.14-c1: T_j is S_j with the loop 1 at p_j(v) *)
+Theorem e714_aux_T:
+  !j. e714_T j = e714_addloop (e714_S j) (e714_pv j) 1
+Proof
+  rw[e714_T_def, e714_addloop_def]
+QED
+
+(* aux for 7.14-c1: an injective G0 -> H extends to G0 plus a loop when the image point has a fresh loop *)
+Theorem e714_aux_7a:
+  !(G0 : (num,num) graph) (H : (num,num) graph) w d p e.
+    wf_graph G0 /\ w IN G0.V /\ d NOTIN G0.E /\ gmor_inj G0 H p /\
+    e IN H.E /\ H.s e = p.fV w /\ H.t e = p.fV w /\
+    (!e0. e0 IN G0.E ==> p.fE e0 <> e) ==>
+    gmor_inj (e714_addloop G0 w d) H
+      <| fV := restrict G0.V p.fV;
+         fE := restrict (G0.E UNION {d}) (\x. if x = d then e else p.fE x) |> /\
+    gmor_comp G0 <| fV := restrict G0.V p.fV;
+                   fE := restrict (G0.E UNION {d}) (\x. if x = d then e else p.fE x) |>
+      (e714_mor G0 (\x. x) (\x. x)) = p
+Proof
+  rpt gen_tac >> strip_tac >>
+  `is_gmor G0 H p` by fs[fagt_2_4_inj_def] >>
+  `(!v. v IN G0.V ==> p.fV v IN H.V) /\ (!x. x IN G0.E ==> p.fE x IN H.E) /\
+   (!x. x IN G0.E ==> p.fV (G0.s x) = H.s (p.fE x)) /\
+   (!x. x IN G0.E ==> p.fV (G0.t x) = H.t (p.fE x)) /\
+   (!v1 v2. v1 IN G0.V /\ v2 IN G0.V /\ p.fV v1 = p.fV v2 ==> v1 = v2) /\
+   (!e1 e2. e1 IN G0.E /\ e2 IN G0.E /\ p.fE e1 = p.fE e2 ==> e1 = e2) /\
+   (!x. x IN G0.E ==> G0.s x IN G0.V /\ G0.t x IN G0.V)` by
+    fs[fagt_2_4_inj_def, fagt_2_4_def, fagt_2_1_def] >>
+  qpat_x_assum `gmor_inj _ _ _` kall_tac >> qpat_x_assum `wf_graph _` kall_tac >>
+  qpat_x_assum `is_gmor _ _ _` mp_tac >> strip_tac >>
+  conj_tac
+  >- (simp_tac (srw_ss()) [e714_addloop_def, fagt_2_4_inj_def, fagt_2_4_def, restrict_def] >>
+      rpt conj_tac >> rpt gen_tac >> rpt strip_tac >>
+      rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >> metis_tac[])
+  >> simp_tac (srw_ss()) [gmor_comp_def, gmor_component_equality, FUN_EQ_THM, restrict_def, e714_mor_def] >>
+  fs[fagt_2_4_def] >> conj_tac >> gen_tac >> rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >> metis_tac[]
+QED
+
+(* aux for 7.14-c1: an injective S_j -> H extends to T_j when p_j(v) has a loop outside the image *)
+Theorem e714_aux_7:
+  !j (H : (num,num) graph) p e.
+    1 <= j /\ j <= 5 /\ gmor_inj (e714_S j) H p /\
+    e IN H.E /\ H.s e = p.fV (e714_pv j) /\ H.t e = p.fV (e714_pv j) /\
+    (!e0. e0 IN (e714_S j).E ==> p.fE e0 <> e) ==>
+    ?q. gmor_inj (e714_T j) H q /\ gmor_comp (e714_S j) q (e714_t j) = p
+Proof
+  rpt strip_tac >>
+  `wf_graph (e714_S j)` by metis_tac[e714_aux_1] >>
+  `e714_pv j IN (e714_S j).V /\ 1 NOTIN (e714_S j).E` by
+    (`j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5` by decide_tac >> gvs[] >> EVAL_TAC) >>
+  rewrite_tac[e714_aux_T, e714_t_def] >> metis_tac[e714_aux_7a]
+QED
+
+(* aux for 7.14-c1: an injective T_j -> H gives a loop at the image of p_j(v) *)
+Theorem e714_aux_8:
+  !j (H : (num,num) graph) q.
+    gmor_inj (e714_T j) H q ==>
+    q.fE 1 IN H.E /\ H.s (q.fE 1) = q.fV (e714_pv j) /\ H.t (q.fE 1) = q.fV (e714_pv j)
+Proof
+  rpt gen_tac >> PURE_REWRITE_TAC[fagt_2_4_inj_def, fagt_2_4_def] >> strip_tac >>
+  `1 IN (e714_T j).E /\ (e714_T j).s 1 = e714_pv j /\ (e714_T j).t 1 = e714_pv j` by
+    simp_tac (srw_ss()) [e714_T_def] >>
+  metis_tac[]
+QED
