@@ -62,14 +62,3 @@ End
 Definition fagt_3_25_u1_trestrict2_def:
   tg_overlap_e2 n1 m2 = (FST m2,(FST (SND m2),tg_overlap n1 m2))
 End
-
-(* aux for 3.25-u1 *)
-Theorem fagt_3_25_u1_aux_1:
-  (!n1 m2. (g_overlap_e1 n1 m2, g_overlap_e2 n1 m2) IN gcrit_E) /\
-  (!n1 m2. (tg_overlap_e1 n1 m2, tg_overlap_e2 n1 m2) IN tgcrit_E)
-Proof
-  simp[gcrit_E_def, tgcrit_E_def, fagt_3_25_u1_restrict_def,
-       fagt_3_25_u1_trestrict_def, fagt_3_25_u1_restrict2_def,
-       fagt_3_25_u1_trestrict2_def, fagt_3_25_u1_overlap_def,
-       fagt_3_25_u1_toverlap_def, tgjs_def, gjs_def, gimg_def]
-QED
