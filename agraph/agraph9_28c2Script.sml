@@ -1,6 +1,6 @@
 Theory agraph9_28c2
 
-Ancestors agraph9_26 agraph9_25 agraph9_24 agraph9_6u1 agraph9_6u1a agraph9_5c1 agraph9_4 agraph11_3 agraph8_8 hlr4_27 catA_1b catA_1 pred_set
+Ancestors agraph9_26 agraph9_6c1b agraph9_25 agraph9_24 agraph9_6u1 agraph9_6u1a agraph9_5c1 agraph9_4 agraph11_3 agraph8_8 hlr4_27 catA_1b catA_1 pred_set
 
 (* aux for 9.28-c2: pushing out along an identity returns the other leg (L* = C_1) *)
 Theorem fagt_9_28_c2_aux_po_id:
@@ -63,4 +63,19 @@ Proof
     `C1`,`C2`,`s1`,`s2`,`ef1`,`ef2`,`kk1`,`kk2`,`lC`,`rC`,`q1`,`q2`,`L`,`K'`,`R`,`l`,`r`] mp_tac) >>
   impl_tac >- asm_rewrite_tac[] >>
   disch_then (drule o CONJUNCT1) >> metis_tac[]
+QED
+
+(* aux for 9.28-c2: the given sequence AG_1 => AG_2 (addClass, m_2) => AG_3 (addParameter, m_3) of Ex 9.6 *)
+Theorem fagt_9_28_c2_aux_seq:
+  ?m2 D2 k2 f2 n2 g2 m3 D3 k3 f3 n3 g3.
+    attr_dpo_step mm_sig mm_SD I mm_TG mm_T
+      (mm_addClass_L,mm_addClass_tL) (mm_addClass_K,mm_addClass_tK)
+      (mm_addClass_R,mm_addClass_tR) mm_addClass_k mm_addClass_k
+      c96_AG1 m2 D2 k2 f2 c96_AG2 n2 g2 /\
+    attr_dpo_step mm_sig mm_SD I mm_TG mm_T
+      (mm_addParameter_L,mm_addParameter_tL) (mm_addParameter_K,mm_addParameter_tK)
+      (mm_addParameter_R,mm_addParameter_tR) mm_addParameter_k mm_addParameter_k
+      c96_AG2 m3 D3 k3 f3 c96_AG3 n3 g3
+Proof
+  metis_tac[fagt_9_6_c1_aux_s2, fagt_9_6_c1_aux_s3]
 QED
