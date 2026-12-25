@@ -12,6 +12,22 @@ Definition c1016_lcp_def:
       m IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom Q G /\ m IN agM2 mm_sig mm_SD I mm_TG
 End
 
+(* aux for 10.16-c2: facts of graphs derivable from the empty graph: one param edge into and one type edge out of a Parameter, one attribute of each kind per owner, one order per param edge, distinct orders per Method *)
+Definition c1016_inv_def:
+  c1016_inv (g : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph)
+            (t : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor) <=>
+    (!e1 e2. e1 IN g.EG /\ e2 IN g.EG /\ t.fEG e1 = MM_eg T_param /\ t.fEG e2 = MM_eg T_param /\
+             g.targetG e1 = g.targetG e2 ==> e1 = e2) /\
+    (!e1 e2. e1 IN g.EG /\ e2 IN g.EG /\ t.fEG e1 = MM_eg T_type /\ t.fEG e2 = MM_eg T_type /\
+             g.sourceG e1 = g.sourceG e2 ==> e1 = e2) /\
+    (!a1 a2. a1 IN g.ENA /\ a2 IN g.ENA /\ t.fENA a1 = t.fENA a2 /\
+             g.sourceNA a1 = g.sourceNA a2 ==> a1 = a2) /\
+    (!a1 a2. a1 IN g.EEA /\ a2 IN g.EEA /\ g.sourceEA a1 = g.sourceEA a2 ==> a1 = a2) /\
+    (!a1 a2. a1 IN g.EEA /\ a2 IN g.EEA /\
+             g.sourceG (g.sourceEA a1) = g.sourceG (g.sourceEA a2) /\
+             g.targetEA a1 = g.targetEA a2 ==> a1 = a2)
+End
+
 (* aux for 10.16-c2: two overlaps of L1, L2 are isomorphic on graph nodes and all kinds of edges, compatibly with the matches *)
 Definition c1016_sim_def:
   c1016_sim (GL1 : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph) (GL2 : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph)
