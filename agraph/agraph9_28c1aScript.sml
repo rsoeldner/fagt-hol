@@ -214,10 +214,11 @@ Definition c928_e2_def:
               c928_E))
 End
 
-(* aux for 9.28-c1: k_1 : K_1 -> C_1, from the empty graph *)
+(* aux for 9.28-c1: k_1 : K_1 -> C_1, from the empty graph, maps as in e_1 *)
 Definition c928_k1_def:
   c928_k1 = (((mm_addClass_K,mm_T),mm_addClass_tK),
-             (c1043_mor mm_T mm_addClass_K (\v. v) (\e. e) (\e. e) (\e. e) (c928_din INL), c928_C1))
+             (c1043_mor mm_T mm_addClass_K (\v. MM_it 4) (\e. e) (\e. MM_it 5) (\e. e) (c928_din INL),
+              c928_C1))
 End
 
 (* aux for 9.28-c1: f_1 : C_1 -> E, the inclusion *)
@@ -232,7 +233,10 @@ Definition c928_k2_def:
   c928_k2 = (((mm_addParameter_K,mm_T),mm_addParameter_tK),
              (c1043_mor mm_T mm_addParameter_K
                 (\v. if v = MM_it 1 then MM_it 1 else if v = MM_it 2 then MM_it 4 else MM_it 6)
-                (\e. e) (\e. e) (\e. e) (c928_din INR), c928_C2))
+                (\e. if e = MM_it 5 then MM_it 7 else MM_it 8)
+                (\e. if e = MM_it 4 then MM_it 3 else if e = MM_it 7 then MM_it 9
+                     else if e = MM_it 8 then MM_it 10 else MM_it 11)
+                (\e. MM_it 12) (c928_din INR), c928_C2))
 End
 
 (* aux for 9.28-c1: f_2 : C_2 -> E, the inclusion *)
