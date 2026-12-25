@@ -1,0 +1,295 @@
+Theory agraph9_28c1a
+
+Ancestors agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_17u1 agraph9_6u1 agraph9_6u1a agraph4_11c8 agraph8_12 agraph8_9c2 agraph8_8 agraph8_7 agraph8_5c2 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 catA_1 alist list pred_set
+
+(* aux for 9.28-c1: a total injective coding of the terms over X+X as terms over X *)
+Definition c928_enc_def:
+  (c928_enc (TVar (s : dsig_sort) (INL v)) =
+     (TOp s DS_a [TVar s v] : (dsig_op, dsig_sort, mm_var) sigma_term)) /\
+  (c928_enc (TVar s (INR v)) = TOp s DS_a [TVar s v; TVar s v]) /\
+  (c928_enc (TConst s op) = TConst s op) /\
+  (c928_enc (TOp s op ts) = TOp s op (TConst s op :: MAP c928_enc ts))
+Termination
+  WF_REL_TAC `measure (sigma_term_size (K 0) (K 0) (K 0))` >> rpt strip_tac >>
+  Induct_on `ts` >> rw[] >> fs[fetch "algB_1" "sigma_term_size_def"] >> res_tac >> simp[]
+End
+
+(* aux for 9.28-c1: the coding of a variable *)
+Theorem fagt_9_28_c1_aux_encvar:
+  !s x. c928_enc (TVar s x) =
+        sum_CASE x (\v. TOp s DS_a [TVar s v]) (\v. TOp s DS_a [TVar s v; TVar s v])
+Proof
+  rpt gen_tac >> Cases_on `x` >> simp[c928_enc_def]
+QED
+
+(* aux for 9.28-c1: MAP of a function injective on the list's members *)
+Theorem fagt_9_28_c1_aux_mapinj:
+  !f l l'. (!x. MEM x l ==> !y. f x = f y ==> x = y) /\ MAP f l = MAP f l' ==> l = l'
+Proof
+  gen_tac >> Induct >> rpt strip_tac >> Cases_on `l'` >> fs[] >> metis_tac[]
+QED
+
+(* aux for 9.28-c1: the coding is injective *)
+Theorem fagt_9_28_c1_aux_encinj:
+  !t1 t2. c928_enc t1 = c928_enc t2 ==> t1 = t2
+Proof
+  Induct_on `t1` >> rpt strip_tac >> Cases_on `t2` >>
+  gvs[c928_enc_def, fagt_9_28_c1_aux_encvar, AllCaseEqs()] >>
+  metis_tac[fagt_9_28_c1_aux_mapinj]
+QED
+
+(* aux for 9.28-c1: the coding keeps the sort *)
+Theorem fagt_9_28_c1_aux_encsort:
+  !t. term_sort (c928_enc t) = term_sort t
+Proof
+  Cases >> simp[c928_enc_def, term_sort_def, fagt_9_28_c1_aux_encvar] >>
+  TRY (CASE_TAC >> simp[term_sort_def])
+QED
+
+(* aux for 9.28-c1: decoding, the left inverse of the coding *)
+Definition c928_dec_def:
+  c928_dec (y : mm_el) = @t. MM_tm (c928_enc t) = y
+End
+
+(* aux for 9.28-c1 *)
+Theorem fagt_9_28_c1_aux_decenc:
+  !t. c928_dec (MM_tm (c928_enc t)) = t
+Proof
+  gen_tac >> simp[c928_dec_def] >> SELECT_ELIM_TAC >> metis_tac[fagt_9_28_c1_aux_encinj]
+QED
+
+(* aux for 9.28-c1: the copy of T_DSIG(X+X) in mm_el, the data algebra of E, C_1, C_2 *)
+Definition c928_T_def:
+  c928_T = mm_lift (MM_tm o c928_enc) c928_dec (term_alg dsig (varsum mm_X mm_X))
+End
+
+(* aux for 9.28-c1: carriers of c928_T *)
+Theorem fagt_9_28_c1_aux_car:
+  (!s. c928_T.carrier (MM_sort s) =
+       IMAGE (MM_tm o c928_enc) ((term_alg dsig (varsum mm_X mm_X)).carrier s)) /\
+  (!x. (!s. x <> MM_sort s) ==> c928_T.carrier x = {}) /\
+  (!s t. MM_tm (c928_enc t) IN c928_T.carrier (MM_sort s) <=>
+         t IN (term_alg dsig (varsum mm_X mm_X)).carrier s)
+Proof
+  simp[c928_T_def, mm_lift_def, mm_lcar_def] >> rpt strip_tac
+  >- (Cases_on `x` >> fs[])
+  >> metis_tac[fagt_9_28_c1_aux_encinj]
+QED
+
+(* aux for 9.28-c1: c928_T is an algebra with disjoint data carriers *)
+Theorem fagt_9_28_c1_aux_alg:
+  is_alg mm_sig c928_T /\
+  (!s1 s2. s1 IN mm_SD /\ s2 IN mm_SD /\ s1 <> s2 ==>
+           DISJOINT (c928_T.carrier s1) (c928_T.carrier s2))
+Proof
+  `wf_sig dsig` by simp[fagt_8_5_c2] >> conj_tac
+  >- (simp[c928_T_def] >> irule fagt_9_6_u1_aux_lift >>
+      simp[fagt_B_16_aux_alg, fagt_9_28_c1_aux_decenc])
+  >> simp[mm_SD_def, PULL_EXISTS, fagt_9_28_c1_aux_car] >>
+  simp[DISJOINT_DEF, EXTENSION, PULL_EXISTS, fagt_B_15_def, fagt_B_13_def] >>
+  rpt strip_tac >> CCONTR_TAC >> gvs[] >> imp_res_tac fagt_9_28_c1_aux_encinj >> gvs[]
+QED
+
+(* aux for 9.28-c1: the data map T(X) -> T(X+X) renaming each variable by inj *)
+Definition c928_din_def:
+  c928_din (inj : mm_var -> mm_var + mm_var) x =
+    MM_tm (c928_enc (ext_asg (term_alg dsig (varsum mm_X mm_X)) (\s v. TVar s (inj v)) (mm_untm x)))
+End
+
+(* aux for 9.28-c1: the assignment of X+X in D: the first copy as in step 2, the second as in step 3 of Ex 9.6 *)
+Definition c928_asg_def:
+  c928_asg s (x : mm_var + mm_var) =
+    case x of INL v => c915_asg s v | INR v => c96_asg 1 s v
+End
+
+(* aux for 9.28-c1: the data map of m, evaluation under c928_asg *)
+Definition c928_dm_def:
+  c928_dm x = MM_val (ext_asg fagt_8_5_c2 c928_asg (c928_dec x))
+End
+
+(* aux for 9.28-c1: the renamings are homomorphisms T(X) -> T(X+X) *)
+Theorem fagt_9_28_c1_aux_dinhom:
+  !inj. (!s v. v IN mm_X s ==> inj v IN varsum mm_X mm_X s) ==>
+    is_hom mm_sig mm_T c928_T (\s x. if x IN mm_T.carrier s then c928_din inj x else ARB)
+Proof
+  rpt strip_tac >> `wf_sig dsig` by simp[fagt_8_5_c2] >>
+  qspecl_then [`MM_tm`, `mm_untm`, `MM_tm o c928_enc`, `c928_dec`, `term_alg dsig mm_X`,
+               `term_alg dsig (varsum mm_X mm_X)`,
+               `b16_bar dsig mm_X (term_alg dsig (varsum mm_X mm_X)) (\s v. TVar s (inj v))`,
+               `c928_din inj`] mp_tac fagt_9_15_c1_aux_lifthom >>
+  REWRITE_TAC[GSYM mm_T_def, GSYM c928_T_def] >> disch_then irule >>
+  simp[mm_untm_def, fagt_9_28_c1_aux_decenc] >> conj_tac
+  >- (simp[c928_din_def, mm_untm_def, b16_bar_def] >> rw[] >> fs[fagt_B_15_def])
+  >> irule fagt_B_16_aux_hom >> simp[fagt_B_16_aux_alg] >>
+  rpt strip_tac >> res_tac >> simp[fagt_B_16_aux_car, fagt_B_13_def, wf_term_def, term_sort_def] >>
+  Cases_on `s` >> fs[mm_X_def, dsig_def]
+QED
+
+(* aux for 9.28-c1: the renamings by INL and INR *)
+Theorem fagt_9_28_c1_aux_dinhoms:
+  is_hom mm_sig mm_T c928_T (\s x. if x IN mm_T.carrier s then c928_din INL x else ARB) /\
+  is_hom mm_sig mm_T c928_T (\s x. if x IN mm_T.carrier s then c928_din INR x else ARB)
+Proof
+  conj_tac >> irule fagt_9_28_c1_aux_dinhom >> simp[varsum_def]
+QED
+
+(* aux for 9.28-c1: evaluation under c928_asg is a homomorphism T(X+X) -> D *)
+Theorem fagt_9_28_c1_aux_dmhom:
+  is_hom mm_sig c928_T mm_D (\s x. if x IN c928_T.carrier s then c928_dm x else ARB)
+Proof
+  `wf_sig dsig /\ is_alg dsig fagt_8_5_c2` by simp[fagt_8_5_c2] >>
+  qspecl_then [`MM_tm o c928_enc`, `c928_dec`, `MM_val`, `mm_unval`,
+               `term_alg dsig (varsum mm_X mm_X)`, `fagt_8_5_c2`,
+               `b16_bar dsig (varsum mm_X mm_X) fagt_8_5_c2 c928_asg`, `c928_dm`] mp_tac
+    fagt_9_15_c1_aux_lifthom >>
+  REWRITE_TAC[GSYM mm_D_def, GSYM c928_T_def] >> disch_then irule >>
+  simp[mm_unval_def, fagt_9_28_c1_aux_decenc] >> conj_tac
+  >- (simp[c928_dm_def, fagt_9_28_c1_aux_decenc, b16_bar_def] >> rw[] >> fs[fagt_B_15_def])
+  >> irule fagt_B_16_aux_hom >> simp[] >>
+  Cases >> simp[varsum_def, PULL_EXISTS] >> rpt strip_tac >>
+  fs[mm_X_def, c928_asg_def, c96_asg_def, c915_asg_def, fagt_8_5_c2_def, dsig_carrier_def] >>
+  rw[] >> simp[c915_add_def, c915_nat_def]
+QED
+
+(* aux for 9.28-c1: the attribute values (n,2) and (ptype,1) of E *)
+Definition c928_n2_def:
+  c928_n2 = MM_tm (c928_enc (TVar DS_nat (INR MV_n)))
+End
+
+(* aux for 9.28-c1 *)
+Definition c928_pt1_def:
+  c928_pt1 = MM_tm (c928_enc (TVar DS_string (INL MV_ptype)))
+End
+
+(* aux for 9.28-c1: the values of the data maps on the attribute values *)
+Theorem fagt_9_28_c1_aux_dval:
+  c928_n2 IN c928_T.carrier (MM_sort DS_nat) /\
+  c928_pt1 IN c928_T.carrier (MM_sort DS_string) /\
+  c928_din INL mm_vptype = c928_pt1 /\ c928_din INR mm_vn = c928_n2 /\
+  c928_dm c928_n2 = MM_val (V_nat 0) /\ c928_dm c928_pt1 = MM_val c915_nat
+Proof
+  simp[c928_n2_def, c928_pt1_def, cj 3 fagt_9_28_c1_aux_car, fagt_B_16_aux_car, fagt_B_13_def,
+       wf_term_def, term_sort_def, varsum_def, mm_X_def, dsig_def, c928_din_def, mm_vptype_def,
+       mm_vn_def, mm_untm_def, fagt_B_14_def, c928_dm_def, fagt_9_28_c1_aux_decenc,
+       c928_asg_def, c96_asg_def, c915_asg_def]
+QED
+
+(* aux for 9.28-c1: maps of E, C_1, C_2: noOfPars edge 3 of node 1, cname edge 5 of node 4 *)
+Definition c928_F_def:
+  c928_F = ([], [], [(MM_it 3,MM_it 1); (MM_it 5,MM_it 4)],
+            [(MM_it 3,c928_n2); (MM_it 5,c928_pt1)], [], [])
+End
+
+(* aux for 9.28-c1: E: 1:Method with noOfPars (n,2), 4:Class with cname (ptype,1) *)
+Definition c928_E_def:
+  c928_E = c1043_ob c928_T c928_F c96_ty {MM_it 1; MM_it 4} {} {MM_it 3; MM_it 5} {}
+End
+
+(* aux for 9.28-c1: C_1: the Method node with noOfPars (n,2) *)
+Definition c928_C1_def:
+  c928_C1 = c1043_ob c928_T c928_F c96_ty {MM_it 1} {} {MM_it 3} {}
+End
+
+(* aux for 9.28-c1: C_2: E without the noOfPars edge *)
+Definition c928_C2_def:
+  c928_C2 = c1043_ob c928_T c928_F c96_ty {MM_it 1; MM_it 4} {} {MM_it 5} {}
+End
+
+(* aux for 9.28-c1: e_1 : R_1 -> E, items as the comatch n_2 of Ex 9.6, data renamed by INL *)
+Definition c928_e1_def:
+  c928_e1 = (((mm_addClass_R,mm_T),mm_addClass_tR),
+             (c1043_mor mm_T mm_addClass_R (\v. MM_it 4) (\e. e) (\e. MM_it 5) (\e. e) (c928_din INL),
+              c928_E))
+End
+
+(* aux for 9.28-c1: e_2 : L_2 -> E, items as the match m_3 of Ex 9.6, data renamed by INR *)
+Definition c928_e2_def:
+  c928_e2 = (((mm_addParameter_L,mm_T),mm_addParameter_tL),
+             (c1043_mor mm_T mm_addParameter_L
+                (\v. if v = MM_it 1 then MM_it 1 else if v = MM_it 2 then MM_it 4 else MM_it 6)
+                (\e. if e = MM_it 5 then MM_it 7 else MM_it 8)
+                (\e. if e = MM_it 4 then MM_it 3 else if e = MM_it 7 then MM_it 9
+                     else if e = MM_it 8 then MM_it 10 else MM_it 11)
+                (\e. MM_it 12) (c928_din INR),
+              c928_E))
+End
+
+(* aux for 9.28-c1: k_1 : K_1 -> C_1, from the empty graph *)
+Definition c928_k1_def:
+  c928_k1 = (((mm_addClass_K,mm_T),mm_addClass_tK),
+             (c1043_mor mm_T mm_addClass_K (\v. v) (\e. e) (\e. e) (\e. e) (c928_din INL), c928_C1))
+End
+
+(* aux for 9.28-c1: f_1 : C_1 -> E, the inclusion *)
+Definition c928_f1_def:
+  c928_f1 = (c928_C1,
+             (c1043_mor c928_T (mm_gr c928_T c928_F {MM_it 1} {} {MM_it 3} {})
+                (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c928_E))
+End
+
+(* aux for 9.28-c1: k_2 : K_2 -> C_2, the nodes as in e_2 *)
+Definition c928_k2_def:
+  c928_k2 = (((mm_addParameter_K,mm_T),mm_addParameter_tK),
+             (c1043_mor mm_T mm_addParameter_K
+                (\v. if v = MM_it 1 then MM_it 1 else if v = MM_it 2 then MM_it 4 else MM_it 6)
+                (\e. e) (\e. e) (\e. e) (c928_din INR), c928_C2))
+End
+
+(* aux for 9.28-c1: f_2 : C_2 -> E, the inclusion *)
+Definition c928_f2_def:
+  c928_f2 = (c928_C2,
+             (c1043_mor c928_T (mm_gr c928_T c928_F {MM_it 1; MM_it 4} {} {MM_it 5} {})
+                (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c928_E))
+End
+
+(* aux for 9.28-c1: m : E -> AG_2, identity on items, evaluation on data *)
+Definition c928_m_def:
+  c928_m = (c928_E,
+            (c1043_mor c928_T (mm_gr c928_T c928_F {MM_it 1; MM_it 4} {} {MM_it 3; MM_it 5} {})
+               (\v. v) (\e. e) (\e. e) (\e. e) c928_dm, c96_AG2))
+End
+
+(* aux for 9.28-c1: unfolding for the side conditions *)
+val c928_ss = [mm_ok_def, mm_fn_def, mm_TG_def, ex89_TG_def, fagt_9_6_u1_aux_terms,
+               REWRITE_RULE [fagt_9_6_u1_aux_car, IN_IMAGE] fagt_9_6_u1_aux_terms,
+               fagt_9_6_u1_aux_car, fagt_8_5_c2_def, dsig_carrier_def, c915_add_def,
+               c915_nat_def, fagt_9_6_u1_aux_disj, fagt_9_6_u1_aux_alg, c96_ty_def,
+               mm_addClass_typ_def, mm_addParameter_typ_def, fagt_9_28_c1_aux_alg,
+               fagt_9_28_c1_aux_dval, fagt_9_28_c1_aux_dinhoms, fagt_9_28_c1_aux_dmhom,
+               DISJ_IMP_THM, FORALL_AND_THM, SUBSET_DEF];
+
+(* aux for 9.28-c1: E, C_1, C_2 are objects of AGraphs_ATG *)
+Theorem fagt_9_28_c1_aux_objs:
+  c928_E IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj /\
+  c928_C1 IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj /\
+  c928_C2 IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj
+Proof
+  REWRITE_TAC[c928_E_def, c928_C1_def, c928_C2_def, c1043_ob_def] >>
+  rpt conj_tac >> irule fagt_9_6_u1_aux_obj >> PURE_REWRITE_TAC[c928_F_def] >>
+  simp c928_ss
+QED
+
+(* aux for 9.28-c1: e_1, e_2, k_1, f_1, k_2, f_2, m are morphisms of AGraphs_ATG *)
+Theorem fagt_9_28_c1_aux_homs:
+  let C = AGraphs_ATG mm_sig mm_SD I mm_TG in
+  c928_e1 IN C.hom ((mm_addClass_R,mm_T),mm_addClass_tR) c928_E /\
+  c928_e2 IN C.hom ((mm_addParameter_L,mm_T),mm_addParameter_tL) c928_E /\
+  c928_k1 IN C.hom ((mm_addClass_K,mm_T),mm_addClass_tK) c928_C1 /\
+  c928_f1 IN C.hom c928_C1 c928_E /\
+  c928_k2 IN C.hom ((mm_addParameter_K,mm_T),mm_addParameter_tK) c928_C2 /\
+  c928_f2 IN C.hom c928_C2 c928_E /\
+  c928_m IN C.hom c928_E c96_AG2
+Proof
+  `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
+  PURE_REWRITE_TAC[LET_THM] >> BETA_TAC >>
+  PURE_REWRITE_TAC[c928_e1_def, c928_e2_def, c928_k1_def, c928_f1_def, c928_k2_def,
+    c928_f2_def, c928_m_def, c928_E_def, c928_C1_def, c928_C2_def, c96_AG2_def, c1043_ob_def,
+    mm_addClass_R_def, mm_addClass_K_def, mm_addClass_tR_def, mm_addClass_tK_def,
+    mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_tL_def,
+    mm_addParameter_tK_def] >>
+  ASM_SIMP_TAC bool_ss [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ] >>
+  PURE_REWRITE_TAC[c928_F_def, mm_addClass_F_def, mm_addParameter_F_def, c96_F_def] >>
+  rpt conj_tac >> irule fagt_10_4_c3_aux_mor >> rpt conj_tac >>
+  TRY (simp c928_ss >> NO_TAC) >>
+  simp c928_ss >> rw[] >> TRY (irule fagt_8_12_aux_idhom) >> simp c928_ss
+QED
