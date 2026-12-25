@@ -483,3 +483,140 @@ Proof
   qpat_x_assum `wf_egraph Q0` (strip_assume_tac o REWRITE_RULE [fagt_8_1_def]) >>
   REWRITE_TAC[c1016b_mor_def] >> rpt conj_tac >> rpt gen_tac >> strip_tac >> metis_tac[]
 QED
+
+(* aux for 10.16-c2: an E-graph map that is an inclusion *)
+Definition c1016b_inc_def:
+  c1016b_inc (K : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph) (X : (mm_el,mm_el,mm_el,mm_el,mm_el) egraph)
+             (l : (mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el,mm_el) egmor) <=>
+    (!x. x IN K.VG ==> x IN X.VG /\ l.fVG x = x) /\ (!x. x IN K.EG ==> x IN X.EG /\ l.fEG x = x) /\
+    (!x. x IN K.ENA ==> x IN X.ENA /\ l.fENA x = x) /\ (!x. x IN K.EEA ==> x IN X.EEA /\ l.fEEA x = x)
+End
+
+(* aux for 10.16-c2: a pushout of a step, seen on the E-graphs and algebras *)
+Theorem fagt_10_16_c2_aux_b_po:
+  !GK tK X tX D0 D1 tD G0 G1 tG l k f m.
+    is_pushout (AGraphs_ATG mm_sig mm_SD I mm_TG)
+      (((GK,mm_T),tK),((X,mm_T),tX),((D0,D1),tD),((G0,G1),tG))
+      ((((GK,mm_T),tK),(l,((X,mm_T),tX))), (((GK,mm_T),tK),(k,((D0,D1),tD))))
+      ((((D0,D1),tD),(f,((G0,G1),tG))), (((X,mm_T),tX),(m,((G0,G1),tG)))) /\
+    is_M_typed_mor mm_sig mm_SD I mm_TG (GK,mm_T) tK (X,mm_T) tX l ==>
+    is_pushout (AGraphs mm_sig mm_SD) ((GK,mm_T),(X,mm_T),(D0,D1),(G0,G1)) (l,k) (f,m) /\
+    is_M_attr_mor mm_sig mm_SD (D0,D1) (G0,G1) f /\
+    (!s x. x IN mm_T.carrier s ==> SND f s (SND k s x) = SND m s (SND l s x))
+Proof
+  rpt gen_tac >> strip_tac >>
+  `INFINITE univ(:mm_el)` by simp[fagt_9_6_u1_aux_norm] >>
+  conj_asm1_tac
+  >- (irule fagt_4_11_c10_aux_28 >> asm_rewrite_tac[] >> metis_tac[]) >>
+  conj_tac
+  >- (irule fagt_4_11_c10_aux_41 >> asm_rewrite_tac[] >> metis_tac[fagt_8_10_typed_def]) >>
+  qpat_x_assum `is_pushout (AGraphs _ _) _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_x_assum `!X h k. _` kall_tac >>
+  drule fagt_8_12_aux_commpt >> simp[]
+QED
+
+(* aux for 10.16-c2: M-morphisms are injective on graph items *)
+Theorem fagt_10_16_c2_aux_b_Minj:
+  !D0 D1 G f. is_M_attr_mor mm_sig mm_SD (D0,D1) G f ==> c1016b_inj D0 (FST f)
+Proof
+  rpt gen_tac >> REWRITE_TAC[fagt_8_10_def, INJ_DEF, FST] >> strip_tac >>
+  REWRITE_TAC[c1016b_inj_def] >> rpt conj_tac >> rpt gen_tac >> strip_tac >>
+  res_tac
+QED
+
+(* aux for 10.16-c2: a pushout of a step along an inclusion adds the items outside K *)
+Theorem fagt_10_16_c2_aux_b_half:
+  !GK tK X tX D0 D1 tD G0 G1 tG l k f m xv dv gv.
+    is_pushout (AGraphs_ATG mm_sig mm_SD I mm_TG)
+      (((GK,mm_T),tK),((X,mm_T),tX),((D0,D1),tD),((G0,G1),tG))
+      ((((GK,mm_T),tK),(l,((X,mm_T),tX))), (((GK,mm_T),tK),(k,((D0,D1),tD))))
+      ((((D0,D1),tD),(f,((G0,G1),tG))), (((X,mm_T),tX),(m,((G0,G1),tG)))) /\
+    is_M_typed_mor mm_sig mm_SD I mm_TG (GK,mm_T) tK (X,mm_T) tX l /\ c1016b_inc GK X (FST l) /\
+    (!x. x IN D1.carrier (MM_sort DS_nat) ==> gv (SND f (MM_sort DS_nat) x) = dv x) /\
+    (!x. x IN mm_T.carrier (MM_sort DS_nat) ==> gv (SND m (MM_sort DS_nat) x) = xv x) ==>
+    c1016b_st X (FST tX) xv GK D0 (FST tD) dv G0 (FST tG) gv (FST m) (FST k) (FST f)
+Proof
+  rpt gen_tac >> strip_tac >> drule_all fagt_10_16_c2_aux_b_po >> strip_tac >>
+  `INFINITE univ(:mm_el)` by simp[fagt_9_6_u1_aux_norm] >>
+  `is_egmor GK D0 (FST k)` by
+    (qpat_x_assum `is_pushout (AGraphs _ _) _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+     fs[fagt_8_6_def, fagt_8_4_mor_def]) >>
+  drule_all fagt_13_13_aux_spo >> disch_then (strip_assume_tac o REWRITE_RULE [FST]) >>
+  qpat_x_assum `is_pushout (AGraphs_ATG _ _ _ _) _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_2_16_def]) >>
+  qpat_x_assum `!X h k. _` kall_tac >>
+  REWRITE_TAC[c1016b_st_def] >> conj_tac
+  >- (irule fagt_10_16_c2_aux_b_mk >> metis_tac[]) >>
+  conj_tac
+  >- metis_tac[fagt_10_16_c2_aux_b_Minj] >>
+  conj_tac
+  >- (irule fagt_10_16_c2_aux_b_mk >> metis_tac[]) >>
+  qpat_x_assum `c1016b_inc _ _ _` (strip_assume_tac o REWRITE_RULE [c1016b_inc_def]) >>
+  qpat_x_assum `is_egmor _ _ _` (strip_assume_tac o REWRITE_RULE [fagt_8_1_egmor_def]) >>
+  rpt conj_tac >> irule fagt_10_16_c2_aux_b_sp >> metis_tac[]
+QED
+
+(* aux for 10.16-c2: a production keeps the facts, for the values xv of its terms *)
+Definition c1016b_keep_def:
+  c1016b_keep L tL Kg R tR <=>
+    !xv D dt dv G gt gv H ht hv m n k f g.
+      xv mm_n1 = xv mm_vn + 1n /\ c1016b_ci G gt gv /\
+      c1016b_st L tL xv Kg D dt dv G gt gv m k f /\ c1016b_st R tR xv Kg D dt dv H ht hv n k g ==>
+      c1016b_ci H ht hv
+End
+
+(* aux for 10.16-c2: edges of K with one image in H have one image in G *)
+Theorem fagt_10_16_c2_aux_b_ke:
+  !L xt xv Kg D dt dv G gt gv m k f R xt' H ht hv n g.
+    c1016b_st L xt xv Kg D dt dv G gt gv m k f /\ c1016b_st R xt' xv Kg D dt dv H ht hv n k g ==>
+    !x y. x IN Kg.EG /\ y IN Kg.EG /\ n.fEG x = n.fEG y ==> m.fEG x = m.fEG y
+Proof
+  REWRITE_TAC[c1016b_st_def, c1016b_sp_def, c1016b_inj_def] >> rpt gen_tac >> strip_tac >>
+  metis_tac[]
+QED
+
+(* aux for 10.16-c2: tactic for one production: the facts of D from G, then the conditions for H *)
+val c1016b_ptac0 =
+  REWRITE_TAC[c1016b_keep_def] >> rpt gen_tac >> strip_tac >>
+  qpat_assum `c1016b_st _ _ _ _ _ _ _ H _ _ _ _ _` (fn b =>
+    qpat_assum `c1016b_st _ _ _ _ _ _ _ G _ _ _ _ _` (fn a =>
+      assume_tac (MATCH_MP fagt_10_16_c2_aux_b_ke (CONJ a b)))) >>
+  qpat_x_assum `c1016b_ci G _ _` (fn b =>
+    qpat_x_assum `c1016b_st _ _ _ _ _ _ _ G _ _ _ _ _` (fn a =>
+      strip_assume_tac (MATCH_MP fagt_10_16_c2_aux_b_del (CONJ a b)))) >>
+  MATCH_MP_TAC fagt_10_16_c2_aux_b_ext >>
+  goal_assum (first_x_assum o mp_then (Pos hd) mp_tac) >> asm_rewrite_tac[] >>
+  rpt (qpat_x_assum `c1016b_ci _ _ _` kall_tac) >>
+  rpt (pop_assum mp_tac);
+
+(* aux for 10.16-c2: tactic for one production: the facts of D from G, then those of H from D *)
+fun c1016b_ptac defs =
+  c1016b_ptac0 >>
+  simp(defs @ [mm_gr_def, mm_ty_def, mm_fn_def, DISJ_IMP_THM, FORALL_AND_THM]) >>
+  rpt strip_tac >> rpt conj_tac >> rpt strip_tac >> CCONTR_TAC >> gvs[] >> res_tac >> fs[];
+
+(* aux for 10.16-c2: addMethod keeps the facts *)
+Theorem fagt_10_16_c2_aux_b_addMethod:
+  c1016b_keep mm_addMethod_L (FST mm_addMethod_tL) mm_addMethod_K
+              mm_addMethod_R (FST mm_addMethod_tR)
+Proof
+  c1016b_ptac [mm_addMethod_L_def, mm_addMethod_K_def, mm_addMethod_R_def, mm_addMethod_tL_def,
+               mm_addMethod_tR_def, mm_addMethod_F_def, mm_addMethod_typ_def]
+QED
+
+(* aux for 10.16-c2: addClass keeps the facts *)
+Theorem fagt_10_16_c2_aux_b_addClass:
+  c1016b_keep mm_addClass_L (FST mm_addClass_tL) mm_addClass_K
+              mm_addClass_R (FST mm_addClass_tR)
+Proof
+  c1016b_ptac [mm_addClass_L_def, mm_addClass_K_def, mm_addClass_R_def, mm_addClass_tL_def,
+               mm_addClass_tR_def, mm_addClass_F_def, mm_addClass_typ_def]
+QED
+
+(* aux for 10.16-c2: addParameter keeps the facts *)
+Theorem fagt_10_16_c2_aux_b_addParameter:
+  c1016b_keep mm_addParameter_L (FST mm_addParameter_tL) mm_addParameter_K
+              mm_addParameter_R (FST mm_addParameter_tR)
+Proof
+  c1016b_ptac [mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_R_def, mm_addParameter_tL_def,
+               mm_addParameter_tR_def, mm_addParameter_F_def, mm_addParameter_typ_def]
+QED
