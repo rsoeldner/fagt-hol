@@ -4,7 +4,7 @@ Ancestors agraph10_20c1a agraph10_19c1 agraph10_19c2 agraph10_18 agraph10_17 agr
 
 (* aux for 10.20-c2: a critical pair of 10.20-c1 is a critical pair in the language of 10.16-c2 *)
 Theorem fagt_10_20_c2_aux_lcp:
-  !p1 p2 K c1 c2. c1020_cp p1 p2 K c1 c2 ==> c1016_lcp p1 p2 K (FST c1) (FST c2)
+  !p1 p2 Q c1 c2. c1020_cp p1 p2 Q c1 c2 ==> c1016_lcp p1 p2 Q (FST c1) (FST c2)
 Proof
   rpt gen_tac >> PairCases_on `c1` >> PairCases_on `c2` >>
   rewrite_tac[c1020_cp_def, c1016_lcp_def, FST] >> metis_tac[]
@@ -12,7 +12,7 @@ QED
 
 (* aux for 10.20-c2: productions with count 0 in 10.16-c2 have no critical pair in the language *)
 Theorem fagt_10_20_c2_aux_none:
-  !p1 p2 K c1 c2. c1016_cpn p1 p2 0 ==> ~c1020_cp p1 p2 K c1 c2
+  !p1 p2 Q c1 c2. c1016_cpn p1 p2 0 ==> ~c1020_cp p1 p2 Q c1 c2
 Proof
   rpt strip_tac >> drule fagt_10_20_c2_aux_lcp >>
   fs[c1016_cpn_def]
@@ -20,8 +20,8 @@ QED
 
 (* aux for 10.20-c2: a critical pair of MethodModeling in the language is one of the seven ordered pairs of 10.20-c1 *)
 Theorem fagt_10_20_c2_aux_pairs:
-  !p1 p2 K c1 c2.
-    p1 IN mm_P /\ p2 IN mm_P /\ c1020_cp p1 p2 K c1 c2 ==>
+  !p1 p2 Q c1 c2.
+    p1 IN mm_P /\ p2 IN mm_P /\ c1020_cp p1 p2 Q c1 c2 ==>
     p1 = mm_addParameter /\ p2 = mm_addParameter \/
     p1 = mm_addParameter /\ p2 = mm_checkNewParameter \/
     p1 = mm_checkNewParameter /\ p2 = mm_addParameter \/
@@ -45,15 +45,15 @@ QED
 (* aux for 10.20-c2: every critical pair of MethodModeling in the language is strictly confluent, given the joins of 10.20-c1 *)
 Theorem fagt_10_20_c2_aux_scp:
   c1020_c1 /\ c1020_c2 /\ c1020_c3 /\ c1020_c4 /\ c1020_c5 ==>
-  !p1 p2 K c1 c2.
-    p1 IN mm_P /\ p2 IN mm_P /\ c1020_cp p1 p2 K c1 c2 ==>
+  !p1 p2 Q c1 c2.
+    p1 IN mm_P /\ p2 IN mm_P /\ c1020_cp p1 p2 Q c1 c2 ==>
     attr_strictly_confluent_pair mm_sig mm_SD I mm_TG mm_P
-      (agE2p mm_sig mm_SD I mm_TG) (agM2 mm_sig mm_SD I mm_TG) p1 p2 K c1 c2
+      (agE2p mm_sig mm_SD I mm_TG) (agM2 mm_sig mm_SD I mm_TG) p1 p2 Q c1 c2
 Proof
   strip_tac >> rpt strip_tac >>
   `mm_addParameter IN mm_P /\ mm_exchangeParameter IN mm_P /\ mm_checkNewParameter IN mm_P` by
     rewrite_tac[mm_P_def, IN_INSERT] >>
-  `?r1 r2. c1020_sj K c1 c2 r1 r2 /\ (!x. MEM x r1 ==> x IN mm_P) /\ (!x. MEM x r2 ==> x IN mm_P)`
+  `?r1 r2. c1020_sj Q c1 c2 r1 r2 /\ (!x. MEM x r1 ==> x IN mm_P) /\ (!x. MEM x r2 ==> x IN mm_P)`
     suffices_by metis_tac[fagt_10_20_c1_aux_sj] >>
   `!a b. a IN mm_P /\ b IN mm_P ==> (!x. MEM x [a; b] ==> x IN mm_P)` by
     (rewrite_tac[MEM] >> metis_tac[]) >>
