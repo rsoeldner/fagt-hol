@@ -413,3 +413,58 @@ Proof
   conj_tac >> gen_tac >> COND_CASES_TAC >> asm_rewrite_tac[] >>
   metis_tac[]
 QED
+
+(* aux for 7.14-c1: a composite equal to p agrees with p on a node of the source *)
+Theorem e714_aux_13:
+  !(G : (num,num) graph) (q : (num,num,num,num) gmor) f p x.
+    gmor_comp G q f = p /\ x IN G.V ==> q.fV (f.fV x) = p.fV x
+Proof
+  rpt strip_tac >> pop_assum mp_tac >> qpat_x_assum `_ = p` (SUBST1_TAC o SYM) >>
+  simp_tac (srw_ss()) [gmor_comp_def, restrict_def]
+QED
+
+(* aux for 7.14-c1: the morphism S_j -> H sending v to w, u to n(1), and the rest as n *)
+Definition e714_pm_def:
+  e714_pm (j : num) (n : (num,num,num,num) gmor) (w : num) =
+    e714_mor (e714_S j) (\x. if x = 0 then w else if x = 4 then n.fV 1 else n.fV x) n.fE
+End
+
+(* aux for 7.14-c1: a node w of H is the image of p_j(v) under an injective S_j -> H over n *)
+Theorem e714_aux_14:
+  !(H : (num,num) graph) n w.
+    wf_graph H /\ is_gmor c714_R H n /\ w IN H.V ==>
+    ?j. 1 <= j /\ j <= 5 /\ gmor_inj (e714_S j) H (e714_pm j n w) /\
+        gmor_comp c714_R (e714_pm j n w) (e714_s j) = n /\
+        (e714_pm j n w).fV (e714_pv j) = w
+Proof
+  rpt strip_tac >>
+  `c714_R.V = {1;2} /\ c714_R.E = {0} /\ c714_R.s 0 = 1 /\ c714_R.t 0 = 2` by EVAL_TAC >>
+  `n.fV 1 IN H.V /\ n.fV 2 IN H.V /\ n.fE 0 IN H.E /\
+   H.s (n.fE 0) = n.fV 1 /\ H.t (n.fE 0) = n.fV 2 /\
+   (!x. x NOTIN {1;2} ==> n.fV x = ARB) /\ (!x. x <> 0 ==> n.fE x = ARB)` by
+    (qpat_x_assum `is_gmor _ _ _` mp_tac >> PURE_REWRITE_TAC[fagt_2_4_def] >>
+     asm_rewrite_tac[] >> simp_tac (srw_ss()) [] >> metis_tac[]) >>
+  `?j. 1 <= j /\ j <= 5 /\
+       (j = 1 ==> n.fV 1 <> n.fV 2 /\ w <> n.fV 1 /\ w <> n.fV 2) /\
+       (j = 2 ==> n.fV 1 <> n.fV 2 /\ w = n.fV 1) /\
+       (j = 3 ==> n.fV 1 <> n.fV 2 /\ w = n.fV 2) /\
+       (j = 4 ==> n.fV 1 = n.fV 2 /\ w <> n.fV 1) /\
+       (j = 5 ==> n.fV 1 = n.fV 2 /\ w = n.fV 1)` by
+    (Cases_on `n.fV 1 = n.fV 2`
+     >- (Cases_on `w = n.fV 1` >| [qexists_tac `5`, qexists_tac `4`] >> simp[])
+     >> Cases_on `w = n.fV 1` >- (qexists_tac `2` >> simp[]) >>
+     Cases_on `w = n.fV 2` >- (qexists_tac `3` >> simp[]) >>
+     qexists_tac `1` >> simp[]) >>
+  qexists_tac `j` >> asm_rewrite_tac[] >>
+  `j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5` by
+    (qpat_x_assum `1 <= j` mp_tac >> qpat_x_assum `j <= 5` mp_tac >>
+     rpt (pop_assum kall_tac) >> decide_tac) >>
+  qpat_x_assum `1 <= j` kall_tac >> qpat_x_assum `j <= 5` kall_tac >>
+  gvs[] >>
+  simp_tac (srw_ss()) [e714_pm_def, e714_S_def, e714_s_def, e714_pv_def, e714_mor_def,
+                       restrict_def, fagt_2_4_inj_def, fagt_2_4_def, gmor_comp_def,
+                       gmor_component_equality, FUN_EQ_THM, e714_S1_def, e714_S4_def,
+                       e714_S5_def, c714_R_def] >>
+  rpt conj_tac >> rpt gen_tac >> rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >>
+  gvs[] >> metis_tac[]
+QED
