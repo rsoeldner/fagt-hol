@@ -39,7 +39,7 @@ Definition fagt_8_5_c3_def:
                           X_mname => V_string [26; 29; 29]
                         | X_noOfPars => V_nat 3
                         | X_cname => V_string [13; 26; 45]
-                        | X_pname i => V_string [41; 34]
+                        | X_pname i => V_string [41; 52 + i]
                         | X_kind i => V_pdk (if i = 3 then PK_return else PK_in)) ;
        sourceEA := (\e. case e of X_order i => X_mpar i) ;
        targetEA := (\e. case e of X_order i => V_nat i) |>
