@@ -1,6 +1,6 @@
 Theory agraph10_16c2a
 
-Ancestors agraph10_16c3a agraph10_13 agraph9_4 agraph9_2 agraph12_2c3 agraph9_6u1 agraph9_6u1a agraph8_8 agraph8_6 agraph8_4 agraph8_1 catA_1 pred_set pair
+Ancestors agraph10_16c3a agraph9_12 agraph9_23 agraph10_13 agraph9_4 agraph9_2 agraph12_2c3 agraph9_6u1 agraph9_6u1a agraph8_8 agraph8_6 agraph8_4 agraph8_1 catA_1 pred_set pair
 
 (* aux for 10.16-c2: a critical pair for E'_2-M'_2 whose overlap is an M'_2-subgraph of a graph of the language *)
 Definition c1016_lcp_def:
@@ -119,4 +119,37 @@ Theorem fagt_10_16_c2_aux_uniq:
   !p1 p2 k k'. c1016_cpn p1 p2 k /\ c1016_cpn p1 p2 k' ==> k = k'
 Proof
   metis_tac[fagt_10_16_c2_aux_le, arithmeticTheory.EQ_LESS_EQ]
+QED
+
+(* aux for 10.16-c2: swapping the two productions and the two matches of a critical pair in the language *)
+Theorem fagt_10_16_c2_aux_lcpsym:
+  !p1 p2 Q o1 o2. c1016_lcp p1 p2 Q o1 o2 ==> c1016_lcp p2 p1 Q o2 o1
+Proof
+  rpt gen_tac >> PairCases_on `p1` >> PairCases_on `p2` >>
+  simp[c1016_lcp_def, fagt_10_13_def] >> strip_tac >>
+  rpt (goal_assum (first_assum o mp_then Any mp_tac)) >> conj_tac
+  >- (qpat_x_assum `~attr_par_indep _ _ _ _ _ _ _ _ _` mp_tac >>
+      simp[fagt_9_12_def] >> metis_tac[])
+  >> gvs[agE2p_def, f923_jsurj_def] >> metis_tac[]
+QED
+
+(* aux for 10.16-c2: c1016_sim with the two sides swapped *)
+Theorem fagt_10_16_c2_aux_simsym:
+  !GL1 GL2 Q o1 o2 Q' o1' o2'.
+    c1016_sim GL2 GL1 (Q,o2,o1) (Q',o2',o1') <=> c1016_sim GL1 GL2 (Q,o1,o2) (Q',o1',o2')
+Proof
+  rw[c1016_sim_def] >> eq_tac >> rw[] >>
+  qexistsl_tac [`bV`,`bE`,`bA`,`bB`] >> simp[]
+QED
+
+(* aux for 10.16-c2: the count does not depend on the order of the two productions *)
+Theorem fagt_10_16_c2_aux_cpnsym:
+  !p1 p2 k. c1016_cpn p1 p2 k ==> c1016_cpn p2 p1 k
+Proof
+  rw[c1016_cpn_def] >>
+  qexistsl_tac [`Q`,`o2`,`o1`] >> rpt conj_tac
+  >- metis_tac[fagt_10_16_c2_aux_lcpsym]
+  >- metis_tac[fagt_10_16_c2_aux_simsym]
+  >> rpt strip_tac >> drule fagt_10_16_c2_aux_lcpsym >> strip_tac >>
+  first_x_assum drule >> metis_tac[fagt_10_16_c2_aux_simsym]
 QED
