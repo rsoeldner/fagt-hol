@@ -1,0 +1,27 @@
+Reasons for the book entries that have no issue and no parts with an issue
+(Appendix "Book entries without an item of their own"). Written by the document author
+after reading the page.
+
+## 3.5
+The first paragraph is split off as 3.5-c1 (judged not formalisable: a grammar without its
+start graph is the projection to its transformation system, and "derivation" is another
+word for transformation). The second paragraph (terminal and nonterminal symbols, as for
+Chomsky grammars) describes a variant that the book does not define; nothing to state.
+
+## 8.2
+Explanation of Def 8.1: how E-graphs differ from graphs and from labelled graphs
+(Def 2.8). No claim beyond the definition.
+
+## A.2
+Notation: $f : A \to B$ for $f \in Mor_C(A,B)$, domain and codomain. The HOL writes
+`f ∈ C.hom A B`; domain and codomain are the relations of 2.11-u1 (`is_dom`, `is_cod`),
+because hom-sets need not be disjoint.
+
+## A.34
+Notation: indices of a functor's object and morphism parts are left out. No statement.
+
+## A.45
+The first sentence explains Def A.44 (isomorphisms of categories are the isomorphisms of
+the category of all categories); the second is split off as A.45-c1, judged not
+formalisable (a size remark about classes). HOL has no proper classes; difference 1 of
+ENCODING.md replaces "all categories" by categories at fixed types.
