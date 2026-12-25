@@ -861,7 +861,7 @@ Proof
         simp_tac (srw_ss()) []) >>
      rw[fagt_4_21_aux_64] >> fs[]) >>
   asm_rewrite_tac[fagt_4_21_u1_inj_def] >>
-  simp_tac (srw_ss()) [c715_C_def]
+  rw[c715_C_def, c715_incl_def, restrict_def] >> gvs[]
 QED
 
 (* aux for 7.15-c1: (1), T_j = S_j + C is the pushout of S_j <- E -> C *)
@@ -893,4 +893,101 @@ Proof
   TRY (simp[ptmor_comp_def, restrict_def, fetch "hlr4_21u1" "ptmor_component_equality",
             FUN_EQ_THM] >> NO_TAC) >>
   irule c715_aux_28 >> asm_rewrite_tac[IN_DISJOINT, IN_SING] >> simp[] >> metis_tac[]
+QED
+
+(* aux for 7.15-c1: the quotient c715_add N0 0 -> c715_add N0 w sending place 0 to w *)
+Definition c715_qm_def:
+  c715_qm (N0 : (num,num) ptnet) (w : num) =
+    (<| fP := restrict (c715_add N0 0).places (\p. if p = 0 then w else p);
+        fT := restrict (c715_add N0 0).trans (\t. t) |> : (num,num,num,num) ptmor)
+End
+
+(* aux for 7.15-c1: the quotient is a morphism onto both components *)
+Theorem c715_aux_31:
+  !(N0 : (num,num) ptnet) w.
+    wf_ptnet N0 /\ 0 NOTIN N0.places /\ 1 NOTIN N0.trans /\ (w = 0 \/ w IN N0.places) ==>
+    is_ptmor (c715_add N0 0) (c715_add N0 w) (c715_qm N0 w) /\
+    IMAGE (c715_qm N0 w).fP (c715_add N0 0).places = (c715_add N0 w).places /\
+    IMAGE (c715_qm N0 w).fT (c715_add N0 0).trans = (c715_add N0 w).trans
+Proof
+  rpt gen_tac >> disch_then (MAP_EVERY assume_tac o CONJUNCTS) >>
+  qabbrev_tac `T0 = c715_add N0 0` >> qabbrev_tac `U = c715_add N0 w` >>
+  `(!y. y IN T0.places <=> y = 0 \/ y IN N0.places) /\
+   (!t. t IN T0.trans <=> t = 1 \/ t IN N0.trans) /\
+   T0.pre 1 = (\p. if p = 0 then 1 else 0) /\ T0.post 1 = (\p. 0) /\
+   (!t. t <> 1 ==> T0.pre t = N0.pre t /\ T0.post t = N0.post t)` by
+    (simp[Abbr`T0`, c715_add_def] >> rw[] >> metis_tac[]) >>
+  `(!y. y IN U.places <=> (y = 0 /\ w = 0) \/ y IN N0.places) /\
+   (!t. t IN U.trans <=> t = 1 \/ t IN N0.trans) /\
+   U.pre 1 = (\p. if p = w then 1 else 0) /\ U.post 1 = (\p. 0) /\
+   (!t. t <> 1 ==> U.pre t = N0.pre t /\ U.post t = N0.post t)` by
+    (simp[Abbr`U`, c715_add_def] >> rw[] >> metis_tac[]) >>
+  `(!y. (c715_qm N0 w).fP y = if y IN T0.places then (if y = 0 then w else y) else ARB) /\
+   (!t. (c715_qm N0 w).fT t = if t IN T0.trans then t else ARB)` by
+    simp[c715_qm_def, restrict_def, Abbr`T0`] >>
+  `!t. t IN N0.trans ==> t <> 1 /\ fcm_multiset N0.places (N0.pre t) /\
+                         fcm_multiset N0.places (N0.post t)` by
+    (fs[fagt_4_21_u1_def] >> metis_tac[]) >>
+  `N0.places SUBSET T0.places` by metis_tac[SUBSET_DEF] >>
+  `!v. fcm_multiset N0.places v ==> ms_push T0.places (c715_qm N0 w).fP v = v` by
+    (rpt strip_tac >>
+     `ms_push T0.places (c715_qm N0 w).fP v = ms_push N0.places (\p. p) v` by
+       (irule c715_aux_6 >> asm_rewrite_tac[] >> metis_tac[]) >>
+     metis_tac[fagt_4_21_aux_64]) >>
+  `0 IN T0.places` by metis_tac[] >>
+  rpt conj_tac
+  >- (PURE_REWRITE_TAC[fagt_4_21_u1_ptmor_def] >> asm_rewrite_tac[] >> rpt conj_tac
+      >- (rpt strip_tac >> rw[] >> metis_tac[])
+      >- (rpt strip_tac >> rw[] >> metis_tac[])
+      >- (rpt strip_tac >> rw[] >> metis_tac[])
+      >- (rpt strip_tac >> rw[] >> metis_tac[])
+      >- (rpt strip_tac >> asm_rewrite_tac[] >> Cases_on `tr = 1`
+          >- (asm_rewrite_tac[] >>
+              `ms_push T0.places (c715_qm N0 w).fP (\p. if p = 0 then 1 else 0) =
+               (\q. if q = (c715_qm N0 w).fP 0 then 1 else 0)` by metis_tac[c715_aux_5] >>
+              asm_rewrite_tac[] >> simp[])
+          >> metis_tac[])
+      >> rpt strip_tac >> asm_rewrite_tac[] >> Cases_on `tr = 1`
+      >- asm_rewrite_tac[fagt_4_21_aux_64]
+      >> metis_tac[])
+  >- (rw[EXTENSION, IN_IMAGE] >> eq_tac >> rpt strip_tac >> rw[] >> fs[] >> metis_tac[])
+  >> rw[EXTENSION, IN_IMAGE] >> eq_tac >> rpt strip_tac >> rw[] >> fs[] >> metis_tac[]
+QED
+
+(* aux for 7.15-c1: t_ji is the quotient, and t_ji o t_j, t_ji o q are injective *)
+Theorem c715_aux_32:
+  !j w. (j = 1 \/ j = 2) /\ w IN c715_W j ==>
+    wf_ptnet (c715_U j w) /\ c715_u j w = c715_qm (c715_S j) w /\
+    is_ptmor (c715_T j) (c715_U j w) (c715_u j w) /\
+    epi PTNets (c715_T j) (c715_U j w) (c715_u j w) /\
+    inj_ptmor (c715_S j) (c715_U j w) (ptmor_comp (c715_S j) (c715_u j w) (c715_t j)) /\
+    inj_ptmor c715_C (c715_U j w) (ptmor_comp c715_C (c715_u j w) c715_q)
+Proof
+  rpt gen_tac >> disch_then (MAP_EVERY assume_tac o CONJUNCTS) >>
+  qpat_x_assum `j = 1 \/ j = 2` (fn th => assume_tac th >> strip_assume_tac (MATCH_MP c715_aux_16 th)) >>
+  `c715_u j w = c715_qm (c715_S j) w` by
+    simp[c715_u_def, c715_qm_def, c715_T_def, c715_U_def] >>
+  `wf_ptnet (c715_U j w) /\ is_ptmor (c715_S j) (c715_U j w) (c715_incl (c715_S j))` by
+    (rewrite_tac[c715_U_def] >> irule c715_aux_17 >> asm_rewrite_tac[] >> metis_tac[]) >>
+  `wf_ptnet (c715_T j)` by
+    (rewrite_tac[c715_T_def, c715_U_def] >> metis_tac[c715_aux_17]) >>
+  `is_ptmor (c715_T j) (c715_U j w) (c715_u j w) /\
+   IMAGE (c715_u j w).fP (c715_T j).places = (c715_U j w).places /\
+   IMAGE (c715_u j w).fT (c715_T j).trans = (c715_U j w).trans` by
+    (asm_rewrite_tac[c715_T_def, c715_U_def] >> irule c715_aux_31 >> asm_rewrite_tac[] >>
+     metis_tac[]) >>
+  rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+  TRY (irule c715a_aux_2 >> asm_rewrite_tac[] >> NO_TAC) >>
+  rewrite_tac[c715_aux_18] >>
+  TRY (asm_rewrite_tac[fagt_4_21_u1_inj_def] >>
+       simp_tac (srw_ss()) [c715_incl_def, restrict_def] >> NO_TAC) >>
+  `is_ptmor c715_C (c715_T j) c715_q` by metis_tac[c715_aux_29] >>
+  `is_ptmor c715_C (c715_U j w) (ptmor_comp c715_C (c715_u j w) c715_q)` by
+    (mp_tac (INST_TYPE [``:'p`` |-> ``:num``, ``:'t`` |-> ``:num``] fagt_4_21_aux_cat) >>
+     simp_tac bool_ss [fagt_2_10_def, fagt_4_21_aux_51] >> strip_tac >>
+     qpat_x_assum `!A B Cc g f. _ ==> is_ptmor A Cc (ptmor_comp A g f)` irule >>
+     rewrite_tac[c715_aux_3] >> conj_tac >- first_assum ACCEPT_TAC >>
+     qexists_tac `c715_T j` >> rpt conj_tac >> first_assum ACCEPT_TAC) >>
+  asm_rewrite_tac[fagt_4_21_u1_inj_def] >>
+  rw[c715_C_def, c715_incl_def, restrict_def] >> gvs[]
 QED
