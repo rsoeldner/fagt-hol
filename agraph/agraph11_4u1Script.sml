@@ -76,7 +76,7 @@ End
 (* Constr 11.4-u1 p224 l28 | deps: Thm 11.3, Claim 8.9-c2, Def 11.2 | proof: book *)
 Definition fagt_11_4_u1_def:
   fagt_11_4_u1 =
-    (agsig_union (agsig_G ex114_TG) (dsig_lift ex114_dsig),
+    ((agsig_G ex114_TG, dsig_lift ex114_dsig),
      fobj ex114_dsig ex114_TG ((ex114_AG, ex114_D), (ex114_tG, ex114_tD)))
 End
 
@@ -97,41 +97,40 @@ Proof
   simp[ex114_TG_def] >> simp[ex89_TG_def]
 QED
 
-(* aux for 11.4-u1: the sorts of AGSIG(ATG) *)
+(* aux for 11.4-u1: the sorts of GSIG; DSIG is the data signature of Ex 8.5 *)
 Theorem fagt_11_4_u1_aux_sorts:
-  (FST fagt_11_4_u1).sorts =
+  (FST (FST fagt_11_4_u1)).sorts =
     {U_vg T_Method; U_vg T_Parameter; U_vg T_Class;
-     U_sort DS_char; U_sort DS_string; U_sort DS_nat; U_sort DS_pDK;
+     U_sort DS_string; U_sort DS_nat; U_sort DS_pDK;
      U_eg T_param; U_eg T_type;
      U_ena T_mname; U_ena T_noOfPars; U_ena T_pname; U_ena T_kind; U_ena T_cname;
-     U_eea T_order}
+     U_eea T_order} /\
+  SND (FST fagt_11_4_u1) = dsig_lift ex114_dsig
 Proof
-  simp[fagt_11_4_u1_def, fagt_11_2_def, agsig_G_def, dsig_lift_def, ex114_dsig_def,
-       ex114_TG_def, ex89_TG_def, dsig_def, EXTENSION] >>
+  simp[fagt_11_4_u1_def, agsig_G_def, ex114_TG_def, ex89_TG_def, EXTENSION] >>
   gen_tac >> eq_tac >> rw[] >> simp[]
 QED
 
 (* aux for 11.4-u1: the src_e, tar_e operations, e.g. src_param : param -> Method *)
 Theorem fagt_11_4_u1_aux_ops:
-  INR (SrcG (U_eg T_param)) IN (FST fagt_11_4_u1).ops ([U_eg T_param], U_vg T_Method) /\
-  INR (TarG (U_eg T_param)) IN (FST fagt_11_4_u1).ops ([U_eg T_param], U_vg T_Parameter) /\
-  INR (SrcG (U_eg T_type)) IN (FST fagt_11_4_u1).ops ([U_eg T_type], U_vg T_Parameter) /\
-  INR (TarG (U_eg T_type)) IN (FST fagt_11_4_u1).ops ([U_eg T_type], U_vg T_Class) /\
-  INR (SrcNA (U_ena T_mname)) IN (FST fagt_11_4_u1).ops ([U_ena T_mname], U_vg T_Method) /\
-  INR (TarNA (U_ena T_mname)) IN (FST fagt_11_4_u1).ops ([U_ena T_mname], U_sort DS_string) /\
-  INR (SrcNA (U_ena T_noOfPars)) IN (FST fagt_11_4_u1).ops ([U_ena T_noOfPars], U_vg T_Method) /\
-  INR (TarNA (U_ena T_noOfPars)) IN (FST fagt_11_4_u1).ops ([U_ena T_noOfPars], U_sort DS_nat) /\
-  INR (SrcNA (U_ena T_pname)) IN (FST fagt_11_4_u1).ops ([U_ena T_pname], U_vg T_Parameter) /\
-  INR (TarNA (U_ena T_pname)) IN (FST fagt_11_4_u1).ops ([U_ena T_pname], U_sort DS_string) /\
-  INR (SrcNA (U_ena T_kind)) IN (FST fagt_11_4_u1).ops ([U_ena T_kind], U_vg T_Parameter) /\
-  INR (TarNA (U_ena T_kind)) IN (FST fagt_11_4_u1).ops ([U_ena T_kind], U_sort DS_pDK) /\
-  INR (SrcNA (U_ena T_cname)) IN (FST fagt_11_4_u1).ops ([U_ena T_cname], U_vg T_Class) /\
-  INR (TarNA (U_ena T_cname)) IN (FST fagt_11_4_u1).ops ([U_ena T_cname], U_sort DS_string) /\
-  INR (SrcEA (U_eea T_order)) IN (FST fagt_11_4_u1).ops ([U_eea T_order], U_eg T_param) /\
-  INR (TarEA (U_eea T_order)) IN (FST fagt_11_4_u1).ops ([U_eea T_order], U_sort DS_nat)
+  INR (SrcG (U_eg T_param)) IN (FST (FST fagt_11_4_u1)).ops ([U_eg T_param], U_vg T_Method) /\
+  INR (TarG (U_eg T_param)) IN (FST (FST fagt_11_4_u1)).ops ([U_eg T_param], U_vg T_Parameter) /\
+  INR (SrcG (U_eg T_type)) IN (FST (FST fagt_11_4_u1)).ops ([U_eg T_type], U_vg T_Parameter) /\
+  INR (TarG (U_eg T_type)) IN (FST (FST fagt_11_4_u1)).ops ([U_eg T_type], U_vg T_Class) /\
+  INR (SrcNA (U_ena T_mname)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_mname], U_vg T_Method) /\
+  INR (TarNA (U_ena T_mname)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_mname], U_sort DS_string) /\
+  INR (SrcNA (U_ena T_noOfPars)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_noOfPars], U_vg T_Method) /\
+  INR (TarNA (U_ena T_noOfPars)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_noOfPars], U_sort DS_nat) /\
+  INR (SrcNA (U_ena T_pname)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_pname], U_vg T_Parameter) /\
+  INR (TarNA (U_ena T_pname)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_pname], U_sort DS_string) /\
+  INR (SrcNA (U_ena T_kind)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_kind], U_vg T_Parameter) /\
+  INR (TarNA (U_ena T_kind)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_kind], U_sort DS_pDK) /\
+  INR (SrcNA (U_ena T_cname)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_cname], U_vg T_Class) /\
+  INR (TarNA (U_ena T_cname)) IN (FST (FST fagt_11_4_u1)).ops ([U_ena T_cname], U_sort DS_string) /\
+  INR (SrcEA (U_eea T_order)) IN (FST (FST fagt_11_4_u1)).ops ([U_eea T_order], U_eg T_param) /\
+  INR (TarEA (U_eea T_order)) IN (FST (FST fagt_11_4_u1)).ops ([U_eea T_order], U_sort DS_nat)
 Proof
-  rewrite_tac[fagt_11_4_u1_def, pairTheory.FST, fagt_11_2_def] >>
-  simp_tac (srw_ss()) [IN_UNION] >> rpt conj_tac >> disj1_tac >>
+  rewrite_tac[fagt_11_4_u1_def, pairTheory.FST] >>
   simp_tac (srw_ss()) [fagt_11_3_c0_aux_ops, fagt_11_4_u1_aux_tg] >>
   simp_tac (srw_ss()) [ex89_TG_def]
 QED
@@ -169,14 +168,14 @@ QED
 (* aux for 11.4-u1: on arguments of the right sorts, A computes as src, tar and D *)
 Theorem fagt_11_4_u1_aux_app:
   !op e x y.
-    (?s. op IN (FST fagt_11_4_u1).ops ([e],s)) /\ x IN (SND fagt_11_4_u1).carrier e /\
+    (?s. op IN (FST (FST fagt_11_4_u1)).ops ([e],s)) /\ x IN (SND fagt_11_4_u1).carrier e /\
     fraw ex114_AG ex114_D op [x] = y ==>
     (SND fagt_11_4_u1).opfn op [x] = y
 Proof
   rewrite_tac[fagt_11_4_u1_def, pairTheory.FST, pairTheory.SND, fobj_def] >>
   rpt strip_tac >> simp_tac (srw_ss()) [falg_def] >>
   IF_CASES_TAC >- fs[] >>
-  fs[falg_def] >> first_x_assum (qspecl_then [`[e]`,`s`] mp_tac) >> simp[] >>
+  fs[falg_def] >> first_x_assum (qspecl_then [`[e]`,`s`] mp_tac) >> simp[fagt_11_2_def] >>
   rpt strip_tac >> `i = 0` by decide_tac >> fs[]
 QED
 
@@ -196,7 +195,9 @@ Proof
   irule fagt_11_4_u1_aux_app >>
   simp_tac (srw_ss()) [fraw_def, ex114_AG_def] >>
   simp_tac (srw_ss()) [fagt_8_5_c3_def] >>
-  metis_tac[fagt_11_4_u1_aux_ops, fagt_11_4_u1_aux_car, IN_INSERT]
+  FIRST (map (fn t => qexists_tac t >> simp[fagt_11_4_u1_aux_car] >>
+                       metis_tac[fagt_11_4_u1_aux_ops] >> NO_TAC)
+              [`U_eg T_param`, `U_eg T_type`, `U_eea T_order`])
 QED
 
 (* aux for 11.4-u1: the data operations of A are those of D *)
