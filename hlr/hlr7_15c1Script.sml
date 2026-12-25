@@ -719,3 +719,129 @@ Proof
   qpat_x_assum `inj_ptmor (c715_U j w) H q` mp_tac >> rewrite_tac[c715_U_def] >> strip_tac >>
   metis_tac[c715_aux_10]
 QED
+
+(* aux for 7.15-c1: an injective net morphism onto both components is an isomorphism *)
+Theorem c715_aux_25:
+  !(A : (num,num) ptnet) B (i : (num,num,num,num) ptmor).
+    wf_ptnet A /\ wf_ptnet B /\ inj_ptmor A B i /\
+    IMAGE i.fP A.places = B.places /\ IMAGE i.fT A.trans = B.trans ==>
+    iso PTNets A B i
+Proof
+  rpt strip_tac >>
+  `is_ptmor A B i` by fs[fagt_4_21_u1_inj_def] >>
+  `(!x. x IN A.places ==> i.fP x IN B.places) /\ (!t. t IN A.trans ==> i.fT t IN B.trans) /\
+   (!t. t IN A.trans ==> B.pre (i.fT t) = ms_push A.places i.fP (A.pre t) /\
+                         B.post (i.fT t) = ms_push A.places i.fP (A.post t))` by
+    (qpat_x_assum `is_ptmor A B i` mp_tac >> PURE_REWRITE_TAC[fagt_4_21_u1_ptmor_def] >>
+     metis_tac[]) >>
+  `BIJ i.fP A.places B.places /\ BIJ i.fT A.trans B.trans` by
+    (qpat_x_assum `inj_ptmor _ _ _` mp_tac >> PURE_REWRITE_TAC[fagt_4_21_u1_inj_def] >>
+     strip_tac >> rewrite_tac[BIJ_DEF, INJ_DEF, SURJ_DEF] >>
+     qpat_x_assum `IMAGE i.fP _ = _` (assume_tac o SYM) >>
+     qpat_x_assum `IMAGE i.fT _ = _` (assume_tac o SYM) >>
+     asm_rewrite_tac[IN_IMAGE] >> metis_tac[]) >>
+  `(!x. x IN B.places ==> LINV i.fP A.places x IN A.places /\ i.fP (LINV i.fP A.places x) = x) /\
+   (!x. x IN A.places ==> LINV i.fP A.places (i.fP x) = x) /\
+   (!t. t IN B.trans ==> LINV i.fT A.trans t IN A.trans /\ i.fT (LINV i.fT A.trans t) = t) /\
+   (!t. t IN A.trans ==> LINV i.fT A.trans (i.fT t) = t)` by
+    metis_tac[BIJ_LINV_INV, BIJ_LINV_BIJ, BIJ_DEF, INJ_DEF, LINV_DEF] >>
+  qabbrev_tac `j = (<| fP := restrict B.places (LINV i.fP A.places);
+                       fT := restrict B.trans (LINV i.fT A.trans) |> : (num,num,num,num) ptmor)` >>
+  `(!x. ptmor_fP j x = if x IN B.places then LINV i.fP A.places x else ARB) /\
+   (!t. ptmor_fT j t = if t IN B.trans then LINV i.fT A.trans t else ARB)` by
+    simp[Abbr`j`, restrict_def] >>
+  `!w. fcm_multiset A.places w ==> ms_push B.places (ptmor_fP j) (ms_push A.places i.fP w) = w` by
+    (rpt strip_tac >>
+     `ms_push B.places (ptmor_fP j) (ms_push A.places i.fP w) =
+      ms_push A.places (\x. ptmor_fP j (i.fP x)) w` by
+       (irule fagt_4_21_aux_1 >> metis_tac[]) >>
+     pop_assum SUBST1_TAC >>
+     `ms_push A.places (\x. ptmor_fP j (i.fP x)) = ms_push A.places (\x. x)` by
+       (irule fagt_4_21_aux_3 >> asm_simp_tac bool_ss []) >>
+     pop_assum SUBST1_TAC >> metis_tac[fagt_4_21_aux_64]) >>
+  `!t. t IN A.trans ==> fcm_multiset A.places (A.pre t) /\ fcm_multiset A.places (A.post t)` by
+    fs[fagt_4_21_u1_def] >>
+  `is_ptmor B A j` by
+    (PURE_REWRITE_TAC[fagt_4_21_u1_ptmor_def] >> asm_simp_tac bool_ss [] >>
+     rpt strip_tac >> metis_tac[]) >>
+  rewrite_tac[fagt_A_9_def, fagt_4_21_aux_51] >>
+  `PTNets.id A = ptmor_id A /\ PTNets.id B = ptmor_id B` by simp[fagt_4_21_u1_cat_def] >>
+  asm_rewrite_tac[] >> qexists_tac `j` >> asm_rewrite_tac[] >>
+  `(!x. x NOTIN A.places ==> i.fP x = ARB) /\ (!t. t NOTIN A.trans ==> i.fT t = ARB)` by
+    (qpat_x_assum `is_ptmor A B i` mp_tac >> PURE_REWRITE_TAC[fagt_4_21_u1_ptmor_def] >>
+     metis_tac[]) >>
+  rewrite_tac[ptmor_comp_def, ptmor_id_def] >>
+  simp_tac (srw_ss()) [fetch "hlr4_21u1" "ptmor_component_equality", FUN_EQ_THM, restrict_def] >>
+  asm_simp_tac bool_ss [] >> rpt strip_tac >> rpt COND_CASES_TAC >> metis_tac[]
+QED
+
+(* aux for 7.15-c1: every gluing s : R -> S0 is isomorphic to s_1 or s_2 *)
+Theorem c715_aux_26:
+  !(S0 : (num,num) ptnet) s.
+    wf_ptnet S0 /\ is_ptmor c715_R S0 s /\
+    IMAGE s.fP c715_R.places = S0.places /\ IMAGE s.fT c715_R.trans = S0.trans ==>
+    ?j i. (j = 1 \/ j = 2) /\ iso PTNets (c715_S j) S0 i /\ ptmor_comp c715_R i (c715_s j) = s
+Proof
+  rpt strip_tac >> drule_all c715_aux_23 >> strip_tac >>
+  qexistsl_tac [`j`, `p`] >> asm_rewrite_tac[] >>
+  `wf_ptnet (c715_S j) /\ is_ptmor c715_R (c715_S j) (c715_s j)` by metis_tac[c715_aux_16] >>
+  `(!x. x IN c715_R.places ==> p.fP ((c715_s j).fP x) = s.fP x) /\
+   (!t. t IN c715_R.trans ==> p.fT ((c715_s j).fT t) = s.fT t)` by metis_tac[fagt_4_21_aux_57] >>
+  `(!x. x IN c715_R.places ==> (c715_s j).fP x IN (c715_S j).places) /\
+   (!t. t IN c715_R.trans ==> (c715_s j).fT t IN (c715_S j).trans)` by
+    (qpat_x_assum `is_ptmor c715_R (c715_S j) _` mp_tac >> PURE_REWRITE_TAC[fagt_4_21_u1_ptmor_def] >>
+     metis_tac[]) >>
+  `(!x. x IN (c715_S j).places ==> p.fP x IN S0.places) /\
+   (!t. t IN (c715_S j).trans ==> p.fT t IN S0.trans)` by
+    (qpat_x_assum `inj_ptmor _ _ p` mp_tac >>
+     PURE_REWRITE_TAC[fagt_4_21_u1_inj_def, fagt_4_21_u1_ptmor_def] >> metis_tac[]) >>
+  qspecl_then [`c715_S j`, `S0`, `p`] mp_tac c715_aux_25 >> asm_rewrite_tac[] >>
+  disch_then irule >>
+  `!x. x IN S0.places <=> ?y. x = s.fP y /\ y IN c715_R.places` by
+    (qpat_x_assum `IMAGE s.fP _ = _` (fn th => rewrite_tac[GSYM th]) >> rewrite_tac[IN_IMAGE]) >>
+  `!t. t IN S0.trans <=> ?y. t = s.fT y /\ y IN c715_R.trans` by
+    (qpat_x_assum `IMAGE s.fT _ = _` (fn th => rewrite_tac[GSYM th]) >> rewrite_tac[IN_IMAGE]) >>
+  rewrite_tac[EXTENSION, IN_IMAGE] >> conj_tac >> gen_tac >> eq_tac >> strip_tac >>
+  metis_tac[]
+QED
+
+(* aux for 7.15-c1: s_1 and s_2 are not isomorphic over R *)
+Theorem c715_aux_27:
+  !j k i. (j = 1 \/ j = 2) /\ (k = 1 \/ k = 2) /\ iso PTNets (c715_S j) (c715_S k) i /\
+          ptmor_comp c715_R i (c715_s j) = c715_s k ==> j = k
+Proof
+  rpt strip_tac >> drule fagt_4_21_aux_49 >> strip_tac >>
+  `!x. x IN c715_R.places ==> i.fP ((c715_s j).fP x) = (c715_s k).fP x` by
+    metis_tac[fagt_4_21_aux_57] >>
+  `1 IN c715_R.places /\ 2 IN c715_R.places` by simp[c715_R_def] >>
+  `(c715_s 1).fP 1 = 1 /\ (c715_s 1).fP 2 = 2 /\ (c715_s 2).fP 1 = 1 /\ (c715_s 2).fP 2 = 1` by
+    simp[c715_s_def, ptmor_id_def, restrict_def, c715_R_def] >>
+  `1 IN (c715_S 1).places /\ 2 IN (c715_S 1).places` by simp[c715_S_def, c715_R_def] >>
+  `!x y. x IN (c715_S j).places /\ y IN (c715_S j).places /\ i.fP x = i.fP y ==> x = y` by
+    fs[fagt_4_21_u1_inj_def] >>
+  CCONTR_TAC >>
+  `(j = 1 /\ k = 2) \/ (j = 2 /\ k = 1)` by decide_tac >> rpt BasicProvers.VAR_EQ_TAC
+  >- (`i.fP 1 = 1 /\ i.fP 2 = 1` by metis_tac[] >>
+      `(1:num) = 2` by metis_tac[] >> fs[])
+  >> `i.fP 1 = 1 /\ i.fP 1 = 2` by metis_tac[] >> fs[]
+QED
+
+(* aux for 7.15-c1: a pushout of sets over the empty set is the disjoint union *)
+Theorem c715_aux_28:
+  !(B : 'a set) C0 D f g.
+    DISJOINT B C0 /\ D = B UNION C0 /\ (!x. f x = ARB) /\ (!x. g x = ARB) ==>
+    is_pushout Sets ({}, B, C0, D) (f, g)
+      ((\x. if x IN C0 then x else ARB), (\x. if x IN B then x else ARB))
+Proof
+  rpt strip_tac >> BasicProvers.VAR_EQ_TAC >>
+  simp[fagt_2_16_def, Sets_def] >> rpt strip_tac >>
+  TRY (rw[] >> fs[] >> NO_TAC) >> TRY (rw[FUN_EQ_THM] >> NO_TAC) >>
+  simp[EXISTS_UNIQUE_THM] >> conj_tac
+  >- (qexists_tac `\y. if y IN B then h y else if y IN C0 then k y else ARB` >>
+      simp[FUN_EQ_THM] >> rw[] >> fs[IN_DISJOINT] >> metis_tac[])
+  >> rpt strip_tac >> simp[FUN_EQ_THM] >> qx_gen_tac `z` >>
+  fs[FUN_EQ_THM] >>
+  Cases_on `z IN B` >- metis_tac[] >>
+  Cases_on `z IN C0` >- metis_tac[] >>
+  metis_tac[IN_UNION]
+QED
