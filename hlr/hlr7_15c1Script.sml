@@ -353,3 +353,85 @@ Proof
   asm_rewrite_tac[] >> rpt strip_tac >>
   metis_tac[]
 QED
+
+(* aux for 7.15-c1: R is the coproduct of R and the empty net *)
+Theorem c715_aux_11:
+  is_coproduct (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat)
+    (c715_R,c715_E,c715_R) (ptmor_id c715_R,c715_e)
+Proof
+  strip_assume_tac c715_aux_3 >>
+  `is_category (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat)` by
+    simp_tac bool_ss [fagt_4_21_aux_cat] >>
+  `is_ptmor c715_R c715_R (ptmor_id c715_R)` by
+    (qpat_x_assum `is_category _` mp_tac >>
+     simp_tac bool_ss [fagt_2_10_def, fagt_4_21_aux_51] >> strip_tac >>
+     fs[fagt_4_21_u1_cat_def]) >>
+  rewrite_tac[fagt_A_26_def, fagt_4_21_aux_51] >> asm_rewrite_tac[c715_aux_1] >>
+  rpt strip_tac >> simp_tac bool_ss [EXISTS_UNIQUE_THM] >> conj_tac
+  >- (qexists_tac `f` >> asm_rewrite_tac[] >>
+      `g = c715_e` by metis_tac[c715_aux_2] >>
+      conj_tac
+      >- (qpat_x_assum `is_category _` mp_tac >>
+          simp_tac bool_ss [fagt_2_10_def, fagt_4_21_aux_51] >> strip_tac >>
+          `PTNets.id c715_R = ptmor_id c715_R` by simp[fagt_4_21_u1_cat_def] >>
+          metis_tac[])
+      >> rw[ptmor_comp_def, c715_E_def, c715_e_def, restrict_def,
+            fetch "hlr4_21u1" "ptmor_component_equality", FUN_EQ_THM])
+  >> rpt strip_tac >>
+  qpat_x_assum `is_category _` mp_tac >>
+  simp_tac bool_ss [fagt_2_10_def, fagt_4_21_aux_51] >> strip_tac >>
+  `PTNets.id c715_R = ptmor_id c715_R` by simp[fagt_4_21_u1_cat_def] >>
+  metis_tac[]
+QED
+
+(* aux for 7.15-c1: a coproduct in the tagged category, as in Thm 11.15 *)
+Theorem c715_aux_11t:
+  !C A B D iA iB.
+    is_coproduct (tag_cat C) (A,B,D) ((A,(iA,D)),(B,(iB,D))) <=>
+    is_coproduct C (A,B,D) (iA,iB)
+Proof
+  simp[fagt_A_26_def, fagt_11_11_aux_2] >>
+  simp[fagt_11_11_aux_1, PULL_EXISTS]
+QED
+
+(* aux for 7.15-c1: the only morphism E -> N of the tagged category *)
+Theorem c715_aux_12:
+  !N : (num,num) ptnet.
+    (@f. f IN (tag_cat PTNets).hom c715_E N) = (c715_E,(c715_e,N))
+Proof
+  gen_tac >>
+  `(tag_cat PTNets).hom c715_E N = {(c715_E,(c715_e,N))}` by
+    (rw[EXTENSION, fagt_11_11_aux_1, fagt_4_21_u1_cat_def] >>
+     metis_tac[c715_aux_1, c715_aux_2]) >>
+  asm_rewrite_tac[IN_SING, SELECT_REFL]
+QED
+
+(* aux for 7.15-c1: n satisfies Acc(c) iff there is no injective C -> H *)
+Theorem c715_aux_13:
+  !(H : (num,num) ptnet) n.
+    wf_ptnet H /\ is_ptmor c715_R H n ==>
+    (acon_sat (tag_cat PTNets) ptnets_M c715_R H (c715_R,(n,H))
+       (acc_of_con (tag_cat PTNets) (ptnets_M : ((num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet) set) ptnets_M c715_R
+          (con_neg (con_pc (tag_cat PTNets) c715_E c715_C)
+           : ((num,num) ptnet, (num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet, 'i) constraint)) <=>
+     ~?q. inj_ptmor c715_C H q)
+Proof
+  rpt strip_tac >> strip_assume_tac c715_aux_3 >>
+  qspec_then `H` mp_tac (INST_TYPE [``:'a`` |-> ``:'i``] c715_aux_4) >>
+  asm_rewrite_tac[] >> disch_then (SUBST1_TAC o SYM) >>
+  rewrite_tac[fagt_7_2_u1_def, c715_aux_12] >>
+  `INFINITE univ(:num)` by simp[INFINITE_NUM_UNIV] >>
+  qspecl_then [`tag_cat PTNets`, `ptnets_M`, `ptnets_M`, `c715_R`, `c715_E`, `c715_C`,
+               `(c715_E,(c715_e,c715_C))`, `H`, `(c715_R,(n,H))`, `c715_R`,
+               `(c715_R,(ptmor_id c715_R,c715_R))`, `(c715_E,(c715_e,c715_R))`]
+    mp_tac (INST_TYPE [``:'i`` |-> ``:'i``] c715a_aux_6) >>
+  impl_tac
+  >- (`is_category (tag_cat (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat))` by
+        (irule fagt_11_11_aux_3 >> rewrite_tac[fagt_4_21_aux_cat]) >>
+      `is_weak_adhesive_hlr_category (tag_cat (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat)) ptnets_M` by
+        (irule fagt_4_21_aux_weak >> asm_rewrite_tac[]) >>
+      asm_rewrite_tac[c715_aux_11t, c715_aux_11, c715a_aux_3, c715a_aux_4] >>
+      simp_tac bool_ss [fagt_11_11_aux_1, fagt_4_21_aux_51, fagt_4_21_aux_47, pairTheory.PAIR_EQ] >>
+      asm_rewrite_tac[c715_aux_1] >> metis_tac[c715_aux_1])
+  >> disch_then ACCEPT_TAC
+QED
