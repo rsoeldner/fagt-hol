@@ -991,3 +991,51 @@ Proof
   asm_rewrite_tac[fagt_4_21_u1_inj_def] >>
   rw[c715_C_def, c715_incl_def, restrict_def] >> gvs[]
 QED
+
+(* Claim 7.15-c1 p159 l44 | deps: Def 7.11, Thm 7.13, Def 4.13, Fact 4.21 | proof: book *)
+Theorem fagt_7_15_c1:
+  (!j. (j = 1 \/ j = 2) ==>
+       wf_ptnet (c715_S j) /\ is_ptmor c715_R (c715_S j) (c715_s j) /\
+       epi PTNets c715_R (c715_S j) (c715_s j)) /\
+  (!(S0 : (num,num) ptnet) s.
+     wf_ptnet S0 /\ is_ptmor c715_R S0 s /\
+     IMAGE s.fP c715_R.places = S0.places /\ IMAGE s.fT c715_R.trans = S0.trans ==>
+     ?j i. (j = 1 \/ j = 2) /\ iso PTNets (c715_S j) S0 i /\ ptmor_comp c715_R i (c715_s j) = s) /\
+  (!j k i. (j = 1 \/ j = 2) /\ (k = 1 \/ k = 2) /\ iso PTNets (c715_S j) (c715_S k) i /\
+           ptmor_comp c715_R i (c715_s j) = c715_s k ==> j = k) /\
+  (!j. (j = 1 \/ j = 2) ==>
+       is_pushout PTNets (c715_E, c715_S j, c715_C, c715_T j) (c715_e, c715_e) (c715_q, c715_t j)) /\
+  (!j w. (j = 1 \/ j = 2) /\ w IN c715_W j ==>
+         wf_ptnet (c715_U j w) /\ epi PTNets (c715_T j) (c715_U j w) (c715_u j w) /\
+         inj_ptmor (c715_S j) (c715_U j w) (ptmor_comp (c715_S j) (c715_u j w) (c715_t j)) /\
+         inj_ptmor c715_C (c715_U j w) (ptmor_comp c715_C (c715_u j w) c715_q)) /\
+  acon_equiv (tag_cat PTNets) ptnets_M c715_R
+    (acc_of_con (tag_cat PTNets) (ptnets_M : ((num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet) set) ptnets_M c715_R
+       (con_neg (con_pc (tag_cat PTNets) c715_E c715_C)
+        : ((num,num) ptnet, (num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet, num) constraint))
+    c715_acc /\
+  (!(H : (num,num) ptnet) n.
+     wf_ptnet H /\ is_ptmor c715_R H n ==>
+     (acon_sat (tag_cat PTNets) ptnets_M c715_R H (c715_R,(n,H))
+        (acc_of_con (tag_cat PTNets) (ptnets_M : ((num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet) set) ptnets_M c715_R
+           (con_neg (con_pc (tag_cat PTNets) c715_E c715_C)
+            : ((num,num) ptnet, (num,num) ptnet # (num,num,num,num) ptmor # (num,num) ptnet, num) constraint)) <=>
+      ~?q. inj_ptmor c715_C H q))
+Proof
+  rpt conj_tac
+  >- (gen_tac >> disch_tac >>
+      `wf_ptnet (c715_S j) /\ is_ptmor c715_R (c715_S j) (c715_s j)` by metis_tac[c715_aux_16] >>
+      asm_rewrite_tac[] >> irule c715a_aux_2 >> asm_rewrite_tac[c715_aux_3] >>
+      qpat_x_assum `j = 1 \/ j = 2` strip_assume_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+      rw[c715_S_def, c715_s_def, c715_R_def, c715_S2_def, ptmor_id_def, restrict_def, EXTENSION] >>
+      metis_tac[])
+  >- metis_tac[c715_aux_26]
+  >- metis_tac[c715_aux_27]
+  >- metis_tac[c715_aux_30]
+  >- metis_tac[c715_aux_32]
+  >- (rewrite_tac[acon_equiv_def, fagt_11_11_aux_1, fagt_4_21_aux_51] >> rpt gen_tac >> strip_tac >>
+      rpt BasicProvers.VAR_EQ_TAC >>
+      `wf_ptnet G /\ is_ptmor c715_R G f` by asm_rewrite_tac[] >>
+      asm_simp_tac bool_ss [c715_aux_13, c715_aux_24])
+  >> rpt strip_tac >> asm_simp_tac bool_ss [c715_aux_13]
+QED
