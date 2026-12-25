@@ -1,6 +1,6 @@
 Theory agraph9_28c2b
 
-Ancestors agraph9_28c2a agraph9_28c1d agraph9_28c1c agraph9_28c1b agraph9_28c1a agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph9_19u1 hlr5_1 agraph8_12 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_1 agraph4_11c8 algB_11c1 hlr4_11c1 agraph9_28c2 algB_16 algB_15 algB_14 catA_1 alist list pred_set
+Ancestors agraph9_28c2a agraph9_28c1d agraph9_28c1c agraph9_28c1b agraph9_28c1a agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph9_19u1 hlr5_1 agraph8_12 agraph8_10 agraph8_9c2 agraph8_8 agraph8_7 agraph8_6 agraph8_5c2 agraph8_1 agraph4_11c8 algB_11c1 hlr4_11c1 agraph9_28c2c algB_16 algB_15 algB_14 catA_1 alist list pred_set
 
 (* aux for 9.28-c2: maps of R*: those of E plus parameter 6, edges 7, 8, attributes 9, 10, 11, 12 *)
 Definition c928_F2_def:
