@@ -1,6 +1,6 @@
 Theory hlr6_2c2
 
-Ancestors graph3_34b graph3_34a graph3_18 graph2_3 graph2_2 graph2_1 pred_set
+Ancestors hlr6_2c1 agraph11_17 agraph11_11 graph3_20 hlr6_1 catA_1 graph3_34b graph3_34a graph3_18 graph2_3 graph2_2 graph2_1 pred_set
 
 (* aux for 6.2-c2: the boundary edges, those identified with another edge by f *)
 Definition gbd2E_def:
@@ -478,4 +478,42 @@ Proof
           disch_then (mp_tac o AP_TERM ``\g : ('v,'v,'e,'e) gmor. g.fE a``) >>
           BETA_TAC >> metis_tac[]) >>
        metis_tac[])]
+QED
+
+(* aux for 6.2-c2: the boundary square is an initial pushout in the tagged category *)
+Theorem fagt_6_2_c2_aux_6:
+  INFINITE univ(:'v) /\ INFINITE univ(:'e) ==>
+  !(A : ('v,'e) graph) A' f.
+    wf_graph A /\ wf_graph A' /\ is_gmor A A' f ==>
+    is_initial_pushout (tag_cat Graphs) (tag_mono Graphs) A A' (A,(f,A'))
+      (gbd2 A A' f) (gctx2 A A' f)
+      (gbd2 A A' f,(gmor_id (gbd2 A A' f),A))
+      (gbd2 A A' f,(gbu2 A A' f,gctx2 A A' f))
+      (gctx2 A A' f,(gmor_id (gctx2 A A' f),A'))
+Proof
+  rpt strip_tac >>
+  qspecl_then [`A`,`A'`,`f`] mp_tac fagt_6_2_c2_aux_1 >>
+  impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+  `(!(X : ('v,'e) graph) Y h. h IN Graphs.hom X Y <=> is_gmor X Y h) /\
+   (!(X : ('v,'e) graph) Y Z g h. Graphs.comp X Y Z g h = gmor_comp X g h)` by
+    simp[Graphs_def] >>
+  irule fagt_11_17_aux_tag >> rpt conj_tac
+  >- (rpt gen_tac >> simp_tac (srw_ss()) [tag_mono_def] >> strip_tac >>
+      `wf_graph D` by
+        (qpat_x_assum `mono Graphs D A m` mp_tac >>
+         simp[fagt_A_12_def, Graphs_def]) >>
+      `gmor_inj D A m` by metis_tac[fagt_2_15_aux_16] >>
+      qspecl_then [`A`,`A'`,`f`,`D`,`E`,`m`,`v`,`n`] mp_tac fagt_6_2_c2_aux_5 >>
+      impl_tac >- asm_rewrite_tac[] >> strip_tac >>
+      `wf_graph E` by
+        (qpat_x_assum `is_pushout Graphs (D,A,E,A') _ _` mp_tac >>
+         rpt (pop_assum kall_tac) >> simp[fagt_2_16_def, Graphs_def]) >>
+      qexistsl_tac [`bs`,`cs`] >> asm_rewrite_tac[] >>
+      `is_gmor (gbd2 A A' f) D bs /\ is_gmor (gctx2 A A' f) E cs` by
+        (qpat_x_assum `gmor_inj (gbd2 A A' f) D bs` mp_tac >>
+         qpat_x_assum `gmor_inj (gctx2 A A' f) E cs` mp_tac >>
+         rewrite_tac[fagt_2_4_inj_def] >> rpt strip_tac >> asm_rewrite_tac[]) >>
+      asm_rewrite_tac[] >> metis_tac[fagt_2_15_aux_16])
+  >- (simp_tac (srw_ss()) [tag_mono_def] >> metis_tac[fagt_2_15_aux_16])
+  >- (irule fagt_6_2_c2_aux_4 >> asm_rewrite_tac[])
 QED
