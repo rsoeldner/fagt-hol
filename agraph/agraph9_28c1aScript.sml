@@ -1,6 +1,6 @@
 Theory agraph9_28c1a
 
-Ancestors agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_17u1 agraph9_6u1 agraph9_6u1a agraph4_11c8 agraph8_12 agraph8_9c2 agraph8_8 agraph8_7 agraph8_5c2 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 agraph8_6 agraph8_4 agraph8_1 catA_1 alist list pred_set relation
+Ancestors agraph9_6c1b agraph9_6c1a agraph10_4c3a agraph9_15c1 agraph9_17u1 agraph9_6u1 agraph9_6u1a agraph9_1 agraph8_10 agraph4_11c8 agraph8_12 agraph8_9c2 agraph8_8 agraph8_7 agraph8_5c2 algB_16 algB_15 algB_14 algB_8 algB_7 algB_1 agraph8_6 agraph8_4 agraph8_1 catA_1 alist list pred_set relation
 
 (* aux for 9.28-c1: a total injective coding of the terms over X+X as terms over X *)
 Definition c928_enc_def:
@@ -380,4 +380,47 @@ Proof
   TRY (simp_tac std_ss [FUN_EQ_THM] >>
        FIRST [MATCH_ACCEPT_TAC fagt_10_4_c3_aux_inv1, MATCH_ACCEPT_TAC fagt_10_4_c3_aux_inv2]) >>
   rpt strip_tac >> IF_CASES_TAC >> metis_tac[]
+QED
+
+(* aux for 9.28-c1: a morphism of AGraphs_ATG has a typed attributed graph morphism as its middle part *)
+Theorem fagt_9_28_c1_aux_gmor:
+  !AG1 t1 AG2 t2 h.
+    ((AG1,t1),(h,(AG2,t2))) IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom (AG1,t1) (AG2,t2) ==>
+    is_typed_attr_gmor mm_sig mm_SD I mm_TG AG1 t1 AG2 t2 h
+Proof
+  rpt strip_tac >> `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
+  gvs[fagt_4_11_c8_aux_hom]
+QED
+
+(* aux for 9.28-c1: the pushouts (1) K_1 -> R_1 -> E <- C_1 and (2) K_2 -> L_2 -> E <- C_2 *)
+Theorem fagt_9_28_c1_aux_pos:
+  let C = AGraphs_ATG mm_sig mm_SD I mm_TG in
+  is_pushout C (((mm_addClass_K,mm_T),mm_addClass_tK), ((mm_addClass_R,mm_T),mm_addClass_tR),
+                c928_C1, c928_E)
+    ((((mm_addClass_K,mm_T),mm_addClass_tK),(mm_addClass_k,((mm_addClass_R,mm_T),mm_addClass_tR))),
+     c928_k1) (c928_f1, c928_e1) /\
+  is_pushout C (((mm_addParameter_K,mm_T),mm_addParameter_tK),
+                ((mm_addParameter_L,mm_T),mm_addParameter_tL), c928_C2, c928_E)
+    ((((mm_addParameter_K,mm_T),mm_addParameter_tK),
+      (mm_addParameter_k,((mm_addParameter_L,mm_T),mm_addParameter_tL))), c928_k2)
+    (c928_f2, c928_e2)
+Proof
+  `INJ I mm_sig.sorts UNIV` by simp[INJ_DEF] >>
+  mp_tac (SIMP_RULE bool_ss [LET_THM] fagt_9_28_c1_aux_homs) >>
+  mp_tac fagt_9_6_u1_aux_addClass >> mp_tac fagt_9_6_u1_aux_addParameter >>
+  PURE_REWRITE_TAC[LET_THM] >> BETA_TAC >>
+  PURE_REWRITE_TAC[fagt_9_1_def, c928_e1_def, c928_e2_def, c928_k1_def, c928_f1_def,
+    c928_k2_def, c928_f2_def, c928_m_def, c928_E_def, c928_C1_def, c928_C2_def, c1043_ob_def] >>
+  ASM_SIMP_TAC std_ss [fagt_4_11_c8_aux_hom, pairTheory.PAIR_EQ] >>
+  rpt strip_tac >> irule (cj 2 fagt_8_12_aux_typed) >> rpt conj_tac >>
+  TRY (first_assum ACCEPT_TAC >> NO_TAC) >>
+  TRY (fs[fagt_8_7_mor_def, fagt_8_7_def] >> metis_tac[] >> NO_TAC) >>
+  PURE_REWRITE_TAC[mm_addClass_R_def, mm_addClass_K_def, mm_addClass_k_def,
+    mm_addParameter_L_def, mm_addParameter_K_def, mm_addParameter_k_def] >>
+  PURE_REWRITE_TAC[mm_addClass_F_def, mm_addParameter_F_def, c928_F_def] >>
+  MATCH_MP_TAC fagt_9_28_c1_aux_apo >>
+  FIRST [qexistsl_tac [`mm_addClass_typ`, `c96_ty`] >>
+         simp c928_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC,
+         qexistsl_tac [`mm_addParameter_typ`, `c96_ty`] >>
+         simp c928_ss >> rw[EXTENSION] >> metis_tac[] >> NO_TAC]
 QED
