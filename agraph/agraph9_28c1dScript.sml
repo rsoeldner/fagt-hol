@@ -70,3 +70,27 @@ Proof
       rw[] >> simp[c915_add_def, c915_nat_def])
   >> fs[fagt_9_6_u1_aux_car]
 QED
+
+(* aux for 9.28-c1: the renamings map the carriers of mm_T into those of c928_T *)
+Theorem fagt_9_28_c1_aux_dinin:
+  !s x. x IN mm_T.carrier s ==>
+    c928_din INL x IN c928_T.carrier s /\ c928_din INR x IN c928_T.carrier s
+Proof
+  rpt strip_tac >> assume_tac fagt_9_28_c1_aux_dinhoms >> fs[fagt_B_8_def] >>
+  res_tac >> rfs[]
+QED
+
+(* aux for 9.28-c1: m o e_1 is the comatch n_2 of AG_1 => AG_2 in Ex 9.6 *)
+Theorem fagt_9_28_c1_aux_me1:
+  (AGraphs_ATG mm_sig mm_SD I mm_TG).comp ((mm_addClass_R,mm_T),mm_addClass_tR) c928_E c96_AG2
+    c928_m c928_e1 =
+  (((mm_addClass_R,mm_T),mm_addClass_tR),
+   (c1043_mor mm_T mm_addClass_R (\v. MM_it 4) (\e. e) (\e. MM_it 5) (\e. e) c915_dv, c96_AG2))
+Proof
+  PURE_REWRITE_TAC[c928_m_def, c928_e1_def] >>
+  PURE_ONCE_REWRITE_TAC[GSYM pairTheory.PAIR] >> PURE_REWRITE_TAC[pairTheory.FST, pairTheory.SND] >>
+  PURE_REWRITE_TAC[c928_E_def, c96_AG2_def, c1043_ob_def, fagt_4_11_c8_aux_comp] >>
+  simp[fagt_8_6_def, egmor_comp_def, c1043_mor_def, FUN_EQ_THM, mm_addClass_R_def,
+       mm_addClass_F_def, c928_F_def, mm_gr_def] >>
+  rw[] >> metis_tac[fagt_9_28_c1_aux_dmdin, fagt_9_28_c1_aux_dinin, IN_DEF]
+QED
