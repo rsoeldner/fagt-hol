@@ -239,3 +239,47 @@ Proof
        c915_Fa_def, mm_gr_def, FUN_EQ_THM] >>
   rw[] >> fs[]
 QED
+
+(* aux for 10.4-c3: the left leg as the inclusion of D into AG_1 *)
+Theorem fagt_10_4_c3_aux_left2:
+  c1043_inc c915_Fa c915_ty {MM_it 1} {} {MM_it 2} {} {MM_it 1} {} {MM_it 2; MM_it 3} {} =
+  (c1043_D, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1} {} {MM_it 2} {})
+               (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c915_AG1))
+Proof
+  simp[c1043_inc_def, c1043_D_def, fagt_10_4_c3_aux_obs]
+QED
+
+(* Claim 10.4-c3 p209 l51 | deps: Def 10.2, Ex 9.6 | proof: book *)
+Theorem fagt_10_4_c3:
+  attr_derived_span mm_sig mm_SD I mm_TG
+    [((mm_T,(mm_addClass_L,mm_addClass_tL),(mm_addClass_K,mm_addClass_tK),
+       (mm_addClass_R,mm_addClass_tR),mm_addClass_k,mm_addClass_k),
+      (c915_AG1, c915_mor mm_T mm_addClass_L (\v. MM_it 4) (\e. MM_it 5) c915_dv, c915_AG1,
+       (c915_ob mm_T mm_addClass_F mm_addClass_typ {} {},
+        (c915_mor mm_T mm_addClass_L (\v. MM_it 4) (\e. MM_it 5) c915_dv, c915_AG1)),
+       (AGraphs_ATG mm_sig mm_SD I mm_TG).id c915_AG1, c915_AG2,
+       c915_mor mm_T mm_addClass_R (\v. MM_it 4) (\e. MM_it 5) c915_dv,
+       (c915_AG1, (c915_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1} {} {MM_it 2; MM_it 3} {})
+                     (\v. v) (\e. e) (\x. x), c915_AG2))));
+     ((mm_T,(mm_addParameter_L,mm_addParameter_tL),(mm_addParameter_K,mm_addParameter_tK),
+       (mm_addParameter_R,mm_addParameter_tR),mm_addParameter_k,mm_addParameter_k),
+      (c915_AG2, c1043_m3 mm_addParameter_L, c1043_D2,
+       (c1043_ob mm_T mm_addParameter_F mm_addParameter_typ {MM_it 1; MM_it 2} {} {} {},
+        (c1043_m3 mm_addParameter_K, c1043_D2)),
+       (c1043_D2, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {})
+                     (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c915_AG2)),
+       c1043_AG3, c1043_m3 mm_addParameter_R,
+       (c1043_D2, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1; MM_it 4} {} {MM_it 2; MM_it 5} {})
+                     (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c1043_AG3))))]
+    c915_AG1 c1043_D c1043_AG3
+    (c1043_D, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1} {} {MM_it 2} {})
+                 (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c915_AG1))
+    (c1043_D, (c1043_mor mm_D (mm_gr mm_D c915_Fa {MM_it 1} {} {MM_it 2} {})
+                 (\v. v) (\e. e) (\e. e) (\e. e) (\x. x), c1043_AG3))
+Proof
+  assume_tac fagt_9_15_c1_aux_s2 >> assume_tac fagt_10_4_c3_aux_s2 >>
+  assume_tac (REWRITE_RULE [c1043_g1_def, c1043_f2_def] fagt_10_4_c3_aux_pbD) >>
+  drule_all fagt_10_4_c3_aux_two >>
+  REWRITE_TAC[fagt_10_4_c3_aux_left, REWRITE_RULE [c1043_g2_def] fagt_10_4_c3_aux_right,
+              fagt_10_4_c3_aux_left2]
+QED
