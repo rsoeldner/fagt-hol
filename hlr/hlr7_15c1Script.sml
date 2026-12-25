@@ -1,6 +1,6 @@
 Theory hlr7_15c1
 
-Ancestors hlr7_15c1a hlr4_21h hlr7_13 hlr7_11 hlr7_6 hlr7_2u1 hlr7_2 hlr7_1c1 hlr6_29u1 hlr4_21 hlr4_21g hlr4_21b hlr4_21a hlr4_21u1 hlr4_13 agraph11_11 catA_4 catA_1b catA_1 graph2_2 graph2_1 pred_set
+Ancestors hlr7_15c1a hlr4_21h hlr4_21c hlr7_13 hlr7_11 hlr7_6 hlr7_2u1 hlr7_2 hlr7_1c1 hlr6_29u1 hlr4_21 hlr4_21g hlr4_21b hlr4_21a hlr4_21u1 hlr4_13 agraph11_11 catA_4 catA_1b catA_1 graph2_2 graph2_1 pred_set
 
 (* aux for 7.15-c1: the empty net *)
 Definition c715_E_def:
@@ -844,4 +844,53 @@ Proof
   Cases_on `z IN B` >- metis_tac[] >>
   Cases_on `z IN C0` >- metis_tac[] >>
   metis_tac[IN_UNION]
+QED
+
+(* aux for 7.15-c1: q : C -> T_j is a morphism *)
+Theorem c715_aux_29:
+  !j. (j = 1 \/ j = 2) ==> is_ptmor c715_C (c715_T j) c715_q /\ inj_ptmor c715_C (c715_T j) c715_q
+Proof
+  rpt gen_tac >> strip_tac >>
+  `0 NOTIN (c715_S j).places /\ 1 NOTIN (c715_S j).trans` by metis_tac[c715_aux_16] >>
+  `is_ptmor c715_C (c715_T j) c715_q` by
+    (simp_tac (srw_ss()) [fagt_4_21_u1_ptmor_def, c715_q_def, c715_incl_def, restrict_def,
+                          c715_C_def, c715_T_def, c715_U_def, c715_add_def] >>
+     `ms_push {0n} (\p. if p = 0 then 0 else ARB) (\p. if p = 0 then 1 else 0) =
+      (\p. if p = 0 then 1 else 0)` by
+       (qspecl_then [`{0n}`, `\p. if p = 0 then 0 else ARB`, `0`] mp_tac c715_aux_5 >>
+        simp_tac (srw_ss()) []) >>
+     rw[fagt_4_21_aux_64] >> fs[]) >>
+  asm_rewrite_tac[fagt_4_21_u1_inj_def] >>
+  simp_tac (srw_ss()) [c715_C_def]
+QED
+
+(* aux for 7.15-c1: (1), T_j = S_j + C is the pushout of S_j <- E -> C *)
+Theorem c715_aux_30:
+  !j. (j = 1 \/ j = 2) ==>
+      is_pushout PTNets (c715_E, c715_S j, c715_C, c715_T j) (c715_e, c715_e) (c715_q, c715_t j)
+Proof
+  rpt gen_tac >> disch_tac >>
+  `wf_ptnet (c715_S j) /\ 0 NOTIN (c715_S j).places /\ 1 NOTIN (c715_S j).trans /\
+   (c715_S j).trans = {0}` by metis_tac[c715_aux_16] >>
+  `wf_ptnet (c715_T j) /\ is_ptmor (c715_S j) (c715_T j) (c715_t j)` by
+    (rewrite_tac[c715_T_def, c715_U_def, c715_t_def] >> irule c715_aux_17 >> asm_rewrite_tac[]) >>
+  strip_assume_tac c715_aux_3 >>
+  `INFINITE univ(:num)` by simp[INFINITE_NUM_UNIV] >>
+  irule fagt_4_21_aux_30 >> asm_rewrite_tac[c715_aux_1] >>
+  `is_ptmor c715_C (c715_T j) c715_q` by metis_tac[c715_aux_29] >>
+  asm_rewrite_tac[] >>
+  `(c715_T j).places = (c715_S j).places UNION {0} /\ (c715_T j).trans = (c715_S j).trans UNION {1} /\
+   c715_E.places = {} /\ c715_E.trans = {} /\ c715_C.places = {0} /\ c715_C.trans = {1}` by
+    (simp[c715_T_def, c715_U_def, c715_add_def, c715_E_def, c715_C_def, EXTENSION] >> metis_tac[]) >>
+  `(c715_q.fP = \x. if x IN {0} then x else ARB) /\ (c715_q.fT = \x. if x IN {1} then x else ARB) /\
+   ((c715_t j).fP = \x. if x IN (c715_S j).places then x else ARB) /\
+   ((c715_t j).fT = \x. if x IN (c715_S j).trans then x else ARB)` by
+    simp[c715_q_def, c715_t_def, c715_incl_def, restrict_def, c715_C_def, FUN_EQ_THM] >>
+  `(!x. c715_e.fP x = ARB) /\ (!x. c715_e.fT x = ARB)` by simp[c715_e_def] >>
+  `is_ptmor c715_C (c715_T 1) c715_q /\ is_ptmor c715_C (c715_T 2) c715_q` by
+    metis_tac[c715_aux_29] >>
+  asm_rewrite_tac[] >> rpt conj_tac >>
+  TRY (simp[ptmor_comp_def, restrict_def, fetch "hlr4_21u1" "ptmor_component_equality",
+            FUN_EQ_THM] >> NO_TAC) >>
+  irule c715_aux_28 >> asm_rewrite_tac[IN_DISJOINT, IN_SING] >> simp[] >> metis_tac[]
 QED
