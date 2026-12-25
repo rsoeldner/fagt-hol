@@ -125,6 +125,32 @@ Proof
   rw[] >> fs[SUBSET_DEF] >> metis_tac[]
 QED
 
+(* aux for 10.4-c3: a function on U is unchanged by first applying the inverse of the identity on U *)
+Theorem fagt_10_4_c3_aux_inv1:
+  !U (dv : mm_el -> mm_el).
+    !v. (if v IN U then dv v else ARB) =
+        if v IN U then
+          if set_inv U U (\v. if v IN U then v else ARB) v IN U then
+            dv (set_inv U U (\v. if v IN U then v else ARB) v)
+          else ARB
+        else ARB
+Proof
+  rw[fagt_9_15_c1_aux_setinv_id]
+QED
+
+(* aux for 10.4-c3: the same for the inverse of the identity of an algebra *)
+Theorem fagt_10_4_c3_aux_inv2:
+  !(A : (mm_el, dsig_op, mm_el) alg) (dv : mm_el -> mm_el).
+    !s x. (if x IN A.carrier s then dv x else ARB) =
+          if x IN A.carrier s then
+            if alg_inv A A (\s x. if x IN A.carrier s then x else ARB) s x IN A.carrier s then
+              dv (alg_inv A A (\s x. if x IN A.carrier s then x else ARB) s x)
+            else ARB
+          else ARB
+Proof
+  rw[fagt_9_15_c1_aux_alginv_id]
+QED
+
 (* aux for 10.4-c3: the componentwise pushout of R <- K -> D, K a subgraph of R, adding the image of R - K to D *)
 Theorem fagt_10_4_c3_aux_apo:
   !sGp tGp sNAp tNAp sEAp tEAp typ VK EK NAK EAK VR ER NAR EAR
@@ -185,13 +211,17 @@ Proof
                      mm_fn tNAp e IN BIGUNION (IMAGE mm_T.carrier mm_SD)) /\
    (!e. e IN EAR ==> mm_fn sEAp e IN ER /\
                      mm_fn tEAp e IN BIGUNION (IMAGE mm_T.carrier mm_SD))` by
-    (fs[mm_ok_def] >> simp[PULL_EXISTS] >> metis_tac[]) >>
+    (qpat_x_assum `mm_ok mm_T _ _ _ _ _ _` mp_tac >>
+     PURE_REWRITE_TAC[mm_ok_def] >> strip_tac >>
+     simp_tac std_ss [IN_BIGUNION, IN_IMAGE, PULL_EXISTS] >> metis_tac[]) >>
   `(!e. e IN E ==> mm_fn sGa e IN V /\ mm_fn tGa e IN V) /\
    (!e. e IN NA ==> mm_fn sNAa e IN V /\
                     mm_fn tNAa e IN BIGUNION (IMAGE mm_D.carrier mm_SD)) /\
    (!e. e IN EA ==> mm_fn sEAa e IN E /\
                     mm_fn tEAa e IN BIGUNION (IMAGE mm_D.carrier mm_SD))` by
-    (fs[mm_ok_def] >> simp[PULL_EXISTS] >> metis_tac[]) >>
+    (qpat_x_assum `mm_ok mm_D _ _ _ _ _ _` mp_tac >>
+     PURE_REWRITE_TAC[mm_ok_def] >> strip_tac >>
+     simp_tac std_ss [IN_BIGUNION, IN_IMAGE, PULL_EXISTS] >> metis_tac[]) >>
   PURE_REWRITE_TAC[apo_def, mm_inc_def, c1043_mor_def, pairTheory.FST, pairTheory.SND,
                    egmor_id_def, fagt_9_15_c1_aux_gr] >>
   qabbrev_tac `UT = BIGUNION (IMAGE mm_T.carrier mm_SD)` >>
@@ -201,6 +231,6 @@ Proof
   rpt (qpat_x_assum `spo _ _ _ _ _ _ _ _` kall_tac) >>
   rpt (qpat_x_assum `mm_ok _ _ _ _ _ _ _` kall_tac) >>
   TRY (simp_tac std_ss [FUN_EQ_THM] >>
-       rw[fagt_9_15_c1_aux_setinv_id, fagt_9_15_c1_aux_alginv_id] >> NO_TAC) >>
-  rpt strip_tac >> res_tac >> fs[]
+       FIRST [MATCH_ACCEPT_TAC fagt_10_4_c3_aux_inv1, MATCH_ACCEPT_TAC fagt_10_4_c3_aux_inv2]) >>
+  rpt strip_tac >> IF_CASES_TAC >> metis_tac[]
 QED
