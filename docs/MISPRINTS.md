@@ -74,3 +74,4 @@ faithfully; `statement_public` carries the correction unless the last column say
 | #499 | 3.37 | missing space after "4." | space restored |
 | #1388 | 2.26 | "the pullback object D is constructed as D = {(5,1),(5,2),(6,3)}" | pullback object A (D is the given codomain) |
 | #1390 | A.31 | "In general, a coslice category has no initial object." (false) | id_X is initial in X\C for every C and X |
+| #442 | 9.6-u1 | checkNewParameter: noOfPars = n−1 on R (not a DSIG term), n on L and on order | n+1 on L and on order, n on R (`mm_n1 = add(n, succ(zero))`) |
