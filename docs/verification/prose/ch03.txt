@@ -299,3 +299,285 @@ book's $G_4$. The book writes the match as $m_2 + m_3$ although $m_3$ has codoma
 (issue note: the component into $G_2$ is $m'_3$ of Example 3.21). In the HOL both are the
 same function \hol{e6_m}, because $G_3$ and $G_2$ have the same underlying graph
 (3.6-c5), so the book's formula is literally right here.
+
+## 3.24
+@compared: transcription, issue statement and page images (book pp. 52--53)
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`), so type graphs over other types are not covered; not recorded in DECISIONS.md for this item (the row on 3.20 records the same restriction there).
+Four parts in `tag_cat Graphs` with the class \hol{trg_M} of injective morphisms, and
+the same four in `tag_cat (GraphsTG TG)` with \hol{trgtg_M} (allowed difference 10;
+DECISIONS.md, 2026-12-24, restated the theorem over the tagged category because the first
+version was vacuous). Synthesis: a sequentially independent sequence has a parallel
+production, and for every parallel production there is a parallel direct transformation
+with the same matches (\hol{par_seq_corr}). Analysis: a parallel direct transformation
+gives both sequentially independent sequences, $p_1$ then $p_2$ and $p_2$ then $p_1$.
+Bijective correspondence is stated as two uniqueness parts: two parallel transformations
+corresponding to one sequence have the same match and comatch and isomorphic contexts;
+two sequences corresponding to one parallel transformation are isomorphic step by step.
+This is the book's "inverse to each other up to isomorphism", spelled out. Everything
+assumes `INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed difference 5), and the
+typed part also `wf_graph TG`. The typed part ties the type graph to the graphs' element
+types, as in 3.20.
+
+## 3.25-c1
+@compared: transcription, issue statement and page images (book pp. 52--53)
+The data are those of 3.21-c2 and 3.23-c1, lifted to the tagged category with
+\hol{c325_tm}. Five conjuncts: the sequence enter, setFlag is sequentially independent;
+the parallel transformation of 3.23-c1 is a parallel direct transformation in the sense
+of 3.22; it corresponds to the sequence (\hol{par_seq_corr}, synthesis); and the other
+sequence setFlag, enter through $G'_3$ is sequentially independent and corresponds to it
+too (analysis). The HOL shows that the given data stand in the relation of Thm 3.24; it
+does not run the construction of Thm 3.24 on them. Since Thm 3.24's constructions are
+unique up to isomorphism, this is the book's claim. The match into $G_2$ is $m'_3$, as
+the issue corrects (see 3.23-c1).
+
+## 3.25-u1
+@compared: transcription, issue statement and page images (book p. 54)
+The book's construction is informal; the HOL defines the notions by Def 5.20 and 5.21 in
+`tag_cat Graphs` and `tag_cat (GraphsTG TG)`, with E' the jointly surjective pairs
+(\hol{gcrit_E}): \hol{g_E_concurrent_production}, \hol{g_E_related} and their typed
+forms. The book's overlap $E = n_1(R_1) \cup m_2(L_2)$ is the helper \hol{g_overlap}
+(the image union in $H$, via `gimg`), with the restrictions \hol{g_overlap_e1} and
+\hol{g_overlap_e2}, and typed \hol{tg_overlap}. No theorem in this item states that the
+overlap with its two restrictions is an E-dependency relation; existence of
+$p_1 *_E p_2$ for a given sequence is Fact 5.29 and is used in 3.26-c1.
+
+## 3.26
+@compared: transcription, issue statement and page images (book pp. 54--55)
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`); not recorded in DECISIONS.md for this item.
+Given the whole E-concurrent construction (\hol{is_E_concurrent_constr}: the
+E-dependency relation, the pushouts that build $p_1 *_E p_2$), four parts: synthesis (an
+E-related sequence gives a direct transformation via $p_1 *_E p_2$), analysis (a direct
+transformation via $p_1 *_E p_2$ gives an E-related sequence), and two uniqueness parts
+for the bijective correspondence (\hol{direct_trans_iso}, \hol{E_related_seq_iso}).
+Untyped and typed, all under `INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed
+difference 5), typed also `wf_graph TG`. The production is given with its construction
+data, which the book's "an E-concurrent production" leaves implicit. The type graph is
+at the graphs' element types, as in 3.24.
+
+## 3.26-c1
+@compared: transcription, issue statement and page images (book p. 55)
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`); not recorded in DECISIONS.md.
+A sequence of $n \ge 1$ direct transformations (\hol{c326_seq}, a list of productions)
+can be done in one step via an iterated E-concurrent production \hol{c326_iter}, built
+from the left: $q_1 = p_1$, $q_{k+1} = q_k *_{E_k} p_{k+1}$. The bracketing is the issue's
+choice; the book writes no brackets. Untyped and typed, under the `INFINITE` hypotheses
+(allowed difference 5). $n = 0$ is excluded, which the book's statement also does not
+need. The book only asserts this; the HOL proves it.
+
+## 3.27-c1
+@compared: transcription, issue statement and page image (book p. 64)
+Three conjuncts over \hol{ME_TG}: the sequence $S \Rightarrow G_1 \Rightarrow G_2$ is
+sequentially dependent; it is E-related for the graph \hol{c327_E}; the E-concurrent
+production is $(L \leftarrow K \to R)$ with \hol{c327_L}, \hol{c327_K}, \hol{c327_R},
+and there is a direct transformation $S \Rightarrow G_2$ via it. The document author
+checked $E$, $L$, $K$, $R$ against p. 64: $E$ has nodes process 1, process 2, $T$, $R$,
+$F1$ with the loops non-active (process 1), active and setTurn (process 2) and the four
+edges as drawn; $L$ is $S$ without the start loop of process 1; $K$ has the non-active
+loop of process 1 and $T \to R$; $R$ is $G_2$ without the start loop of process 1. All
+agree. The match of the one-step transformation is the identity; $L$, $K$, $R$ are
+subgraphs of $S$, the context and $G_2$. The book calls $S \Rightarrow G_2$ a "production";
+the issue reads "transformation" (book-misprint label).
+
+## 3.27-u1
+@compared: transcription, issue statement and page images (book p. 56)
+The book's notions are informal; the HOL defines them as instances of Part II on the
+tagged categories (allowed difference 10; DECISIONS.md, 2026-12-24): extension diagram
+(\hol{g_extension_diagram}, Def 6.7), boundary and context as the initial pushout over
+$k_0$ (\hol{g_boundary_context}, Def 6.1), consistency (\hol{g_consistent}, Def 6.12),
+and the typed forms. The class M is \texttt{tag\_mono}. "B is the smallest subgraph
+containing IP and DP" is not part of these definitions; it is Claim 6.2-c2, proved later.
+
+## 3.28
+@compared: transcription and page image (book p. 56)
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`); not recorded in DECISIONS.md.
+If $k_0$ is consistent with respect to $t$, there is an extension diagram over $t$ and
+$k_0$ (with the same productions, `MAP FST ts`). Untyped and typed; the typed part also
+assumes `wf_graph TG`. Both assume `INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed
+difference 5). The transformation is given as a list of steps `ts`, $k_0$ is arbitrary,
+not necessarily injective, as in the book.
+
+## 3.29
+@compared: transcription, issue statement and page images (book p. 57)
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('v,'e) graph`); not recorded in DECISIONS.md.
+Given an extension of $t$ over $k_0$ (\hol{is_extension_over}) and the initial pushout
+(2) over $k_0$, the conclusion lists the book's three points: $k_0$ is consistent; the
+derived span is a production (\hol{derived_span}), there is a direct transformation
+$G'_0 \Rightarrow G'_n$ via it with pushouts (3), (4), and an injective $b : B \to D_n$
+with $d_0 \circ b = b_0$; and (5), (6) are pushouts. It adds that $B$, $C$ are boundary
+and context of $h$ and of $k_n$, which the book uses later (Thm 6.16). (2) is read as an
+initial pushout, as the issue says. The unlabelled arrows of (5), (6) are existentially
+quantified. Untyped and typed (`wf_graph TG`), under `INFINITE univ(:'v)` and
+`INFINITE univ(:'e)` (allowed difference 5).
+
+## 3.30-c1
+@compared: transcription, issue statement and page image (book p. 67)
+For the inclusion $k_0 : S \to G'_0$, where $G'_0$ adds a second $T$ (node 6) and $R$
+(node 7) with edges to process 1 and to the new $R$: the boundary is node 0 (process 1)
+with no edges and the context has nodes 0, 6, 7 and edges 10, 11, as an initial pushout
+over $k_0$; $k_0$ is consistent with the five steps $t$ of 3.6-c1 (\hol{e330_ts}); and
+there is an extension diagram whose $G'_5$ is the pushout $G_5 +_B C$. The document author
+checked $G'_0$, $B$, $C$ against p. 67; they agree. $G'_5$ is not given as a concrete graph
+but as that pushout, which is how the book describes it.
+
+## 3.30-c2
+@compared: transcription, issue statement and page image (book p. 67)
+For $k'_0 : S \to G''_0$ that merges the two processes and their loops (\hol{e330b_k}):
+the boundary has both process nodes and their four loops, the context one process node
+with two loops; $k'_0$ is not consistent with $t$ for any choice of derived span, and there
+is no extension diagram over $t$ and $k'_0$. The graphs agree with p. 67.
+
+## 3.30-u1
+@compared: transcription and page image (book p. 59)
+\hol{is_confluent_gts} and \hol{is_locally_confluent_gts}, with typed forms. Local
+confluence uses \hol{gt_direct}, a direct step by a production of $P$; confluence uses
+\hol{gt_star}, which includes isomorphisms. Both quantify over all graphs, not only
+reachable ones, as in the book. Nothing differs.
+
+## 3.30-u2
+@compared: transcription and page image (book p. 59)
+\hol{gt_terminating} $P\ G\ H$: $G \overset{*}{\Rightarrow} H$ and no production of $P$
+is applicable to $H$ (at any match). \hol{globally_deterministic} quantifies over source
+graphs that are objects (`wf_graph G`; typed: in `(GraphsTG TG).obj`) and asks for an
+isomorphism, reading "equal or isomorphic" as isomorphic. DECISIONS.md (2026-12-24) records
+that the first version quantified over all records and was false for every $P$; the
+restriction to objects is what the book means.
+
+## 3.31
+@compared: transcription and page image (book p. 59)
+Confluent implies globally deterministic, untyped and typed (the typed type graph has its
+own types). No size hypothesis. Nothing differs.
+
+## 3.31-u1
+@compared: transcription and page image (book p. 60)
+Terminating: there is no infinite sequence of direct steps (\hol{gt_direct}), untyped and
+typed. The book's sequence of transformations $t_n$, each extending the previous one, is
+the same as an infinite sequence of graphs with a step between neighbours. Only direct
+steps count, not the isomorphisms of $\overset{*}{\Rightarrow}$, as the issue requires.
+
+## 3.32
+@compared: transcription and page image (book p. 60)
+Terminating and locally confluent imply confluent (Newman's lemma), untyped and typed,
+with no size hypothesis. Nothing differs.
+
+## 3.32-u1
+@compared: transcription and page image (book p. 60)
+A critical pair is two DPO steps from the same $K$ that are not parallel independent and
+whose matches are jointly epimorphic (\hol{critical_pair}, typed \hol{tcritical_pair}).
+Jointly epimorphic is the categorical notion (\texttt{jointly\_epi}), as the book's
+wording "jointly surjective" is meant; Claim 7.12-c1 proves that for graphs the two agree
+when `INFINITE univ(:'v)` and `INFINITE univ(:'e)` hold. At small element types
+`jointly_epi` can be weaker, so the definition alone admits more pairs there; every
+theorem in this chapter that uses critical pairs either carries those hypotheses or is
+about graphs over `num`. Critical pairs
+are not taken up to isomorphism here; that changes no statement that uses them.
+
+## 3.33
+@compared: transcription, issue statement and page images (book pp. 60--61)
+For two parallel dependent steps there are a critical pair, an injective $m : K \to G$
+with $m \circ o_i = m_i$, and the extension diagrams (1), (2), given both as explicit
+pushouts in `Graphs` and as \hol{is_extension_diagram} in `tag_cat Graphs`
+(DECISIONS.md, 2026-12-24). Untyped and typed (the type graph has its own types), under
+`INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed difference 5). The unlabelled arrows
+$P_i \to H_i$ are the existential $z_i$.
+
+## 3.33-u1
+@compared: transcription and page images (book pp. 60--61)
+The book only sketches strictness and refers to Def 6.26; the HOL defines strict
+confluence of a critical pair as Def 6.26 in `tag_cat Graphs` and
+`tag_cat (GraphsTG TG)` (\texttt{is\_strictly\_confluent\_pair}, with E' = \hol{gcrit_E} and
+M' = M = \texttt{tag\_mono}). The book's first sentence, that no critical pairs implies
+local confluence, is a claim, not part of the definition, and is not stated separately;
+it is the case of Thm 3.34 with an empty hypothesis.
+
+## 3.34
+@compared: transcription and page image (book p. 61)
+If every critical pair of productions of $P$ is strictly confluent, $P$ is locally
+confluent; untyped and typed (`is_gts`, `is_tgts`; the type graph has its own types).
+Critical pairs are those of 3.32-u1 and strictness that of 3.33-u1, applied to the
+productions in the tagged form \hol{ptag} (DECISIONS.md, 2026-12-24). Both parts assume
+`INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed difference 5). Only "if", as in the
+book.
+
+## 3.35-c1
+@compared: transcription, issue statement and page image (book p. 70)
+Assembles 3.35-c3 to 3.35-c5: for injective matches, steps by setFlag and setTurn1 are
+parallel dependent exactly when both matches hit the same non-active loop; and the two
+pairs from $G_1$ and $G_2$ are critical pairs. The book's "the two critical overlappings"
+is complete only for injective matches; the issue notes that a non-injective match of
+setTurn1 gives two more critical pairs, and the HOL restricts the first conjunct to
+injective matches accordingly.
+
+## 3.35-c2
+@compared: transcription, issue statement and page images (book pp. 42--43, 71)
+@finding: the book's claim that all critical pairs of MutualExclusion are strictly confluent and the system is locally confluent is false for the system on all typed graphs, and the HOL proves it (\texttt{fagt\_3\_35\_c2\_aux\_nlc}); the issue states (c) as its negation but has no book-misprint label and MISPRINTS.md has no row. True for the graphs reachable from S.
+Seven conjuncts (DECISIONS.md, 2026-12-24). (a) Non-termination: the cycle
+$S \Rightarrow A \Rightarrow E \Rightarrow G \Rightarrow S$ by setFlag, setTurn2, enter,
+exit returns to $S$ itself, an infinite sequence from $S$ follows, and the system is not
+terminating (\hol{tgts_terminating}). (b) Confluence and local confluence hold for all
+graphs reachable from $S$. (c) The book's claim that all critical pairs are strictly
+confluent, hence (Thm 3.34) local confluence, is proved false for the system on all
+graphs typed over $TG$: the HOL proves `¬is_tlocally_confluent_gts ME_TG ME_prods` and
+the negation of the hypothesis of Thm 3.34. The counterexample (in
+\texttt{graph3\_35c2m}) is a graph $X$ with one idle process, two resources and a turn node joined only to the
+first resource (no edge to a process); setFlag applies at either resource, and the two
+results are not isomorphic (only one flag points to the resource with the turn node) and
+admit no further step. Such a graph is not reachable from $S$, so the book's statement
+holds for the reachable part, which is what (b) proves. The book's claim of confluence is
+read as confluence on reachable graphs.
+
+## 3.35-c3
+@compared: issue statement and page image (book p. 70)
+Our split of 3.35-c1. The pair from $G_1$ (\hol{c35_G}: process nodes 0, 1, $T = 2$,
+$R = 3$) is parallel dependent and the match of setTurn1 is injective. The document author
+checked $G_1$, $P_1$ and $P_2$ against the top row of p. 70: they agree. The theorem states
+dependence; that the pair is critical (joint surjectivity) is the conjunct of 3.35-c1.
+
+## 3.35-c4
+@compared: issue statement and page image (book p. 70)
+Our split of 3.35-c1. The pair from $G_2$ (\hol{c45_G}, $G_1$ plus a second resource,
+node 4, matched by setFlag) is parallel dependent with injective matches. $G_2$, $P'_1$,
+$P'_2$ agree with the bottom row of p. 70.
+
+## 3.35-c5
+@compared: issue statement and page image (book p. 70)
+Our split of 3.35-c1. For all steps by setFlag and setTurn1 from the same typed graph
+with injective matches: dependent iff `o1.fE 0 = o2.fE 0`, i.e. both matches take the same
+non-active loop. This is the book's "if the loop typed non-active is deleted by setFlag",
+made an equivalence.
+
+## 3.36
+@compared: transcription and page images (book pp. 71--72)
+Both parts, untyped and typed: for every object $G$ a terminating transformation exists
+and its result is unique up to isomorphism; any two transformations from $G$ extend to
+terminating ones with the same result $H$. The source graph must be an object
+(`wf_graph G`, typed `(GraphsTG TG).obj`), as in 3.30-u2. All parts assume
+`INFINITE univ(:'v)` and `INFINITE univ(:'e)` (allowed difference 5): existence needs that
+an applicable production gives a step, which needs pushouts to exist. The type graph has
+its own types. Part 2 states the same $H$ for both, literally as the book.
+
+## 3.36-u1
+@compared: transcription, issue statement and page images (book pp. 72--73)
+The book's description is informal; the HOL defines a layered typed graph grammar by the
+conditions of Thm 3.37 (\hol{fagt_3_36_u1}): a typed grammar, finite $TG$, $S$, $P$ and
+production graphs, production layers $pl(p) \le k_0$, NACs per production, and for each
+production either the deletion conditions (\hol{g336_del_conds}) or the nondeletion
+conditions (\hol{g336_nondel_conds}), by a predicate `del` on layers. "Finite" is
+\hol{g336_fin_graph}: finite node and edge sets. Nondeletion condition 1 ($K = L$) is
+stated as "deletes no item", which is the same up to isomorphism.
+
+## 3.37
+@compared: transcription, issue statement and page images (book pp. 72--73)
+A layered grammar has no infinite layered derivation from $S$ (\hol{g337_inf_seq}: layers
+in order, each step a typed DPO step at an injective match satisfying the NACs, each layer
+applied as long as possible). This is the book's "terminates" for the layered control
+(DECISIONS.md, 2026-12-24). It assumes `INFINITE univ(:'v)` and `INFINITE univ(:'e)` on the
+graphs (allowed difference 5). Proved directly on typed graphs, not as a special case of
+Thm 12.26.
+
+## 3.38-c1
+@compared: transcription, issue statement and page image (book p. 73)
+No layering of \hol{mutual_exclusion} satisfies the conditions of 3.36-u1:
+`¬∃pl k0 NACp cl dl del. fagt_3_36_u1 mutual_exclusion pl k0 NACp cl dl del`. This is
+stronger than the book's inequality chain, which fixes all productions in deletion
+layers; the HOL also rules out nondeletion layers (every production deletes, so condition 1
+fails).
