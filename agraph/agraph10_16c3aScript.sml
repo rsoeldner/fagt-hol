@@ -428,3 +428,29 @@ Proof
        c1016_o_def, c1016_o1p_def, c1016_o2p_def] >>
   rpt conj_tac >> irule fagt_10_16_c3_aux_map >> simp c1016_ok_ss
 QED
+
+(* Claim 10.16-c3 p216 l36 | deps: Def 10.13, Def 9.20, Def 9.12, Ex 9.6 | proof: book *)
+Theorem fagt_10_16_c3:
+  f923_jsurj mm_addParameter_L mm_addParameter_L mm_addParameter_L (FST c1016_o) (FST c1016_o) /\
+  f923_jsurj mm_addParameter_L mm_addParameter_L c1016_Kp (FST c1016_o1p) (FST c1016_o2p) /\
+  (?D1 k1 f1 P1 n1 g1 D2 k2 f2 P2 n2 g2.
+     attr_critical_pair mm_sig mm_SD I mm_TG (agE2p mm_sig mm_SD I mm_TG) (agM2 mm_sig mm_SD I mm_TG)
+       mm_addParameter mm_addParameter ((mm_addParameter_L,mm_T),mm_addParameter_tL)
+       (c1016_o,D1,k1,f1,P1,n1,g1) (c1016_o,D2,k2,f2,P2,n2,g2)) /\
+  (?D1 k1 f1 P1 n1 g1 D2 k2 f2 P2 n2 g2.
+     attr_critical_pair mm_sig mm_SD I mm_TG (agE2p mm_sig mm_SD I mm_TG) (agM2 mm_sig mm_SD I mm_TG)
+       mm_addParameter mm_addParameter ((c1016_Kp,mm_T),c1016_tKp)
+       (c1016_o1p,D1,k1,f1,P1,n1,g1) (c1016_o2p,D2,k2,f2,P2,n2,g2))
+Proof
+  `f923_jsurj mm_addParameter_L mm_addParameter_L mm_addParameter_L (FST c1016_o) (FST c1016_o) /\
+   f923_jsurj mm_addParameter_L mm_addParameter_L c1016_Kp (FST c1016_o1p) (FST c1016_o2p)` by
+    (simp[f923_jsurj_def, c1016_o_def, c1016_o1p_def, c1016_o2p_def, mm_map_def, c1016_rn_def,
+          mm_addParameter_L_def, c1016_Kp_def, mm_addParameter_F_def, mm_gr_def] >>
+     rw[] >> TRY (qexists_tac `x` >> simp[] >> NO_TAC) >> metis_tac[]) >>
+  simp[] >> assume_tac fagt_10_16_c3_aux_hom >> fs[] >> conj_tac
+  >- (irule fagt_10_16_c3_aux_cpg >> simp[] >> metis_tac[fagt_10_16_c3_aux_glue])
+  >> irule fagt_10_16_c3_aux_cpg >> simp[] >> rpt conj_tac >> TRY (metis_tac[fagt_10_16_c3_aux_glue])
+  >- simp[c1016_o1p_def, c1016_o2p_def, mm_map_def, c1016_rn_def, mm_addParameter_L_def,
+          mm_addParameter_F_def, mm_gr_def]
+  >> metis_tac[fagt_10_16_c3_aux_glue]
+QED
