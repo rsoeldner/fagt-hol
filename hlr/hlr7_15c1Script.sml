@@ -555,3 +555,167 @@ Proof
   simp[fagt_7_6_def, fagt_11_11_aux_1, fagt_4_21_aux_51, fagt_4_21_aux_47, PULL_EXISTS] >>
   eq_tac >> rpt strip_tac >> fs[] >> metis_tac[]
 QED
+
+(* aux for 7.15-c1: the j-th atom in terms of injective net morphisms *)
+Theorem c715_aux_20:
+  !j (H : (num,num) ptnet) n.
+    (j = 1 \/ j = 2) /\ wf_ptnet H /\ is_ptmor c715_R H n ==>
+    (acon_sat (tag_cat PTNets) ptnets_M c715_R H (c715_R,(n,H)) (c715_atom j) <=>
+     !p. inj_ptmor (c715_S j) H p /\ ptmor_comp c715_R p (c715_s j) = n ==>
+         ?w q. w IN c715_W j /\ inj_ptmor (c715_U j w) H q /\
+               ptmor_comp (c715_S j) q (c715_incl (c715_S j)) = p)
+Proof
+  rpt gen_tac >> disch_then (MAP_EVERY assume_tac o CONJUNCTS) >>
+  `wf_ptnet c715_R` by simp[c715_aux_3] >>
+  qpat_x_assum `j = 1 \/ j = 2` (fn th => assume_tac th >> strip_assume_tac (MATCH_MP c715_aux_16 th)) >>
+  `!w. w IN c715_W j ==>
+       wf_ptnet (c715_U j w) /\ is_ptmor (c715_S j) (c715_U j w) (c715_incl (c715_S j))` by
+    (rpt gen_tac >> strip_tac >> rewrite_tac[c715_U_def] >> irule c715_aux_17 >> metis_tac[]) >>
+  rewrite_tac[c715_atom_def, c715_tg_def] >>
+  simp[c715_aux_19, PULL_EXISTS, c715_aux_18] >> metis_tac[]
+QED
+
+(* aux for 7.15-c1: the gluings are told apart by their nets *)
+Theorem c715_aux_21:
+  c715_ix 1 <> c715_ix 2
+Proof
+  strip_tac >>
+  pop_assum (mp_tac o Q.AP_TERM `\x. 2n IN (FST (OUTR x) : (num,num) ptnet).places`) >>
+  simp[c715_ix_def, c715_S_def, c715_R_def, c715_S2_def]
+QED
+
+(* aux for 7.15-c1: with a sink transition in H, every injective S_j -> H extends to some T_ji *)
+Theorem c715_aux_22:
+  !j (H : (num,num) ptnet) p tr w0.
+    (j = 1 \/ j = 2) /\ inj_ptmor (c715_S j) H p /\
+    tr IN H.trans /\ w0 IN H.places /\
+    H.pre tr = (\p. if p = w0 then 1 else 0) /\ H.post tr = (\p. 0) ==>
+    ?w q. w IN c715_W j /\ inj_ptmor (c715_U j w) H q /\
+          ptmor_comp (c715_S j) q (c715_incl (c715_S j)) = p
+Proof
+  rpt gen_tac >> disch_then (MAP_EVERY assume_tac o CONJUNCTS) >>
+  qpat_x_assum `j = 1 \/ j = 2` (fn th => assume_tac th >> strip_assume_tac (MATCH_MP c715_aux_16 th)) >>
+  `is_ptmor (c715_S j) H p` by fs[fagt_4_21_u1_inj_def] >>
+  `H.post (p.fT 0) = ms_push (c715_S j).places p.fP ((c715_S j).post 0)` by
+    (qpat_x_assum `is_ptmor (c715_S j) H p` mp_tac >>
+     PURE_REWRITE_TAC[fagt_4_21_u1_ptmor_def] >> asm_rewrite_tac[IN_SING] >> metis_tac[]) >>
+  `!t. t IN (c715_S j).trans ==> p.fT t <> tr` by
+    (asm_rewrite_tac[IN_SING] >> rpt strip_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+     `ms_push (c715_S j).places p.fP ((c715_S j).post 0) <> (\p. 0)` by
+       (irule c715_aux_7 >> asm_rewrite_tac[]) >>
+     metis_tac[]) >>
+  Cases_on `?y. y IN (c715_S j).places /\ p.fP y = w0`
+  >- (pop_assum strip_assume_tac >>
+      `y <> 0` by metis_tac[] >>
+      qexistsl_tac [`y`, `c715_ext (c715_S j) y p tr w0`] >>
+      asm_rewrite_tac[c715_U_def] >>
+      qspecl_then [`c715_S j`, `y`, `p`, `H`, `tr`, `w0`] mp_tac c715_aux_9 >>
+      impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
+      strip_tac >> asm_rewrite_tac[])
+  >> qexistsl_tac [`0`, `c715_ext (c715_S j) 0 p tr w0`] >>
+  asm_rewrite_tac[c715_U_def] >>
+  qspecl_then [`c715_S j`, `0`, `p`, `H`, `tr`, `w0`] mp_tac c715_aux_9 >>
+  impl_tac >- (asm_rewrite_tac[] >> metis_tac[]) >>
+  strip_tac >> asm_rewrite_tac[]
+QED
+
+(* aux for 7.15-c1: the morphism S_2 -> H through which n factors when it merges p_1 and p_2 *)
+Definition c715_p2_def:
+  c715_p2 (n : (num,num,num,num) ptmor) =
+    (<| fP := restrict {1n} (\p. n.fP 1); fT := restrict {0n} (\t. n.fT 0) |>
+     : (num,num,num,num) ptmor)
+End
+
+(* aux for 7.15-c1: every n : R -> H is p o s_j for an injective p : S_j -> H *)
+Theorem c715_aux_23:
+  !(H : (num,num) ptnet) n.
+    wf_ptnet H /\ is_ptmor c715_R H n ==>
+    ?j p. (j = 1 \/ j = 2) /\ inj_ptmor (c715_S j) H p /\ ptmor_comp c715_R p (c715_s j) = n
+Proof
+  rpt strip_tac >>
+  `wf_ptnet c715_R` by simp[c715_aux_3] >>
+  `c715_R.places = {1; 2} /\ c715_R.trans = {0} /\
+   c715_R.pre 0 = (\p. if p = 1 then 1 else 0) /\ c715_R.post 0 = (\p. if p = 2 then 1 else 0)` by
+    simp[c715_R_def] >>
+  `1n IN {1n; 2n} /\ 2n IN {1n; 2n}` by simp[] >>
+  `(!x. x IN c715_R.places ==> n.fP x IN H.places) /\ n.fT 0 IN H.trans /\
+   (!x. x NOTIN c715_R.places ==> n.fP x = ARB) /\ (!t. t NOTIN c715_R.trans ==> n.fT t = ARB) /\
+   H.pre (n.fT 0) = (\q. if q = n.fP 1 then 1 else 0) /\
+   H.post (n.fT 0) = (\q. if q = n.fP 2 then 1 else 0)` by
+    (`!f:num->num. ms_push {1n; 2n} f (\p. if p = 1 then 1 else 0) = (\q. if q = f 1 then 1 else 0) /\
+                   ms_push {1n; 2n} f (\p. if p = 2 then 1 else 0) = (\q. if q = f 2 then 1 else 0)` by
+       metis_tac[c715_aux_5] >>
+     qpat_x_assum `is_ptmor c715_R H n` mp_tac >>
+     PURE_REWRITE_TAC[fagt_4_21_u1_ptmor_def] >> asm_rewrite_tac[IN_SING] >>
+     strip_tac >> rpt conj_tac >>
+     TRY (first_assum MATCH_ACCEPT_TAC) >>
+     qpat_x_assum `!tr. tr = 0 ==> H.post _ = _` (qspec_then `0` mp_tac) >>
+     qpat_x_assum `!tr. tr = 0 ==> H.pre _ = _` (qspec_then `0` mp_tac) >>
+     qpat_x_assum `!tr. tr = 0 ==> _ IN H.trans` (qspec_then `0` mp_tac) >>
+     asm_rewrite_tac[] >> metis_tac[]) >>
+  Cases_on `n.fP 1 = n.fP 2`
+  >- (qexistsl_tac [`2`, `c715_p2 n`] >>
+      `c715_S 2 = c715_S2 /\
+       c715_s 2 = <| fP := restrict {1n; 2n} (\p. 1n); fT := restrict {0n} (\t. 0n) |>` by
+        simp[c715_S_def, c715_s_def] >>
+      asm_rewrite_tac[] >>
+      `1n IN {1n}` by simp[] >>
+      conj_tac
+      >- (simp_tac (srw_ss()) [fagt_4_21_u1_inj_def, fagt_4_21_u1_ptmor_def, c715_S2_def,
+                               c715_p2_def, restrict_def] >>
+          `!f:num->num. ms_push {1n} f (\p. if p = 1 then 1 else 0) = (\q. if q = f 1 then 1 else 0)` by
+            metis_tac[c715_aux_5] >>
+          asm_simp_tac (srw_ss()) [] >> metis_tac[IN_INSERT])
+      >> simp_tac (srw_ss()) [ptmor_comp_def, c715_p2_def, restrict_def,
+                              fetch "hlr4_21u1" "ptmor_component_equality", FUN_EQ_THM] >>
+      asm_rewrite_tac[] >> conj_tac >> gen_tac >> rpt (COND_CASES_TAC >> asm_rewrite_tac[]) >>
+      fs[] >> metis_tac[IN_INSERT, NOT_IN_EMPTY])
+  >> qexistsl_tac [`1`, `n`] >>
+  `c715_S 1 = c715_R /\ c715_s 1 = ptmor_id c715_R` by simp[c715_S_def, c715_s_def] >>
+  asm_rewrite_tac[] >>
+  conj_tac
+  >- (asm_rewrite_tac[fagt_4_21_u1_inj_def, IN_INSERT, NOT_IN_EMPTY] >> metis_tac[])
+  >> `is_category (PTNets : ((num,num,num,num) ptmor, (num,num) ptnet) cat)` by
+       simp_tac bool_ss [fagt_4_21_aux_cat] >>
+  pop_assum mp_tac >> simp_tac bool_ss [fagt_2_10_def, fagt_4_21_aux_51] >> strip_tac >>
+  `PTNets.id c715_R = ptmor_id c715_R` by simp[fagt_4_21_u1_cat_def] >>
+  metis_tac[]
+QED
+
+(* aux for 7.15-c1: the explicit condition holds for n iff there is no injective C -> H *)
+Theorem c715_aux_24:
+  !(H : (num,num) ptnet) n.
+    wf_ptnet H /\ is_ptmor c715_R H n ==>
+    (acon_sat (tag_cat PTNets) ptnets_M c715_R H (c715_R,(n,H)) c715_acc <=>
+     ~?q. inj_ptmor c715_C H q)
+Proof
+  rpt strip_tac >>
+  `wf_ptnet c715_R` by simp[c715_aux_3] >>
+  `c715_ix 2 <> c715_ix 1` by metis_tac[c715_aux_21] >>
+  `acon_sat (tag_cat PTNets) ptnets_M c715_R H (c715_R,(n,H)) c715_acc <=>
+   ~(acon_sat (tag_cat PTNets) ptnets_M c715_R H (c715_R,(n,H)) (c715_atom 1) /\
+     acon_sat (tag_cat PTNets) ptnets_M c715_R H (c715_R,(n,H)) (c715_atom 2))` by
+    (rewrite_tac[c715_acc_def, fagt_7_6_def] >>
+     asm_simp_tac bool_ss [fagt_11_11_aux_1, fagt_4_21_aux_51, IN_INSERT, NOT_IN_EMPTY] >>
+     eq_tac >> rpt strip_tac >> rpt BasicProvers.VAR_EQ_TAC >> fs[] >> metis_tac[]) >>
+  pop_assum SUBST1_TAC >>
+  qspecl_then [`1`, `H`, `n`] mp_tac c715_aux_20 >> impl_tac >- asm_rewrite_tac[] >>
+  disch_then SUBST1_TAC >>
+  qspecl_then [`2`, `H`, `n`] mp_tac c715_aux_20 >> impl_tac >- asm_rewrite_tac[] >>
+  disch_then SUBST1_TAC >>
+  eq_tac
+  >- (rpt strip_tac >> qpat_x_assum `~(_ /\ _)` mp_tac >> simp_tac bool_ss [] >>
+      `?tr w0. tr IN H.trans /\ w0 IN H.places /\
+               H.pre tr = (\p. if p = w0 then 1 else 0) /\ H.post tr = (\p. 0)` by
+        metis_tac[c715_aux_8] >>
+      conj_tac >> rpt strip_tac >> irule c715_aux_22 >> asm_rewrite_tac[] >> metis_tac[])
+  >> rpt strip_tac >>
+  qspecl_then [`H`, `n`] mp_tac c715_aux_23 >> impl_tac >- asm_rewrite_tac[] >>
+  disch_then (qx_choosel_then [`j`, `p`] (MAP_EVERY assume_tac o CONJUNCTS)) >>
+  `?w q. w IN c715_W j /\ inj_ptmor (c715_U j w) H q` by
+    (qpat_x_assum `j = 1 \/ j = 2` strip_assume_tac >> rpt BasicProvers.VAR_EQ_TAC >>
+     res_tac >> metis_tac[]) >>
+  `w = 0 \/ w IN (c715_S j).places` by metis_tac[c715_aux_16] >>
+  qpat_x_assum `inj_ptmor (c715_U j w) H q` mp_tac >> rewrite_tac[c715_U_def] >> strip_tac >>
+  metis_tac[c715_aux_10]
+QED
