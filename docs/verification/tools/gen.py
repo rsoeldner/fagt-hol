@@ -368,6 +368,9 @@ def verb(text):
 def book_tex(s):
     s = re.sub(r"\\n(?![a-zA-Z])", "\n", s)
     s = s.replace("\\X ", "X ")
+    # a few transcriptions (Ex 3.49) are one math formula with \text{...} and no $
+    if "$" not in s and "\\text{" in s and "\\begin" not in s:
+        s = "$" + s + "$"
     return s
 
 
@@ -417,7 +420,7 @@ def issue_diagrams(x):
 
 def norm_ws(s):
     s = re.sub(r"\\begin\{tikzcd\}.*?\\end\{tikzcd\}", "", s, flags=re.S)
-    s = re.sub(r"(?m)^% facts:.*$", "", s)
+    s = re.sub(r"(?m)^(% facts|\s*Facts?):.*$", "", s)
     return " ".join(re.sub(r"\[diagrams?[^\]]*\]", "", s).split())
 
 
@@ -534,8 +537,13 @@ class Doc:
             elif norm_ws(st) != norm_ws(book_tex(r.get("statement_latex") or "")):
                 out.append(r"\field{Statement the HOL theorem was reviewed against} (issue \#"
                            + str(x["number"]) + "; differs from the printed text, see the notes)")
+                # plain-text "Facts:" lines of an issue block are not LaTeX
+                facts = re.findall(r"(?m)^\s*Facts?:\s*(.*)$", st)
+                st = re.sub(r"(?m)^\s*Facts?:.*$", "", st)
                 st2 = re.sub(r"\[diagrams?[^\]]*\]", "", book_tex(st))
                 out.append(st2)
+                for f in facts:
+                    out.append(r"{\small\noindent Facts read off the diagram: " + esc(f) + ".}\\par")
                 dg = issue_diagrams(x)
                 if dg and not (r.get("diagrams")):
                     for t in dg:

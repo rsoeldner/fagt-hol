@@ -116,6 +116,7 @@ production condition. Nothing differs.
 
 ## 3.8-c1
 @compared: transcription, issue statement and page image (book p. 44)
+@finding: stated over \hol{sf_TG}, the part of the type graph $TG$ of Ex 3.6 without crit, check and $F2$, not over $TG$ (\hol{ME_TG}); no theorem relates the two and DECISIONS.md has no row
 Stated over \hol{sf_TG}, not over the type graph \hol{ME_TG} of 3.6-u1: \hol{sf_TG} is the
 part of $TG$ with nodes $P$, $T$, $R$, $F1$ and edges 0--7 (no crit, check, $F2$). The
 item predates 3.6-u1. The graphs, the production and the match are those of Example 3.6.
@@ -124,6 +125,7 @@ typed into the subgraph), but no theorem relates them and DECISIONS.md has no ro
 
 ## 3.8-c2
 @compared: transcription, issue statement and page image (book p. 44)
+@finding: stated over \hol{sf_TG}, the part of the type graph $TG$ of Ex 3.6 without crit, check and $F2$, not over $TG$ (\hol{ME_TG}); no theorem relates the two and DECISIONS.md has no row
 $deleteProcess$ (`dp_*`: one $P$ node, empty $K$ and $R$) is not applicable to $S$ via
 \hol{dp_m}, which maps the node to process 2. Over \hol{sf_TG}, as 3.8-c1. Otherwise as in
 the book.
@@ -140,12 +142,14 @@ versions. Nothing else differs.
 
 ## 3.10-c1
 @compared: transcription, issue statement and page image (book p. 45)
+@finding: stated over \hol{sf_TG}, the part of the type graph $TG$ of Ex 3.6 without crit, check and $F2$, not over $TG$ (\hol{ME_TG}); no theorem relates the two and DECISIONS.md has no row
 The three sets computed for setFlag and $m$: $GP = $ both nodes of $L$ (nodes 0, 1), no
 edges; $IP = \emptyset$; $DP = \{1\}$, the resource node. Then the gluing condition holds,
 untyped and typed. Over \hol{sf_TG}, as 3.8-c1.
 
 ## 3.10-c2
 @compared: transcription, issue statement and page image (book p. 45)
+@finding: stated over \hol{sf_TG}, the part of the type graph $TG$ of Ex 3.6 without crit, check and $F2$, not over $TG$ (\hol{ME_TG}); no theorem relates the two and DECISIONS.md has no row
 For $deleteProcess$ and $m'$: $GP = \emptyset$, $IP = \emptyset$, $DP = \{0\}$ (the process
 node), so the gluing condition fails, untyped and typed. Over \hol{sf_TG}, as 3.8-c1.
 
@@ -168,6 +172,7 @@ pushout"; the complement is the triple $(D, k, f)$. Nothing differs.
 
 ## 3.13
 @compared: transcription, issue statement and page images (book pp. 46--47)
+@finding: the whole statement, existence included, assumes `INFINITE univ(:'v)` and `INFINITE univ(:'e)`; allowed difference 5, but no DECISIONS.md or NEEDS-INFINITE.md row names the item
 The HOL states the result of the construction, not its steps: if the gluing condition
 holds, a direct transformation exists, and any two are related by isomorphisms
 $i : D \to D'$ and $j : H \to H'$ that commute with all morphisms of the diagram. Untyped
@@ -219,6 +224,7 @@ and 3.6-c6 are sequentially independent. Matches the book.
 
 ## 3.17-c3
 @compared: transcription, issue statement and page image (book p. 49)
+@finding: the book prints $G_5$ for $G_2$ (p. 49); the issue's note corrects it, but the issue has no book-misprint label and MISPRINTS.md has no row
 The steps $S \Rightarrow G_1$ (setFlag) and $G_1 \Rightarrow G_2$ (setTurn1) are
 sequentially dependent. The book prints $G_5$ as the target of the second step; it is
 $G_2$, and the HOL uses $G_2$ (`t1_H`). The issue notes the slip; MISPRINTS.md has no row
@@ -581,3 +587,266 @@ No layering of \hol{mutual_exclusion} satisfies the conditions of 3.36-u1:
 stronger than the book's inequality chain, which fixes all productions in deletion
 layers; the HOL also rules out nondeletion layers (every production deletes, so condition 1
 fails).
+
+## 3.39
+@compared: transcription, issue statement and page image (book p. 65)
+@finding: conjunctions and disjunctions of constraints are indexed by `num`, so only countable index sets are expressible; the book allows any index set; not in ENCODING.md or DECISIONS.md
+Constraints are a datatype (\hol{gcon}, typed \hol{tcon}): true, atoms
+`gcon_atom P C a`, negation, and conjunction and disjunction over a family
+`num -> gcon`. Satisfaction (\hol{gcon_sat}, typed \hol{tcon_sat}) is the book's: every
+injective $p : P \to G$ has an injective $q : C \to G$ with $q \circ a = p$; $a$ is any
+morphism. Each clause also requires $G$ to be a graph, so an ill-formed $G$ satisfies
+nothing, not even true. The book's index sets $I$ are arbitrary; the HOL ones are
+countable. The book's only infinite conjunction (3.41-c7) is countable, and so is 3.41-c11
+when the node types are enumerated, but a constraint over an uncountable index set has no
+HOL counterpart. The empty conjunction is true by the HOL clause, which the book leaves
+unstated.
+
+## 3.40-u1
+@compared: transcription, issue statement and page image (book p. 65)
+\hol{gcon_pc} $C$ is `gcon_atom gempty C gempty_mor`, the book's $\mathrm{PC}(\varnothing
+\to C)$; \hol{gcon_false} is $\neg true$; typed \hol{tcon_pc}, \hol{tcon_false} likewise.
+The theorem \hol{fagt_3_40_u1} proves the claims the remark makes along the way: the empty
+graph is initial untyped and typed, and $\mathrm{PC}(\varnothing) \equiv true$ untyped
+and typed. \hol{fagt_3_40_u1_sat} proves the "contains $C$ as a subgraph" reading, which is
+3.40-c1.
+
+## 3.40-c1
+@compared: transcription, issue statement and page image (book p. 65)
+$G \models \mathrm{PC}(C)$ iff an injective $q : C \to G$ exists, untyped and typed (typed:
+$q$ also a typed morphism). "Contains $C$ as a subgraph up to isomorphism" is read as an
+injective morphism, as the issue says. Matches the book.
+
+## 3.40-c2
+@compared: transcription, issue statement and page image (book p. 65)
+$\mathrm{PC}(\varnothing) \equiv true$ (\hol{gcon_equiv}: the same graphs satisfy both),
+untyped and typed for every type graph. Matches the book.
+
+## 3.41-c1
+@compared: transcription, issue statement and page image (book p. 66)
+@finding: stated over \hol{sf_TG}, a part of the type graph $TG$ of Ex 3.6, not over $TG$ (\hol{ME_TG}); DECISIONS.md has no row
+Over \hol{sf_TG} (node types $P = 0$, $T = 1$, $R = 2$), as 3.8-c1. The constraint
+$\mathrm{PC}(a)$ with $P = \{r\}$ and $C$ the turn node with edges to a process and to $r$
+holds iff every node of type $R$ has a node of type $T$ with edges to it and to some node
+of type $P$; the start graph satisfies it. The book's "satisfies if" is proved as an iff.
+The edges are not required to have the types $T \to P$, $T \to R$ of the type graph; in
+\hol{sf_TG} these are the only edges from $T$, so the typing forces them.
+
+## 3.41-c2
+@compared: transcription, issue statement and page image (book p. 66)
+$\mathrm{PC}(a)$ for $a$ from two nodes to one holds iff $G$ has finitely many nodes and at
+most one. `FINITE G.V` is needed only because HOL's `CARD` is meaningless on infinite sets;
+the condition says "at most one node". Matches the book.
+
+## 3.41-c3
+@compared: transcription, issue statement and page image (book p. 66)
+$\mathrm{PC}(\varnothing \to C)$, $C$ one node with a loop (\hol{loop_graph}): $G$ has an
+edge whose source and target agree. Matches the book.
+
+## 3.41-c4
+@compared: transcription, issue statement and page image (book p. 66)
+Every node has a loop: for every $v$ in $G$ an edge from $v$ to $v$. Matches the book.
+
+## 3.41-c5
+@compared: transcription, issue statement and page image (book p. 66)
+Negation of 3.41-c3: $G$ has no loop. Matches the book.
+
+## 3.41-c6
+@compared: transcription, issue statement and page image (book p. 66)
+Negation of 3.41-c4: some node has no loop. Matches the book.
+
+## 3.41-c7
+@compared: transcription, issue statement and page image (book p. 66)
+$\bigwedge_{k \ge 1} \neg\mathrm{PC}(C_k)$, with $C_k$ the directed cycle on $k$ nodes
+(\hol{cycle_graph}, indexed as `SUC i`), holds iff $G$ has no closed directed walk of
+positive length (\hol{closed_walk}). "Acyclic" is read as directed, as the issue says;
+the HOL characterises it by walks, which is stronger than "no simple cycle" and equivalent
+to it, as the proof shows.
+
+## 3.41-c8
+@compared: transcription, issue statement and page image (book p. 66)
+The book's explanation of 3.41-c2: if $G$ has two distinct nodes, there is an injective
+$p$ with no matching $q$, so $G \not\models \mathrm{PC}(a)$; and $\mathrm{PC}(a)$ holds iff
+any two nodes of $G$ are equal. The sentence about the infinite conjunction is a remark on
+syntax and is not stated.
+
+## 3.41-c9
+@compared: transcription, issue statement and page image (book p. 66)
+The typed version of 3.41-c2, for any type graph and node type $t \in V_{TG}$: at most one
+node of type $t$. The two graphs are those of 3.41-c2 with all nodes typed $t$
+(\hol{g49_tP}, \hol{g49_tC}). Matches the book.
+
+## 3.41-c10
+@compared: transcription, issue statement and page image (book p. 66)
+For any type graph with a loop $e$ on a node $t$: $G$ satisfies the constraint iff it has a
+loop of type $e$ on a node of type $t$. The hypothesis that $e$ is a loop on $t$ in $TG$ is
+needed for $C$ to be typed; the book takes it for granted. Matches the book.
+
+## 3.41-c11
+@compared: transcription, issue statement and page image (book p. 66)
+The conjunction over $t \in V_{TG}$ is given by an enumeration $k$ of the node types
+(every $t \in V_{TG}$ is some `k i`; indices outside $V_{TG}$ give true), because HOL
+conjunctions are indexed by `num` (see 3.39). So the HOL covers type graphs with countably
+many node types, every finite one included; for an uncountable $V_{TG}$ there is no $k$ and
+the theorem says nothing. Otherwise as the book: a node of each type.
+
+## 3.41-c12
+@compared: transcription, issue statement and page image (book p. 66)
+The disjunction, enumerated as in 3.41-c11 (indices outside $V_{TG}$ give false): $G$ has a
+node. The same restriction to countably many node types.
+
+## 3.42-c1
+@compared: transcription, issue statement and page image (book p. 66)
+For non-injective $a$: $\mathrm{PC}(a) \equiv \neg\mathrm{PC}(P)$, untyped and typed. The
+"every constraint has an equivalent one with injective atoms" is proved by an explicit
+normalisation (\hol{gcon_norm}, typed \hol{tcon_norm}) that replaces each non-injective
+atom; its result has only injective atoms (\hol{gcon_atoms_inj}) and is equivalent. An
+atom whose data are not a graph morphism becomes false, which is equivalent because such an
+atom is never satisfied. Matches the book.
+
+## 3.42-u1
+@compared: transcription, issue statement and page images (book pp. 66--67)
+\hol{fagt_3_42_u1} $G$ $P$ $C$ $a$: for every injective $p : P \to G$ no injective
+$q : C \to G$ with $q \circ a = p$. Untyped only, as in the book's text. It is a predicate,
+not a new constructor of the constraint datatype, as the book does not add one.
+
+## 3.43-c1
+@compared: transcription, issue statement and page image (book p. 67)
+For injective $a$, $\mathrm{NC}(a) \equiv \neg\mathrm{PC}(C)$; otherwise
+$\mathrm{NC}(a) \equiv true$, on graphs. Untyped, as 3.42-u1. Matches the book.
+
+## 3.44-c1
+@compared: transcription, issue statement and page image (book p. 67)
+@finding: stated over \hol{sf_TG}, a part of the type graph $TG$ of Ex 3.6, not over $TG$ (\hol{ME_TG}); DECISIONS.md has no row
+Over \hol{sf_TG}, as 3.41-c1. $G \models \neg\mathrm{PC}(C')$ (the book's
+$\mathrm{NC}(\varnothing \to C')$, by 3.43-c1) iff there is no resource with two distinct
+turn nodes, each pointing to it and to its own process, the two processes distinct. The
+book's "each resource is connected to at most one process" is the second conjunct, an
+implication only (\hol{g344_conn}: a turn node with edges to the process and the
+resource); the converse fails, as the issue says.
+
+## 3.45
+@compared: transcription, issue statement and page images (book pp. 67--68)
+Application conditions over $L$ are the datatype \hol{acon} (typed \hol{tacon}): true,
+atoms `acon_atom I X x Cf xif` for $\mathrm{P}(x, \vee_{i \in I} x_i)$,
+negation, and conjunction and disjunction over an index set $I$ of any type `'i`. Here the
+index sets are arbitrary, unlike constraints (3.39). \hol{acon_sat} $L$ $G$ $m$ $c$ is the
+book's $m \models c$: for an atom, every injective $p : X \to G$ with $p \circ x = m$ has an
+$i \in I$ and an injective $q : C_i \to G$ with $q \circ x_i = p$. $m$, $x$ and $x_i$ are
+arbitrary morphisms, as in the book. The empty $I$ is allowed and used in 3.48.
+
+## 3.46-c1
+@compared: transcription, issue statement and page image (book p. 68)
+@finding: proved for untyped application conditions only, though the book says "(typed)"; no typed version exists
+For an atom, $\mathrm{P}(x, \vee_{i \in I} x_i)$ and $\mathrm{P}(x, \vee_{i \in I'} x_i)$
+with $I' = \{i \in I \mid x_i \text{ injective}\}$ are satisfied by the same $m$. For all
+conditions, \hol{acon_inj} restricts every atom this way, its result has only injective
+second components, and it is equivalent for every condition whose atoms are morphisms
+(\hol{acon_wfc}). Untyped only; the book says "(typed)".
+
+## 3.47
+@compared: transcription, issue statement and page images (book p. 68)
+\hol{fagt_3_47_nac} $L$ $G$ $m$ $X$ $x$: no injective $p : X \to G$ with $p \circ x = m$.
+\hol{fagt_3_47} is $\mathrm{N}(x, \wedge_{i \in I} x_i)$: for every injective $p$ with
+$p \circ x = m$ no $i \in I$ has an injective $q$ with $q \circ x_i = p$. Both untyped; the
+typed form is written out where it is used (3.48-c1, 3.48-c3). Like the book, they are
+predicates, not constructors of \hol{acon}.
+
+## 3.48-c1
+@compared: transcription, issue statement and page images (book pp. 68--69)
+$\mathrm{NAC}(x)$ is the atom with empty index set (the unused components are `ARB`),
+untyped; the typed case is stated with the typed NAC written out. The third conjunct
+restates $\mathrm{N}(x, \wedge x_i)$ as in the book's sentence. The book's
+"a morphism $p$" and "no $q_i$" are read as injective (the issue's note).
+
+## 3.48-c2
+@compared: transcription, issue statement and page image (book p. 69)
+@finding: proved for untyped conditions only, though the issue and the book say "(typed)"
+$\mathrm{N}(x, \wedge_{i \in I} x_i) \equiv \wedge_{i \in I'} \mathrm{NAC}(x_i \circ x)$
+with $I'$ the $i$ whose $x_i$ is injective. This is the book's equivalence restricted to
+injective $x_i$, as the issue states it: with a non-injective $x_i$ the book's printed form
+can fail, and no injective $q$ can satisfy $q \circ x_i = p$, so such $i$ drop out of
+$\mathrm{N}$. Untyped only.
+
+## 3.48-u1
+@compared: transcription, issue statement and page image (book p. 69)
+\hol{fagt_3_48_u1}: an injective $p : X \to G$ with $p \circ x = m$ exists. The book
+defines $\mathrm{PAC}(x)$ as $\neg\mathrm{P}(x, e)$; the HOL defines it by what that means,
+and 3.48-c3 proves the two agree.
+
+## 3.48-c3
+@compared: transcription, issue statement and page image (book p. 69)
+$m \models \neg\mathrm{P}(x, e)$ iff an injective $p$ with $p \circ x = m$ exists, untyped
+and typed. Matches the book.
+
+## 3.49-c1
+@compared: transcription, issue statement and page image (book p. 69)
+For injective $m$ from the two-node discrete graph: $\mathrm{PAC}(x)$ iff an edge from
+$m(1)$ to $m(2)$. The book's example does not say $m$ is injective; without it the claim
+fails when $m(1) = m(2)$ carries a loop (issue note), so the hypothesis is needed.
+
+## 3.49-c2
+@compared: transcription, issue statement and page image (book p. 69)
+Negation of 3.49-c1, for injective $m$: $\mathrm{NAC}(x)$ iff no edge from $m(1)$ to $m(2)$.
+
+## 3.49-c3
+@compared: transcription, issue statement and page image (book p. 69)
+For every $m$: the disjunction holds iff some edge joins $m(1)$ and another node, in either
+direction. The book says "$m(1)$ is not isolated"; since $p$ must be injective, a loop at
+$m(1)$ is not seen, so "isolated" means "no edge to or from another node". The HOL states
+this reading, which is what the conditions say.
+
+## 3.49-c4
+@compared: transcription, issue statement and page image (book p. 69)
+Negation of 3.49-c3: no edge between $m(1)$ and another node, loops at $m(1)$ allowed; the
+same reading of "isolated".
+
+## 3.49-c5
+@compared: transcription, issue statement and page image (book p. 69)
+For injective $m$: $\mathrm{P}(x, x_1)$ with $I = \{0\}$ holds iff an edge from $m(1)$ to
+$m(2)$ implies an edge from $m(2)$ to $m(1)$. Matches the book.
+
+## 3.49-c6
+@compared: transcription, issue statement and page image (book p. 69)
+For every $m$: $\mathrm{P}(x, x_1 \vee x_2)$ with $I = \{1, 2\}$ holds iff every node
+$w \ne m(1)$ has an edge to or from $m(1)$. "All other nodes" is read as all nodes other
+than $m(1)$. Matches the book.
+
+## 3.49-c7
+@compared: transcription, issue statement and page image (book p. 69)
+For injective $m$: all $\mathrm{NAC}(x_k)$, $k \ge 1$, hold iff there is no directed path
+from $m(1)$ to $m(2)$ (\hol{g3497_path}: distinct nodes and edges). The conjunction is the
+HOL `!k. 1 <= k ==> ...`, not an \hol{acon} conjunction, which is the same condition.
+"Path connecting 1 and 2" is read as directed from 1 to 2, the direction of $P_k$ in the
+issue (the book does not say). The injectivity of $m$ is needed, as in 3.49-c1.
+
+## 3.50
+@compared: transcription, issue statement and page image (book p. 69)
+A(p) is the pair $(A_L, A_R)$ given as two arguments; \hol{app_cond_sat} (typed
+\hol{tapp_cond_sat}) says a DPO step satisfies it: $m \models A_L$ and $n \models A_R$. As
+the issue notes, satisfaction belongs to the whole step, since $n$ depends on it.
+
+## 3.51-c1
+@compared: transcription, issue statement and page image (book p. 70)
+Over \hol{ME_TG}. The typed morphisms from $L$ (one process node) to $S$ are exactly the
+two matches $m_1, m_2$ onto the process nodes, they differ, and both satisfy
+$\mathrm{NAC}(x)$, $X$ being $L$ with an active loop. Matches the book.
+
+## 3.51-c2
+@compared: transcription, issue statement and page image (book p. 70)
+$H_2$ (\hol{n352_H}) is given as data: $S$ plus a turn node and a resource with edges to
+process 2 and the new resource; the comatch $n_2$ is a typed morphism; no injective typed
+$p : X_1 \to H_2$ exists; hence $n_2 \models \mathrm{P}(x_1, y_1)$. The book's
+$\mathrm{P}(x_1, x_2)$ is a misprint for $\mathrm{P}(x_1, y_1)$, recorded in the issue.
+That $S \Rightarrow H_2$ is a DPO step via addResource and $m_2$ is not stated; the book
+shows $H_2$ as its result, and the HOL $H_2$ agrees with the drawing on p. 70.
+
+## 3.51-c3
+@compared: transcription, issue statement and page image (book p. 71)
+$H_1$ (\hol{n353_H}) is $S$ plus a turn node and a resource with edges to process 1 and the
+new resource. $p$ (\hol{n353_p}) extends $n_1$ by $T_0 \mapsto t$; it is injective with
+$p \circ x_1 = n_1$; no injective $q : Y_1 \to H_1$ has $q \circ y_1 = p$; so $n_1 \not
+\models \mathrm{P}(x_1, y_1)$. As in 3.51-c2 the DPO step $S \Rightarrow H_1$ is not
+stated, so the HOL does not state the book's last sentence ("the direct transformation does
+not satisfy $A(addResource)$") in terms of \hol{tapp_cond_sat}; it proves the failing right
+condition, which is the content of that sentence. $H_1$ and $p$ agree with p. 71.
