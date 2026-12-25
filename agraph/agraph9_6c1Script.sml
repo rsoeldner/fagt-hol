@@ -174,7 +174,7 @@ Proof
        c915_add_def, c915_nat_def, DISJ_IMP_THM, FORALL_AND_THM]
 QED
 
-(* Claim 9.6-c1 p185 l(last 4) | deps: Ex 8.5, Ex 8.9, Def 9.1, Def 9.2, Def 9.4, Fact 8.12, Claim 8.5-c1 | proof: book *)
+(* Claim 9.6-c1 p185 l64 | deps: Ex 8.5, Ex 8.9, Def 9.1, Def 9.2, Def 9.4, Fact 8.12, Claim 8.5-c1 | proof: book *)
 Theorem fagt_9_6_c1:
   ?m1 D1 k1 f1 AG1 n1 g1 m2 D2 k2 f2 AG2 n2 g2 m3 D3 k3 f3 AG3 n3 g3
    m4 D4 k4 f4 AG4 n4 g4 m5 D5 k5 f5 AG5 n5 g5 i.
