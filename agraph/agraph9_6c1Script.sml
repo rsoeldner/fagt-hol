@@ -211,10 +211,9 @@ Theorem fagt_9_6_c1:
     SND m5 (MM_sort DS_nat) mm_vn = MM_val (V_nat 2) /\
     iso (AGraphs_ATG mm_sig mm_SD I mm_TG) AG5 c96_AGp i
 Proof
-  assume_tac fagt_9_6_c1_aux_s1 >> assume_tac fagt_9_6_c1_aux_s2 >>
-  assume_tac fagt_9_6_c1_aux_s3 >> assume_tac fagt_9_6_c1_aux_s4 >>
-  assume_tac fagt_9_6_c1_aux_s5 >>
-  rpt (first_x_assum (irule_at Any)) >>
+  irule_at Any fagt_9_6_c1_aux_s1 >> irule_at Any fagt_9_6_c1_aux_s2 >>
+  irule_at Any fagt_9_6_c1_aux_s3 >> irule_at Any fagt_9_6_c1_aux_s4 >>
+  irule_at Any fagt_9_6_c1_aux_s5 >>
   `is_category (AGraphs_ATG mm_sig mm_SD I mm_TG)` by
     (irule (cj 1 fagt_9_14_aux_adh) >> simp[fagt_9_6_u1_aux_norm]) >>
   simp[fagt_9_6_c1_aux_AGp] >>
