@@ -110,3 +110,33 @@ Proof
       qspecl_then [`A0`,`A'0`,`f`] mp_tac fagt_6_2_c2_aux_4 >>
       simp_tac bool_ss [Abbr `B`, Abbr `Cc`, Abbr `u`] >> asm_rewrite_tac[])
 QED
+
+(* aux for 3.29: Thm 6.16 on the tagged category of an adhesive category, M = tagged monos, M' = all morphisms *)
+Theorem fagt_3_29_aux_1:
+  !(C : ('o,'m) cat) ts G0 D Gn d0 dn G0' k0 Gn' kn B Cc b0 u c0.
+    is_category C /\ is_adhesive_category C /\
+    (!X Y h. X IN (tag_cat C).obj /\ Y IN (tag_cat C).obj /\ h IN (tag_cat C).hom X Y ==>
+       ?B0 C0 b1 u0 c1.
+         is_initial_pushout (tag_cat C) (tag_mono C) X Y h B0 C0 b1 u0 c1) /\
+    is_extension_over (tag_cat C) (tag_mono C) ts G0 D Gn d0 dn G0' k0 Gn' kn /\
+    is_initial_pushout (tag_cat C) (tag_mono C) G0 G0' k0 B Cc b0 u c0 ==>
+    derived_span (tag_cat C) (tag_mono C) ts G0 D Gn d0 dn /\
+    is_extension_diagram (tag_cat C) (tag_mono C) (MAP FST ts) G0 G0' k0 Gn Gn' kn /\
+    is_consistent (tag_cat C) (tag_mono C) ts G0 D Gn d0 dn G0' k0 /\
+    ?b D' h l' r' c cn.
+      b IN (tag_cat C).hom B D /\ b IN tag_mono C /\
+      (tag_cat C).comp B D G0 d0 b = b0 /\
+      is_pushout (tag_cat C) (D,G0,D',G0') (d0,h) (l',k0) /\
+      is_pushout (tag_cat C) (D,Gn,D',Gn') (dn,h) (r',kn) /\
+      is_initial_pushout (tag_cat C) (tag_mono C) D D' h B Cc b u c /\
+      is_initial_pushout (tag_cat C) (tag_mono C) Gn Gn' kn B Cc
+        ((tag_cat C).comp B D Gn dn b) u cn
+Proof
+  rpt gen_tac >> strip_tac >>
+  qspecl_then [`tag_cat C`,`tag_mono C`,`UNIV`,`ts`,`G0`,`D`,`Gn`,`d0`,`dn`,
+               `G0'`,`k0`,`Gn'`,`kn`,`B`,`Cc`,`b0`,`u`,`c0`] mp_tac fagt_6_16 >>
+  impl_tac
+  >- (simp[fagt_11_11_aux_3, fagt_3_20_aux_2, fagt_6_6_u1_def, fagt_6_6_u1_pb_def] >>
+      metis_tac[]) >>
+  simp[] >> metis_tac[]
+QED
