@@ -102,9 +102,11 @@ End
 
 (* Claim 10.12-c1 p214 l43 | deps: Thm 10.10, Thm 10.11, Ex 10.4, Def 10.9, Def 10.5 | proof: own *)
 Theorem fagt_10_12_c1:
-  !H k0.
+  !M' H k0.
+    po_closed_along_M (AGraphs_ATG mm_sig mm_SD I mm_TG) (agraphs_atg_M mm_sig mm_SD I mm_TG) M' /\
+    pb_closed_along_M (AGraphs_ATG mm_sig mm_SD I mm_TG) (agraphs_atg_M mm_sig mm_SD I mm_TG) M' /\
     H IN (AGraphs_ATG mm_sig mm_SD I mm_TG).obj /\
-    k0 IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c915_S H ==>
+    k0 IN (AGraphs_ATG mm_sig mm_SD I mm_TG).hom c915_S H /\ k0 IN M' ==>
     (FST (FST c915_S)).VG = {} /\ (FST (FST c915_S)).EG = {} /\
     (FST (FST c915_S)).ENA = {} /\ (FST (FST c915_S)).EEA = {} /\
     attr_derived_span mm_sig mm_SD I mm_TG c1012_t c915_S c915_S c1043_AG3
