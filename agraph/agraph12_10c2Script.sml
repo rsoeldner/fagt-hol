@@ -648,3 +648,187 @@ Proof
        mm_addParameter_F_def, c1210_F1_def, c1210_Fi_def] >>
   simp[INJ_DEF, c1210_rn_def] >> rw[] >> gvs[]
 QED
+
+(* aux for 12.10-c2: the t_1i are quotients of the concrete pushout T_1 *)
+Theorem fagt_12_10_c2_aux_quot:
+  !i. 1 <= i /\ i <= 6 ==>
+    (c1210_Ti i, c1210_ti i, c1210_ti i) IN
+      acc_quotients (AGraphs_ATG mm_sig mm_SD I mm_TG) (agM2 mm_sig mm_SD I mm_TG)
+        c1210_R c1210_C c1210_T1 c1210_t c1210_q
+Proof
+  rpt strip_tac >> assume_tac fagt_12_10_c2_aux_homs >> assume_tac fagt_12_10_c2_aux_objs >>
+  drule_all fagt_12_10_c2_aux_E0 >> drule_all fagt_12_10_c2_aux_M2 >>
+  rpt strip_tac >> simp[acc_quotients_def] >> fs[] >>
+  irule fagt_9_21_c3_aux_sepi >> simp[]
+QED
+
+(* aux for 12.10-c2: a quotient of one pushout object is one of an isomorphic pushout object, composed with the iso *)
+Theorem fagt_12_10_c2_aux_qtr:
+  !(C : ('o,'m) cat) Mp S0 Cc V0 V1 t q t' q' j U u.
+    is_category C /\ iso C V1 V0 j /\ S0 IN C.obj /\ Cc IN C.obj /\
+    t' IN C.hom S0 V1 /\ q' IN C.hom Cc V1 /\
+    C.comp S0 V1 V0 j t' = t /\ C.comp Cc V1 V0 j q' = q /\
+    (U,u,u) IN acc_quotients C Mp S0 Cc V0 t q ==>
+    (U, C.comp V1 V0 U u j, C.comp V1 V0 U u j) IN acc_quotients C Mp S0 Cc V1 t' q'
+Proof
+  rpt gen_tac >> strip_tac >>
+  fs[acc_quotients_def, fagt_A_9_def, fagt_A_12_epi_def] >>
+  `C.comp V1 V0 U u j IN C.hom V1 U` by metis_tac[fagt_2_10_def] >>
+  `C.comp S0 V1 U (C.comp V1 V0 U u j) t' = C.comp S0 V0 U u t` by
+    (qpat_x_assum `_ = t` (SUBST1_TAC o SYM) >> metis_tac[fagt_2_10_def]) >>
+  `C.comp Cc V1 U (C.comp V1 V0 U u j) q' = C.comp Cc V0 U u q` by
+    (qpat_x_assum `_ = q` (SUBST1_TAC o SYM) >> metis_tac[fagt_2_10_def]) >>
+  simp[] >> qx_genl_tac [`X`, `f`, `g`] >> strip_tac >>
+  `!h. h IN C.hom U X ==>
+       C.comp V0 U X h u = C.comp V0 V1 X (C.comp V1 U X h (C.comp V1 V0 U u j)) j'` by
+    (rpt strip_tac >>
+     `C.comp V0 U X h u IN C.hom V0 X` by metis_tac[fagt_2_10_def] >>
+     `C.comp V1 U X h (C.comp V1 V0 U u j) = C.comp V1 V0 X (C.comp V0 U X h u) j` by
+       metis_tac[fagt_2_10_def] >>
+     `C.comp V0 V1 X (C.comp V1 V0 X (C.comp V0 U X h u) j) j' =
+      C.comp V0 V0 X (C.comp V0 U X h u) (C.comp V0 V1 V0 j j')` by metis_tac[fagt_2_10_def] >>
+     simp[] >> metis_tac[fagt_2_10_def]) >>
+  `C.comp V0 U X f u = C.comp V0 U X g u` by metis_tac[] >>
+  qpat_x_assum `!Cc f g. _ ==> f = g` irule >> simp[] >> metis_tac[]
+QED
+
+(* aux for 12.10-c2: the conjuncts of Acc(PC(a)) by Def 12.8, one per gluing *)
+Definition c1210_body_def:
+  c1210_body Mp =
+    case agraph_acc mm_sig mm_SD I mm_TG Mp c1210_R (con_atom c1210_P c1210_C c1210_a) of
+      acon_conj J k => k
+    | _ => ARB
+End
+
+(* aux for 12.10-c2: acc_j, the conjunction over the gluings (S,s,p) with graph part S_1 (b = T: p(1) = s(1)) or S_2 (b = F) *)
+Definition c1210_accj_def:
+  c1210_accj Mp b =
+    acon_conj
+      (IMAGE INR {g | g IN agraph_gluings mm_sig mm_SD I mm_TG Mp c1210_R c1210_P /\
+                      (((FST (FST (SND (SND (SND g))))).fVG (MM_it 1) =
+                        (FST (FST (SND (FST (SND g))))).fVG (MM_it 1)) <=> b)})
+      (c1210_body Mp)
+End
+
+(* aux for 12.10-c2: Acc(PC(a)) is the conjunction of c1210_body over the gluings *)
+Theorem fagt_12_10_c2_aux_unf:
+  !Mp. agraph_acc mm_sig mm_SD I mm_TG Mp c1210_R (con_atom c1210_P c1210_C c1210_a) =
+       acon_conj (IMAGE INR (agraph_gluings mm_sig mm_SD I mm_TG Mp c1210_R c1210_P))
+                 (c1210_body Mp)
+Proof
+  simp[c1210_body_def, fagt_12_8_def]
+QED
+
+(* aux for 12.10-c2: satisfaction of a body of Acc(PC(a)) does not depend on the index type *)
+Theorem fagt_12_10_c2_aux_body:
+  !Mp G m y z.
+    ISR y /\ ISR z /\ OUTR y = OUTR z /\
+    OUTR y IN agraph_gluings mm_sig mm_SD I mm_TG Mp c1210_R c1210_P ==>
+    (acon_sat (AGraphs_ATG mm_sig mm_SD I mm_TG) Mp c1210_R G m (c1210_body Mp y) <=>
+     acon_sat (AGraphs_ATG mm_sig mm_SD I mm_TG) Mp c1210_R G m (c1210_body Mp z))
+Proof
+  rpt gen_tac >> Cases_on `y` >> Cases_on `z` >> simp[] >> rw[] >>
+  simp[c1210_body_def, fagt_12_8_def] >>
+  rw[cj 2 fagt_7_6_def, PULL_EXISTS] >> eq_tac >> rw[] >> metis_tac[]
+QED
+
+(* aux for 12.10-c2: Acc(not PC(a)) is equivalent to not (acc_1 and acc_2) *)
+Theorem fagt_12_10_c2_aux_acc:
+  !Mp. acon_equiv (AGraphs_ATG mm_sig mm_SD I mm_TG) Mp c1210_R
+         (agraph_acc mm_sig mm_SD I mm_TG Mp c1210_R
+            (con_neg (con_atom c1210_P c1210_C c1210_a)))
+         (acon_neg (acon_conj {INL T; INL F}
+            (\i. case i of INL b => c1210_accj Mp b | INR g => ARB)))
+Proof
+  gen_tac >>
+  simp[acon_equiv_def] >> rpt strip_tac >>
+  rewrite_tac[Once fagt_12_8_def] >> rewrite_tac[fagt_12_10_c2_aux_unf, cj 3 fagt_7_6_def] >>
+  rewrite_tac[c1210_accj_def] >>
+  simp[cj 4 fagt_7_6_def, PULL_EXISTS, DISJ_IMP_THM, FORALL_AND_THM] >>
+  eq_tac >> rw[] >> fs[] >>
+  metis_tac[fagt_12_10_c2_aux_body, sumTheory.ISR, sumTheory.OUTR]
+QED
+
+(* aux for 12.10-c2: what the t_1i identify on graph items *)
+Theorem fagt_12_10_c2_aux_ids:
+  let f i = FST (FST (SND (c1210_ti i))) in
+    (f 2).fVG (MM_it 3) = (f 2).fVG (MM_it 21) /\ (f 2).fEG (MM_it 5) = (f 2).fEG (MM_it 23) /\
+    (f 2).fENA (MM_it 9) = (f 2).fENA (MM_it 25) /\
+    (f 3).fVG (MM_it 3) = (f 3).fVG (MM_it 22) /\ (f 3).fEG (MM_it 5) = (f 3).fEG (MM_it 24) /\
+    (f 3).fENA (MM_it 9) = (f 3).fENA (MM_it 26) /\
+    (f 4).fVG (MM_it 3) = (f 4).fVG (MM_it 21) /\ (f 4).fEG (MM_it 5) = (f 4).fEG (MM_it 23) /\
+    (f 4).fENA (MM_it 9) <> (f 4).fENA (MM_it 25) /\
+    (f 5).fVG (MM_it 3) = (f 5).fVG (MM_it 22) /\ (f 5).fEG (MM_it 5) = (f 5).fEG (MM_it 24) /\
+    (f 5).fENA (MM_it 9) <> (f 5).fENA (MM_it 26) /\
+    (f 6).fVG (MM_it 3) = (f 6).fVG (MM_it 21) /\ (f 6).fEG (MM_it 5) <> (f 6).fEG (MM_it 23)
+Proof
+  simp[c1210_ti_def, c1210_mor_def, c1210_T1G_def, mm_gr_def, c1210_F1_def, c1210_rn_def]
+QED
+
+(* aux for 12.10-c2: T_11 is T_1 and t_11 its identity *)
+Theorem fagt_12_10_c2_aux_one:
+  c1210_Ti 1 = c1210_T1 /\ c1210_ti 1 = (AGraphs_ATG mm_sig mm_SD I mm_TG).id c1210_T1
+Proof
+  `c1210_Fi 1 = c1210_F1` by
+    simp[c1210_Fi_def, c1210_F1_def, c1210_rn_def, c1210_dv_def] >>
+  `c1210_tyi 1 = c1210_typ` by
+    simp[c1210_tyi_def, c1210_typ_def, mm_addParameter_typ_def, c1210_rn_def] >>
+  `c1210_TiG 1 = c1210_T1G` by
+    simp[c1210_TiG_def, c1210_T1G_def, c1210_alg_def, c1210_rn_def] >>
+  `c1210_Ti 1 = c1210_T1` by simp[c1210_Ti_def, c1210_T1_def, c1210_alg_def] >>
+  simp[c1210_ti_def, fagt_8_8_def, fagt_A_5_def, fagt_8_6_def, c1210_T1_def, c1210_mor_def,
+       egmor_id_def, c1210_dv_def, c1210_rn_def] >>
+  simp[FUN_EQ_THM, egmor_component_equality] >> rw[] >> fs[]
+QED
+
+(* Claim 12.10-c2 p245 l3 | deps: Def 12.8, Thm 12.9, 12.10-c1 | proof: own *)
+Theorem fagt_12_10_c2:
+  let C = AGraphs_ATG mm_sig mm_SD I mm_TG ; M2 = agM2 mm_sig mm_SD I mm_TG ;
+      Tp = acc_po_T C c1210_P c1210_C c1210_a c1210_R c1210_p1 ;
+      tp = acc_po_t C c1210_P c1210_C c1210_a c1210_R c1210_p1 ;
+      qp = acc_po_q C c1210_P c1210_C c1210_a c1210_R c1210_p1 ;
+      f i = FST (FST (SND (c1210_ti i))) in
+  (!Mp. Mp = agM0 mm_sig mm_SD I mm_TG \/ Mp = M2 ==>
+        acon_equiv C Mp c1210_R
+          (agraph_acc mm_sig mm_SD I mm_TG Mp c1210_R
+             (con_neg (con_atom c1210_P c1210_C c1210_a)))
+          (acon_neg (acon_conj {INL T; INL F}
+             (\i. case i of INL b => c1210_accj Mp b | INR g => ARB)))) /\
+  is_pushout C (c1210_P,c1210_R,c1210_C,c1210_T1) (c1210_p1,c1210_a) (c1210_q,c1210_t) /\
+  (?j. iso C Tp c1210_T1 j /\
+       C.comp c1210_R Tp c1210_T1 j tp = c1210_t /\ C.comp c1210_C Tp c1210_T1 j qp = c1210_q /\
+       !i. 1 <= i /\ i <= 6 ==>
+           (c1210_Ti i, C.comp Tp c1210_T1 (c1210_Ti i) (c1210_ti i) j,
+            C.comp Tp c1210_T1 (c1210_Ti i) (c1210_ti i) j) IN
+             acc_quotients C M2 c1210_R c1210_C Tp tp qp) /\
+  c1210_Ti 1 = c1210_T1 /\ c1210_ti 1 = C.id c1210_T1 /\
+  (f 2).fVG (MM_it 3) = (f 2).fVG (MM_it 21) /\ (f 2).fEG (MM_it 5) = (f 2).fEG (MM_it 23) /\
+  (f 2).fENA (MM_it 9) = (f 2).fENA (MM_it 25) /\
+  (f 3).fVG (MM_it 3) = (f 3).fVG (MM_it 22) /\ (f 3).fEG (MM_it 5) = (f 3).fEG (MM_it 24) /\
+  (f 3).fENA (MM_it 9) = (f 3).fENA (MM_it 26) /\
+  (f 4).fVG (MM_it 3) = (f 4).fVG (MM_it 21) /\ (f 4).fEG (MM_it 5) = (f 4).fEG (MM_it 23) /\
+  (f 4).fENA (MM_it 9) <> (f 4).fENA (MM_it 25) /\
+  (f 5).fVG (MM_it 3) = (f 5).fVG (MM_it 22) /\ (f 5).fEG (MM_it 5) = (f 5).fEG (MM_it 24) /\
+  (f 5).fENA (MM_it 9) <> (f 5).fENA (MM_it 26) /\
+  (f 6).fVG (MM_it 3) = (f 6).fVG (MM_it 21) /\ (f 6).fEG (MM_it 5) <> (f 6).fEG (MM_it 23)
+Proof
+  assume_tac (SIMP_RULE std_ss [LET_THM] fagt_12_10_c2_aux_ids) >>
+  assume_tac fagt_12_10_c2_aux_one >> assume_tac fagt_12_10_c2_aux_po >>
+  assume_tac fagt_12_10_c2_aux_cat >>
+  simp[fagt_12_10_c2_aux_acc] >>
+  qabbrev_tac `C = AGraphs_ATG mm_sig mm_SD I mm_TG` >>
+  qabbrev_tac `Tp = acc_po_T C c1210_P c1210_C c1210_a c1210_R c1210_p1` >>
+  qabbrev_tac `tp = acc_po_t C c1210_P c1210_C c1210_a c1210_R c1210_p1` >>
+  qabbrev_tac `qp = acc_po_q C c1210_P c1210_C c1210_a c1210_R c1210_p1` >>
+  `is_pushout C (c1210_P,c1210_R,c1210_C,Tp) (c1210_p1,c1210_a) (qp,tp)` by
+    (simp[Abbr`Tp`, Abbr`tp`, Abbr`qp`, acc_po_T_def, acc_po_t_def, acc_po_q_def,
+          acc_po_def] >>
+     SELECT_ELIM_TAC >> simp[] >> qexists_tac `(c1210_T1, c1210_t, c1210_q)` >> simp[]) >>
+  qspecl_then [`C`, `c1210_P`, `c1210_R`, `c1210_C`, `Tp`, `c1210_T1`, `c1210_p1`, `c1210_a`,
+               `qp`, `tp`, `c1210_q`, `c1210_t`] mp_tac (cj 1 fagt_A_18_c1) >>
+  impl_tac >- simp[] >>
+  simp[EXISTS_UNIQUE_THM] >> strip_tac >> qexists_tac `x` >> simp[] >>
+  rpt strip_tac >> irule fagt_12_10_c2_aux_qtr >> simp[] >>
+  simp[] >>
+  fs[fagt_2_16_def] >> qunabbrev_tac `C` >> irule fagt_12_10_c2_aux_quot >> simp[]
+QED
