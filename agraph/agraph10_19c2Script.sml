@@ -14,6 +14,7 @@ Proof
   metis_tac[]
 QED
 
+(* M'_1 of Ex 9.22 is agM0 (9.21-c3), M'_2 is agM2 (12.2-c3), as in DECISIONS row 10.15-c1 and Claims 9.22-c4/c5 *)
 (* INFINITE univ(:'s) is inherited from Lem 11.16 (ENCODING difference 5, DECISIONS row 10.19-c2) *)
 (* Claim 10.19-c2 p219 l47 | deps: Thm 10.18, Ex 9.22, Def 9.20, Def 5.27, Lem 11.16 | proof: book *)
 Theorem fagt_10_19_c2:
