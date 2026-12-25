@@ -82,20 +82,20 @@ End
 Definition e714_ix_def:
   e714_ix (j : num) =
     INR (e714_S j, e714_tg c714_R (e714_S j) (e714_s j),
-         e714_tg c714_P (e714_S j) (e714_p j))
+         e714_tg c714_P (e714_S j) (e714_p j)) : num + ((num,num) graph # ((num,num) graph # (num,num,num,num) gmor # (num,num) graph) # ((num,num) graph # (num,num,num,num) gmor # (num,num) graph))
 End
 
 (* aux for 7.14-c1: the index of the quotient id : T_j -> T_j *)
 Definition e714_jx_def:
   e714_jx (j : num) =
     INR (e714_T j, e714_tg (e714_T j) (e714_T j) (gmor_id (e714_T j)),
-         e714_tg (e714_T j) (e714_T j) (gmor_id (e714_T j)))
+         e714_tg (e714_T j) (e714_T j) (gmor_id (e714_T j))) : num + ((num,num) graph # ((num,num) graph # (num,num,num,num) gmor # (num,num) graph) # ((num,num) graph # (num,num,num,num) gmor # (num,num) graph))
 End
 
 (* aux for 7.14-c1: the index of the quotient t_52 : T_5 -> C *)
 Definition e714_jx52_def:
   e714_jx52 =
-    INR (c714_C, e714_tg (e714_T 5) c714_C e714_t52, e714_tg (e714_T 5) c714_C e714_t52)
+    INR (c714_C, e714_tg (e714_T 5) c714_C e714_t52, e714_tg (e714_T 5) c714_C e714_t52) : num + ((num,num) graph # ((num,num) graph # (num,num,num,num) gmor # (num,num) graph) # ((num,num) graph # (num,num,num,num) gmor # (num,num) graph))
 End
 
 (* aux for 7.14-c1: the index set of the j-th atom *)
@@ -203,4 +203,52 @@ Proof
       first_x_assum drule_all >> strip_tac >> metis_tac[])
   >> `gmor_inj X G f` by metis_tac[] >>
   first_x_assum drule_all >> strip_tac >> metis_tac[fagt_2_4_inj_def]
+QED
+
+(* aux for 7.14-c1: the five gluing indices are pairwise different *)
+Theorem e714_aux_4:
+  !j k. 1 <= j /\ j <= 5 /\ 1 <= k /\ k <= 5 ==> (e714_ix j = e714_ix k <=> j = k)
+Proof
+  rpt strip_tac >> eq_tac >> simp[] >> strip_tac >>
+  pop_assum (mp_tac o Q.AP_TERM `\x. ((FST (SND (SND (SND (OUTR x))))).fV 0,
+                                      4 IN (FST (OUTR x)).V)`) >>
+  `j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5` by decide_tac >>
+  `k = 1 \/ k = 2 \/ k = 3 \/ k = 4 \/ k = 5` by decide_tac >>
+  gvs[e714_ix_def, e714_tg_def, e714_p_def, e714_mor_def, restrict_def, c714_P_def,
+      e714_pv_def, e714_S_def, e714_S1_def, e714_S4_def, e714_S5_def, c714_R_def]
+QED
+
+(* aux for 7.14-c1: the explicit condition holds iff each of its five atoms holds *)
+Theorem e714_aux_5:
+  !H n.
+    acon_sat (tag_cat Graphs) (tag_mono Graphs) c714_R H (c714_R,(n,H)) e714_acc <=>
+    wf_graph H /\ is_gmor c714_R H n /\
+    !j. 1 <= j /\ j <= 5 ==>
+        acon_sat (tag_cat Graphs) (tag_mono Graphs) c714_R H (c714_R,(n,H)) (e714_atom j)
+Proof
+  rpt gen_tac >>
+  `!k. 1 <= k /\ k <= 5 ==>
+       (if e714_ix k = e714_ix 1 then e714_atom 1 else if e714_ix k = e714_ix 2 then e714_atom 2
+        else if e714_ix k = e714_ix 3 then e714_atom 3 else if e714_ix k = e714_ix 4 then e714_atom 4
+        else e714_atom 5) = e714_atom k` by
+    (rpt strip_tac >> `k = 1 \/ k = 2 \/ k = 3 \/ k = 4 \/ k = 5` by decide_tac >>
+     gvs[e714_aux_4]) >>
+  `wf_graph c714_R` by simp[c714_aux_1] >>
+  `!P. (!x. x IN {e714_ix 1; e714_ix 2; e714_ix 3; e714_ix 4; e714_ix 5} ==> P x) <=>
+       (!k. 1 <= k /\ k <= 5 ==> P (e714_ix k))` by
+    (rw[] >> eq_tac >> rw[]
+     >- (`k = 1 \/ k = 2 \/ k = 3 \/ k = 4 \/ k = 5` by decide_tac >> gvs[])
+     >> metis_tac[DECIDE ``1 <= 1n /\ 1 <= 2n /\ 1 <= 3n /\ 1 <= 4n /\ 1 <= 5n /\
+                           1n <= 5 /\ 2n <= 5 /\ 3n <= 5 /\ 4n <= 5 /\ 5n <= 5``]) >>
+  `(!G : (num,num) graph. G IN Graphs.obj <=> wf_graph G) /\
+   (!(A : (num,num) graph) B f. f IN Graphs.hom A B <=> is_gmor A B f)` by
+    simp[Graphs_def] >>
+  simp[e714_acc_def, fagt_7_6_def, fagt_11_11_aux_1] >>
+  eq_tac >> rw[] >>
+  TRY (qpat_x_assum `!j. _ ==> acon_sat _ _ _ _ _ _` (qspec_then `k` mp_tac) >>
+       `k = 1 \/ k = 2 \/ k = 3 \/ k = 4 \/ k = 5` by decide_tac >>
+       rpt (qpat_x_assum `!P. _` kall_tac) >> gvs[e714_aux_4] >> NO_TAC) >>
+  qpat_x_assum `!k. _ ==> acon_sat _ _ _ _ _ _` (qspec_then `j` mp_tac) >>
+  `j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5` by decide_tac >>
+  rpt (qpat_x_assum `!P. _` kall_tac) >> gvs[e714_aux_4]
 QED
