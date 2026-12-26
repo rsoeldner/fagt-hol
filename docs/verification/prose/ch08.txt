@@ -21,7 +21,7 @@ $f_{G,V_D}(x) = f_{D,s}(x)$ for $x \in D_s$, $s \in S'_D$ (square (1)). Matches.
 
 ## 8.5
 @compared: transcription and page images (book pp. 173-174, 353-356)
-@finding: the character algebra does not follow Ex B.10 exactly. The strings of the graph use A–Z = 0–25, a–z = 26–51, 0–9 = 52–61 (\hol{fagt_8_5_c3}: "add" = [26;29;29]), but the constant $a_D$ is `V_char 26` ('a', the book has $A$), and `next` and `first` of the empty string follow that numbering (Z to a, z to 0), not the book's a…z, A…Z, 0…9 cycle. The comment in the source says "as in Ex B.10". Both are a 62-cycle with the constant on it, so they are isomorphic as algebras, but the isomorphism does not fix the strings of the graph. No effect on any claim proved about Ex 8.5.
+\hol{fagt_8_5_c2} follows Ex B.10 if the characters are numbered in the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (`V_char 26` is $a_D = A$; `next` is $n + 1$ mod 62, so z goes to A, Z to 0 and 9 to a; `first` of the empty string is $A$). The source comments use another numbering for the strings; see 8.5-c3.
 The signature \hol{dsig}: sorts char, string, nat, pDK and the operations of Ex B.3
 ($a$, $next$, $empty$, $concat$, $ladd$, $first$, $zero$, $succ$, $add$, $mult$) plus
 $in, out, inout, return$. Checked against p. 354. The example as a whole is covered by
@@ -42,9 +42,11 @@ the declared arities. The theorem shows \hol{wf_sig} \hol{dsig} and that this is
 
 ## 8.5-c3
 @compared: transcription, issue statement and page images (book pp. 173-174)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
 \hol{fagt_8_5_c3}: $V_G$, $E_G$, $E_{NA}$, $E_{EA}$ and the six functions as listed in
 the book, $V_D$ the union of the nat, string and pDK carriers. Strings: "add", "Nat",
-"p1", "p2" (characters numbered as at 8.5). The theorem is \hol{wf_egraph}. Checked
+"p1", "p2", read in the numbering of the source comment (A--Z first); in the algebra's
+own numbering, which follows the book, they are "ADD", "nAT", "P1", "P2" (see the finding). The theorem is \hol{wf_egraph}. Checked
 item by item against the list on p. 174 and the drawing. Matches.
 
 ## 8.6
@@ -132,7 +134,8 @@ MISPRINTS.md row and the issue correct to $t^1, t^2$. Matches.
 
 ## 8.13-c1
 @compared: transcription, issue statement and page image (book pp. 178-179, Fig. 8.1)
-@finding: stated in $\mathbf{AGraphs}$, not $\mathbf{AGraphs_{ATG}}$ as the book says; $AG^3$ of Fig. 8.1 is not written out (any result of the 8.12 construction).
+@finding: stated in $\mathbf{AGraphs}$, while p. 178 and the issue statement say $\mathbf{AGraphs_{ATG}}$. \hol{fagt_8_12} gives the typed pushout, but needs typings of the span, and none are given for \hol{ex813_G0} or \hol{ex813_G2}; so the typed form would follow once typings are given, and is not proved.
+@finding: the issue for 8.13-c1 describes $AG^3$ of Fig. 8.1 concretely; the theorem does not write it out (any result of the 8.12 construction).
 $AG^0$ = \hol{ex813_G0} (the Class node $c$ with its cname edge), $AG^1$ =
 \hol{fagt_8_5_c3}, $AG^2$ = \hol{ex813_G2} ($m2$ with mname "fac", noOfPars 2,
 parameters $par_4$, $par_5$ with p4/in and p5/return, orders 1 and 2), all with the data
@@ -140,11 +143,13 @@ algebra \hol{fagt_8_5_c2}; $f$, $g$ the inclusions \hol{ex813_incl}. The theorem
 construction of 8.12 exists for this span and every such result is a pushout in
 \hol{AGraphs}. The book says $\mathbf{AGraphs_{ATG}}$ and draws $AG^3$; the HOL states the
 pushout in the untyped category and leaves $AG^3$ as "any result of the construction"
-instead of the drawn graph. The typed pushout follows from 8.12 (6) once typings are
-given; they are not given here. Checked $AG^0$, $AG^2$ against Fig. 8.1.
+instead of the drawn graph. The typed pushout would follow from 8.12 (6) once typings are
+given; they are not given here, so it is not proved. Checked $AG^0$, $AG^2$ against Fig. 8.1.
 
 ## 8.13-c2
 @compared: transcription, issue statement and page image (book p. 178)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
+@finding: minor: stated in $\mathbf{AGraphs}$, as 8.13-c1; its issue statement does not name $\mathbf{AGraphs_{ATG}}$.
 The data part of the inclusions is the identity on $D$, both are in $\mathcal{M}$, and the
 componentwise pushout of 8.12 exists and is a pushout. Same remark as 8.13-c1 on the
 category. Matches the issue otherwise.
@@ -174,7 +179,7 @@ Fact 8.16) records the form and the hypothesis. Matches.
 
 ## 8.17-c1
 @compared: transcription, issue statement and page image (book p. 180)
-@finding: stated in $\mathbf{AGraphs}$, not $\mathbf{AGraphs_{ATG}}$ (as 8.13-c1).
+@finding: stated in $\mathbf{AGraphs}$, while p. 178 and the issue statement say $\mathbf{AGraphs_{ATG}}$. \hol{fagt_8_12} gives the typed pushout, but needs typings of the span, and none are given for \hol{ex813_G0} or \hol{ex813_G2}; so the typed form would follow once typings are given, and is not proved.
 Every result of the 8.12 construction for the span of 8.13-c1 is a pullback in
 \hol{AGraphs}. As for 8.13-c1, the book's category is \hol{AGraphs_ATG}; the HOL states the
 untyped case. Same finding as 8.13-c1.

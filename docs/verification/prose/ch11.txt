@@ -48,8 +48,8 @@ Same hypotheses as 11.3-u1 (`zc s = s`, the first `DISJOINT` condition). Matches
 \hol{falg} builds $F(AG)$. Proved: it is an object of \hol{AGSIG_Alg}. Each graph carrier
 is the fibre of the typing over its type, the data carriers are those of $D$, the data
 operations are those of $D$ on well-sorted arguments, and $src_e$, $tar_e$ are the source
-and target maps on the fibre of $e$, for all three edge kinds. Hypotheses: `zc s = s` and
-the `DISJOINT` normalisation conditions (allowed difference 12). No size hypothesis.
+and target maps on the fibre of $e$, for all three edge kinds. Hypotheses: `zc s = s` (DECISIONS.md
+row on Def 8.7/8.8) and the `DISJOINT` normalisation conditions (allowed difference 12). No size hypothesis.
 Matches.
 
 ## 11.3-c2
@@ -165,8 +165,8 @@ Two parts. (1) For every attributed graph structure signature, under `INFINITE` 
 \hol{agsig_M}. The category is the tagged one of allowed difference 10, whose morphisms
 carry domain and codomain (DECISIONS 2026-12-23: no set of bare functions is M on every
 hom-set). (2) (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}) is an adhesive HLR category under
-the hypotheses of 11.3 (`INFINITE` `'s`, `zc s = s`, the `DISJOINT` conditions of allowed
-difference 12). The VK part is moved along the equivalence of 11.3, not an isomorphism
+the hypotheses of 11.3 (`INFINITE` `'s`; the `DISJOINT` conditions of allowed
+difference 12; `zc s = s`, under the DECISIONS.md row on Def 8.7/8.8, line 98). The VK part is moved along the equivalence of 11.3, not an isomorphism
 (DECISIONS 2026-12-23). The book's sentence "the morphism classes are isomorphic" is
 11.6-c1. 11.13 gives (2) again without the normalisation conditions. Matches, within
 allowed differences 5, 10 and 12.
@@ -222,7 +222,9 @@ types and on the data type (see the finding). The proof does not go through Fact
 
 ## 11.14
 @compared: transcription, issue statement and page images (book pp. 232-233)
-@finding: three points. (a) The hypotheses are those of Thm 11.11 part 2: a normalised type graph (the `DISJOINT` conditions), `zc` the identity on sorts (`zc s = s`) and `INFINITE` `'s`. They fall under allowed difference 12, but ENCODING.md does not list 11.14 among the items that inherit them, and there is no DECISIONS row for 11.14. (b) Item 5 (Embedding) concludes \hol{is_extension_diagram} over the productions `MAP FST ts` only, which does not tie the upper row to $t$; the same restriction as 6.14 and 10.10. Item 6 has the faithful form. (c) The misprint "Theorem 10.14" (meant: Lemma 10.14) is recorded only in the notes of issue \#945, with no MISPRINTS.md row.
+@finding: Embedding Theorem: the conclusion is \hol{is_extension_diagram} over the productions only (`MAP FST ts`; at 10.10 `MAP ag1010_prod (MAP FST ts)`), which does not tie the upper row of the diagram to the given transformation $t$ (the DECISIONS.md row on 6.16 gives an example where the two differ). So the book's "there is an extension diagram over $t$ and $k_0$" is not proved as such; only a diagram with the same productions is. The faithful notion \hol{is_extension_over} occurs only as a HYPOTHESIS (Thm 6.16, Thm 10.11, item 6 of Thm 11.14); no theorem concludes that it exists for a consistent $k_0$. Whether the construction in the proof (\hol{fagt_6_14_aux_main}) gives the stronger form is not proved. One of the main gaps.
+@finding: the hypotheses are those of Thm 11.11 part 2: a normalised type graph (the `DISJOINT` conditions, allowed difference 12), `INFINITE` `'s` (difference 5), and `zc` the identity on sorts (`zc s = s`), which is covered by the DECISIONS.md row on Def 8.7/8.8 (line 98), not by difference 12. ENCODING.md difference 12 does not list 11.14 among the items that inherit them, and there is no DECISIONS row for 11.14.
+@finding: the misprint "Theorem 10.14" (meant: Lemma 10.14) is recorded only in the notes of issue \#945, with no MISPRINTS.md row.
 One theorem with eight conjuncts, one for each listed result, all for
 (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}). (1) Local Church-Rosser, both directions.
 (2) Parallelism: synthesis, analysis and the bijective correspondence. This part also
@@ -231,15 +233,17 @@ inherited from Lem 11.15). (3) Concurrency for productions of the system
 (\hol{c95_prods}): synthesis, analysis, and the bijection when $\mathcal{E}'$ consists of
 epi pairs. (4) $E$-related transformations for an $\mathcal{E}'$–$\mathcal{M}'$ pair
 factorisation with the decomposition property. (5) Embedding of a consistent
-transformation. (6) Extension: derived span, extension diagram, consistency and the
-pushouts and initial pushouts of Thm 6.16. (7) Completeness of critical pairs in the form
+transformation, over the productions only (see the finding; as Thm 6.14 and 10.10).
+(6) Extension: given \hol{is_extension_over} as a hypothesis, the derived span,
+consistency and the pushouts and initial pushouts of Thm 6.16. Item 6 does not supply the
+faithful form of item 5, since there the faithful diagram is assumed. (7) Completeness of critical pairs in the form
 of Lem 6.22. (8) Local confluence when all critical pairs are strictly confluent. The
 hypotheses of the cited results (pair factorisation, $\mathcal{M}'$ closure,
 decomposition) appear per item, as the issue notes say. Items 1 and 2 hold for all
-productions, not only those of the system. Apart from the finding, each item is the
+productions, not only those of the system. Apart from the findings, each item is the
 statement of the cited chapter 9/10 result.
 Hypotheses of the theorem: `INFINITE` `'s`, `zc s = s`, the `DISJOINT` normalisation
-conditions (see the finding).
+conditions (see the findings).
 
 ## 11.15
 @compared: transcription, issue statement and page images (book pp. 233-234)
@@ -254,7 +258,7 @@ differences 5, 10 and 12.
 
 ## 11.16
 @compared: transcription, issue statement and page images (book pp. 234-235)
-@finding: two points. (a) Part 1 assumes `INFINITE` `'a` and part 2 assumes the hypotheses of Thm 11.11 part 2 (`INFINITE` `'s`, `zc s = s`, the `DISJOINT` conditions). There is no DECISIONS.md or NEEDS-INFINITE.md row for 11.16, and ENCODING.md difference 12 does not list it. The rows of 9.22-c4, 9.22-c5 and 10.19-c2 refer to "the hypotheses of Lem 11.16 part 2 as merged". (b) The three misprints of issue \#941 ("commmutative", $\mathcal{M}'_1 = \mathcal{M}$, a pushout along one bijective side) have no MISPRINTS.md row.
+@finding: two points. (a) Part 1 assumes `INFINITE` `'a` and part 2 assumes the hypotheses of Thm 11.11 part 2 (`INFINITE` `'s`, the `DISJOINT` conditions of difference 12, and `zc s = s`, which falls under the DECISIONS.md row on Def 8.7/8.8, not difference 12). There is no DECISIONS.md or NEEDS-INFINITE.md row for 11.16, and ENCODING.md difference 12 does not list it. The rows of 9.22-c4, 9.22-c5 and 10.19-c2 refer to "the hypotheses of Lem 11.16 part 2 as merged". (b) The three misprints of issue \#941 ("commmutative", $\mathcal{M}'_1 = \mathcal{M}$, a pushout along one bijective side) have no MISPRINTS.md row.
 Each part has three conjuncts: \hol{closed_under_po_pb_along_M},
 \hol{has_M_Mprime_po_pb_decomp} and \hol{mprime_comp_decomp_closed}. Part 1 is in
 `tag_cat` (\hol{AGSIG_Alg} ...) for $\mathcal{M}'$ = \hol{agsig_inj} over all sorts

@@ -76,10 +76,11 @@ term (MISPRINTS \#442, DECISIONS 2026-12-25). Matches.
 
 ## 9.6-c1
 @compared: transcription, issue statement and page image (book p. 185)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
 Five \hol{attr_dpo_step}s $S \Rightarrow AG_1 \Rightarrow \dots \Rightarrow AG_5$ by
 addMethod, addClass and three times addParameter, with the assignments $m \mapsto$
 "add", $ptype \mapsto$ "Nat", and $(p, k, n) \mapsto$ ("p1", in, 0), ("p2", in, 1),
-("p3", return, 2) (strings numbered as at 8.5), and $AG_5 \cong AG'$ (\hol{c96_AGp}:
+("p3", return, 2) (strings in the numbering of the source comment; see 8.5-c3), and $AG_5 \cong AG'$ (\hol{c96_AGp}:
 $AG$ of Ex 8.5/8.9 plus $pname_3$). The values of $m_4$, $m_5$ are the issue's
 inferred ones (DECISIONS 2026-12-25). Matches.
 
@@ -149,12 +150,14 @@ four graph types (DECISIONS 2026-12-24). Matches.
 Both parts of the Local Church–Rosser Theorem for \hol{attr_par_indep} /
 \hol{attr_seq_indep}. Part 2 gives $H_2$, the step $H_2 \Rightarrow G'$ by $p_1$, and
 parallel independence of $G \Rightarrow H_1$ and $G \Rightarrow H_2$. Hypotheses are
-those of Thm 11.11 (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions), allowed difference 12, as 9.5-c1. Not
-named in difference 12's list, but covered by its clause on items that inherit the
-hypotheses. Matches.
+those of Thm 11.11, as 9.5-c1: `INFINITE` `'s`; the `DISJOINT` normalisation conditions
+(allowed difference 12; not named in its list, but covered by its clause on items that
+inherit the hypotheses); and $zc$ the identity on sorts (`zc s = s`), which is covered
+not by difference 12 but by the DECISIONS.md row on Def 8.7/8.8 (line 98). Matches.
 
 ## 9.15-c1
 @compared: transcription, issue statement and page image (book p. 192)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
 With $S$, $AG_1$, $AG_2$, $AG_1'$ as in the issue (\hol{c915_S} etc., over the copy of
 $D$): there are DPO diagrams making $S \Rightarrow AG_1 \Rightarrow AG_2$
 (addMethod, addClass, $m \mapsto$ "add", $ptype \mapsto$ "Nat") sequentially
@@ -194,7 +197,7 @@ four graph types (DECISIONS 2026-12-24). Matches.
 Synthesis (a parallel production exists, and for each one a parallel direct
 transformation in correspondence \hol{par_seq_corr}), analysis (both sequences,
 sequentially independent, in correspondence), and the bijection as two uniqueness
-statements up to isomorphism. Hypotheses: those of Thm 11.11 (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions), difference 12, as 9.14,
+statements up to isomorphism. Hypotheses: those of Thm 11.11 (`INFINITE` `'s`; the `DISJOINT` normalisation conditions, difference 12; `zc s = s` under the DECISIONS.md row on Def 8.7/8.8 (line 98)), as 9.14,
 and an injection of the operation symbols into `'s` (difference 5, inherited from
 Lem 11.15's coproducts). Matches.
 
@@ -333,7 +336,7 @@ Def 5.21 in \hol{AGraphs_ATG}. Matches.
 Thm 5.23 for a typed AGT system: synthesis and analysis for every $E$-concurrent
 construction (\hol{is_E_concurrent_constr}), in correspondence
 \hol{is_concurrency_corr}; part 3 under \hol{epi_pairs} as uniqueness up to
-isomorphism both ways. Hypotheses of Thm 11.11 (`INFINITE` `'s`, $zc$ the identity on sorts (`zc s = s`), the `DISJOINT` normalisation conditions), difference 12, as 9.14. Uses
+isomorphism both ways. Hypotheses of Thm 11.11 (`INFINITE` `'s`; the `DISJOINT` normalisation conditions, difference 12; `zc s = s` under the DECISIONS.md row on Def 8.7/8.8 (line 98)), as 9.14. Uses
 $p_1 *_E p_2$ where the figure prints $*_D$ (misprint note in issue \#949; no
 MISPRINTS.md row). Matches.
 

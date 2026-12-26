@@ -1,6 +1,6 @@
 ## 7.1-c1
 @compared: transcription, issue statement and page image (book p. 152)
-@finding: assumes `INFINITE` node and edge types; no DECISIONS.md or NEEDS-INFINITE.md row records it for this item (nor for its parts 7.1-c5, 7.12-c1). Allowed difference 5, but not recorded.
+@finding: assumes `INFINITE` node and edge types (allowed difference 5). No DECISIONS.md or NEEDS-INFINITE.md row records it for this item, for 7.1-c5 (our split of 7.1-c1) or for Claim 7.12-c1 (p. 157), which carry the same hypothesis.
 All five properties (\hol{c71_props}) for \hol{tag_cat} Graphs and \hol{tag_cat}
 (GraphsTG TG) with $\mathcal{M} = \mathcal{M}'$ = \hol{tag_mono} (the monomorphisms,
 which are the injective morphisms under `INFINITE`, Fact 2.15). Property 2 is stated in

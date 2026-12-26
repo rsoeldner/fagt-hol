@@ -69,6 +69,7 @@ empty graph $S$. Matches the drawing.
 
 ## 10.4-c3
 @compared: transcription, issue statement and page images (book pp. 209-210)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
 @finding: the book's drawing on p. 210 labels the left foot $AG_2$ and draws Method and Class there, although the transformation starts at $AG_1$. The issue NOTES record this; MISPRINTS.md has no row (as 9.22-u3).
 The derived span of $AG_1 \Rightarrow AG_2 \Rightarrow AG_3$ (addClass, then addParameter with
 $n \mapsto 0$, $p \mapsto p1$, $k \mapsto in$) is $(AG_1 \leftarrow D \to AG_3)$ with
@@ -153,6 +154,7 @@ not through Lem 11.17 as in the book. Matches.
 
 ## 10.8-u1
 @compared: issue statement and page image (our split of 10.8-c1; book p. 213)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
 $L$ over $T_{DSIG}(X)$ (\hol{ex96_T}), $AG_2$ over $D$ of Ex 8.5, and $m_3$ with
 $1 \mapsto v$, $2 \mapsto c$, data part the extension of \hol{ex108_asg}
 ($n \mapsto 0$, $p \mapsto p1$, $k \mapsto in$). Proved: both typings are morphisms
@@ -175,15 +177,16 @@ isomorphism, so the existential reading is equivalent. Matches.
 
 ## 10.10
 @compared: transcription, issue statement and page image (book p. 214)
-@finding: two differences. (a) The conclusion is \hol{is_extension_diagram} over the productions `MAP ag1010_prod (MAP FST ts)`, which does not tie the upper row to $t$. The same restriction as 6.14; 10.11 has the faithful form \hol{is_extension_over}. (b) Hypotheses are those of Thm 11.11 (normalised type graph, `zc` the identity on sorts, `INFINITE` `'s`), allowed difference 12. ENCODING.md lists 10.14 and 10.15-c1 among the items that inherit them, not 10.10, 10.11, 10.18 or 10.19-c1. There is no DECISIONS row for 10.10 or 10.11 (10.18 has one).
+@finding: Embedding Theorem: the conclusion is \hol{is_extension_diagram} over the productions only (`MAP FST ts`; at 10.10 `MAP ag1010_prod (MAP FST ts)`), which does not tie the upper row of the diagram to the given transformation $t$ (the DECISIONS.md row on 6.16 gives an example where the two differ). So the book's "there is an extension diagram over $t$ and $k_0$" is not proved as such; only a diagram with the same productions is. The faithful notion \hol{is_extension_over} occurs only as a HYPOTHESIS (Thm 6.16, Thm 10.11, item 6 of Thm 11.14); no theorem concludes that it exists for a consistent $k_0$. Whether the construction in the proof (\hol{fagt_6_14_aux_main}) gives the stronger form is not proved. One of the main gaps.
+@finding: the hypotheses of Thm 11.11: a normalised type graph (`DISJOINT`, allowed difference 12), `INFINITE` `'s` (difference 5), and `zc s = s`, covered by the DECISIONS.md row on Def 8.7/8.8 (line 98), not by difference 12. ENCODING.md difference 12 lists 10.14 and 10.15-c1 among the items that inherit its conditions, not 10.10, 10.11, 10.18 or 10.19-c1; there is no DECISIONS row for 10.10 or 10.11 (10.18 has one).
 Given \hol{attr_consistent}, there is $k_n$ with an extension diagram in
-\hol{AGraphs_ATG}, \hol{agraphs_atg_M}. Proved as an instance of Thm 6.14, as the book
-says.
-Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+\hol{AGraphs_ATG}, \hol{agraphs_atg_M}, over the productions of $t$ only, not over $t$
+itself (see the finding). Proved as an instance of Thm 6.14, as the book says.
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions, allowed difference 12), `zc` the identity on sorts (`zc s = s`, under the DECISIONS.md row on Def 8.7/8.8, line 98), `INFINITE` `'s` (difference 5).
 
 ## 10.11
 @compared: transcription, issue statement and page image (book p. 214)
-@finding: hypotheses of Thm 11.11 (allowed difference 12), with no DECISIONS row and not listed in ENCODING.md difference 12; see 10.10.
+@finding: the hypotheses of Thm 11.11 (`DISJOINT` under allowed difference 12, `zc s = s` under the DECISIONS.md row on Def 8.7/8.8), with no DECISIONS row for 10.11 and not listed in ENCODING.md difference 12; see 10.10. The faithful extension diagram \hol{is_extension_over} is a hypothesis here, so 10.11 does not supply the faithful form of 10.10.
 Hypotheses: $\mathcal{M}'$ closed under pushouts and pullbacks along $\mathcal{M}$, a derived
 span, \hol{is_extension_over} (the faithful extension diagram of 6.16), an initial
 pushout over $k_0$, $k_0 \in \mathcal{M}'$. Conclusions: the extension diagram; item 1,
@@ -191,7 +194,7 @@ consistency, with $b$ and $d_0 \circ b = b_0$; item 2, pushouts (3), (4) with
 $h, k_n \in \mathcal{M}'$; item 3, initial pushouts over $h$ and $k_n$ with the same
 boundary--context morphism $u$. The book's "initial pushouts over
 $\mathcal{M}'$-morphisms" hypothesis is not needed (Fact 10.7). Matches.
-Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions, allowed difference 12), `zc` the identity on sorts (`zc s = s`, under the DECISIONS.md row on Def 8.7/8.8, line 98), `INFINITE` `'s` (difference 5).
 
 ## 10.12-c1
 @compared: transcription, issue statement and page image (book p. 214)
@@ -217,8 +220,9 @@ For two parallel dependent steps from $G$ there are a critical pair from $K_0$,
 $m : K_0 \to G$ in $\mathcal{M}'$ with $m \circ o_i = m_i$, and one-step extension
 diagrams (10.1) along $m$. Hypotheses: \hol{fagt_9_20}, the
 $\mathcal{M}$--$\mathcal{M}'$ decomposition property, and those of Thm 11.11: the DISJOINT
-conditions, `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12, which
-names this item). DECISIONS row 2026-12-23. Matches.
+conditions (allowed difference 12, which names this item), `zc` the identity on sorts
+(`zc s = s`, under the DECISIONS.md row on Def 8.7/8.8, line 98, which also names it),
+`INFINITE` `'s`. DECISIONS row 2026-12-23. Matches.
 
 ## 10.15-c1
 @compared: transcription, issue statement and page image (book p. 215)
@@ -226,7 +230,7 @@ For $\mathcal{M}'_1$ = \hol{agM0} and $\mathcal{M}'_2$ = \hol{agM2} the decompos
 property holds, and the conclusion of 10.14 holds for every pair factorization with one
 of these $\mathcal{M}'$. The classes $\mathcal{E}'_i$ are not named, because their existence
 (9.22-c4/c5) was not merged; DECISIONS 2026-12-24 records it. Matches up to that.
-Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions, allowed difference 12), `zc` the identity on sorts (`zc s = s`, under the DECISIONS.md row on Def 8.7/8.8, line 98), `INFINITE` `'s` (difference 5).
 
 ## 10.16-c2
 @compared: transcription, issue statement and page image (book p. 216)
@@ -258,7 +262,7 @@ Hypotheses: those of Thm 11.14 (normalised type graph), \hol{is_typed_attr_gts},
 \hol{fagt_9_20}, \hol{mprime_closed_along_M}, the decomposition property, and
 "every critical pair of productions of $P$ is strictly confluent". Conclusion: local
 confluence in \hol{attr_gt_direct} / \hol{attr_gt_star}. DECISIONS 2026-12-25. Matches.
-The Thm 11.14 hypotheses are those of Thm 11.11: the DISJOINT conditions of a normalised type graph, `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+The Thm 11.14 hypotheses are those of Thm 11.11: the DISJOINT conditions of a normalised type graph (allowed difference 12), `zc` the identity on sorts (`zc s = s`, under the DECISIONS.md row on Def 8.7/8.8, line 98), `INFINITE` `'s`.
 
 ## 10.19-c1
 @compared: transcription, issue statement and page image (book p. 219)
@@ -266,7 +270,7 @@ As 10.18, with a grammar and start graph $S$. The premise is required only for c
 pairs whose overlap has an $\mathcal{M}'$-morphism into a graph of the language, and the
 conclusion is local confluence at graphs $G$ of the language. That is the issue's
 reading of the elliptical sentence. Matches.
-Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions), `zc` the identity on sorts, `INFINITE` `'s` (allowed difference 12).
+Hypotheses of Thm 11.11: a normalised type graph (the DISJOINT conditions, allowed difference 12), `zc` the identity on sorts (`zc s = s`, under the DECISIONS.md row on Def 8.7/8.8, line 98), `INFINITE` `'s` (difference 5).
 
 ## 10.19-c2
 @compared: transcription, issue statement and page image (book p. 219)

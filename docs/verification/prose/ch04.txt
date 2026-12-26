@@ -7,10 +7,10 @@ from the pushout). Names and face orientation agree with diagram (2). Matches th
 
 ## 4.2
 @compared: transcription and page image (book p. 78)
-@finding: assumes `INFINITE univ(:'a)`; no DECISIONS.md or NEEDS-INFINITE.md row records it (Thm 4.6 has one). Allowed difference 5, but not recorded.
+@finding: assumes `INFINITE univ(:'a)` (allowed difference 5). No DECISIONS.md or NEEDS-INFINITE.md row is about 4.2; the row on Thm 4.6 (DECISIONS.md line 82) mentions only in passing that Fact 4.2 carries it.
 Assumes `INFINITE univ(:'a)` (allowed difference 5; the Sets pushout of Fact 2.17 is built
-in one type). No DECISIONS.md or NEEDS-INFINITE.md row records it for this item; Thm 4.6
-has one. Only the case $m$ mono is stated. The book's "(or, symmetrically, $f$)" is not a
+in one type). No DECISIONS.md or NEEDS-INFINITE.md row is about this item; the row on
+Thm 4.6 mentions in passing that Fact 4.2 carries the hypothesis. Only the case $m$ mono is stated. The book's "(or, symmetrically, $f$)" is not a
 separate theorem here, but the Sets part of Thm 4.6 covers it: Def 4.5 item 3 takes
 either leg mono.
 
@@ -76,7 +76,7 @@ Item 1: pushouts exist for spans with $m$ or $f$ mono. Item 2: all pullbacks exi
 
 ## 4.6
 @compared: transcription and page image (book p. 85)
-@finding: the typed part takes the type graph at the graphs' element types, as in Thm 3.20.
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`), so type graphs over other types are not covered. No DECISIONS.md row records this for these items (the row on Thm 4.6, DECISIONS.md line 82, does not mention it; the row at line 97 on 3.24 does not either).
 Three parts: Sets under `INFINITE univ(:'a)`; Graphs and $\mathbf{Graphs_{TG}}$ (for
 \hol{wf_graph} $TG$) under `INFINITE univ` on the node and edge types (allowed difference
 5; DECISIONS.md 2026-12-24). As in Thm 3.20, $TG$ has the graphs' node and edge types.
@@ -84,13 +84,13 @@ Proved here directly; the book points ahead to Fact 4.16.
 
 ## 4.7-c1
 @compared: transcription, issue statement and page image (book p. 85)
-@finding: the theorem does not state that Posets is not adhesive (one step from Def 4.5 item 3) or that the top face commutes.
+@finding: missing conclusion. The issue statement ends with "Hence Posets is not adhesive"; the theorem does not say it, and no theorem at origin/main does. Nor does it state that the faces of the cube commute. That Posets is not adhesive would follow from the cube by Def 4.5 item 3, but that step is not proved in HOL.
 Posets of subsets of the chain $0<1<2<3$ in `num` (\hol{n47_sub}), maps the
 inclusions (\hol{n47_inc}). Proved: the two bottom maps are mono, the bottom is a
 pushout, the four lateral faces are pullbacks, the top is not a pushout. Checked against
 the cube on p. 85. Three things are not stated: that the faces commute (inclusions); that
-Posets is not adhesive, which follows in one step from Def 4.5 item 3; and the correct
-pushout (1). The sentence about Top is dropped on purpose (Robert, DECISIONS.md
+Posets is not adhesive (the issue's last sentence; it would follow from Def 4.5 item 3,
+but neither that nor the commuting faces is proved in HOL); and the correct pushout (1). The sentence about Top is dropped on purpose (Robert, DECISIONS.md
 2026-12-21).
 
 ## 4.8-u1
@@ -101,13 +101,14 @@ Matches the issue's reading of the remark.
 
 ## 4.8-c1
 @compared: transcription, issue statement and page image (book p. 85)
-@finding: M is given hom-set by hom-set as the monos; by allowed difference 10 no such class exists for the plain Sets or Graphs over an infinite type, so there the statement is vacuous. It has content for tagged categories, the only ones the library applies it to.
+@finding: the theorem is general in $\mathbf{C}$; M is given hom-set by hom-set as the monos (the hom-set form recorded in DECISIONS.md line 38). By allowed difference 10 no such class exists for the plain Sets or Graphs over an infinite type, so only its instances there are vacuous. It has content for tagged categories. No .sml file uses \hol{fagt_4_8_c1} outside its own statement.
 (a) and (b) are the two disjuncts of the hypothesis and (c) is the four parts of Thm 4.26
 written out for $(\mathbf{C},\mathcal{M})$ (DECISIONS.md 2026-12-23). "$\mathcal{M}$ is
 the class of all (regular) monos" is the hypothesis `f IN M <=> mono C A B f` (resp.
 \hol{regular_mono}) on every hom-set. By allowed difference 10 no such set exists for the
 plain Sets or Graphs over an infinite type, so there the statement is vacuous. It has
-content for categories whose morphisms carry their hom-set (\hol{tag_cat}). The book
+content for categories whose morphisms carry their hom-set (\hol{tag_cat}). Nothing in
+the library uses the theorem. The book
 cites [LS05]; the proof is ours.
 
 ## 4.9
@@ -134,10 +135,11 @@ hypothesis that M-morphisms are mono, which the book's argument uses.
 
 ## 4.11-c1
 @compared: transcription, issue statement and page image (book p. 87)
-@finding: as 4.8-c1: for the plain Sets and Graphs over an infinite type the statement is vacuous; the library applies it only to tagged categories.
+@finding: as 4.8-c1, the theorem is general in $\mathbf{C}$, and only its instances at the plain Sets and Graphs over an infinite type are vacuous. The library applies it only to tagged categories (Thm 3.20, Facts 4.17--4.19, Claim 5.15-c1), and in the proof of 4.8-c1, for a general $\mathbf{C}$.
 Adhesive and M given hom-set by hom-set as the monos imply adhesive HLR. The remark on
 4.8-c1 applies: for the plain Sets and Graphs the statement is vacuous. The library uses
-it only for tagged categories (Thm 3.20, Facts 4.17-4.19, Claim 5.15-c1). Split, with
+it only for tagged categories (Thm 3.20, Facts 4.17-4.19, Claim 5.15-c1), and the proof
+of 4.8-c1 uses it for a general $\mathbf{C}$. Split, with
 helpers 4.11-c6 and 4.11-c7.
 
 ## 4.11-c2
@@ -235,7 +237,7 @@ preserve pullbacks with one leg in $\mathcal{M}_2$, the book's "along".
 
 ## 4.16
 @compared: transcription and page images (book pp. 89-90)
-@finding: the typed part takes the type graph at the graphs' element types, as in Thm 4.6.
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`), so type graphs over other types are not covered. No DECISIONS.md row records this for these items (the row on Thm 4.6, DECISIONS.md line 82, does not mention it; the row at line 97 on 3.24 does not either).
 Graphs is adhesive, and for well-formed graphs mono = \hol{gmor_inj}.
 $\mathbf{Graphs_{TG}}$ (\hol{wf_graph} $TG$) is adhesive, and mono = typed and injective.
 Both under `INFINITE univ` on the node and edge types; $TG$ has the graphs' types, as in

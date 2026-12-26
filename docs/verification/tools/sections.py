@@ -142,6 +142,20 @@ FALSE = {
     "A.39": "the power set functor does not preserve all pullbacks",
 }
 
+# Items whose printed form the document author found wrong although the issue has no book-misprint label.
+UNLABELLED = {
+    "3.17-c3": ("other", [], "The book prints $G_5$ as the target of the step via setTurn1; it is $G_2$ (issue note)."),
+    "3.35-c2": ("refuted", ["fagt_3_35_c2_aux_nlc"],
+                "All critical pairs of MutualExclusion are strictly confluent, hence the system is locally confluent "
+                "(p. 62). False on all typed graphs; true on the graphs reachable from S (DECISIONS.md, row of 2026-12-24)."),
+    "3.48-c2": ("false", [], "The equivalence with the conjunction over all $i \\in I$. False for a non-injective "
+                "$x_i$ (paper argument of the supervisor, given at the item); the issue restricts to injective "
+                "$x_i$, and Fact 7.9 prints the corrected $I'$."),    "6.21-c1": ("false", [], "``We then have the following five critical pairs (up to isomorphism)'' (p. 141). "
+                "Read as a complete list, wrong: three parallel edges give a further critical pair (issue NOTES, "
+                "checked on paper)."),
+}
+
+
 def misprints(doc):
     d = doc.d
     mrows = {}
@@ -169,6 +183,13 @@ def misprints(doc):
         for n in cex:
             doc.check_name(n, "misprint " + iid)
         groups[g].append((iid, x, r, row, note, cex))
+    for iid, (g, cex, txt) in UNLABELLED.items():
+        x = d.issues[iid]
+        if any(l["name"] == "book-misprint" for l in x["labels"]):
+            doc.errs.append(f"misprint classification: {iid} is listed as unlabelled but has the label")
+        for n in cex:
+            doc.check_name(n, "misprint " + iid)
+        groups[g].append((iid, x, d.items.get(iid) or {}, None, "UNLABELLED:" + txt, cex))
     for k in list(REFUTED) + list(FALSE):
         if k not in rev.values() or not any(rev.get(x["number"]) == k for x in lab):
             doc.errs.append(f"misprint classification names {k}, which has no book-misprint issue")
@@ -190,7 +211,11 @@ def misprints(doc):
         f"{len([x for x in lab if x['number'] not in mrows])} without a row, the tables quote the issue's section "
         "``Book misprints''. The document author read every note and sorted them into the three groups below; "
         "the HOL theorems named in the first group exist at origin/main (the generator checks the names). "
-        "Several notes concern only the book's proof text; they are listed so that the record is complete.")
+        "Several notes concern only the book's proof text; they are listed so that the record is complete. "
+        f"The tables also list {len(UNLABELLED)} items whose issue has no such label, but whose printed form the "
+        "document author found wrong; they are marked ``no label''.")
+    for g in groups:
+        groups[g].sort(key=lambda t: gen.book_key(t[0]))
     for g in ("refuted", "false", "other"):
         h, intro = heads[g]
         out.append(r"\section{" + h + "}")
@@ -198,16 +223,20 @@ def misprints(doc):
         rows = []
         for iid, x, r, row, note, cex in groups[g]:
             page = esc(r.get("book_lines") or "")
-            if row:
+            if note.startswith("UNLABELLED:"):
+                printed = doc.prose_tex(note[len("UNLABELLED:"):], "misprint " + iid)
+                instead = r"\emph{(no book-misprint label, no MISPRINTS.md row; see the item)}"
+            elif row:
                 printed, instead = esc(row[1]), esc(row[2])
             else:
                 printed, instead = esc(re.sub(r"\s+", " ", note)), r"\emph{(no MISPRINTS.md row)}"
-            rows.append(r"\parbox[t]{1.4cm}{" + item_ref(doc, iid) + r"\\{\footnotesize\#" + str(x["number"]) + "}}"
+            rows.append(r"\parbox[t]{1.4cm}{" + item_ref(doc, iid) + r"\\{\footnotesize\#" + str(x["number"])
+                        + (r" no label" if note.startswith("UNLABELLED:") else "") + "}}"
                         + " & " + r"\parbox[t]{1.9cm}{\raggedright\footnotesize " + page + "}"
                         + " & " + r"\parbox[t]{5.2cm}{\raggedright\footnotesize " + printed + "}"
                         + " & " + r"\parbox[t]{5.2cm}{\raggedright\footnotesize " + instead
                         + ((r"\\\emph{Refuted by} " + ", ".join(holname(c) for c in cex)) if cex else "")
-                        + ((r"\\\emph{Why:} " + esc(FALSE[iid])) if g == "false" else "") + "}")
+                        + ((r"\\\emph{Why:} " + esc(FALSE[iid])) if g == "false" and iid in FALSE else "") + "}")
         out.append(tex_table(["item", "page", "the book prints", "we prove or use instead"], rows,
                              spec="llll", small=True))
     return "\n\n".join(out)
@@ -325,11 +354,15 @@ def hypotheses(doc):
 # ---------------------------------------------------------------- findings from prose
 
 def findings(doc):
-    out = []
+    # findings with the same text at several items are one bullet, listing the items
+    by_text = collections.OrderedDict()
     for iid, p in sorted(doc.prose.items(), key=lambda kv: gen.book_key(kv[0])):
-        f = p["meta"].get("finding")
-        if f:
-            out.append(r"\item " + item_ref(doc, iid) + ": " + doc.prose_tex(f, "finding " + iid))
+        for f in p["meta"].get("findings", []):
+            by_text.setdefault(f, []).append(iid)
+    out = []
+    for f, iids in by_text.items():
+        out.append(r"\item " + ", ".join(item_ref(doc, i) for i in iids) + ": "
+                   + doc.prose_tex(f, "finding " + iids[0]))
     if not out:
         return "None so far."
     return "\\begin{itemize}\n" + "\n".join(out) + "\n\\end{itemize}"

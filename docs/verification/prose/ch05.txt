@@ -178,10 +178,8 @@ issue's coproducts.
 
 ## 5.18
 @compared: transcription, issue statement and page images (book pp. 115-116)
-@finding: assumes \hol{is_adhesive_hlr_category}, not the weak case, although Def 5.4
-allows both and the book states only what weak categories need; the helpers are all
-weak. Not recorded in DECISIONS.md (the row of 2026-12-23 says "no hypothesis beyond the
-book's").
+@finding: assumes \hol{is_adhesive_hlr_category}, not the weak case, although Def 5.4 (\hol{is_ahs}) allows both and the book states only what weak categories need; the helpers that assume adhesivity all assume the weak form. Not recorded in DECISIONS.md (the row of 2026-12-23 says "no hypothesis beyond the book's").
+Assumes the non-weak case only, although Def 5.4 allows both; the helpers are all weak.
 Synthesis, analysis and the bijective correspondence, with the correspondence relation
 \hol{par_seq_corr} and the reading of DECISIONS.md (2026-12-23). Synthesis gives a
 parallel step into the given $G'$ for every choice of coproducts; analysis gives both
@@ -211,8 +209,8 @@ pushouts that commute with the contexts. Matches.
 
 ## 5.22-c1
 @compared: transcription, issue statement and page images (book pp. 118-119)
-@finding: \hol{e522_E'} is the jointly surjective pairs of graph morphisms. The example's
-$e_1 : z \mapsto x$ and $e_2 = id$ cover $E$, so the membership condition holds.
+@finding: \hol{e522_E'} is the jointly surjective pairs of graph morphisms. The example's $e_1 : z \mapsto x$ and $e_2 = id$ cover $E$, so the membership condition holds.
+$\mathcal{E}'$ is \hol{e522_E'}, the jointly surjective pairs; the example's pair is in it.
 The $E$-related sequence, the concurrent production $(\{y\} \leftarrow \{y\} \to R_2)$ and
 the step $G'' \Rightarrow G$ via it, with the issue's data ($y$ = 1, $a$ = 0, $c$ = 2).
 Checked against the drawing on p. 119.
@@ -271,10 +269,9 @@ relation. Matches.
 
 ## 5.30-c1
 @compared: transcription, issue statement and page images (book pp. 124-125)
-@finding: the class $\mathcal{E}'$ is \hol{e530_E'}, the singleton of the example's own
-pair. So "$(e_1, e_2) \in \mathcal{E}'$" holds by construction and does not say that the
-pair is jointly surjective, unlike \hol{e522_E'} in 5.22-c1. It is jointly surjective,
-but the theorem does not state it.
+@finding: the class $\mathcal{E}'$ is \hol{e530_E'}, the singleton of the example's own pair. So "$(e_1, e_2) \in \mathcal{E}'$" holds by construction and does not say that the pair is jointly surjective, unlike \hol{e522_E'} in 5.22-c1. It is jointly surjective, but the theorem does not state it.
+$\mathcal{E}'$ is \hol{e530_E'}, the singleton of the example's pair, so its membership
+says nothing about joint surjectivity.
 $E$ has nodes 0 ($a$) and 2 ($c$). The pullbacks give $C_1 = \{a\}$ and $C_2 = E$, both
 squares are pushouts, and the sequence is $E$-related. Matches the issue's data
 otherwise.

@@ -107,12 +107,13 @@ suggest. Matches.
 
 ## 6.10-c1
 @compared: transcription, issue statement and page image (book p. 131)
-@finding: stated for \hol{bspan}, an own inductive relation composing step spans by
-pullbacks in any bracketing; any two such spans are isomorphic over both legs. No theorem
-says that a span of Def 6.9 (\hol{derived_span}) is a \hol{bspan}, so "the derived span
-is unique up to isomorphism" is shown only for the bracketings \hol{bspan} produces. The
-missing link is short (the left-nested rule is a special case) but not stated.
-Otherwise the theorem is what the issue asks.
+@finding: stated for \hol{bspan}, an own inductive relation composing step spans by pullbacks in any bracketing; any two such spans are isomorphic over both legs. No theorem says that a span of Def 6.9 (\hol{derived_span}) is a \hol{bspan}, so "the derived span is unique up to isomorphism" is shown only for the bracketings \hol{bspan} produces. For \hol{derived_span} itself the literal statement is false (paper argument of the supervisor, not in HOL): \hol{derived_span} has two rules for $n = 0$, and the one for $G_0 \cong G'_0$ does not record the isomorphism $i$ in `ts`; so for `ts = []` two automorphisms $i \neq i'$ of $G_0$ give the spans $(id, i)$ and $(id, i')$, which are not isomorphic. \hol{bspan} has no rule for the empty list. A link between the two can only hold for nonempty `ts` without such an isomorphism step.
+Stated for \hol{bspan}, our own inductive relation: step spans composed by pullbacks in any
+bracketing; any two such spans are isomorphic over both legs. No theorem relates it to
+\hol{derived_span} of Def 6.9. For that relation the uniqueness fails as stated at the
+empty list, because the isomorphism of its $n = 0$ rule is not recorded (see the
+finding); a link can only hold for nonempty step lists without that rule. Otherwise the
+theorem is what the issue asks.
 
 ## 6.11-u1
 @compared: transcription, issue statement and page image (book p. 132)
@@ -135,14 +136,13 @@ Checked against the drawing on p. 133. Matches.
 
 ## 6.14
 @compared: transcription, issue statement and page images (book pp. 133-135)
-@finding: two differences from the book. (a) It assumes \hol{is_adhesive_hlr_category};
-the chapter allows weak ones. The DECISIONS.md row on 6.28 notes this and proves the
-induction again for the weak case (\hol{fagt_6_28_aux_wmain}); there is no row for 6.14.
-(b) The conclusion is \hol{is_extension_diagram} over the list `MAP FST ts`, which records only
-the productions; the upper row of that diagram need not be $t$ itself (DECISIONS.md row on
-6.16 gives an example where the two differ). The book says "an extension diagram over $t$".
-The helper \hol{fagt_6_14_aux_main} has the same restriction. The faithful form is in
-6.16 (\hol{is_extension_over}), whose conclusion also yields consistency.
+@finding: Embedding Theorem: the conclusion is \hol{is_extension_diagram} over the productions only (`MAP FST ts`; at 10.10 `MAP ag1010_prod (MAP FST ts)`), which does not tie the upper row of the diagram to the given transformation $t$ (the DECISIONS.md row on 6.16 gives an example where the two differ). So the book's "there is an extension diagram over $t$ and $k_0$" is not proved as such; only a diagram with the same productions is. The faithful notion \hol{is_extension_over} occurs only as a HYPOTHESIS (Thm 6.16, Thm 10.11, item 6 of Thm 11.14); no theorem concludes that it exists for a consistent $k_0$. Whether the construction in the proof (\hol{fagt_6_14_aux_main}) gives the stronger form is not proved. One of the main gaps.
+@finding: assumes \hol{is_adhesive_hlr_category}; the chapter allows weak ones. The DECISIONS.md row on 6.28 (line 47) notes this and proves the induction again for the weak case (\hol{fagt_6_28_aux_wmain}); there is no row for 6.14.
+Two differences from the book (both in the findings). (a) Non-weak adhesive HLR only.
+(b) The conclusion is \hol{is_extension_diagram} over the list `MAP FST ts`, which records
+only the productions; the upper row need not be $t$ itself. The book says "an extension
+diagram over $t$". \hol{is_extension_over}, the faithful notion, is a hypothesis of 6.16,
+not a conclusion anywhere.
 
 ## 6.15-c1
 @compared: transcription, issue statement and page images (book pp. 131, 135)
@@ -199,12 +199,13 @@ Matches.
 
 ## 6.21-c1
 @compared: transcription, issue statement and page images (book pp. 141-142)
+@finding: p. 141 says "We then have the following five critical pairs (up to isomorphism)". Read as a complete list this is wrong. The witness in the issue NOTES, checked on paper by the supervisor: $p_4$, $p_4$ on a graph with two nodes and three parallel edges $a$, $b$, $c$, with $(e, e')$ matched to $(a, b)$ and to $(b, c)$; the first step deletes $b$, which the second needs. Not in HOL; the issue has no book-misprint label and MISPRINTS.md has no row.
 The five pairs are \hol{critical_pair} of Def 3.32-u1 (graphs, jointly epimorphic
 matches), not Def 6.20; Def 6.20 would need \hol{is_ahs}, which fails for \hol{e57_M}.
-Each listed pair is proved to be critical. The book's "exactly these five" is not stated:
-the issue asks for existence only, and its NOTES give a further critical pair (three
-parallel edges), so the book's list is incomplete. This is not marked as a book error in
-MISPRINTS.md. Matches the issue.
+Each listed pair is proved to be critical. P. 141 says "We then have the following five
+critical pairs (up to isomorphism)"; the HOL states only that these five are critical,
+as the issue asks. Read as a complete list, the book's sentence is wrong (see the
+finding). Matches the issue.
 
 ## 6.22
 @compared: transcription, issue statement and page images (book pp. 142-144)

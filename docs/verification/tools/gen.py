@@ -221,7 +221,8 @@ def split_row(l):
             cur += "|"
             i += 2
             continue
-        if c == "`":
+        if c == "`" and (tick or "`" in s[i + 1:]):
+            # a backtick opens a code span only if a closing one follows
             tick = not tick
         if c == "|" and not tick:
             cells.append(cur.strip())
@@ -330,7 +331,23 @@ def load_prose():
                 continue
             mm = re.match(r"^@(\w+):\s*(.*)$", l)
             if mm and not prose[cur]["text"]:
-                prose[cur]["meta"][mm.group(1)] = mm.group(2).strip()
+                k, v = mm.group(1), mm.group(2).strip()
+                if k == "finding":
+                    # an item may have several findings; each is one entry of the list
+                    prose[cur]["meta"].setdefault("findings", []).append(v)
+                    prose[cur]["meta"]["finding"] = " ".join(prose[cur]["meta"]["findings"])
+                else:
+                    prose[cur]["meta"][k] = v
+                prose[cur]["lastkey"] = k
+            elif l.startswith("  ") and l.strip() and not prose[cur]["text"] and prose[cur].get("lastkey"):
+                # an indented line continues the meta line above it
+                k = prose[cur]["lastkey"]
+                if k == "finding":
+                    fs = prose[cur]["meta"]["findings"]
+                    fs[-1] += " " + l.strip()
+                    prose[cur]["meta"]["finding"] = " ".join(fs)
+                else:
+                    prose[cur]["meta"][k] += " " + l.strip()
             else:
                 prose[cur]["text"].append(l.rstrip("\n"))
     for p in prose.values():
