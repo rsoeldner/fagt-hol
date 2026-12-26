@@ -14,7 +14,7 @@ category, and `Mp` is closed under composition and decomposition
 
 ## 12.2-c1
 @compared: transcription, issue statement and page images (book pp. 238-239)
-@finding: the theorem fixes $\mathcal{M}' = \mathcal{M}'_2$ (\hol{agM2}) and data part $T_{DSIG}$ for $P_1$, $P_2$. The book does not fix $\mathcal{M}'$, and the issue notes say the iff also holds for the class of all morphisms. That case is not proved, and no DECISIONS.md row records the choice of $\mathcal{M}'_2$ alone.
+@finding: the theorem fixes $\mathcal{M}' = \mathcal{M}'_2$ (\hol{agM2}) and data part $T_{DSIG}$ for $P_1$, $P_2$. The book does not fix $\mathcal{M}'$, and the issue notes say the iff also holds for the class of all morphisms, but fails in general for $\mathcal{M}'_1$ and $\mathcal{M}$; so the book's unqualified wording is itself a gap, not only ours. The case of all morphisms is not proved, and no DECISIONS.md row records the choice of $\mathcal{M}'_2$ alone.
 Both iffs of the issue, for \hol{agM2}. $P_i$ is one node over a copy `T0` of $T_{DSIG}$, and
 $C_i$ adds the attribute edges into a copy of $T_{DSIG}(X_i)$ (given by sortwise bijective
 homomorphisms, as DECISIONS 2026-12-24 on 12.2-c2 does it). $G \models \mathrm{PC}(a_1)$ iff
@@ -262,7 +262,7 @@ defined value. Matches.
 
 ## 12.19
 @compared: transcription, issue statement and page image (book p. 253)
-@finding: two differences, with no DECISIONS.md row for 12.19. (a) The theorem assumes `FINITE P`. The book does not, and ENCODING.md difference 7 allows that hypothesis only for 12.25 and 12.26. The proof uses it for `MAX_SET` and `MIN_SET`. (b) The conclusion concludes deletion condition 2 with bound $k_0 + 1$, not the $k_0$ of Def 12.15. This is the issue's own correction (as printed the lemma is false: Def 12.18 gives $dl(t) = k_0 + 1$ for a type nobody deletes), recorded only in a script comment and the issue notes.
+@finding: two differences, with no DECISIONS.md row for 12.19. (a) The theorem assumes `FINITE P`. The book does not, and ENCODING.md difference 7 allows that hypothesis only for 12.25 and 12.26, so it is not an allowed difference here. The proof uses it for `MAX_SET` and `MIN_SET`. (b) The conclusion concludes deletion condition 2 with bound $k_0 + 1$, not the $k_0$ of Def 12.15. This is the issue's own correction (as printed the lemma is false, by the issue's paper argument: Def 12.18 gives $dl(t) = k_0 + 1$ for a type nobody deletes), recorded only in a script comment and the issue notes.
 Per production: under general conditions 1 and 2 and the reduced conditions of its layer,
 the deletion conditions (with bound $k_0+1$) or the nondeletion conditions of Def 12.15 hold
 for the assignment of 12.18. Hypotheses: a typed attributed grammar and `FINITE P`.
