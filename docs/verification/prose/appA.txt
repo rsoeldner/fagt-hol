@@ -111,3 +111,133 @@ GraphsTG match.
 Product: $(f_1, f_2)$ is an iso of \hol{prod_cat} exactly when $f_1$ and $f_2$ are isos.
 Slice and coslice: the triple $(P, m, Q)$ is an iso exactly when $m$ is an iso of C.
 Matches.
+
+## A.12
+@compared: transcription and page images (book pp. 332-333)
+`mono C B Cc m` and `epi C A B e` as in Def 2.13: the morphism with its objects, and
+the test over all objects and parallel pairs of C. Matches.
+
+## A.13-c1
+@compared: transcription and page image (book p. 333)
+For $m : B \to C$ in a category, $m$ is mono in C exactly when it is epi from $C$ to $B$
+in \hol{dual_cat} C, and dually. Matches.
+
+## A.14
+@compared: transcription, issue statement and page image (book p. 333)
+The Alg bullet is split off into A.14-c1 and A.14-c2 (DECISIONS.md 2026-12-21). Sets:
+mono iff injective; epi iff surjective when the element type has two distinct elements.
+Graphs and GraphsTG: mono iff injective; epi iff surjective under `INFINITE univ` on
+the node and edge types. These are the hypotheses of Fact 2.15 (NEEDS-INFINITE.md row
+2.15, allowed difference 5). Product: mono and epi componentwise, in both directions.
+Slice: mono iff mono in C, and epi in C implies epi in the slice. Coslice: dually. Each
+"not necessarily vice versa" is an existence statement with a counterexample: a
+two-object category \hol{a14_cex} for the slice. The coslice bullet is read with the
+misprint "slice" corrected to "coslice" (MISPRINTS.md, \#302). Matches.
+
+## A.14-c1
+@compared: transcription, issue statement and page image (book p. 333)
+In `Alg SIG`, injective homomorphisms are mono for any carrier type; the converse
+assumes `INFINITE univ(:'a)` on the carrier type (DECISIONS.md 2026-12-21, Robert; allowed
+difference 5). Matches.
+
+## A.14-c2
+@compared: transcription, issue statement and page image (book p. 333)
+Surjective homomorphisms are epi; the converse assumes `INFINITE univ(:'a)` (same
+DECISIONS.md row) and `wf_sig SIG`, which says that `SIG` is a signature. Matches.
+
+## A.15
+@compared: transcription and page images (book pp. 333-334)
+\hol{has_em_factorization} C E M: every $f$ has a factorisation $m \circ e$ with
+$e \in \mathcal{E}$, $m \in \mathcal{M}$ (\hol{is_em_fact}), and any two are related by
+an isomorphism $i$ with $i \circ e = e'$ and $m' \circ i = m$; this spells out "unique up
+to isomorphism". The weak variant drops the second part, and the epi-mono variant takes
+$\mathcal{E}$, $\mathcal{M}$ to be the epis and monos. Matches.
+
+## A.16
+@compared: transcription and page image (book p. 334)
+\hol{jointly_epi}: $e_1$, $e_2$ with common codomain $B$, and every pair $g, h$ out of
+$B$ that agrees after $e_1$ and after $e_2$ is equal. Matches.
+
+## A.17
+@compared: transcription and page image (book p. 334)
+`is_pushout` of Def 2.16, restated by \hol{fagt_A_17_def}: the square commutes and the
+mediating morphism exists uniquely (`∃!`). Names follow the book: $f'$ opposite $f$,
+$g'$ opposite $g$. Matches.
+
+## A.18-c1
+@compared: transcription and page images (book pp. 334-335)
+If $(D, f', g')$ and $(X, k, h)$ are pushouts of the same span, there is exactly one
+$x : D \to X$ with $x \circ g' = h$, $x \circ f' = k$, and it is an isomorphism. A
+pushout followed by an isomorphism is a pushout. Matches.
+
+## A.19
+@compared: transcription, issue statement and page images (book pp. 335-336)
+Parts 1 and 3 are split off (A.19-c1 to c3, DECISIONS.md 2026-12-21). Part 2: every
+componentwise set pushout of well-formed graphs (\hol{gpo}, as in Fact 2.17) is a
+pushout in Graphs, and in `GraphsTG TG` (for `wf_graph TG`) with $D$ typed by the
+induced morphism \hol{gmed}. Existence of a \hol{gpo} is Fact 2.17. Part 4: componentwise
+pushouts form a pushout in \hol{prod_cat}. Part 5: from a pushout in C of $m$, $n$ the
+induced $d : D \to X$ exists and gives a pushout in the slice; in the coslice the
+structure map of $D$ is $s \circ g$. The book's "if C has pushouts" is not needed, as
+each part starts from a given pushout. Matches.
+
+## A.19-c1
+@compared: transcription, issue statement and page images (book pp. 335-336)
+\hol{setpo_sim} is the transitive closure of the union of the two kernels on $A$, and is
+proved an equivalence on $A$. $D$ = \hol{setpo_obj}: the classes (each named by a chosen
+representative), $B \setminus f(A)$ and $C \setminus g(A)$, tagged into the element type
+by an injection `i` from `'a + 'a + 'a`. Such an `i` exists when `INFINITE univ(:'a)`
+(DECISIONS.md 2026-12-21; ENCODING rules 4 and 5). $f'$ and $g'$ are the book's maps.
+Matches.
+
+## A.19-c2
+@compared: transcription, issue statement and page images (book pp. 335-336)
+For any homomorphisms $f$, $g$ out of $A$ a pushout exists in `Alg SIG`. Hypotheses:
+`wf_sig SIG` (a signature), `INFINITE univ(:'a)` and an injection of the
+operation symbols into the carrier type (DECISIONS.md 2026-12-21 and 2026-12-22, Robert;
+NEEDS-INFINITE.md; allowed difference 5, with a counterexample without the injection).
+Matches.
+
+## A.19-c3
+@compared: transcription, issue statement and page images (book pp. 335-336)
+The book gives no example; this one is ours. One sort and one binary operation
+(\hol{c3_sig}); $A$ empty, $B = \{0\}$, $C = \{1\}$. For every $D$, $f'$, $g'$ whose
+carriers form a pushout in Sets, $(D, f', g')$ is not a pushout in `Alg c3_sig`, whatever
+the operation of $D$. This is the book's "not componentwise in general". Matches.
+
+## A.20
+@compared: transcription and page image (book p. 331)
+`is_pushout_complement C A B Cc D f n m g` is `is_pushout C (A,B,Cc,D) (f,m) (g,n)`:
+the square with $m : A \to C$, $g : C \to D$ is a pushout. Neither existence nor
+uniqueness is built in, as in the book. Matches.
+
+## A.21
+@compared: transcription and page image (book p. 331)
+Composition: two pushouts side by side give a pushout of the outer rectangle.
+Decomposition: if (1) and the rectangle are pushouts and (2) commutes, then (2) is a
+pushout; the commuting of (2) is the book's "commutative diagram". Matches.
+
+## A.22
+@compared: transcription and page images (book pp. 331-332)
+`is_pullback` of Def 2.22, restated by \hol{fagt_A_22_def}; dual to A.17. Matches.
+
+## A.23
+@compared: transcription, issue statement and page image (book p. 332)
+Sets: the pullback object is \hol{pb_set} $p$, the pairs $(c, b)$ with $f(c) = g(b)$
+coded into the element type by an injective pairing `p` (\hol{pb_inj}), as in Fact 2.23;
+such a `p` exists for an infinite type (allowed difference 5). Graphs and GraphsTG:
+componentwise, with pairings on nodes and on edges; in GraphsTG the pullback is typed by
+$type_B \circ f'$. Alg: carriers \hol{pb_set} per sort, and $op_A$ on coded pairs is the
+pair of $op_C$ and $op_B$, as in the book with the misprint $s_1 \ldots s_2$ read as
+$s_1 \ldots s_n$ (MISPRINTS.md, \#304). Product, slice and coslice: from given
+pullbacks in C, with the composite to $X$ in the slice and the induced morphism from $X$
+in the coslice. The book's "dual to pushouts" is shown directly. No INFINITE hypothesis
+is needed, as the pairings are arguments. Matches.
+
+## A.24
+@compared: transcription, issue statement and page images (book pp. 332-333)
+\hol{PTNets} has pullbacks: for every cospan $f$, $g$ some $(A, f', g')$ is a pullback.
+Assumes `INFINITE univ` on the place and transition types (DECISIONS.md 2026-12-25,
+allowed difference 5). The statement does not fix the book's construction; the proof
+codes transitions as tuples, not as classes of lists (same row). The misprints have a
+MISPRINTS.md row (\#353). Matches.
