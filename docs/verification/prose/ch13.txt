@@ -194,7 +194,7 @@ conditions. Matches.
 
 ## 13.20
 @compared: transcription, issue statement and page images (book pp. 275-276)
-@finding: item 2 is proved for every given double pushout (1), (2) in \hol{AGraphs}, not as the existence of the concrete direct transformation the book asserts; nothing proves that the pushout complement $D$ exists for a match that satisfies the gluing condition (DECISIONS.md 2026-12-23, by the prover, "needs Robert's approval").
+@finding: items 2 and 3 are proved for every given double pushout (1), (2) in \hol{AGraphs}, not as the existence of the concrete direct transformation the book asserts; nothing proves that the pushout complement $D$ exists for a match that satisfies the gluing condition (DECISIONS.md 2026-12-23, by the prover, "needs Robert's approval").
 @finding: the misprint of issue \#922 ($type_{D(,X}x')$ for $type_{D,X}(x')$ in the statement) has no MISPRINTS.md row.
 Item 1: the concrete production with $t_L = type_G \circ m$, $t_K = t_L \circ l$,
 $t_R$ = \hol{fagt_13_20_tR} (the book's case formula on graph nodes, $type_R$ elsewhere)
@@ -226,7 +226,9 @@ $x = x_1 + dx$, $y = y_1 + dy$ in $R$, no NAC; $K$ keeps visible only) is an abs
 production. $G$ is the Screen with the Circle at $x = 10$, concretely typed. The match
 sends $dx \mapsto 50$, $dy \mapsto 0$. It is consistent for every `Mp`, and the
 abstract direct transformation yields the same graph with $x = 60$, still typed
-Circle. Width, height, $y$, radius and visible are as in Fig. 13.8. Matches.
+Circle. Width, height, $y$, radius and visible are as in Fig. 13.8. $L$, $K$ and $R$ share
+one algebra, \hol{c1321_T}, and $l$, $r$ have the identity \hol{c1321_idh} as data part, so
+the looser reading of data-preserving in 13.16 costs nothing here. Matches.
 
 ## 13.22
 @compared: transcription, issue statement and page images (book pp. 278-279)
