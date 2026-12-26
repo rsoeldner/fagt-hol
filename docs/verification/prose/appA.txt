@@ -206,23 +206,23 @@ carriers form a pushout in Sets, $(D, f', g')$ is not a pushout in `Alg c3_sig`,
 the operation of $D$. This is the book's "not componentwise in general". Matches.
 
 ## A.20
-@compared: transcription and page image (book p. 331)
+@compared: transcription and page image (book p. 336)
 `is_pushout_complement C A B Cc D f n m g` is `is_pushout C (A,B,Cc,D) (f,m) (g,n)`:
 the square with $m : A \to C$, $g : C \to D$ is a pushout. Neither existence nor
 uniqueness is built in, as in the book. Matches.
 
 ## A.21
-@compared: transcription and page image (book p. 331)
+@compared: transcription and page image (book p. 336)
 Composition: two pushouts side by side give a pushout of the outer rectangle.
 Decomposition: if (1) and the rectangle are pushouts and (2) commutes, then (2) is a
 pushout; the commuting of (2) is the book's "commutative diagram". Matches.
 
 ## A.22
-@compared: transcription and page images (book pp. 331-332)
+@compared: transcription and page images (book pp. 336-337)
 `is_pullback` of Def 2.22, restated by \hol{fagt_A_22_def}; dual to A.17. Matches.
 
 ## A.23
-@compared: transcription, issue statement and page image (book p. 332)
+@compared: transcription, issue statement and page image (book p. 337)
 Sets: the pullback object is \hol{pb_set} $p$, the pairs $(c, b)$ with $f(c) = g(b)$
 coded into the element type by an injective pairing `p` (\hol{pb_inj}), as in Fact 2.23;
 such a `p` exists for an infinite type (allowed difference 5). Graphs and GraphsTG:
@@ -235,7 +235,7 @@ in the coslice. The book's "dual to pushouts" is shown directly. No INFINITE hyp
 is needed, as the pairings are arguments. Matches.
 
 ## A.24
-@compared: transcription, issue statement and page images (book pp. 332-333)
+@compared: transcription, issue statement and page images (book pp. 337-338)
 \hol{PTNets} has pullbacks: for every cospan $f$, $g$ some $(A, f', g')$ is a pullback.
 Assumes `INFINITE univ` on the place and transition types (DECISIONS.md 2026-12-25,
 allowed difference 5). The statement does not fix the book's construction; the proof
