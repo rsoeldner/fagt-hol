@@ -4,6 +4,7 @@
     python3 docs/verification/tools/gen.py fetch   # origin/main sources, issues, PRs, kernel dump
     python3 docs/verification/tools/gen.py tex     # write the LaTeX, run all checks
     python3 docs/verification/tools/gen.py pdf     # tex, then lualatex (nix texlive)
+    python3 docs/verification/tools/gen.py publish # pdf, then replace the asset of release verification-pdf
 
 Inputs: the book transcription (FAGT_PRIVATE, items.jsonl; statements only), the
 sources on origin/main, a kernel dump of every project theory (tools/dump.sml),
@@ -864,6 +865,31 @@ def pdf():
     print("wrote", os.path.join(OUT, "fagt-verification.pdf"))
 
 
+def publish():
+    """Build the full PDF and replace the asset of the rolling release `verification-pdf`."""
+    import datetime
+    gen(None)
+    pdf()
+    rev = open(os.path.join(CACHE, "rev.txt")).read().strip()
+    tex = open(os.path.join(OUT, "fagt-verification.tex"), encoding="utf-8").read()
+    pages = ""
+    m = re.search(r"Output written on .*\((\d+) pages", open(os.path.join(OUT, "fagt-verification.log"),
+                  encoding="utf-8", errors="replace").read())
+    if m:
+        pages = f", {m.group(1)} pages"
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    notes = (f"Verification document, built {now} from origin/main {rev[:8]}{pages}. "
+             "Statements, findings and counts describe that revision. Replaced on every rebuild.")
+    f = os.path.join(OUT, "fagt-verification.pdf")
+    if subprocess.run(["gh", "release", "view", "verification-pdf"], capture_output=True).returncode:
+        subprocess.run(["gh", "release", "create", "verification-pdf", "--target", "main", "--prerelease",
+                        "--title", "Verification document (latest build)", "--notes", notes], check=True, cwd=REPO)
+    else:
+        subprocess.run(["gh", "release", "edit", "verification-pdf", "--notes", notes], check=True, cwd=REPO)
+    subprocess.run(["gh", "release", "upload", "verification-pdf", f, "--clobber"], check=True, cwd=REPO)
+    print("published", f)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tex"
     chs = sys.argv[2].split(",") if len(sys.argv) > 2 else None
@@ -881,6 +907,8 @@ if __name__ == "__main__":
         open(os.path.join(CACHE, "cost.txt.date"), "w").write(
             datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC") + "\n")
         print("counted")
+    elif cmd == "publish":
+        publish()
     elif cmd == "pdf":
         gen(chs)
         pdf()
