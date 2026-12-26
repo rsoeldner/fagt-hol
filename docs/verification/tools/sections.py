@@ -153,6 +153,8 @@ UNLABELLED = {
                 "$x_i$, and Fact 7.9 prints the corrected $I'$."),    "6.21-c1": ("false", [], "``We then have the following five critical pairs (up to isomorphism)'' (p. 141). "
                 "Read as a complete list, wrong: three parallel edges give a further critical pair (issue NOTES, "
                 "checked on paper)."),
+    "10.4-c3": ("other", [], "The drawing on p. 210 labels the left foot $AG_2$ and draws Method and Class there; "
+                "the transformation starts at $AG_1$ (issue NOTES). The statement uses $AG_1$."),
 }
 
 

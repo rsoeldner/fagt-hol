@@ -241,6 +241,33 @@ it exists for a consistent $k_0$. So the book's main statement of Chapter 6, and
 instances, are proved only in this weaker form. Whether the construction in the proof
 gives the stronger form is not proved. Section~\ref{sec:findings} lists the items.
 
+\paragraph{The other findings, by kind.} Section~\ref{sec:findings} lists every finding at
+its item. They fall into these groups:
+\begin{itemize}
+\item \emph{Weaker than the book.} A conclusion is missing (4.7-c1: ``Posets is not
+  adhesive''); a typed claim is proved only untyped (3.46-c1, 3.48-c2); a claim is proved
+  for a given double pushout, not as the existence of the transformation (13.20); a class
+  or algebra is fixed where the book leaves it free (12.2-c1, 5.30-c1).
+\item \emph{A construction the book states is not part of the theorem.} Only existence
+  is stated (A.24, 11.17), only defining predicates are given (9.17-u1), or only the
+  construction is defined and nothing is proved about it (A.28-u1).
+\item \emph{Hypotheses with no record.} \texttt{INFINITE} hypotheses under allowed
+  difference 5 that no DECISIONS.md or NEEDS-INFINITE.md row names (3.13, 4.2, 7.1-c1,
+  10.3-c1, 10.3-c2, 11.9, 11.13, 12.26, and others); \texttt{FINITE P} in 12.19; the
+  hypotheses of Thm 11.11 carried into 10.11, 11.14 and 11.16.
+\item \emph{Type restrictions.} Type graphs at the element types of their graphs (3.24,
+  3.26, 3.28, 3.29, 4.6, 4.16); coproducts of tagged copies at a sum type, not of the
+  objects themselves (A.28-c1, A.28-c2); index sets of constraints are \texttt{num}
+  (3.39).
+\item \emph{Wrong concrete data.} The strings of the running example are coded in a
+  different letter order from the algebra they are read in (8.5-c3 and the items that
+  use it); a drawing read differently from the book's (9.22-c3); examples stated over
+  another type graph (3.8-c1 and others) or in another category (8.13-c1, 8.17-c1).
+\item \emph{Records.} Misprints that are noted in an issue but have no MISPRINTS.md row
+  (Section~\ref{ch:misprints} lists them), and statements that rest on DECISIONS.md rows
+  that Robert has not approved (13.24).
+\end{itemize}
+
 \section{Open and not formalised items}\label{sec:open}
 @SEC:needs_human@
 Of these, two have no HOL statement. 5.8-u3 (the transformation of algebraic
