@@ -1,0 +1,12 @@
+## C.1-u1
+@compared: transcription, issue statement and page image (book p. 361)
+\hol{terminating} R: there is no sequence $m$ with $R\,(m\,i)\,(m\,(i+1))$ for all $i$, the
+book's "no infinite chain $m_0 > m_1 > \ldots$" with $R\,x\,y$ for $x > y$. $M$ is the
+whole HOL type; a relation on a subset $M$ is the relation restricted to it. Matches.
+
+## C.1
+@compared: transcription, issue statement and page image (book p. 361)
+For \hol{terminating} R: if $P(n)$ follows from $P(k)$ for all $k$ with $R\,n\,k$, then
+$P$ holds everywhere. $M$ is the whole type, as in C.1-u1; for a subset $M$ take
+$P'(x) = (x \in M \Rightarrow P(x))$ and $R$ restricted to $M$. The chain form of
+termination is used, as in the book, not well-foundedness of the converse. Matches.
