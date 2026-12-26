@@ -266,9 +266,10 @@ to $\Sigma$ (\hol{reduct} after \hol{inl_alg}) of the quotient term algebra of A
 the specification of A.28-u2, with $i_{A,s}(x)$ the class of the constant $x^A$, and
 likewise for $B$; `ARB` off the carriers. \hol{fagt_A_28_u1_copair} is $[f,g]$: evaluate
 a chosen representative term in $X$ with $x^A$ read as $f(x)$ and $x^B$ as $g(x)$
-(\hol{ext_cop}). Two lemmas show the cases of the book's definition (constants and
-operations).
-@finding: only the construction is defined. No theorem states that ($A + B$, $i_A$, $i_B$) is a coproduct in `Alg SIG`, that $i_A$, $i_B$ and $[f,g]$ are homomorphisms, that $[f,g]$ does not depend on the representative, or that $[f,g] \circ i_A = f$ and $[f,g] \circ i_B = g$, all of which the book asserts. Binary coproducts in `Alg SIG` are proved elsewhere (\hol{fagt_11_15_aux_6}, by the pushout of A.19-c2 over the empty algebra, with its hypotheses), not for this construction.
+(\hol{ext_cop}). Two lemmas (\hol{fagt_A_28_u1_aux_const}, \hol{fagt_A_28_u1_aux_op}) show
+that evaluating terms gives $f$, $g$ on the new constants and follows the operations;
+they are about terms, not about $[f,g]$ on classes.
+@finding: only the construction is defined. No theorem states that ($A + B$, $i_A$, $i_B$) is a coproduct in `Alg SIG`, that $i_A$, $i_B$ and $[f,g]$ are homomorphisms, that $[f,g]$ does not depend on the representative, or that $[f,g] \circ i_A = f$ and $[f,g] \circ i_B = g$, all of which the book asserts. Binary coproducts in `Alg SIG` are proved elsewhere only as existence of some coproduct (\hol{fagt_11_15_aux_6}, by the pushout of A.19-c2 over the empty algebra, with its hypotheses), not for this construction.
 
 ## A.28-u2
 @compared: transcription, issue statement and page images (book pp. 341-342)
@@ -294,7 +295,7 @@ The book takes $T_{SPEC}$ and the reduct from [EM85]; the definitions are ours. 
 For $A$, $B$ of one type, the tagged copies `IMAGE INL A` and `IMAGE INR B` in the sum
 type have their union as coproduct in Sets, with inclusions. That is the book's
 representation $A \times \{1\} \cup B \times \{2\}$, with `INL`, `INR` as the tags.
-@finding: the theorem is about the two tagged copies in `Sets` at the sum type, i.e. the book's disjoint case $A \cap B = \varnothing$, not about arbitrary $A$ and $B$: it does not show that $A$ and $B$ have a coproduct in `Sets` at their own type, with injections $A \to A \dot\cup B$, which needs fresh elements (allowed difference 5). No DECISIONS.md row records this reading.
+@finding: the theorem is about the two tagged copies in `Sets` at the sum type, i.e. the book's disjoint case $A \cap B = \varnothing$, not about arbitrary $A$ and $B$: it does not show that $A$ and $B$ have a coproduct in `Sets` at their own type, with injections $A \to A \dot\cup B$, which needs fresh elements (allowed difference 5). No DECISIONS.md row records this reading; the formalisation note in issue \#248 asks for the sum type, so the reading was planned.
 
 ## A.28-c2
 @compared: transcription and page image (book p. 341)
