@@ -1,0 +1,113 @@
+## A.1
+@compared: transcription and page image (book p. 329)
+`is_category C` is the same predicate as Def 2.10 (\hol{fagt_A_1_def} restates it): a
+record with a set of objects, hom-sets, identities and a composition indexed by three
+objects. The book's typing of $\circ_{(A,B,C)}$ and $id_A$ appears as two closure
+conditions ($id_A \in Mor(A,A)$, composites land in $Mor(A,C)$); associativity and the
+identity laws are the book's. The class of objects is a set of a HOL type `'o`
+(allowed difference 1). Hom-sets need not be disjoint, as in the book. Matches.
+
+## A.3-c1
+@compared: transcription and page image (book p. 330)
+`Sets` is the category of Claim 2.12-c1: all sets of one HOL type `'a` as objects,
+functions `'a -> 'a` that map $A$ into $B$ and are `ARB` off $A$ as morphisms (allowed
+differences 1 and 2); composition and identity as in the book. Matches.
+
+## A.3-c2
+@compared: transcription and page image (book p. 330)
+`Rels` has all sets of one type as objects, the subsets of $A \times B$ as morphisms,
+the diagonal as identity and relational composition as in the book. Matches.
+
+## A.3-c3
+@compared: transcription and page image (book p. 330)
+`Posets`: objects are pairs $(M, O)$ with `is_poset` ($O \subseteq M \times M$,
+reflexive, antisymmetric and transitive on $M$); morphisms are the order-preserving maps
+$M_1 \to M_2$, `ARB` off $M_1$ (allowed difference 2); composition and identities are
+those of `Sets`. Matches.
+
+## A.3-c4
+@compared: transcription and page image (book p. 330)
+Besides `is_category Graphs` the theorem says what `Graphs` is: the well-formed graphs
+(Def 2.1), the graph morphisms (Def 2.4), the composition of Fact 2.5 (`gmor_comp`) and
+the identities `gmor_id`. Matches.
+
+## A.3-c5
+@compared: transcription and page image (book p. 330)
+`GraphsTG TG` is the category of Claim 2.12-c3, defined directly on pairs (graph,
+typing morphism), not as a slice; Example A.6 (A.6-c1) links the two. The theorem holds
+for every record `TG`. Matches.
+
+## A.3-c6
+@compared: transcription and page image (book p. 330)
+`Alg SIG` is the category of Def B.9: algebras as in Def B.7 (`is_alg`), homomorphisms
+as in Def B.8 (`is_hom`, `ARB` off the carriers: DECISIONS.md 2026-12-19, Robert),
+componentwise composition and identities. Proved for every `SIG`. Matches.
+
+## A.4
+@compared: transcription and page images (book pp. 330-331)
+\hol{prod_cat}: objects and hom-sets are products, identity and composition
+componentwise, as in the book. The book does not check the category laws, and no item
+does. Matches.
+
+## A.5
+@compared: transcription and page image (book p. 331)
+\hol{slice_cat}: an object is a pair $(A, f)$ with $f : A \to X$; a morphism from $P$
+to $Q$ is a triple $(P, m, Q)$ with $g \circ m = f$, so it carries its end objects
+(hom-sets of C may overlap). Composition and identity are those of C on the middle
+component. The book does not check the category laws; they are proved as a lemma of
+Thm 4.15 and others. Matches.
+
+## A.6-c1
+@compared: transcription and page image (book p. 331)
+The objects of the slice `Graphs` over `TG` are those of `GraphsTG TG`, and $m$ is a
+typed graph morphism from $P$ to $Q$ exactly when the triple $(P, m, Q)$ is a slice
+morphism. That is the book's claim, with the triple encoding of A.5. Matches.
+
+## A.7
+@compared: transcription and page image (book p. 331)
+\hol{coslice_cat}: dual to A.5, with objects $(A, f)$, $f : X \to A$, and morphisms
+triples $(P, m, Q)$ with $m \circ f = g$. Matches.
+
+## A.8
+@compared: transcription and page image (book p. 332)
+\hol{dual_cat}: same objects and identities, `hom A B = C.hom B A`, and the composite of
+$g$ after $f$ in $C^{op}$ is $f$ after $g$ in $C$; the book's third bullet with the
+letters renamed. The misprint $OB$ for $Ob$ has a MISPRINTS.md row (\#104). Matches.
+
+## A.8-u1
+@compared: transcription and page image (book p. 332)
+The duality principle is a statement about statements; the HOL reads "the dual
+statement of $P$" as $P(C^{op})$. \hol{duality_principle} $P$ says: if $P$ holds in
+every category, then $P(C^{op})$ holds in every category; \hol{fagt_A_8_u1} proves it
+for every $P$ (because $C^{op}$ is a category). The uses in the book (Fact 2.27,
+Fact A.23, Lemma A.25) are proved on their own, not through this theorem. Matches, in
+this semantic reading.
+
+## A.9
+@compared: transcription and page image (book p. 332)
+`iso C A B i`: $i \in Mor(A, B)$ with some $j \in Mor(B, A)$, $i \circ j = id_B$,
+$j \circ i = id_A$; `isomorphic C A B` is the existence of such an $i$. Matches.
+
+## A.10-c1
+@compared: transcription and page image (book p. 332)
+Stated with the inverse $j$ given explicitly instead of `iso`, which is the same by
+Def A.9. Matches.
+
+## A.10-c2
+@compared: transcription and page image (book p. 332)
+Two inverses $j$, $j'$ of $i$ are equal. Matches.
+
+## A.11-c1
+@compared: transcription and page image (book p. 332)
+Four parts. Sets: $f$ is an iso exactly when it is a morphism and `BIJ f A B`. Graphs and
+`GraphsTG TG`: for well-formed graphs (`wf_graph`) and a (typed) graph morphism, iso
+exactly when bijective on nodes and on edges. Alg: for a signature (`wf_sig`), algebras
+and a homomorphism, iso exactly when bijective on every carrier. Sets, Graphs and
+GraphsTG match.
+@finding: the Alg part is stated for chapter 2's category \hol{fagt_2_12_c4_Alg} (`wf_alg_2`, `is_hom_2`), not for `Alg SIG` of Def B.9 that A.3-c6 and the rest of the appendix use. The two differ in the record of an algebra (`opfun` against `opfn`) and in Def B.7's condition that operations are `ARB` off their profiles, so the theorem says nothing about isomorphisms of `Alg SIG`. The claim is easy to transfer, but no theorem does it and no DECISIONS.md row records the choice.
+
+## A.11-c2
+@compared: transcription and page image (book p. 332)
+Product: $(f_1, f_2)$ is an iso of \hol{prod_cat} exactly when $f_1$ and $f_2$ are isos.
+Slice and coslice: the triple $(P, m, Q)$ is an iso exactly when $m$ is an iso of C.
+Matches.
