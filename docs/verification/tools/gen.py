@@ -196,7 +196,8 @@ def load():
             prev = L[i - 1] if i else ""
             cm = COMMENT.match(prev)
             if kind == "Definition":
-                key = name if name.endswith("_def") else name + "_def"
+                key = name if name.endswith("_def") or (thy, name + "_def") not in d.thm and (thy, name) in d.thm \
+                    else name + "_def"
             elif kind in ("Inductive", "CoInductive"):
                 key = name + "_rules"
             else:
