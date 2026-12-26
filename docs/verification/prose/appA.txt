@@ -241,3 +241,178 @@ Assumes `INFINITE univ` on the place and transition types (DECISIONS.md 2026-12-
 allowed difference 5). The statement does not fix the book's construction; the proof
 codes transitions as tuples, not as classes of lists (same row). The misprints have a
 MISPRINTS.md row (\#353). Matches.
+
+## A.25
+@compared: transcription and page image (book p. 340)
+Composition: two pullbacks side by side give a pullback of the rectangle.
+Decomposition: if (2) and the rectangle are pullbacks and (1) commutes, then (1) is a
+pullback. The lead-in's "pushout" for "pullback" is outside the lemma (MISPRINTS.md,
+\#212). Matches.
+
+## A.26
+@compared: transcription and page images (book pp. 340-341)
+`is_coproduct C (A,B,D) (iA,iB)`: the mediating morphism exists uniquely (`∃!`). The book
+prints no "unique"; it is meant (MISPRINTS.md, \#213). Matches.
+
+## A.27-c1
+@compared: transcription and page image (book p. 341)
+For given coproducts $A + B$, $A' + B'$ and $f$, $g$, exactly one $h$ satisfies
+$h \circ i_A = i_{A'} \circ f$ and $h \circ i_B = i_{B'} \circ g$. Matches.
+
+## A.28-u1
+@compared: transcription, issue statement and page images (book pp. 341-342)
+\hol{fagt_A_28_u1} SIG A B is the triple ($T_{SPEC}|_\Sigma$, $i_A$, $i_B$): the reduct
+to $\Sigma$ (\hol{reduct} after \hol{inl_alg}) of the quotient term algebra of A.28-u3 over
+the specification of A.28-u2, with $i_{A,s}(x)$ the class of the constant $x^A$, and
+likewise for $B$; `ARB` off the carriers. \hol{fagt_A_28_u1_copair} is $[f,g]$: evaluate
+a chosen representative term in $X$ with $x^A$ read as $f(x)$ and $x^B$ as $g(x)$
+(\hol{ext_cop}). Two lemmas show the cases of the book's definition (constants and
+operations).
+@finding: only the construction is defined. No theorem states that ($A + B$, $i_A$, $i_B$) is a coproduct in `Alg SIG`, that $i_A$, $i_B$ and $[f,g]$ are homomorphisms, that $[f,g]$ does not depend on the representative, or that $[f,g] \circ i_A = f$ and $[f,g] \circ i_B = g$, all of which the book asserts. Binary coproducts in `Alg SIG` are proved elsewhere (\hol{fagt_11_15_aux_6}, by the pushout of A.19-c2 over the empty algebra, with its hypotheses), not for this construction.
+
+## A.28-u2
+@compared: transcription, issue statement and page images (book pp. 341-342)
+\hol{csig}: the sorts of $\Sigma$, its operations tagged `INL`, and a constant
+$x^A : \to s$ (`INR (INL (s,x))`) for every $x \in A_s$ and $x^B$ (`INR (INR (s,x))`)
+for every $x \in B_s$; the symbol type is a sum, so the unions are disjoint.
+\hol{coprod_eqs}: the pairs of ground terms over $\Sigma$ with the $A$-constants that are
+equal in $A$, and likewise for $B$. That is the book's $E$ read as the issue corrects it
+(an $eval_A$ is only defined on terms without $B$-constants). Proved: $\Sigma(A+B)$ is a
+signature (`wf_sig`), $A$ and $B$ are algebras over their extensions, and each equation
+relates two ground terms of one sort. Matches.
+
+## A.28-u3
+@compared: transcription, issue statement and page images (book pp. 341-342)
+\hol{tcong}: the least congruence on the ground term algebra (\hol{gterm_alg}) containing
+$E$, inductively defined. \hol{fagt_A_28_u3}: carriers are the classes (\hol{tclass}),
+operations act on chosen representatives, `ARB` off the profiles as Def B.7 requires.
+\hol{reduct}: restriction to a subsignature. Proved: both are algebras (for `wf_sig`).
+The book takes $T_{SPEC}$ and the reduct from [EM85]; the definitions are ours. Matches.
+
+## A.28-c1
+@compared: transcription and page image (book p. 341)
+For $A$, $B$ of one type, the tagged copies `IMAGE INL A` and `IMAGE INR B` in the sum
+type have their union as coproduct in Sets, with inclusions. That is the book's
+representation $A \times \{1\} \cup B \times \{2\}$, with `INL`, `INR` as the tags.
+@finding: the theorem is about the two tagged copies in `Sets` at the sum type, i.e. the book's disjoint case $A \cap B = \varnothing$, not about arbitrary $A$ and $B$: it does not show that $A$ and $B$ have a coproduct in `Sets` at their own type, with injections $A \to A \dot\cup B$, which needs fresh elements (allowed difference 5). No DECISIONS.md row records this reading.
+
+## A.28-c2
+@compared: transcription and page image (book p. 341)
+For well-formed $G_1$, $G_2$: the graph \hol{g28_coprod} on the sums of the node and the
+edge types, with sources and targets taken in $G_1$ or $G_2$, is a coproduct in Graphs
+of the lifted copies \hol{g28_lift1}, \hol{g28_lift2}, with inclusions; in
+`GraphsTG TG` with the typing \hol{g28_type_cop}. Componentwise, as in the book.
+@finding: as for A.28-c1: the coproduct is of the lifted copies of $G_1$, $G_2$ at the sum types, not of $G_1$ and $G_2$ in Graphs at their own types. Claim 7.1-c5 proves binary coproducts of the graphs themselves in Graphs and GraphsTG under `INFINITE` node and edge types.
+
+## A.28-c3
+@compared: transcription and page image (book p. 341)
+Product: componentwise coproducts give a coproduct in \hol{prod_cat}. Slice: from a
+coproduct in C and objects $f : A \to X$, $g : B \to X$ there is $h = [f,g]$, and
+$(A + B, h)$ with the injections is a coproduct in the slice. Each part starts from
+given coproducts, so the book's "if the underlying categories have coproducts" is not
+needed. Matches.
+
+## A.28-c4
+@compared: transcription and page image (book p. 341)
+A pushout $(D, f', g')$ of $f : X \to A$ and $g : X \to B$ in C, with structure map
+$g' \circ f$, is a coproduct of $(A, f)$ and $(B, g)$ in the coslice. Matches.
+
+## A.29
+@compared: transcription, issue statement and page image (book p. 342)
+Hypotheses: C has all pushouts and all binary coproducts, the book's "a category with
+pushouts and binary coproducts". The coproducts $A_1 + A_2$, $B_1 + B_2$ are given;
+$f_1 + f_2$ is any $f_{12}$ with the two commuting squares; $[a_1, a_2]$ and
+$[e_1, e_2]$ are morphisms `abar`, `ebar` out of the coproducts with $a_i$, $e_i$ their
+components. Part 1: if (1), (2), (3) are pushouts with the three equations, (4) is a
+pushout. Part 2: if (4) is a pushout, there are $D_1$, $D_2$ and morphisms making
+(1)--(3) pushouts with the equations. The proof misprints have a MISPRINTS.md row
+(\#252). Matches.
+
+## A.30
+@compared: transcription and page image (book p. 344)
+`is_initial C I`: $I$ is an object with exactly one morphism to every object. Matches.
+
+## A.31-c1
+@compared: transcription and page image (book p. 344)
+The empty set is initial in Sets. Matches.
+
+## A.31-c2
+@compared: transcription and page image (book p. 344)
+\hol{empty_graph} is initial in Graphs, and with \hol{empty_gmor} as typing in
+`GraphsTG TG`, for every `TG`. Matches.
+
+## A.31-c3
+@compared: transcription and page image (book p. 344)
+For a signature (`wf_sig SIG`), the term algebra with no variables is initial in
+`Alg SIG`; the unique homomorphism into $A$ is evaluation (\hol{eval_hom}). Matches.
+
+## A.31-c4
+@compared: transcription and page image (book p. 344)
+If $I_1$, $I_2$ are initial in C and D, $(I_1, I_2)$ is initial in \hol{prod_cat}. The
+book's "(if they exist)" is the hypothesis. Matches.
+
+## A.31-c5
+@compared: transcription and page image (book p. 344)
+If $I_0$ is initial in C and $i_X : I_0 \to X$, then $(I_0, i_X)$ is initial in the slice.
+Matches.
+
+## A.31-c6
+@compared: transcription, issue statement and page image (book p. 344)
+Corrected statement: the book's "in general, a coslice category has no initial object"
+is false (MISPRINTS.md, \#1390). The theorem: $(X, id_X)$ is initial in the coslice for
+every C and $X$, and the only morphism to $(A, f)$ is $f$. Matches the correction.
+
+## A.32-u1
+@compared: transcription and page image (book p. 344)
+`is_final C Z`: exactly one morphism from every object to $Z$. Matches.
+
+## A.32-c1
+@compared: transcription and page image (book p. 344)
+Stated unfolded: for a singleton $Z$ and any set $A$ there is exactly one function into
+$Z$ that is `ARB` off $A$, i.e. exactly one morphism $A \to Z$ in `Sets`. Matches.
+
+## A.32-c2
+@compared: transcription and page image (book p. 344)
+For a signature (`wf_sig SIG`) and an algebra $Z$ with a one-element carrier for every
+sort, $Z$ is final in `Alg SIG`. Matches.
+
+## A.32-c3
+@compared: transcription and page image (book p. 344)
+Any morphism between two initial objects is an isomorphism; one exists by initiality.
+Matches.
+
+## A.33
+@compared: transcription and page image (book p. 344)
+`is_functor C D F`: objects and morphisms of C go to those of D, composition and
+identities are preserved; `fobj` and `fmor` are `ARB` off the objects and hom-sets of C
+(allowed difference 2). Matches.
+
+## A.35
+@compared: transcription and page image (book p. 345)
+`is_nat_trans C D F G eta`: $\eta_A : F(A) \to G(A)$ for each object, `ARB` off the
+objects (allowed difference 2), and the naturality square for every morphism. Matches.
+
+## A.36
+@compared: transcription and page image (book p. 345)
+\hol{functor_cat}: functors as objects, natural transformations as morphisms,
+componentwise composition and identities, `ARB` off the objects of C. Objects of C and
+D are sets of HOL types, so the book's size question does not arise. The book does not
+check the category laws. Matches.
+
+## A.37
+@compared: transcription, issue statement and page images (book pp. 345-346)
+Bullets 2 and 3 are split off (A.37-c1, A.37-c2; DECISIONS.md 2026-12-21). A
+componentwise mono, epi or iso is a mono, epi or iso in \hol{functor_cat}: the book's
+"if", one direction. Matches.
+
+## A.37-c1
+@compared: transcription, issue statement and page images (book pp. 345-346)
+If D has all pushouts, pointwise pushouts $K_A$ with $\gamma_A$, $\delta_A$ can be chosen
+for all objects $A$. For every such choice \hol{pw_po_functor} (with $K(f)$ the induced
+morphism of $(P_A)$) is a functor, $\gamma$, $\delta$ are natural, and the square is a
+pushout in \hol{functor_cat}. The span is read with $\alpha_A$ for the misprinted
+$\alpha_a$ (MISPRINTS.md, \#271). Matches.
+
+## A.37-c2
+@compared: transcription, issue statement and page images (book pp. 345-346)
+The dual for pullbacks, if D has all pullbacks, with \hol{pw_pb_functor}. Matches.
