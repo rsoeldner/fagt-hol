@@ -1,0 +1,302 @@
+## 13.1
+@compared: transcription and page images (book pp. 260-261)
+\hol{is_atgi}: $(TG, Z)$ is an attributed type graph in the sense of Def 8.7
+(\hol{is_attr_type_graph}, with $Z$ = \hol{final_alg_on} zc SIG as decided for 8.7), $I$
+is a well-formed graph with $I_V = TG_{V_G}$, and $A \subseteq I_V$. $Z$ is not a
+separate argument: it is fixed by `zc` and the signature. \hol{clan}: the nodes $n'$
+with a path $n' \to^* n$ in $I$ (reflexive-transitive closure of the edge relation),
+both in $I_V$, so $n \in clan_I(n)$ for $n \in I_V$. Outside $I_V$ the clan is empty,
+a case the book does not use. No acyclicity, as in the book. Matches.
+
+## 13.1-u1
+@compared: transcription and page image (book p. 260)
+A recap of Def 8.1 and 8.4: \hol{is_attr_graph_13} is \hol{is_attr_graph} by
+definition. Matches.
+
+## 13.2-c1
+@compared: transcription and page image (book p. 261)
+Transitivity of \hol{clan} for any graph $I$: $x \in clan_I(y)$ implies
+$clan_I(x) \subseteq clan_I(y)$. Matches.
+
+## 13.3-u1
+@compared: transcription, issue statement and page images (book pp. 261-262, Figs. 13.1, 13.2)
+\hol{fagt_13_3_u1} is the quadruple (\hol{c137_TG}, the final algebra for
+\hol{c1321_sig} with `zc` = `I`, \hol{c137_I}, $\{1\}$), and \hol{fagt_13_3_u1_atgi}
+proves it is an ATGI. Coding: graph nodes Screen 0, Figure 1, Circle 2, Rectangle 3,
+Line 4; data nodes Nat 0, Bool 1; one graph edge has $: 0 \to 1$; ten node attribute
+edges (0 visible to Bool, 1 x, 2 y from Figure; 3 height, 4 width from Screen; 5 radius
+from Circle; 6 width, 7 height from Rectangle; 8 endx, 9 endy from Line, all to Nat);
+one edge attribute id from has to Nat; inheritance edges $2, 3, 4 \to 1$; $A = \{1\}$.
+I checked this against both figures; it agrees. The signature \hol{c1321_sig} has
+the sorts nat and bool. Matches.
+
+## 13.4
+@compared: transcription and page images (book pp. 262-263)
+\hol{abstract_closure}: nodes unchanged, edges the triples of the book with the clan
+conditions, sources and targets the projections; the EA edges are
+$((n_{11}, e_1, n_{12}), e, n_2)$ with $e_1 = source_{EA}(e) \in TG_{E_G}$.
+\hol{concrete_closure}: graph nodes $TG_{V_G} \setminus A$, the three edge sets cut down
+as in the book (an EA edge is kept when its first component is an edge of the
+concrete closure). The book's indices 1, 2, 3 for G, NA, EA (MISPRINTS.md, \#410) are
+read as such. Matches.
+
+## 13.5-c1
+@compared: transcription, issue statement and page image (book p. 263)
+\hol{c135_iota}: the identity on nodes and $e \mapsto (source(e), e, target(e))$ on
+edges, for EA edges with the source triple spelled out as in the issue. The theorem
+proves it an E-graph morphism into the abstract closure, injective on all five
+components, and that every attributed graph morphism into $(TG, Z)$ composed with it
+is one into $(\overline{TG}, Z)$. The typing is stated with \hol{is_attr_gmor}, not inside
+\hol{AGraphs_ATG}, because $TG$ and its closure have different HOL edge types
+(DECISIONS.md, 2026-12-24 on 13.5-c1). Matches.
+
+## 13.6
+@compared: transcription and page image (book p. 263)
+An abstract instance is a typed attributed graph (Def 8.7, \hol{is_typed_attr_graph})
+over the abstract closure, a concrete instance one over the concrete closure.
+Matches.
+
+## 13.7-c1
+@compared: transcription, issue statement and page images (book pp. 264-265)
+With the coding of 13.3-u1: $clan(Figure) = \{1, 2, 3, 4\}$, every other clan a
+singleton, and the three edge sets of the abstract closure. $\overline{TG_{E_{NA}}}$ is
+given as three families over the clan of Figure (visible, x, y) and the seven other
+triples: 19 elements, the book's list. The node equalities $\overline{TG_{V_i}} =
+TG_{V_i}$ hold by definition of \hol{abstract_closure}. Matches.
+
+## 13.7-c2
+@compared: transcription, issue statement and page image (book p. 265)
+The concrete closure of the example: graph nodes $\{0, 2, 3, 4\}$, data nodes
+$\{0, 1\}$, the has and id edges for Circle, Rectangle and Line, and the abstract
+closure's NA edges without the three Figure edges. Matches.
+
+## 13.8
+@compared: transcription and page image (book p. 266)
+\hol{is_clan_morphism}: the five maps send items of $G$ into the matching item sets of
+$TG$, and conditions 1-7 are the book's; condition 1 reads `ty.fVD d = zc s` for
+$d \in D_s$, $s \in S'_D$ ($Z_s = \{zc(s)\}$, Def 8.7). The component $type_D$ is left
+out: the book itself says it is the unique homomorphism into the final algebra $Z$.
+The ATGI and the attributed graph are part of the predicate. Concrete
+(\hol{is_concrete_clan_morphism}): no graph node is typed in $A$. The book's
+"$type : AG \to ATG$" is read as $AG \to ATGI$ (MISPRINTS.md, \#415). Matches.
+
+## 13.9
+@compared: transcription and page image (book p. 267)
+\hol{fagt_13_9}: the graph part is the identity on both node sets and takes the middle
+component of each closure edge; the data part is the identity on the carriers of $Z$
+(`ARB` outside, ENCODING.md point 2). Matches.
+
+## 13.10
+@compared: transcription and page image (book p. 267)
+For every ATGI, the graph part of $u_{ATG}$ is a clan morphism from
+$(\overline{TG}, Z)$. The page's index slips (MISPRINTS.md, \#417) concern the proof.
+Matches.
+
+## 13.11
+@compared: transcription and page images (book pp. 267-268)
+For an AG-morphism $f$ in \hol{AGraphs} and a clan morphism $f'$, $f' \circ f$
+(\hol{egmor_comp}) is a clan morphism, and a concrete one if $f'$ is. Matches.
+
+## 13.12
+@compared: transcription and page images (book pp. 268-269)
+The data part of $type$, which \hol{is_clan_morphism} leaves out, is passed as `tyD`,
+a homomorphism $D \to Z$. All maps are `ARB` off their carriers (ENCODING.md
+point 2). The conclusion: exactly one attributed graph morphism
+$\overline{type} : (G, D) \to (\overline{TG}, Z)$, `ARB` off the carriers, whose graph
+part composed with $u_{ATG}$ is $type$ and whose data part composed with
+$u_{ATG,D}$ is `tyD`. This is the book's universal property. Matches.
+
+## 13.12-u1
+@compared: transcription and page images (book pp. 268-269)
+\hol{fagt_13_12_u1} builds $\overline{type}$ as in the book: nodes as $type$, an edge
+sent to the triple of its typed source, its type and its typed target (the EA edge
+with the triple of its source edge), the data part `tyD`. Outside the carriers the
+edge maps are `ARB`. The closing "$u_{ATG} \circ type$" is read as
+$u_{ATG} \circ \overline{type}$ (MISPRINTS.md, \#419). Matches.
+
+## 13.13
+@compared: transcription, issue statement and page images (book pp. 269-271)
+Part 1 (\hol{fagt_13_13_1}): for a pushout in \hol{AGraphs} and clan morphisms
+$f_1, f_2$ with $f_1 \circ g_1 = f_2 \circ g_2$, there is exactly one clan morphism $f$
+on $G_3$ with (1) and (2), and exactly one concrete one if $f_1, f_2$ are concrete.
+Part 2 (\hol{fagt_13_13_2}): for pushouts (1'), (2') and concrete $type_L, type_K,
+type_R, type_G$ with (3'), (4'), (5'), $type_D = type_G \circ l'$ is a concrete clan
+morphism, and there is exactly one concrete $type_H$ with (7') and
+$type_H \circ m' = type_R$. That extra equation is the proof's (8'). Without it the
+printed claim is false, refuted by `fagt_13_13_aux_cex2` (MISPRINTS.md, \#421;
+DECISIONS.md 2026-12-22, Robert). Both parts assume `INFINITE` on `'vg`, `'eg`,
+`'ena`, `'eea` (allowed difference 5, Robert's option A, NEEDS-INFINITE.md). The given
+clan morphisms and the result are `ARB` off their carriers (ENCODING.md point 2).
+Matches the corrected statement.
+
+## 13.14
+@compared: transcription and page image (book p. 272)
+\hol{fagt_13_14} `... ty' ty` is $type' \le type$: both are clan morphisms on $(G, D)$,
+$type'_{V_G}(n) \in clan_I(type_{V_G}(n))$ on graph nodes, and the other four graph
+components agree on their carriers. The $D$ component is not stated: it is unique (see
+13.8). Matches.
+
+## 13.15-c1
+@compared: transcription and page image (book p. 272)
+For an AG-morphism $g$ in \hol{AGraphs}, $type' \le type$ implies
+$type' \circ g \le type \circ g$. Matches.
+
+## 13.16
+@compared: transcription, issue statement and page images (book pp. 272-273)
+@finding: Def 13.16 reads "$l$, $r$ and $n$ are data-preserving, i.e. $l_D$, $r_D$, $n_D$ are identities" as `lD s x = x` on the carriers of $D_K$ (and $n_D$ on those of $D_L$), so $D_K$ may be a proper subalgebra of $D_L$ or $D_R$, where the book's identities make the three algebras equal. This allows more productions than the book; theorems that assume \hol{fagt_13_16} are not weakened by it. No DECISIONS.md row.
+\hol{fagt_13_16}: $type_L$, $type_K$, $type_R$ are clan morphisms, $l$ and $r$ attributed
+graph morphisms, $type_L \circ l = type_K = type_R \circ r$, the nodes created by $r$
+are not typed in $A$, and every NAC $(N, n, type_N)$ has a clan morphism $type_N$,
+an attributed graph morphism $n$ and $type_N \circ n \le type_L$. The NAC tuples
+are written $(N, D_N, n, type_N)$. \hol{fagt_13_16_concrete}: $p$ is an abstract
+production, $t_L, t_K, t_R$ are concrete, $t_L \circ l = t_K = t_R \circ r$, each
+$t_X \le type_X$, $t_R = type_R$ on created nodes, and $\overline{NAC}$ is exactly the
+set the book describes ("all $(N, n, t_N)$"), stated as an iff. Apart from the
+finding, matches.
+
+## 13.17
+@compared: transcription, issue statement and page images (book pp. 273-274)
+\hol{fagt_13_17}: a consistent match satisfies the gluing condition of Def 9.8
+(\hol{gluing_condition_AGraphs}), has $type_G \circ m = t_L$, and has no $o \in$ `Mp`
+from $N$ to $G$ with $o \circ n = m$ and $type_G \circ o = t_N$ for any NAC of
+$\overline{NAC}$. `Mp` is a parameter, a set of \hol{AGraphs} morphisms (the book's
+"suitable class"). \hol{fagt_13_17_trans}: the consistent match, the two pushouts in
+\hol{AGraphs}, concrete $type_D$ and $type_H$, and the commuting equations of Lemma
+13.13 part 2, $type_H \circ m' = t_R$ among them. The book says "applying Lemma
+13.13.2", which gives exactly these. Matches.
+
+## 13.18
+@compared: transcription, issue statement and page images (book pp. 274-275)
+\hol{fagt_13_18} has the four conditions of the book: the gluing condition;
+$type_G \circ m \le type_L$; equal $t_{K,V_G}$ for graph nodes of $K$ identified by
+$r$, with $t_K = type_G \circ m \circ l$; and no $o \in$ `Mp` with $o \circ n = m$ and
+$type_G \circ o \le type_N$. \hol{fagt_13_18_trans}: a consistent match, the two
+pushouts, $type_D = type_G \circ l'$, a concrete $type_H$ with
+$type_H(r'(x')) = type_D(x')$ on all five components and
+$type_H(m'(x'')) = type_R(x'')$ for $m'(x'')$ outside the image of $r'$: the book's
+case formula. The $D$ case is not stated (unique, as in 13.8). Matches.
+
+## 13.19-c1
+@compared: transcription, issue statement and page image (book p. 275)
+Stated over a given double pushout in \hol{AGraphs}, with the NACs in the shape of Def
+13.18 (\hol{fagt_13_20_nacs}) (DECISIONS.md 2026-12-23 on 13.19-c1). There is a concrete
+$type_H$ giving an abstract direct transformation; "well defined" is the
+independence of the case formula from the choice of $x'$ and $x''$, stated on all
+five components; and $type_H \circ r' = type_D$, $type_H \circ m' \le type_R$,
+$type_G \circ m \le type_L$, $type_D \circ d \le type_K$ all hold. It assumes
+`INFINITE` on `'vg`, `'eg`, `'ena`, `'eea`, inherited from Lemma 13.20 (allowed
+difference 5, Robert's option A). Matches.
+
+## 13.19-c2
+@compared: transcription and page image (book p. 275)
+If $r_{V_G}$ is injective on $K_{V_G}$, \hol{fagt_13_18} is equivalent to its other three
+conditions. Matches.
+
+## 13.20
+@compared: transcription, issue statement and page images (book pp. 275-276)
+@finding: items 2 and 3 are proved for every given double pushout (1), (2) in \hol{AGraphs}, not as the existence of the concrete direct transformation the book asserts; nothing proves that the pushout complement $D$ exists for a match that satisfies the gluing condition (DECISIONS.md 2026-12-23, by the prover, "needs Robert's approval").
+@finding: the misprint of issue \#922 ($type_{D(,X}x')$ for $type_{D,X}(x')$ in the statement) has no MISPRINTS.md row.
+Item 1: the concrete production with $t_L = type_G \circ m$, $t_K = t_L \circ l$,
+$t_R$ = \hol{fagt_13_20_tR} (the book's case formula on graph nodes, $type_R$ elsewhere)
+and $\overline{NAC}$ = \hol{fagt_13_20_NACbar} is in $\widehat{p}$. It is the only one
+with this $t_L$ among $t_R$ that are `ARB` off $R$ (ENCODING.md point 2). Items 2 and 3
+are stated over any pushouts (1), (2) and assume `INFINITE` on `'vg`, `'eg`, `'ena`,
+`'eea` (allowed difference 5, Robert's option A). There is a $type_H$ giving a concrete
+direct transformation (\hol{fagt_13_17_trans}). It satisfies the explicit formula on all
+components, $r'$ and $m'$ are jointly surjective on the graph components, and it is
+the only concrete $type_H$ with $type_H \circ r' = type_D$ and $type_H \circ m' =
+t_R$ (item 2). The same diagram is an abstract direct transformation with the three
+refinements (item 3). Apart from the findings, matches.
+
+## 13.21-c1
+@compared: transcription, issue statement and page image (book p. 277)
+For an abstract node type Figure $\in A$ and any abstract production: no created
+graph node of $R$ is typed Figure, or anything in $A$, under $type_R$, nor under
+the $t_R$ of any concrete production. So no production creates a Figure, which is how
+the issue reads "a rule createFigure is not possible". Matches.
+
+## 13.21-c2
+@compared: transcription, issue statement and page images (book pp. 276-277, Figs. 13.6, 13.8)
+Stated on concrete objects with no hypothesis (DECISIONS.md 2026-12-24 on 13.21-c2, as
+12.17-c1). The ATGI of 13.3-u1, with Circle (2) in the clan of Figure (1). The data
+algebra \hol{c1321_N} is numbers with Bool (value $n$ coded $n + 2$), with carriers and
+operations stated. The rule data \hol{c1321_T} is proved to be a copy of the term
+algebra over $x_1, y_1, dx, dy$. moveFigure ($L$, $K$, $R$ on one node typed Figure,
+$x = x_1 + dx$, $y = y_1 + dy$ in $R$, no NAC; $K$ keeps visible only) is an abstract
+production. $G$ is the Screen with the Circle at $x = 10$, concretely typed. The match
+sends $dx \mapsto 50$, $dy \mapsto 0$. It is consistent for every `Mp`, and the
+abstract direct transformation yields the same graph with $x = 60$, still typed
+Circle. Width, height, $y$, radius and visible are as in Fig. 13.8. $L$, $K$ and $R$ share
+one algebra, \hol{c1321_T}, and $l$, $r$ have the identity \hol{c1321_idh} as data part, so
+the looser reading of data-preserving in 13.16 costs nothing here. Matches.
+
+## 13.22
+@compared: transcription, issue statement and page images (book pp. 278-279)
+@finding: the misprint of issue \#925 (an unclosed parenthesis in item 2) has no MISPRINTS.md row.
+Both statements are taken over one given double pushout in \hol{AGraphs}, shared by both
+sides, which is how "the same $(H, type_H)$ in both cases" is read (DECISIONS.md
+2026-12-23 on 13.22). $type_H$ is `ARB` off $H$, and so is $t_R$ off $R$. Under the
+hypotheses of the book (abstract production, concrete $type_G$, gluing condition) the
+abstract direct transformation (\hol{fagt_13_18_trans}) holds iff there are $t_K$,
+$t_R$, $\overline{NAC}$ with $p_t \in \widehat{p}$, $t_L = type_G \circ m$ and a
+concrete direct transformation (\hol{fagt_13_17_trans}). It assumes `INFINITE` on
+`'vg`, `'eg`, `'ena`, `'eea`, inherited from Lemma 13.20 (allowed difference 5,
+Robert's option A). The existence of the DPO is the open point of 13.20. It is not
+part of the equivalence. Matches.
+
+## 13.23
+@compared: transcription, issue statement and page image (book p. 279)
+\hol{atgi_grammar}: $type_G$ is concrete and every member of $P$ is an abstract
+production (Def 13.16). \hol{atgi_step}: an abstract direct transformation
+(\hol{fagt_13_18_trans}) by a member of $P$, with its double pushout.
+\hol{atgi_language}: everything reachable from $(G, type_G)$ in zero or more steps
+(`RTC`), so the start graph is in it. Steps take their NACs in the shape of Def 13.18,
+and 13.24 converts $P$ with \hol{f1324_P}. `Mp` is a parameter as in 13.17. Matches.
+
+## 13.24
+@compared: transcription, issue statement and page images (book pp. 279-281)
+@finding: the theorem rests on four DECISIONS.md rows of 2026-12-24 that Robert has not approved. $\widehat{GG}$'s steps and language are the local \hol{atgi_hat_step} and \hol{atgi_hat_language} ("needs Robert's approval"). $\overline{GG}$ is stated directly by \hol{atgi_bar_step} and \hol{atgi_bar_language} (a DPO in \hol{AGraphs} with typings into the closure), not through Def 9.4 / 12.5 ("needs Robert's approval"). $\overline{P}$ is \hol{f1324_Pbar}, not \hol{atgi_pbar} of 13.24-u1 ("Robert's call"). Hypotheses `f1324_ext` and the shared `Mp` are by the prover.
+@finding: the misprint of issue \#929 (Def 13.18 for Def 13.17, $type_G$ for $type_{G_1}$, $G$ for $G_1$, all in the proof) has no MISPRINTS.md row.
+Part 1: $L(GG) = L(\widehat{GG})$, with $\widehat{P}$ = \hol{atgi_phat} (also as
+\hol{fagt_13_24_1}). Part 2: for every clan morphism $type_H$ that is `ARB` off $H$,
+$(H, type_H) \in L(GG)$ iff $(H, \overline{type_H}) \in L(\overline{GG})$, where
+$\overline{type_H}$ is the lift \hol{atgi_lift}. The converse half of the bijection is
+stated too: every $(H, t)$ in $L(\overline{GG})$ has $u_{ATG} \circ t$ in $L(GG)$ and
+is its lift. The start typing must be `ARB` off $G$ (\hol{f1324_ext}). It assumes
+`INFINITE` on `'vg`, `'eg`, `'ena`, `'eea`, inherited from Thm 13.22 (allowed
+difference 5, Robert's option A). Apart from the first finding, matches.
+
+## 13.24-u1
+@compared: transcription, issue statement and page images (book pp. 279-280)
+@finding: \hol{atgi_pbar} lifts every typing with \hol{atgi_lift}, a `@` over the property of Thm 13.12. For typings that are not `ARB` off their carriers that property is empty and the lift is an arbitrary value, so \hol{atgi_pbar} agrees with the book only on typings that are `ARB` off their carriers. Thm 13.24 uses the restricted \hol{f1324_Pbar} instead (DECISIONS.md 2026-12-24, "Robert's call: 13.24-u1 may need the same restriction").
+\hol{atgi_phat} is $\bigcup_{p \in P} \widehat{p}$, its members
+$(p, (t_L, t_K, t_R), \overline{NAC})$ with \hol{fagt_13_16_concrete}.
+\hol{atgi_lift} is the lift $\overline{type}$ of Thm 13.12 (chosen by `@`, unique by
+13.12), and \hol{atgi_tyG_bar} is the lift of $type_G$. \hol{atgi_pbar} replaces the
+typings of each concrete production and of its NACs by their lifts, as
+$\overline{p_t} = (p, \overline{t}, \overline{NAC}')$. Apart from the finding,
+matches.
+
+## 13.25-c1
+@compared: transcription, issue statement and page image (book p. 280)
+Over Thm 13.24's $\overline{GG}$ (\hol{atgi_bar_language} with \hol{f1324_Pbar}, start
+typing \hol{f1324_L}, the lift of $type_G$ cut down to its carriers): every generated
+$(H, t)$ types no graph node of $H$ in $A$. This is "only graphs with concrete typing
+are generated", in the issue's form (DECISIONS.md 2026-12-24 on 13.25-c1). It assumes
+`INFINITE` on `'vg`, `'eg`, `'ena`, `'eea`, as Thm 13.24 (allowed difference 5,
+Robert's option A). Matches.
+
+## 13.25-c2
+@compared: transcription, issue statement and page image (book p. 280)
+The book gives no construction. The theorem states the existence of a start typing
+$t'_G$ and productions $P'$ over $\widehat{ATG}$: $\widehat{ATG}$ is an attributed type
+graph, all typings go into it (\hol{f1325_cty}, \hol{f1325_cprod}), $j \circ t'_G$ is
+$\overline{GG}$'s start typing ($j$ = \hol{f1325_j}, the inclusion), and $(H, t')$ is in
+$L(\overline{GG}')$ iff $(H, j \circ t')$ is in $L(\overline{GG})$. Every graph of
+$L(\overline{GG})$ factors through $j$, and for typings `ARB` off their carriers,
+membership in $L(GG)$ corresponds to membership in $L(\overline{GG}')$.
+$L(\overline{GG}')$ uses the local \hol{f1325_cstep} and \hol{f1325_clang}, the DPO of
+13.24 with typings over $\widehat{ATG}$. The witnesses are 13.25-c1's start typing and
+\hol{f1324_Pbar} itself. "Equivalent" is read as this correspondence of languages
+(DECISIONS.md 2026-12-24 on 13.25-c2, by the prover). It assumes `INFINITE` on `'vg`,
+`'eg`, `'ena`, `'eea`, as Thm 13.24 (allowed difference 5). Matches.

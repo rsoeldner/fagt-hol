@@ -1,0 +1,146 @@
+## B.1
+@compared: transcription, issue statement and page image (book p. 353)
+A signature is a record of a sort set and an operation set `ops (w,s)` for each
+$(w, s) \in S^* \times S$. \hol{wf_sig}: the sets are empty off $S^* \times S$ and pairwise
+disjoint, so the book's later use of $OP$ as one set (\hol{sig_ops}, the union) gives
+each symbol one arity. The book does not say the family is disjoint; the issue's note
+reads it so. Matches.
+
+## B.2-u1
+@compared: transcription and page image (book p. 353)
+\hol{is_const_sym}: $op \in OP_{\lambda,s}$ for some $s$. Matches.
+
+## B.3
+@compared: transcription and page images (book pp. 353-354)
+The example is its three parts, B.3-u1 to B.3-u3; \hol{string_sig} is the STRING of
+B.3-u3. Matches.
+
+## B.3-u1
+@compared: transcription and page image (book p. 354)
+NAT: sort `NAT_sort_nat`; zero, succ, add, mult with the book's arities, as datatype
+constructors (so the symbols are distinct). Matches.
+
+## B.3-u2
+@compared: transcription and page image (book p. 354)
+CHAR: sort `CHAR_sort_char`, $a : \to char$, $next : char \to char$. Matches.
+
+## B.3-u3
+@compared: transcription and page image (book p. 354)
+STRING = \hol{string_sig}: sorts char and string, the CHAR symbols $a$, $next$ and the
+four new ones with the book's arities. "CHAR +" is read as the union of sorts and
+symbols, written out; the import is not defined in the book. Matches.
+
+## B.4
+@compared: transcription and page image (book p. 354)
+\hol{is_sig_morph}: $h_S$ maps sorts to sorts, and every $op \in OP_{w,s}$ goes into
+$OP'_{h_S^*(w), h_S(s)}$; both maps `ARB` off $S$ and $OP$ (allowed difference 2).
+Matches.
+
+## B.5-c1
+@compared: transcription and page image (book p. 354)
+STRING $\to$ NAT with $h_S$ constantly `nat` and the book's $h_{OP}$
+(\hol{string_nat_hOP}). The book's $h_{op}(empty)$ is $h_{OP}(empty)$. Matches.
+
+## B.6
+@compared: transcription and page image (book p. 354)
+\hol{Sig}: the `wf_sig` signatures, \hol{is_sig_morph} pairs, componentwise identities
+and composition, `ARB` off the sorts and operations. The book leaves these out. That
+\hol{Sig} is a category is proved for Fact 4.19. Matches.
+
+## B.7
+@compared: transcription and page image (book p. 355)
+\hol{is_alg}: carriers empty off $S$; $op_A$ maps argument lists of the right sorts into
+$A_s$, and is `ARB` on other lists (allowed difference 2). Constants are the case
+$w = \lambda$. Carriers may be empty, as in the book. Matches.
+
+## B.8
+@compared: transcription and page image (book p. 355)
+\hol{is_hom}: $A$, $B$ are algebras, $h_s$ maps $A_s$ into $B_s$ and is `ARB` off it
+(DECISIONS.md 2026-12-19, Robert), and $h_s(op_A(x_1 \ldots x_n)) =
+op_B(h_{s_1}(x_1) \ldots h_{s_n}(x_n))$; constants are the case $n = 0$. Matches.
+
+## B.9
+@compared: transcription and page image (book p. 355)
+\hol{Alg}: algebras and homomorphisms, sortwise identities and composition, `ARB` off
+the carriers. The category laws are proved as Fact A.3 (\hol{fagt_A_3_c6}). Matches.
+
+## B.10-u1
+@compared: transcription and page image (book p. 355)
+$A_{nat}$ = `num`, zero 0, succ $x + 1$, add, mult; `ARB` on lists of the wrong length.
+Matches.
+
+## B.10-u2
+@compared: transcription and page image (book p. 356)
+$B_{nat}$ = lists over the three letters (\hol{abc_letter}); zero `[]`, succ puts $a$ in
+front, add appends, mult$(v, w)$ is $|w|$ copies of $v$. Matches.
+
+## B.10-u3
+@compared: transcription and page image (book p. 356)
+The 62 characters are the numbers below 62, in the book's order ($a$--$z$, $A$--$Z$,
+0--9); $a_C$ is 26, the character $A$; $next_C$ adds 1 modulo 62, so $9 \mapsto a$.
+Matches.
+
+## B.10-u4
+@compared: transcription and page image (book p. 356)
+Characters are coded as in B.10-u3, as one-element lists; strings are lists of codes
+below 62. $a_D$ is $A$, $empty_D$ the empty list, $next_D$ as $next_C$, concat appends,
+$ladd(x, s) = xs$, $first_D(\lambda) = A$ and otherwise the first character. Matches.
+
+## B.10-c1
+@compared: transcription and page image (book p. 356)
+$h_{nat}(x) = a^x$ (\hol{hnat}) is a homomorphism $A \to B$, the only one, not
+surjective, and no homomorphism from $A$ to $B$ is bijective on the sorts. The book's
+"not isomorphic" is read as "no bijective homomorphism", the iso of Fact A.14. Matches.
+
+## B.10-c2
+@compared: transcription and page image (book p. 356)
+$g_{nat}(w) = |w|$ (\hol{gnat}) is a homomorphism $B \to A$ and the only one. Matches.
+
+## B.11
+@compared: transcription and page images (book pp. 356-357)
+\hol{final_alg}: $Z_s = \{s\}$ for $s \in S$, so the carrier type is the sort type, and
+$op_Z(s_1 \ldots s_n) = s$; the constants are the case $n = 0$. \hol{final_alg_on} is our
+variant with the carrier element $c(s)$ for sort $s$, for other carrier types. Matches.
+
+## B.11-c1
+@compared: transcription, issue statement and page image (book p. 357)
+For a signature (`wf_sig`) and any algebra $A$: $z_A$ (constant $s$ on $A_s$, `ARB` off)
+is a homomorphism into $Z$ and the only one; $Z$ is final in `Alg SIG`, and every final
+object is isomorphic to it. \hol{final_alg_on_final} proves finality of the variant. The
+issue carries the label `needs-human`, see the front matter. Matches.
+
+## B.12-u1
+@compared: transcription and page image (book p. 357)
+$Z$ for STRING is \hol{final_alg} \hol{string_sig}; read with $ladd_Z$, $first_Z$ for the
+printed $ladd$, $first$ (MISPRINTS.md, \#426). Matches.
+
+## B.13
+@compared: transcription and page image (book p. 357)
+Terms are a datatype: variables `TVar s x`, constants `TConst s c` and applications
+`TOp s f ts` with a nonempty list, each carrying its sort. \hol{wf_term}: $x \in X_s$,
+$c : \to s$, $f : s_1 \ldots s_n \to s$ with $t_i$ of sort $s_i$. \hol{fagt_B_13}
+SIG X s is the well-formed terms of sort $s$; ground terms take $X_s = \varnothing$.
+Since terms are tagged, the book's assumption that the $X_s$ are disjoint from each
+other and from $OP$ is not needed. Matches.
+
+## B.14
+@compared: transcription and page image (book p. 358)
+\hol{ext_asg}: $\overline{asg}$ by recursion on terms (variable, constant, operation);
+\hol{eval_term} is $\overline{asg}$ for the assignment that is `ARB` everywhere, which is
+$eval_A$ on ground terms. Both are defined on all terms; on well-formed terms they are the
+book's. Matches.
+
+## B.15
+@compared: transcription and page image (book p. 358)
+\hol{term_alg}: carriers \hol{fagt_B_13}; a constant gives `TConst`, an operation on
+arguments of the right sorts gives `TOp`, other arguments give `ARB`, as B.7 requires
+(DECISIONS.md 2026-12-21). Matches.
+
+## B.16
+@compared: transcription, issue statement and page image (book p. 358)
+For a signature (`wf_sig`). Item 1: for $asg$ into the carriers, \hol{b16_bar}
+($\overline{asg}$ on well-formed terms, `ARB` off) is a homomorphism agreeing with $asg$
+on variables, and it is the only one. Item 2: \hol{eval_hom} is the only homomorphism
+$T_\Sigma \to A$, and $T_\Sigma$ is initial. Item 3: $f \circ eval_A = eval_B$ on ground
+terms. Item 4: $f \circ \overline{asg_A} = \overline{asg_B}$ when $f \circ asg_A = asg_B$
+on the variables. The book refers to [EM85]; the proof is ours. Matches.

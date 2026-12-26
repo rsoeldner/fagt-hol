@@ -1,0 +1,513 @@
+## A.1
+@compared: transcription and page image (book p. 329)
+`is_category C` is the same predicate as Def 2.10 (\hol{fagt_A_1_def} restates it): a
+record with a set of objects, hom-sets, identities and a composition indexed by three
+objects. The book's typing of $\circ_{(A,B,C)}$ and $id_A$ appears as two closure
+conditions ($id_A \in Mor(A,A)$, composites land in $Mor(A,C)$); associativity and the
+identity laws are the book's. The class of objects is a set of a HOL type `'o`
+(allowed difference 1). Hom-sets need not be disjoint, as in the book. Matches.
+
+## A.3-c1
+@compared: transcription and page image (book p. 330)
+`Sets` is the category of Claim 2.12-c1: all sets of one HOL type `'a` as objects,
+functions `'a -> 'a` that map $A$ into $B$ and are `ARB` off $A$ as morphisms (allowed
+differences 1 and 2); composition and identity as in the book. Matches.
+
+## A.3-c2
+@compared: transcription and page image (book p. 330)
+`Rels` has all sets of one type as objects, the subsets of $A \times B$ as morphisms,
+the diagonal as identity and relational composition as in the book. Matches.
+
+## A.3-c3
+@compared: transcription and page image (book p. 330)
+`Posets`: objects are pairs $(M, O)$ with `is_poset` ($O \subseteq M \times M$,
+reflexive, antisymmetric and transitive on $M$); morphisms are the order-preserving maps
+$M_1 \to M_2$, `ARB` off $M_1$ (allowed difference 2); composition and identities are
+those of `Sets`. Matches.
+
+## A.3-c4
+@compared: transcription and page image (book p. 330)
+Besides `is_category Graphs` the theorem says what `Graphs` is: the well-formed graphs
+(Def 2.1), the graph morphisms (Def 2.4), the composition of Fact 2.5 (`gmor_comp`) and
+the identities `gmor_id`. Matches.
+
+## A.3-c5
+@compared: transcription and page image (book p. 330)
+`GraphsTG TG` is the category of Claim 2.12-c3, defined directly on pairs (graph,
+typing morphism), not as a slice; Example A.6 (A.6-c1) links the two. The theorem holds
+for every record `TG`. Matches.
+
+## A.3-c6
+@compared: transcription and page image (book p. 330)
+`Alg SIG` is the category of Def B.9: algebras as in Def B.7 (`is_alg`), homomorphisms
+as in Def B.8 (`is_hom`, `ARB` off the carriers: DECISIONS.md 2026-12-19, Robert),
+componentwise composition and identities. Proved for every `SIG`. Matches.
+
+## A.4
+@compared: transcription and page images (book pp. 330-331)
+\hol{prod_cat}: objects and hom-sets are products, identity and composition
+componentwise, as in the book. The book does not check the category laws, and no item
+does. Matches.
+
+## A.5
+@compared: transcription and page image (book p. 331)
+\hol{slice_cat}: an object is a pair $(A, f)$ with $f : A \to X$; a morphism from $P$
+to $Q$ is a triple $(P, m, Q)$ with $g \circ m = f$, so it carries its end objects
+(hom-sets of C may overlap). Composition and identity are those of C on the middle
+component. The book does not check the category laws; they are proved as a lemma of
+Thm 4.15 and others. Matches.
+
+## A.6-c1
+@compared: transcription and page image (book p. 331)
+The objects of the slice `Graphs` over `TG` are those of `GraphsTG TG`, and $m$ is a
+typed graph morphism from $P$ to $Q$ exactly when the triple $(P, m, Q)$ is a slice
+morphism. That is the book's claim, with the triple encoding of A.5. Matches.
+
+## A.7
+@compared: transcription and page image (book p. 331)
+\hol{coslice_cat}: dual to A.5, with objects $(A, f)$, $f : X \to A$, and morphisms
+triples $(P, m, Q)$ with $m \circ f = g$. Matches.
+
+## A.8
+@compared: transcription and page image (book p. 332)
+\hol{dual_cat}: same objects and identities, `hom A B = C.hom B A`, and the composite of
+$g$ after $f$ in $C^{op}$ is $f$ after $g$ in $C$; the book's third bullet with the
+letters renamed. The misprint $OB$ for $Ob$ has a MISPRINTS.md row (\#104). Matches.
+
+## A.8-u1
+@compared: transcription and page image (book p. 332)
+The duality principle is a statement about statements; the HOL reads "the dual
+statement of $P$" as $P(C^{op})$. \hol{duality_principle} $P$ says: if $P$ holds in
+every category, then $P(C^{op})$ holds in every category; \hol{fagt_A_8_u1} proves it
+for every $P$ (because $C^{op}$ is a category). The uses in the book (Fact 2.27,
+Fact A.23, Lemma A.25) are proved on their own, not through this theorem. Matches, in
+this semantic reading.
+
+## A.9
+@compared: transcription and page image (book p. 332)
+`iso C A B i`: $i \in Mor(A, B)$ with some $j \in Mor(B, A)$, $i \circ j = id_B$,
+$j \circ i = id_A$; `isomorphic C A B` is the existence of such an $i$. Matches.
+
+## A.10-c1
+@compared: transcription and page image (book p. 332)
+Stated with the inverse $j$ given explicitly instead of `iso`, which is the same by
+Def A.9. Matches.
+
+## A.10-c2
+@compared: transcription and page image (book p. 332)
+Two inverses $j$, $j'$ of $i$ are equal. Matches.
+
+## A.11-c1
+@compared: transcription and page image (book p. 332)
+Four parts. Sets: $f$ is an iso exactly when it is a morphism and `BIJ f A B`. Graphs and
+`GraphsTG TG`: for well-formed graphs (`wf_graph`) and a (typed) graph morphism, iso
+exactly when bijective on nodes and on edges. Alg: for a signature (`wf_sig`), algebras
+and a homomorphism, iso exactly when bijective on every carrier. Sets, Graphs and
+GraphsTG match.
+@finding: the Alg part is stated for chapter 2's category \hol{fagt_2_12_c4_Alg} (`wf_alg_2`, `is_hom_2`), not for `Alg SIG` of Def B.9 that A.3-c6 and the rest of the appendix use. The two differ in the record of an algebra (`opfun` against `opfn`) and in Def B.7's condition that operations are `ARB` off their profiles, so the theorem says nothing about isomorphisms of `Alg SIG`. The claim is easy to transfer, but no theorem does it and no DECISIONS.md row records the choice.
+
+## A.11-c2
+@compared: transcription and page image (book p. 332)
+Product: $(f_1, f_2)$ is an iso of \hol{prod_cat} exactly when $f_1$ and $f_2$ are isos.
+Slice and coslice: the triple $(P, m, Q)$ is an iso exactly when $m$ is an iso of C.
+Matches.
+
+## A.12
+@compared: transcription and page images (book pp. 332-333)
+`mono C B Cc m` and `epi C A B e` as in Def 2.13: the morphism with its objects, and
+the test over all objects and parallel pairs of C. Matches.
+
+## A.13-c1
+@compared: transcription and page image (book p. 333)
+For $m : B \to C$ in a category, $m$ is mono in C exactly when it is epi from $C$ to $B$
+in \hol{dual_cat} C, and dually. Matches.
+
+## A.14
+@compared: transcription, issue statement and page image (book p. 333)
+The Alg bullet is split off into A.14-c1 and A.14-c2 (DECISIONS.md 2026-12-21). Sets:
+mono iff injective; epi iff surjective when the element type has two distinct elements.
+Graphs and GraphsTG: mono iff injective; epi iff surjective under `INFINITE univ` on
+the node and edge types. These are the hypotheses of Fact 2.15 (NEEDS-INFINITE.md row
+2.15, allowed difference 5). Product: mono and epi componentwise, in both directions.
+Slice: mono iff mono in C, and epi in C implies epi in the slice. Coslice: dually. Each
+"not necessarily vice versa" is an existence statement with a counterexample: a
+two-object category \hol{a14_cex} for the slice. The coslice bullet is read with the
+misprint "slice" corrected to "coslice" (MISPRINTS.md, \#302). Matches.
+
+## A.14-c1
+@compared: transcription, issue statement and page image (book p. 333)
+In `Alg SIG`, injective homomorphisms are mono for any carrier type; the converse
+assumes `INFINITE univ(:'a)` on the carrier type (DECISIONS.md 2026-12-21, Robert; allowed
+difference 5). Matches.
+
+## A.14-c2
+@compared: transcription, issue statement and page image (book p. 333)
+Surjective homomorphisms are epi; the converse assumes `INFINITE univ(:'a)` (same
+DECISIONS.md row) and `wf_sig SIG`, which says that `SIG` is a signature. Matches.
+
+## A.15
+@compared: transcription and page images (book pp. 333-334)
+\hol{has_em_factorization} C E M: every $f$ has a factorisation $m \circ e$ with
+$e \in \mathcal{E}$, $m \in \mathcal{M}$ (\hol{is_em_fact}), and any two are related by
+an isomorphism $i$ with $i \circ e = e'$ and $m' \circ i = m$; this spells out "unique up
+to isomorphism". The weak variant drops the second part, and the epi-mono variant takes
+$\mathcal{E}$, $\mathcal{M}$ to be the epis and monos. Matches.
+
+## A.16
+@compared: transcription and page image (book p. 334)
+\hol{jointly_epi}: $e_1$, $e_2$ with common codomain $B$, and every pair $g, h$ out of
+$B$ that agrees after $e_1$ and after $e_2$ is equal. Matches.
+
+## A.17
+@compared: transcription and page image (book p. 334)
+`is_pushout` of Def 2.16, restated by \hol{fagt_A_17_def}: the square commutes and the
+mediating morphism exists uniquely (`∃!`). Names follow the book: $f'$ opposite $f$,
+$g'$ opposite $g$. Matches.
+
+## A.18-c1
+@compared: transcription and page images (book pp. 334-335)
+If $(D, f', g')$ and $(X, k, h)$ are pushouts of the same span, there is exactly one
+$x : D \to X$ with $x \circ g' = h$, $x \circ f' = k$, and it is an isomorphism. A
+pushout followed by an isomorphism is a pushout. Matches.
+
+## A.19
+@compared: transcription, issue statement and page images (book pp. 335-336)
+Parts 1 and 3 are split off (A.19-c1 to c3, DECISIONS.md 2026-12-21). Part 2: every
+componentwise set pushout of well-formed graphs (\hol{gpo}, as in Fact 2.17) is a
+pushout in Graphs, and in `GraphsTG TG` (for `wf_graph TG`) with $D$ typed by the
+induced morphism \hol{gmed}. Existence of a \hol{gpo} is Fact 2.17. Part 4: componentwise
+pushouts form a pushout in \hol{prod_cat}. Part 5: from a pushout in C of $m$, $n$ the
+induced $d : D \to X$ exists and gives a pushout in the slice; in the coslice the
+structure map of $D$ is $s \circ g$. The book's "if C has pushouts" is not needed, as
+each part starts from a given pushout. Matches.
+
+## A.19-c1
+@compared: transcription, issue statement and page images (book pp. 335-336)
+\hol{setpo_sim} is the transitive closure of the union of the two kernels on $A$, and is
+proved an equivalence on $A$. $D$ = \hol{setpo_obj}: the classes (each named by a chosen
+representative), $B \setminus f(A)$ and $C \setminus g(A)$, tagged into the element type
+by an injection `i` from `'a + 'a + 'a`. Such an `i` exists when `INFINITE univ(:'a)`
+(DECISIONS.md 2026-12-21; ENCODING rules 4 and 5). $f'$ and $g'$ are the book's maps.
+Matches.
+
+## A.19-c2
+@compared: transcription, issue statement and page images (book pp. 335-336)
+For any homomorphisms $f$, $g$ out of $A$ a pushout exists in `Alg SIG`. Hypotheses:
+`wf_sig SIG` (a signature), `INFINITE univ(:'a)` and an injection of the
+operation symbols into the carrier type (DECISIONS.md 2026-12-21 and 2026-12-22, Robert;
+NEEDS-INFINITE.md; allowed difference 5, with a counterexample without the injection).
+Matches.
+
+## A.19-c3
+@compared: transcription, issue statement and page images (book pp. 335-336)
+The book gives no example; this one is ours. One sort and one binary operation
+(\hol{c3_sig}); $A$ empty, $B = \{0\}$, $C = \{1\}$. For every $D$, $f'$, $g'$ whose
+carriers form a pushout in Sets, $(D, f', g')$ is not a pushout in `Alg c3_sig`, whatever
+the operation of $D$. This is the book's "not componentwise in general". Matches.
+
+## A.20
+@compared: transcription and page image (book p. 336)
+`is_pushout_complement C A B Cc D f n m g` is `is_pushout C (A,B,Cc,D) (f,m) (g,n)`:
+the square with $m : A \to C$, $g : C \to D$ is a pushout. Neither existence nor
+uniqueness is built in, as in the book. Matches.
+
+## A.21
+@compared: transcription and page image (book p. 336)
+Composition: two pushouts side by side give a pushout of the outer rectangle.
+Decomposition: if (1) and the rectangle are pushouts and (2) commutes, then (2) is a
+pushout; the commuting of (2) is the book's "commutative diagram". Matches.
+
+## A.22
+@compared: transcription and page images (book pp. 336-337)
+`is_pullback` of Def 2.22, restated by \hol{fagt_A_22_def}; dual to A.17. Matches.
+
+## A.23
+@compared: transcription, issue statement and page image (book p. 337)
+Sets: the pullback object is \hol{pb_set} $p$, the pairs $(c, b)$ with $f(c) = g(b)$
+coded into the element type by an injective pairing `p` (\hol{pb_inj}), as in Fact 2.23;
+such a `p` exists for an infinite type (allowed difference 5). Graphs and GraphsTG:
+componentwise, with pairings on nodes and on edges; in GraphsTG the pullback is typed by
+$type_B \circ f'$. Alg: carriers \hol{pb_set} per sort, and $op_A$ on coded pairs is the
+pair of $op_C$ and $op_B$, as in the book with the misprint $s_1 \ldots s_2$ read as
+$s_1 \ldots s_n$ (MISPRINTS.md, \#304). Product, slice and coslice: from given
+pullbacks in C, with the composite to $X$ in the slice and the induced morphism from $X$
+in the coslice. The book's "dual to pushouts" is shown directly. No INFINITE hypothesis
+is needed, as the pairings are arguments. Matches.
+
+## A.24
+@compared: transcription, issue statement and page images (book pp. 337-338)
+\hol{PTNets} has pullbacks: for every cospan $f$, $g$ some $(A, f', g')$ is a pullback.
+Assumes `INFINITE univ` on the place and transition types (allowed difference 5). The
+existence claim matches; the construction is not part of the theorem. The misprints of
+the construction have a MISPRINTS.md row (\#353).
+@finding: the issue statement (\#353) includes the book's construction ($P_A$ the pullback in Sets, $T_A$ the classes of lists, $pre_A$, $post_A$, $f'$, $g'$); \hol{fagt_A_24} states only existence. The proof codes transitions as tuples $(t_B, t_C, pre, post)$ (\hol{a24_Q}). The DECISIONS.md row of 2026-12-25 (A.24 agent, "Robert may reverse", not an approval) records this coding and says the transition set is the book's up to bijection, but no theorem in catA\_24 proves that bijection or states the book's construction.
+
+## A.25
+@compared: transcription and page image (book p. 340)
+Composition: two pullbacks side by side give a pullback of the rectangle.
+Decomposition: if (2) and the rectangle are pullbacks and (1) commutes, then (1) is a
+pullback. The lead-in's "pushout" for "pullback" is outside the lemma (MISPRINTS.md,
+\#212). Matches.
+
+## A.26
+@compared: transcription and page images (book pp. 340-341)
+`is_coproduct C (A,B,D) (iA,iB)`: the mediating morphism exists uniquely (`∃!`). The book
+prints no "unique"; it is meant (MISPRINTS.md, \#213). Matches.
+
+## A.27-c1
+@compared: transcription and page image (book p. 341)
+For given coproducts $A + B$, $A' + B'$ and $f$, $g$, exactly one $h$ satisfies
+$h \circ i_A = i_{A'} \circ f$ and $h \circ i_B = i_{B'} \circ g$. Matches.
+
+## A.28-u1
+@compared: transcription, issue statement and page images (book pp. 341-342)
+\hol{fagt_A_28_u1} SIG A B is the triple ($T_{SPEC}|_\Sigma$, $i_A$, $i_B$): the reduct
+to $\Sigma$ (\hol{reduct} after \hol{inl_alg}) of the quotient term algebra of A.28-u3 over
+the specification of A.28-u2, with $i_{A,s}(x)$ the class of the constant $x^A$, and
+likewise for $B$; `ARB` off the carriers. \hol{fagt_A_28_u1_copair} is $[f,g]$: evaluate
+a chosen representative term in $X$ with $x^A$ read as $f(x)$ and $x^B$ as $g(x)$
+(\hol{ext_cop}). Two lemmas (\hol{fagt_A_28_u1_aux_const}, \hol{fagt_A_28_u1_aux_op}) show
+that evaluating terms gives $f$, $g$ on the new constants and follows the operations;
+they are about terms, not about $[f,g]$ on classes.
+@finding: only the construction is defined. No theorem states that ($A + B$, $i_A$, $i_B$) is a coproduct in `Alg SIG`, that $i_A$, $i_B$ and $[f,g]$ are homomorphisms, that $[f,g]$ does not depend on the representative, or that $[f,g] \circ i_A = f$ and $[f,g] \circ i_B = g$, all of which the book asserts. Binary coproducts in `Alg SIG` are proved elsewhere only as existence of some coproduct (\hol{fagt_11_15_aux_6}, by the pushout of A.19-c2 over the empty algebra, with its hypotheses), not for this construction.
+
+## A.28-u2
+@compared: transcription, issue statement and page images (book pp. 341-342)
+\hol{csig}: the sorts of $\Sigma$, its operations tagged `INL`, and a constant
+$x^A : \to s$ (`INR (INL (s,x))`) for every $x \in A_s$ and $x^B$ (`INR (INR (s,x))`)
+for every $x \in B_s$; the symbol type is a sum, so the unions are disjoint.
+\hol{coprod_eqs}: the pairs of ground terms over $\Sigma$ with the $A$-constants that are
+equal in $A$, and likewise for $B$. That is the book's $E$ read as the issue corrects it
+(an $eval_A$ is only defined on terms without $B$-constants). Proved: $\Sigma(A+B)$ is a
+signature (`wf_sig`), $A$ and $B$ are algebras over their extensions, and each equation
+relates two ground terms of one sort. Matches.
+
+## A.28-u3
+@compared: transcription, issue statement and page images (book pp. 341-342)
+\hol{tcong}: the least congruence on the ground term algebra (\hol{gterm_alg}) containing
+$E$, inductively defined. \hol{fagt_A_28_u3}: carriers are the classes (\hol{tclass}),
+operations act on chosen representatives, `ARB` off the profiles as Def B.7 requires.
+\hol{reduct}: restriction to a subsignature. Proved: both are algebras (for `wf_sig`).
+The book takes $T_{SPEC}$ and the reduct from [EM85]; the definitions are ours. Matches.
+
+## A.28-c1
+@compared: transcription and page image (book p. 341)
+For $A$, $B$ of one type, the tagged copies `IMAGE INL A` and `IMAGE INR B` in the sum
+type have their union as coproduct in Sets, with inclusions. That is the book's
+representation $A \times \{1\} \cup B \times \{2\}$, with `INL`, `INR` as the tags.
+@finding: the theorem is about the two tagged copies in `Sets` at the sum type, i.e. the book's disjoint case $A \cap B = \varnothing$, not about arbitrary $A$ and $B$: it does not show that $A$ and $B$ have a coproduct in `Sets` at their own type, with injections $A \to A \dot\cup B$, which needs fresh elements (allowed difference 5). No DECISIONS.md row records this reading; the formalisation note in issue \#248 asks for the sum type, so the reading was planned.
+
+## A.28-c2
+@compared: transcription and page image (book p. 341)
+For well-formed $G_1$, $G_2$: the graph \hol{g28_coprod} on the sums of the node and the
+edge types, with sources and targets taken in $G_1$ or $G_2$, is a coproduct in Graphs
+of the lifted copies \hol{g28_lift1}, \hol{g28_lift2}, with inclusions; in
+`GraphsTG TG` with the typing \hol{g28_type_cop}. Componentwise, as in the book.
+@finding: as for A.28-c1: the coproduct is of the lifted copies of $G_1$, $G_2$ at the sum types, not of $G_1$ and $G_2$ in Graphs at their own types. Claim 7.1-c5 proves binary coproducts of the graphs themselves in Graphs and GraphsTG under `INFINITE` node and edge types.
+
+## A.28-c3
+@compared: transcription and page image (book p. 341)
+Product: componentwise coproducts give a coproduct in \hol{prod_cat}. Slice: from a
+coproduct in C and objects $f : A \to X$, $g : B \to X$ there is $h = [f,g]$, and
+$(A + B, h)$ with the injections is a coproduct in the slice. Each part starts from
+given coproducts, so the book's "if the underlying categories have coproducts" is not
+needed. Matches.
+
+## A.28-c4
+@compared: transcription and page image (book p. 341)
+A pushout $(D, f', g')$ of $f : X \to A$ and $g : X \to B$ in C, with structure map
+$g' \circ f$, is a coproduct of $(A, f)$ and $(B, g)$ in the coslice. Matches.
+
+## A.29
+@compared: transcription, issue statement and page image (book p. 342)
+Hypotheses: C has all pushouts and all binary coproducts, the book's "a category with
+pushouts and binary coproducts". The coproducts $A_1 + A_2$, $B_1 + B_2$ are given;
+$f_1 + f_2$ is any $f_{12}$ with the two commuting squares; $[a_1, a_2]$ and
+$[e_1, e_2]$ are morphisms `abar`, `ebar` out of the coproducts with $a_i$, $e_i$ their
+components. Part 1: if (1), (2), (3) are pushouts with the three equations, (4) is a
+pushout. Part 2: if (4) is a pushout, there are $D_1$, $D_2$ and morphisms making
+(1)--(3) pushouts with the equations. The proof misprints have a MISPRINTS.md row
+(\#252). Matches.
+
+## A.30
+@compared: transcription and page image (book p. 344)
+`is_initial C I`: $I$ is an object with exactly one morphism to every object. Matches.
+
+## A.31-c1
+@compared: transcription and page image (book p. 344)
+The empty set is initial in Sets. Matches.
+
+## A.31-c2
+@compared: transcription and page image (book p. 344)
+\hol{empty_graph} is initial in Graphs, and with \hol{empty_gmor} as typing in
+`GraphsTG TG`, for every `TG`. Matches.
+
+## A.31-c3
+@compared: transcription and page image (book p. 344)
+For a signature (`wf_sig SIG`), the term algebra with no variables is initial in
+`Alg SIG`; the unique homomorphism into $A$ is evaluation (\hol{eval_hom}). Matches.
+
+## A.31-c4
+@compared: transcription and page image (book p. 344)
+If $I_1$, $I_2$ are initial in C and D, $(I_1, I_2)$ is initial in \hol{prod_cat}. The
+book's "(if they exist)" is the hypothesis. Matches.
+
+## A.31-c5
+@compared: transcription and page image (book p. 344)
+If $I_0$ is initial in C and $i_X : I_0 \to X$, then $(I_0, i_X)$ is initial in the slice.
+Matches.
+
+## A.31-c6
+@compared: transcription, issue statement and page image (book p. 344)
+Corrected statement: the book's "in general, a coslice category has no initial object"
+is false (MISPRINTS.md, \#1390). The theorem: $(X, id_X)$ is initial in the coslice for
+every C and $X$, and the only morphism to $(A, f)$ is $f$. Matches the correction.
+
+## A.32-u1
+@compared: transcription and page image (book p. 344)
+`is_final C Z`: exactly one morphism from every object to $Z$. Matches.
+
+## A.32-c1
+@compared: transcription and page image (book p. 344)
+Stated unfolded: for a singleton $Z$ and any set $A$ there is exactly one function into
+$Z$ that is `ARB` off $A$, i.e. exactly one morphism $A \to Z$ in `Sets`. Matches.
+
+## A.32-c2
+@compared: transcription and page image (book p. 344)
+For a signature (`wf_sig SIG`) and an algebra $Z$ with a one-element carrier for every
+sort, $Z$ is final in `Alg SIG`. Matches.
+
+## A.32-c3
+@compared: transcription and page image (book p. 344)
+Any morphism between two initial objects is an isomorphism; one exists by initiality.
+Matches.
+
+## A.33
+@compared: transcription and page image (book p. 344)
+`is_functor C D F`: objects and morphisms of C go to those of D, composition and
+identities are preserved; `fobj` and `fmor` are `ARB` off the objects and hom-sets of C
+(allowed difference 2). Matches.
+
+## A.35
+@compared: transcription and page image (book p. 345)
+`is_nat_trans C D F G eta`: $\eta_A : F(A) \to G(A)$ for each object, `ARB` off the
+objects (allowed difference 2), and the naturality square for every morphism. Matches.
+
+## A.36
+@compared: transcription and page image (book p. 345)
+\hol{functor_cat}: functors as objects, natural transformations as morphisms,
+componentwise composition and identities, `ARB` off the objects of C. Objects of C and
+D are sets of HOL types, so the book's size question does not arise. The book does not
+check the category laws. Matches.
+
+## A.37
+@compared: transcription, issue statement and page images (book pp. 345-346)
+Bullets 2 and 3 are split off (A.37-c1, A.37-c2; DECISIONS.md 2026-12-21). A
+componentwise mono, epi or iso is a mono, epi or iso in \hol{functor_cat}: the book's
+"if", one direction. Matches.
+
+## A.37-c1
+@compared: transcription, issue statement and page images (book pp. 345-346)
+If D has all pushouts, pointwise pushouts $K_A$ with $\gamma_A$, $\delta_A$ can be chosen
+for all objects $A$. For every such choice \hol{pw_po_functor} (with $K(f)$ the induced
+morphism of $(P_A)$) is a functor, $\gamma$, $\delta$ are natural, and the square is a
+pushout in \hol{functor_cat}. The span is read with $\alpha_A$ for the misprinted
+$\alpha_a$ (MISPRINTS.md, \#271). Matches.
+
+## A.37-c2
+@compared: transcription, issue statement and page images (book pp. 345-346)
+The dual for pullbacks, if D has all pullbacks, with \hol{pw_pb_functor}. Matches.
+
+## A.38
+@compared: transcription and page images (book pp. 346-347)
+$A^*$ = \hol{star_set} (the lists over $A$), $f^*$ = \hol{star_map} (`MAP f`, `ARB` off
+$A^*$). A pullback in Sets goes to a pullback. The book does not define $\square^*$; the
+list reading is the issue's. Matches.
+
+## A.39
+@compared: transcription, issue statement and page images (book pp. 347-348)
+Corrected statement: the book's lemma is false (the mediating map is not unique;
+MISPRINTS.md, \#340). The theorem: if one of the two maps into $D$ is injective, the
+image of the pullback under \hol{pow_set}, \hol{pow_map} (direct image) is a pullback.
+Matches the correction.
+
+## A.40
+@compared: transcription, issue statement and page images (book pp. 348-349)
+For a pullback with $f_2$ and $g_1$ injective (`INJ`), its image under
+\hol{fagt_A_40_u1} is a pullback. Matches.
+
+## A.40-u1
+@compared: transcription, issue statement and page image (book p. 348)
+$A^\oplus$: the finitely supported functions into `num` that are zero off $A$
+(\hol{fcm_multiset}), i.e. the normal forms with $\lambda_i > 0$ (MISPRINTS.md, \#272).
+$f^\oplus(w)(b)$ sums $w(a)$ over the $a$ in $A$ with $f(a) = b$; `ARB` off $A^\oplus$.
+Matches.
+
+## A.41
+@compared: transcription and page image (book p. 350)
+Objects: triples $(a, b, op)$ with $op_i \in Mor_C(F(a), G(b))$ for $i \in \mathcal{I}$
+and `ARB` off $\mathcal{I}$ (allowed difference 2). Morphisms: pairs $(f_A, f_B)$ with
+$G(f_B) \circ op_i = op'_i \circ F(f_A)$ for all $i \in \mathcal{I}$. Componentwise
+identities and composition. Matches.
+
+## A.42-c1
+@compared: transcription and page image (book p. 350)
+The book's "=" is read as an isomorphism of categories (Def A.44): objects of
+$\mathbf{ComCat}(F,G;\varnothing)$ are triples, not pairs. Hypotheses: categories and
+functors. Matches.
+
+## A.43
+@compared: transcription, issue statement and page image (book p. 350)
+Item 1; items 2 and 3 are split off (A.43-c1, A.43-c2; DECISIONS.md 2026-12-21).
+Componentwise monos, epis and isos are monos, epis and isos in the comma category: the
+book's "if". Matches.
+
+## A.43-c1
+@compared: transcription, issue statement and page image (book p. 350)
+If A and B have all pushouts and F maps pushouts to pushouts, every span in
+$\mathbf{ComCat}(F,G;\mathcal{I})$ has a pushout whose components are pushouts in A and
+in B: the book's "constructed componentwise". Matches.
+
+## A.43-c2
+@compared: transcription, issue statement and page image (book p. 350)
+The dual for pullbacks: if A and B have all pullbacks and G maps pullbacks to pullbacks,
+every cospan has a pullback whose components are pullbacks in A and in B. Matches.
+
+## A.44
+@compared: transcription and page image (book p. 351)
+\hol{fun_comp} and \hol{id_functor} are `ARB` off the objects and hom-sets (allowed
+difference 2), so $G \circ F = ID_C$ is an equality of functors on C. Matches.
+
+## A.46
+@compared: transcription, issue statement and page image (book p. 351)
+Stated as ENCODING.md difference 6 allows (DECISIONS.md 2026-12-23): an isomorphism of
+categories between \hol{GraphsExt} (graphs with $s$, $t$ `ARB` off $E$) and
+\hol{functor_cat} \hol{sch_cat} Sets, with the three statements that difference 6
+requires: the same hom-sets, identities and composition as Graphs; every graph
+isomorphic, by identities, to \hol{gnorm} G; and the equivalence (Def A.47) for all of
+Graphs. The schema is read with $e, e' : E \to V$ (MISPRINTS.md, \#277). Node and edge
+types are one type `'a`, the element type of Sets. Matches.
+
+## A.47
+@compared: transcription and page image (book p. 351)
+Functors $F$, $G$, natural transformations $\alpha : G \circ F \Rightarrow ID_C$ and
+$\beta : F \circ G \Rightarrow ID_D$, componentwise isomorphisms. Matches.
+
+## A.48-c2
+@compared: transcription and page images (book pp. 351-352)
+If $G \circ F = ID_C$ and $F \circ G = ID_D$, $F$ is a bijection on objects and on each
+hom-set. Matches.
+
+## A.48-c3
+@compared: transcription, issue statement and page images (book pp. 351-352)
+For an equivalence: $A \cong B$ in C iff $F(A) \cong F(B)$ in D; every object of D is
+isomorphic to some $F(A)$; $F$ is a bijection on each hom-set. That is a bijection of the
+isomorphism classes of objects, with "isomorphism classes of morphisms" read as
+"$F$ is fully faithful" (the issue's reading). The cardinality remark is A.48-c4.
+Matches.
+
+## A.48-c4
+@compared: transcription, issue statement and page image (book p. 352)
+\hol{catN}: the sets `count n`; \hol{FinSets}: the finite sets of numbers; both with all
+functions, `ARB` off the domain. Equivalent and not isomorphic. FinSets is read as the
+finite sets of one HOL type, here `num`, as Sets is (ENCODING.md). Matches.

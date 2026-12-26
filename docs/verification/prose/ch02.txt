@@ -1,0 +1,256 @@
+Prose for chapter 2. One section per item id ("## id"); "@compared:" says what the
+document author compared, "@hol: none" marks an entry without a HOL statement.
+Text is LaTeX; `code` is set in typewriter; \hol{name} must name a HOL theorem,
+definition or constant on origin/main.
+
+## ch2
+Chapter 2 fixes the encodings that every later chapter uses: graphs, graph morphisms,
+categories, mono/epi/iso, pushouts and pullbacks (ENCODING.md, section "Chapter 2").
+All items of the chapter are proved. Three kinds of difference from the book occur and
+are named at the items: morphisms are extensional (\texttt{ARB} off their carriers,
+allowed difference 2); categories live in fixed HOL types (difference 1); and the
+constructions of Facts 2.15, 2.17, 2.23 and Claim 2.25-c1 assume enough elements in
+the node, edge or element type (difference 5).
+
+## 2.1
+@compared: transcription and page image (book p. 21)
+`wf_graph G` says that `s` and `t` map `E` into `V`; the record `graph` holds the four
+components. Nothing differs from the book. As everywhere, `s` and `t` are total HOL
+functions, so their values off `E` are meaningless (allowed difference 6).
+
+## 2.2-c1
+@compared: transcription, issue statement and page image (book p. 21)
+The book's sentence is informal ("almost the same"); the issue states the precise reading
+that the HOL proves in three conjuncts: (1) the pair $(s,t)$ is injective on edges iff no
+two distinct edges are parallel; (2) every relation $R \subseteq V \times V$ gives a graph
+with source `FST` and target `SND` and without parallel edges; (3) every graph without
+parallel edges is isomorphic, by the identity on nodes, to the graph of its relation: the
+HOL gives the edge bijection `b` with `b e = (G.s e, G.t e)` explicitly instead of using
+\hol{gmor_iso}. The second paragraph of Remark 2.2 (undirected graphs) is not formalised.
+
+## 2.3-u1
+@compared: transcription and page image (book p. 22)
+The data of Example 2.3, with nodes $u,v,x,y$ coded as $0,1,2,3$ and edges $a,b$ as $0,1$.
+The theorem \hol{fagt_2_3_u1_wf} proves that $G_S$ is a graph, its components, and that
+$x$ and $y$ are isolated. Matches the figure.
+
+## 2.4
+@compared: transcription and page image (book p. 22)
+`is_gmor G1 G2 f` maps nodes into nodes and edges into edges and preserves source and
+target on `G1.E`. Difference: the two functions are `ARB` off `G1.V` and `G1.E`
+(allowed difference 2), so that equal morphisms are equal HOL values. Injective,
+surjective and isomorphic (bijective) are as in the book, on the carriers.
+
+## 2.5
+@compared: transcription and page image (book p. 22)
+The composite is the componentwise composite, restricted to the carriers of `G1`
+(\hol{restrict}). The hypotheses `wf_graph` on the three graphs say that they are graphs
+in the book's sense (ENCODING.md: "for all graphs" ranges over `wf_graph`). Nothing else
+differs.
+
+## 2.6
+@compared: transcription and page image (book pp. 22--23)
+A typed graph is a pair `(G, type)` with `is_gmor G TG type`; a typed graph morphism is a
+graph morphism with `type2 ∘ f = type1` on the carriers of `G1`. `TG` is a parameter.
+Nothing differs from the book.
+
+## 2.7-c1
+@compared: transcription, issue statement and page image (book p. 23)
+The issue states the book's sentence precisely, and the HOL proves it: in a graph typed
+over $G_T$ (written out as a record, with `s ≠ t` so that $V_T$ has two elements as the
+book's picture shows), every edge goes from an $s$-typed to a $t$-typed node, no node is
+both a source and a target, and there are no loops. "Each node is either a source or a
+sink" is read as "no node has both an outgoing and an incoming edge"; isolated nodes
+count as both. The second part of Example 2.7 (the typing of $G_S$ over $G_T$) has no
+item; see the appendix entry for 2.7.
+
+## 2.8
+@compared: transcription and page image (book pp. 23--24)
+A labelled graph is a record with an underlying graph `base` and label functions `lV`,
+`lE` into fixed sets `LV`, `LE` (the alphabet $L$), `ARB` off the carriers as for
+morphisms. A labelled graph morphism is a graph morphism of the underlying graphs that
+preserves both labels. Nothing else differs.
+
+## 2.9
+@compared: transcription and page image (book pp. 24--25)
+$TG(L)$ is \hol{tg_of_labels}; the two translations are those of Construction 2.9-u1.
+"Bijective correspondence" is stated as four conjuncts: the translation of a labelled
+graph is a typed graph and translating back gives the labelled graph; the translation of
+a typed graph is a labelled graph and translating back gives the typed graph; and a map
+`f` is a labelled graph morphism iff it is a typed graph morphism between the
+translations, in both directions. The morphism itself is not changed, as in the book.
+
+## 2.9-u1
+@compared: transcription and page image (book p. 24)
+`label_to_typed` and `typed_to_label` are the book's two constructions; $type_E(x)$ is
+restricted to the edges, and $l_E(e)$ takes the middle component of $type_E(e)$. Nothing
+else differs.
+
+## 2.10
+@compared: transcription and page image (book p. 25)
+`is_category C` states the book's conditions on the record `cat` (objects, hom-sets,
+identities, composition indexed by three objects). Difference: the class of objects is a
+set of a HOL type `'o` and morphisms have a HOL type `'m` (allowed difference 1). Hom-sets
+need not be disjoint, as in the book.
+
+## 2.11-u1
+@compared: transcription and page image (book p. 25)
+Notation only. Because hom-sets need not be disjoint, a morphism alone does not determine
+its domain; "domain" and "codomain" are therefore relations (`is_dom`, `is_cod`) between
+a category, an object and a morphism, and `is_arrow C A B f` is $f : A \to B$.
+
+## 2.12-c1
+@compared: transcription, issue statement and page image (book p. 26)
+`Sets` has as objects all sets of one HOL type `'a` and as morphisms functions `'a -> 'a`
+that map $A$ into $B$ and are `ARB` off $A$ (allowed differences 1 and 2); composition and
+identity as in the book.
+
+## 2.12-c2
+@compared: transcription, issue statement and page image (book p. 26)
+`Graphs` has the graphs with node and edge types fixed as objects and graph morphisms as
+morphisms, with the composition of Fact 2.5 and componentwise identities (both restricted
+to the carriers). Nothing else differs.
+
+## 2.12-c3
+@compared: transcription, issue statement and page image (book p. 26)
+`GraphsTG TG` has the pairs `(G, type)` with `G` a graph typed over `TG` as objects and
+typed graph morphisms as morphisms. The theorem holds for every record `TG`; `wf_graph TG`
+is not needed. Nothing else differs.
+
+## 2.12-c4
+@compared: transcription, issue statement and page image (book p. 26)
+Chapter 2 builds its own $\mathbf{Alg}(\Sigma)$ for this claim (`wf_alg_2`, `is_hom_2`,
+\hol{fagt_2_12_c4_Alg}); the signatures are those of Def B.1 (`wf_sig`). An algebra has a
+carrier per sort (empty off the declared sorts) and an operation function on argument
+lists; a homomorphism is `ARB` off the carriers, the convention that DECISIONS.md
+(2026-12-19, Robert) fixes for the homomorphisms of Def B.8. The hypothesis `wf_sig SIG` says that `SIG` is a signature. Composition and
+identities are componentwise, as in the book.
+
+## 2.13
+@compared: transcription and page image (book p. 26)
+`mono`, `epi` and `iso` take the category and the two objects as arguments and quantify
+over all objects and parallel pairs, as the book does. Nothing differs.
+
+## 2.14-c1
+@compared: transcription, issue statement and page image (book p. 26)
+Three conjuncts, one each for mono, epi and iso. Nothing differs.
+
+## 2.14-c2
+@compared: transcription, issue statement and page image (book p. 26)
+Part (a) for every category; part (b) by a witness: a category with object type `bool` and
+morphism type `num`, two objects and one non-identity arrow, in which that arrow is mono
+and epi but not iso. The book gives no witness. Nothing else differs.
+
+## 2.15
+@compared: transcription and page image (book p. 27)
+Mono iff injective and iso iff bijective hold without extra hypotheses in all three
+categories. The epi parts have extra hypotheses (NEEDS-INFINITE.md, allowed difference
+5): in Sets, that the element type has two distinct elements; in Graphs and GraphsTG,
+`INFINITE univ` on the node and on the edge type. Without them the statement is false for
+small types (one-element types: the empty graph into a one-node graph is epi but not
+surjective). Here the type variables are named `'v` and `'e`, but `graph` takes its edge
+type first, so `'v` is the edge type; both are assumed infinite, so this does not matter.
+
+## 2.16
+@compared: transcription and page image (book p. 29)
+`is_pushout C (A,B,Cc,D) (f,g) (f',g')` is the commuting square plus the universal
+property with a unique mediating morphism. Existence is not built in, as in the book.
+Nothing differs.
+
+## 2.17
+@compared: transcription and page image (book pp. 29--30)
+The quotient construction is captured by \hol{spo}: `D` is jointly covered by `f'` and
+`g'`, and two elements of $B \dot\cup C$ (coded with `INL`, `INR`) have the same image iff
+they are related by the equivalence generated by $f(a) \sim g(a)$. So `D` is the set of
+classes up to a renaming of each class into the element type, not the set of classes
+itself (that set lives in a different HOL type; allowed difference 1). The HOL proves: an
+`spo` exists if `INFINITE univ` on the element type (allowed difference 5); every `spo` is
+a pushout and has properties 1--4 (\hol{po_props}; property 4 as a bijection onto
+$C \dot\cup (B \setminus f(A))$). For Graphs, \hol{gpo} is `spo` on nodes and on edges with
+graph morphisms `f'`, `g'`; it exists if `INFINITE univ` on both types, is a pushout and
+has properties 1--4 componentwise. For GraphsTG, a `gpo` square of typed graphs is a
+pushout when `D` is typed by the mediating morphism (\hol{gmed}); the book does not say
+how `D` is typed. The GraphsTG part does not repeat existence and properties 1--4, which
+concern the same underlying graphs as the Graphs part. NEEDS-INFINITE.md still lists 2.17
+as "suspected, unchecked"; the theorem carries the hypotheses.
+
+## 2.18-u1
+@compared: transcription, issue and page image (book p. 30)
+`sets_po` is the book's set $D$ of equivalence classes on $B \dot\cup C$ (a set of sets of
+`INL`/`INR` values), with `eq_class` the class under the closure of \hol{sim_rel}. This
+item is a definition only, as its issue asked. The remark's last sentence ("the result $D$
+is then the pushout object") is not proved for `sets_po` itself; Fact 2.17 proves it for
+the renamed form `spo`. See the section on problems.
+
+## 2.19-u1
+@compared: transcription and page image (book pp. 30--31)
+The data of Example 2.19: $a,b,c,d$ coded as 10--13, the classes $[1],[3],[4],[8]$ coded
+as 1, 3, 4, 8, and the four graphs and their morphisms with our numbering of nodes and
+edges. The theorem proves the four classes (as the elements of $B \dot\cup C$ with each
+value), that the Sets square is an `spo` and a pushout, and that the graph square is a
+`gpo` and a pushout. I checked the node and edge maps against the figure on p. 31.
+
+## 2.20
+@compared: transcription and page image (book p. 31)
+(a) is stated as: two pushouts of the same span have an isomorphism between their objects
+that commutes with both pairs of morphisms (slightly more than "unique up to
+isomorphism"). (b) composition and decomposition as in the book; decomposition needs the
+commuting right square, which the book's "commutative diagram" provides. Nothing else
+differs.
+
+## 2.21-u1
+@compared: transcription and page image (book p. 33)
+The six graphs of Example 2.21 (square (1) is that of 2.19-u1) and their morphisms. The
+theorem proves that (1), (2) and (1)+(2) are pushouts in Graphs. I checked the maps
+against the figure on p. 33.
+
+## 2.22
+@compared: transcription and page image (book p. 33)
+Dual of Def 2.16, with the same argument order. Nothing differs.
+
+## 2.23
+@compared: transcription and page image (book p. 34)
+The pullback object must be a set of the same element type as $B$ and $C$, so the pairs
+$(c,b)$ are coded by an injective pairing function `p` (\hol{pb_inj}) into that type:
+`pb_set p C B f g` is the image of $\{(c,b) \mid f(c) = g(b)\}$ under `p`. Such a `p`
+exists if `INFINITE univ` on the element type (allowed difference 5). For every injective
+pairing the construction is a pullback with properties 1 and 2 (\hol{pb_props}); property
+3 is proved for every commuting square. Graphs and GraphsTG: componentwise with injective
+pairings on nodes and on edges; in GraphsTG the pullback object is typed by
+$type_B \circ f'$, which the book does not state. NEEDS-INFINITE.md still lists 2.23 as
+"suspected, unchecked"; the theorem uses `pb_inj` instead.
+
+## 2.24-c1
+@compared: transcription, issue statement and page image (book p. 34)
+As in the issue: the preimage and the intersection, with inclusions, are pullbacks (not
+"the" pullback, which is only unique up to isomorphism), in Sets, Graphs and GraphsTG.
+For graphs `subgraph B D` replaces "inclusion", and preimage and intersection are taken
+componentwise. Nothing else differs.
+
+## 2.25-c1
+@compared: transcription, issue statement and page image (book p. 34)
+A pushout with $f$ or $g$ injective is a pullback, in all three categories. Extra
+hypotheses (DECISIONS.md row of 2026-12-23, allowed difference 5): Sets assumes two
+distinct elements in the element type; Graphs and GraphsTG assume `INFINITE univ` on the
+node and edge types, and GraphsTG also `wf_graph TG`.
+
+## 2.25-c2
+@compared: transcription, issue statement and page image (book p. 34)
+As in the issue, which corrects the book's "Graphs$_{GT}$" to Graphs$_{TG}$ (MISPRINTS.md):
+a pullback with $f$, $f'$ injective, $f$ and $g$ jointly surjective and $g$ injective up to
+$f'$ is a pushout; for graphs, each condition on nodes and on edges. The theorem in
+`graph2_3bScript.sml` carries the comment "Claim 2.25(2)". No extra hypotheses.
+
+## 2.26-u1
+@compared: transcription and page image (book pp. 34--35)
+The data of Example 2.26: $a,b,c,d$ coded as 10--13 and the pairs $(5,1),(5,2),(6,3)$ as
+51, 52, 63; the four graphs share their node numbers, and all four morphisms are
+identities on numbers. The theorem proves that both squares are pullbacks. The book's
+"pullback object $D$" is a misprint for $A$ (MISPRINTS.md). I checked the maps against
+the figure on p. 35.
+
+## 2.27
+@compared: transcription and page image (book p. 35)
+Dual of Fact 2.20, in any category: (a) with an isomorphism commuting with both
+projections; (b) composition, and decomposition with the commuting left square. Nothing
+else differs.

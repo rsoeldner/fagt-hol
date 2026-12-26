@@ -1,0 +1,185 @@
+## 8.1
+@compared: transcription and page image (book p. 172)
+\hol{wf_egraph}: the six source and target functions map into the right sets;
+\hol{is_egmor}: five component maps into the right sets, equal to `ARB` off the carriers
+(allowed difference 2), commuting with all six source and target functions. Matches.
+
+## 8.3
+@compared: transcription and page image (book p. 173)
+\hol{EGraphs}: objects the E-graphs, morphisms the E-graph morphisms, componentwise
+identity and composition. The book does not prove the category axioms; no HOL theorem
+states `is_category EGraphs` on its own (for \hol{AGraphs} it is
+\hol{fagt_8_12_aux_cat}). Matches the definition.
+
+## 8.4
+@compared: transcription and page image (book p. 173)
+\hol{is_attr_graph}: an E-graph, a $DSIG$-algebra, $S'_D \subseteq S_D$, $V_D$ the union of
+the carriers $D_s$ ($s \in S'_D$), and these carriers pairwise disjoint (the book's
+$\dot\bigcup$, read as union of disjoint sets, as the issue NOTES propose).
+\hol{is_attr_gmor}: an E-graph morphism and an algebra homomorphism with
+$f_{G,V_D}(x) = f_{D,s}(x)$ for $x \in D_s$, $s \in S'_D$ (square (1)). Matches.
+
+## 8.5
+@compared: transcription and page images (book pp. 173-174, 353-356)
+\hol{fagt_8_5_c2} follows Ex B.10 if the characters are numbered in the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (`V_char 26` is $a_D = A$; `next` is $n + 1$ mod 62, so z goes to A, Z to 0 and 9 to a; `first` of the empty string is $A$). The source comments use another numbering for the strings; see 8.5-c3.
+The signature \hol{dsig}: sorts char, string, nat, pDK and the operations of Ex B.3
+($a$, $next$, $empty$, $concat$, $ladd$, $first$, $zero$, $succ$, $add$, $mult$) plus
+$in, out, inout, return$. Checked against p. 354. The example as a whole is covered by
+8.5-c1 to c3.
+
+## 8.5-c1
+@compared: transcription, issue statement and page images (book pp. 173-174)
+$(G, D)$ = (\hol{fagt_8_5_c3}, \hol{fagt_8_5_c2}) is an attributed graph over
+\hol{dsig} with $S'_D$ = \hol{dsig_SD} = \{string, nat, pDK\}. The carriers are disjoint
+because data values are tagged by sort (`V_string`, `V_nat`, `V_pdk`). Matches.
+
+## 8.5-c2
+@compared: transcription and issue statement (our split of 8.5-c1; book p. 174)
+\hol{fagt_8_5_c2}: carriers \hol{dsig_carrier} (62 characters, words over them, all
+natural numbers, the four constants of pDK) and the operations \hol{dsig_opfn}, `ARB` off
+the declared arities. The theorem shows \hol{wf_sig} \hol{dsig} and that this is a
+\hol{dsig}-algebra. The character numbering is discussed at 8.5. Matches otherwise.
+
+## 8.5-c3
+@compared: transcription, issue statement and page images (book pp. 173-174)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
+\hol{fagt_8_5_c3}: $V_G$, $E_G$, $E_{NA}$, $E_{EA}$ and the six functions as listed in
+the book, $V_D$ the union of the nat, string and pDK carriers. Strings: "add", "Nat",
+"p1", "p2", read in the numbering of the source comment (A--Z first); in the algebra's
+own numbering, which follows the book, they are "ADD", "nAT", "P1", "P2" (see the finding). The theorem is \hol{wf_egraph}. Checked
+item by item against the list on p. 174 and the drawing. Matches.
+
+## 8.6
+@compared: transcription and page image (book p. 174)
+\hol{AGraphs} SIG Sd: objects pairs $(G, D)$ with \hol{is_attr_graph}, morphisms pairs
+$(f_G, f_D)$ with \hol{is_attr_gmor}, componentwise identity and composition (the algebra
+part `ARB` off the carriers). Depends on $DSIG$ and $S'_D$, as the issue NOTES say.
+Matches.
+
+## 8.7
+@compared: transcription and page image (book p. 175)
+\hol{is_attr_type_graph}: an attributed graph $(TG, Z)$ with $Z$ =
+\hol{final_alg_on} zc SIG, the final algebra whose carrier at sort $s$ is $\{zc(s)\}$, for
+an injective map `zc` from sorts into the data element type. The book's $Z_s = \{s\}$ is
+the case `zc` = `I` (8.9-c1). DECISIONS.md (2026-12-23, Def 8.7/8.8) records the
+change: with $\{s\}$ the data element type would have to be the sort type. Typed graphs
+and morphisms as in the book ($t^2 \circ f = t^1$). Matches up to this representation.
+
+## 8.8
+@compared: transcription and page image (book p. 175)
+\hol{AGraphs_ATG} is \hol{slice_cat} of \hol{AGraphs} over $(TG, Z)$, the slice reading
+of the issue NOTES. Matches.
+
+## 8.9-u1
+@compared: transcription and page image (book p. 176)
+@hol: none
+A drawing convention with no mathematical content. Not formalised: DECISIONS.md
+(2026-12-24, Def 8.9-u1, approved by Robert on 2026-12-25). Items whose book statement is
+a figure in this notation state the graph explicitly.
+
+## 8.9-c1
+@compared: transcription, issue statement and page image (book p. 176)
+For every signature and sort $s$: the carrier of \hol{final_alg_on} `I` at $s$ is
+$\{s\}$. Stated for every signature, not only the $DSIG$ of Ex 8.5. Matches.
+
+## 8.9-c2
+@compared: transcription, issue statement and page image (book p. 176)
+\hol{ex89_TG} (nodes Method, Parameter, Class; data nodes string, nat, pDK; edges param,
+type; the five node attributes and order) is an attributed type graph with `zc` = `I`,
+and $t = $ (\hol{ex89_tG}, \hol{ex89_tD}) is an attributed graph morphism from $AG$ of
+Ex 8.5 into it. Checked against the type graph on p. 176. Matches.
+
+## 8.10
+@compared: transcription and page image (book p. 177)
+\hol{is_M_attr_mor}: a morphism of \hol{AGraphs}, injective on $V_G$, $E_G$, $E_{NA}$,
+$E_{EA}$, and bijective on every carrier of every sort (an isomorphism of algebras).
+DECISIONS.md (2026-12-19, Robert) records `BIJ` on all sorts, not only on $S'_D$.
+Injectivity of $f_{V_D}$ is not required; the book says it follows. Typed version
+\hol{is_M_typed_mor} as in the book. Matches.
+
+## 8.11-c1
+@compared: transcription, issue statement and page image (book p. 177)
+Every $f \in \mathcal{M}$ is mono in \hol{AGraphs} and in \hol{AGraphs_ATG}, and
+$\mathcal{M}$ is closed under composition, both untyped and typed. Matches.
+
+## 8.11-c2
+@compared: transcription, issue statement and page image (book p. 177)
+$f \in \mathcal{M}$ bijective in all five graph components is an isomorphism in
+\hol{AGraphs} and in \hol{AGraphs_ATG}. The book says "$f_G$ bijective"; the HOL lists
+the five components, as the issue does. Matches.
+
+## 8.11-c3
+@compared: issue statement (our split of 8.11-c2)
+The componentwise inverse (\hol{egmor_inv}) of an E-graph morphism bijective in all five
+components is an E-graph morphism. Matches.
+
+## 8.11-c4
+@compared: issue statement (our split of 8.11-c2)
+The sortwise inverse (\hol{alg_inv}) of a sortwise bijective homomorphism is a
+homomorphism and inverse on both sides. Matches.
+
+## 8.12
+@compared: transcription, issue statement and page images (book pp. 177-178)
+\hol{apo} is the construction a)–d): Sets pushouts (\hol{spo}) on $V_G$, $E_G$,
+$E_{NA}$, $E_{EA}$; $V_D^3 = V_D^2$, $D^3 = D^2$ with $f' = id$ and $g' = g \circ f^{-1}$
+on data; the source and target functions of $G^3$ compatible with $f'$, $g'$. The theorem
+states: (1) such a construction exists (under `INFINITE` on the four graph element
+types); (2) it is a pushout in \hol{AGraphs} and $f' \in \mathcal{M}$; (3) the source and
+target functions are determined; (4) any pushout is isomorphic to it; (5) the typing $t^3$
+exists uniquely, and (6) with it the square is a pushout in \hol{AGraphs_ATG}. The size
+hypothesis is allowed difference 5, recorded in ENCODING.md (pushouts compared with
+Fact 8.12) and DECISIONS.md (4.11-c9 row). It does not need the Alg pushout hypotheses of
+A.19-c2, since the data part is that of $AG^2$. The page prints $t_1, t_2$; the
+MISPRINTS.md row and the issue correct to $t^1, t^2$. Matches.
+
+## 8.13-c1
+@compared: transcription, issue statement and page image (book pp. 178-179, Fig. 8.1)
+@finding: stated in $\mathbf{AGraphs}$, while p. 178 and the issue statement say $\mathbf{AGraphs_{ATG}}$. \hol{fagt_8_12} gives the typed pushout, but needs typings of the span, and none are given for \hol{ex813_G0} or \hol{ex813_G2}; so the typed form would follow once typings are given, and is not proved.
+@finding: the issue for 8.13-c1 describes $AG^3$ of Fig. 8.1 concretely; the theorem does not write it out (any result of the 8.12 construction).
+$AG^0$ = \hol{ex813_G0} (the Class node $c$ with its cname edge), $AG^1$ =
+\hol{fagt_8_5_c3}, $AG^2$ = \hol{ex813_G2} ($m2$ with mname "fac", noOfPars 2,
+parameters $par_4$, $par_5$ with p4/in and p5/return, orders 1 and 2), all with the data
+algebra \hol{fagt_8_5_c2}; $f$, $g$ the inclusions \hol{ex813_incl}. The theorem: the
+construction of 8.12 exists for this span and every such result is a pushout in
+\hol{AGraphs}. The book says $\mathbf{AGraphs_{ATG}}$ and draws $AG^3$; the HOL states the
+pushout in the untyped category and leaves $AG^3$ as "any result of the construction"
+instead of the drawn graph. The typed pushout would follow from 8.12 (6) once typings are
+given; they are not given here, so it is not proved. Checked $AG^0$, $AG^2$ against Fig. 8.1.
+
+## 8.13-c2
+@compared: transcription, issue statement and page image (book p. 178)
+@finding: the strings of the graph are numbered A--Z = 0--25, a--z = 26--51, 0--9 = 52--61, as the source comments say ("numbered as in Ex B.10"), but the algebra \hol{fagt_8_5_c2} follows Ex B.10 with the book's order a--z = 0--25, A--Z = 26--51, 0--9 = 52--61 (its constant $a_D$ = `V_char 26` is $A$, and `next`, `first` are the book's). Read in the algebra's numbering, "add" = [26;29;29] is "ADD", "fac" = [31;26;28] is "FAC", "Nat" = [13;26;45] is "nAT", "p1" = [41;53] is "P1"; digits are not affected. The claims are about these lists, so they hold as stated, but the attribute values are not the book's strings. No claim evaluates $a$, `next` or `first` on these strings: the only use of $a$ on values is in 10.20-c1 (\hol{fagt_10_20_c1_aux_s_opD}: `[]` and `[26]`, values of the algebra's own terms, not compared with the named strings).
+@finding: minor: stated in $\mathbf{AGraphs}$, as 8.13-c1; its issue statement does not name $\mathbf{AGraphs_{ATG}}$.
+The data part of the inclusions is the identity on $D$, both are in $\mathcal{M}$, and the
+componentwise pushout of 8.12 exists and is a pushout. Same remark as 8.13-c1 on the
+category. Matches the issue otherwise.
+
+## 8.14
+@compared: transcription, issue statement and page images (book p. 180)
+\hol{apb}: an E-graph pullback (\hol{epb}) with $D^0 = D^1$, $f_D = id$, $g_D = f'^{-1}_D
+\circ g'_D$. Untyped: for $f' \in \mathcal{M}$ such a pullback exists, $f \in \mathcal{M}$,
+and it is a pullback in \hol{AGraphs}. Typed: in addition $t^0 = t^1 \circ f = t^2 \circ
+g$ and the square is a pullback in \hol{AGraphs_ATG}. No size hypothesis. The uniqueness
+up to isomorphism is not stated separately (it holds for any pullback). The page prints
+"of $f, g$ with $f \in \mathcal{M}$"; the MISPRINTS.md row and the issue correct to
+$f', g'$. Matches.
+
+## 8.15-c1
+@compared: transcription, issue statement and page image (book p. 180)
+General pullbacks exist in \hol{AGraphs} (under `INFINITE` on all five element types,
+including data nodes `'vd`) and in \hol{AGraphs_ATG} (under `INFINITE` on the graph types
+and the sort type, and `INJ zc`). ENCODING.md difference 5 (general pullbacks code pairs
+in the data type) and DECISIONS.md (Def 8.7/8.8 row) record these. Matches.
+
+## 8.16
+@compared: transcription and page image (book p. 180)
+Every pushout along $m \in \mathcal{M}$ in \hol{AGraphs} and \hol{AGraphs_ATG} is a
+pullback, under `INFINITE` on the four graph element types. DECISIONS.md (2026-12-23,
+Fact 8.16) records the form and the hypothesis. Matches.
+
+## 8.17-c1
+@compared: transcription, issue statement and page image (book p. 180)
+@finding: stated in $\mathbf{AGraphs}$, while p. 178 and the issue statement say $\mathbf{AGraphs_{ATG}}$. \hol{fagt_8_12} gives the typed pushout, but needs typings of the span, and none are given for \hol{ex813_G0} or \hol{ex813_G2}; so the typed form would follow once typings are given, and is not proved.
+Every result of the 8.12 construction for the span of 8.13-c1 is a pullback in
+\hol{AGraphs}. As for 8.13-c1, the book's category is \hol{AGraphs_ATG}; the HOL states the
+untyped case. Same finding as 8.13-c1.

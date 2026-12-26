@@ -1,0 +1,360 @@
+% Hand-written front matter. Placeholders (at-sign, SEC:, a section name, at-sign) are filled by tools/sections.py; REV by the commit.
+\title{Fundamentals of Algebraic Graph Transformation in HOL4\\[0.5em]
+\large Verification document for the formalisation \texttt{fagt-hol}}
+\author{Generated from the repository at origin/main,\\ commit \texttt{@REV@}}
+\date{}
+\maketitle
+\tableofcontents
+
+\part{About this document}
+
+\chapter{Purpose, and how to check}\label{ch:purpose}
+
+\section{What this document is}
+The repository \texttt{fagt-hol} formalises in HOL4 the definitions and results of
+H.~Ehrig, K.~Ehrig, U.~Prange and G.~Taentzer, \emph{Fundamentals of Algebraic Graph
+Transformation} (Springer, 2006), cited as ``the book''. This document lets a reader who
+knows the book, but not the project, check two things without opening anything else:
+\begin{enumerate}
+\item that every theorem is proved: no gap (\texttt{cheat}), no axiom, no oracle;
+\item that each HOL statement says what the book says, and where it does not, how and why
+  it differs.
+\end{enumerate}
+The document is evidence, not a summary of success. Where a statement is weaker than the
+book, carries a hypothesis the book does not state, or was not checked, the item says so,
+and Chapter~\ref{ch:problems} collects those places.
+
+Part~II has one section per item, in book order. Each gives the book's number, title,
+page and lines; the statement in the book's wording with its diagrams; where the issue
+corrects or sharpens the statement, the statement the HOL theorem was reviewed against;
+the HOL statement as HOL prints it; the theory, file and line; the issue and the PR that
+closed it; what was checked and by whom; and notes on how to read the HOL and what
+differs. A helper definition that a HOL statement uses is printed once, in
+Appendix~\ref{ch:helpers}, and linked from every statement that uses it.
+
+\section{How the document is made}
+Nothing in the HOL statements is typed by hand. A script
+(\texttt{docs/verification/tools/gen.py}) builds every theory at origin/main, loads all of
+them into one HOL session, and prints each stored theorem and definition with its
+hypotheses, tags and the constants it mentions (\texttt{tools/dump.sml}). The item
+sections take the HOL text from that dump; the book statements come from the project's
+transcription of the book and from the issues; the notes come from one hand-written file
+per chapter (\texttt{docs/verification/prose/}). The script refuses to write the document
+when an item has no HOL statement, no book statement or no notes, when a name used in the
+notes does not exist at origin/main, or when a HOL statement contains a hypothesis that
+the script can recognise (\texttt{INFINITE}, \texttt{zc s = s}, \texttt{FINITE},
+\texttt{DISJOINT}, an injective pairing, two distinct elements) and the notes do not
+mention it.
+
+The book's statements and diagrams are quoted with page and line, as the project's
+publication policy allows. The book's proofs are not reproduced; where a note needs to
+say how something is proved, it says it in its own words.
+
+\section{How to check that every theorem is proved}
+From a clone of the repository at the commit named on the title page, with Nix
+installed (the flake pins HOL4 and the build tool \texttt{holbuild}):
+\begin{Verbatim}[fontsize=\small]
+git checkout @REV@
+nix develop -c holbuild build --tactic-timeout 12.5
+theories=$(find . -name '*Script.sml' -not -path './.holbuild/*' \
+             | sed 's#.*/\(.*\)Script\.sml#\1Theory#' | sort)
+nix develop -c holbuild check $theories
+\end{Verbatim}
+The first command builds all theories. HOL4 is an LCF-style prover: a theorem can only be
+made by the kernel's inference rules, so a theory that builds contains only derived
+theorems, unless an axiom, an oracle or a gap was used. The second command loads every
+theory and prints one line for each theorem that depends on an oracle other than
+\texttt{DISK\_THM} (a \texttt{cheat} is such an oracle), each theorem with undischarged
+hypotheses, each axiom declared outside HOL's own theories, and each use of a call that
+bypasses the kernel; it exits non-zero if there is any, and otherwise prints
+``clean'' per theory. The tactic timeout of 12.5 seconds is the one the project's CI uses;
+on a loaded machine the default of 2.5 seconds can stop slow proof steps, which is a
+failure of the build, not of a proof.
+
+For this document the author ran both commands at origin/main \texttt{@REV@}: the build
+succeeded (holbuild reused its cached results for theories whose sources had not
+changed), and the check reported all theories clean. CI's build run on the push of that
+revision also succeeded. The same two steps run in CI on
+every pull request and on every push to main (\texttt{.github/workflows/build.yml}),
+together with a style check that rejects the words \texttt{cheat}, \texttt{mk\_thm},
+\texttt{new\_axiom}, \texttt{Unsafe} and \texttt{mk\_oracle\_thm} in the sources (\texttt{tools/check\_theories.py}). The kernel dump was checked again
+by the generator: Chapter~\ref{ch:coverage} gives the counts.
+
+\section{What ``proved'' does and does not mean here}
+A proved HOL theorem says exactly what its HOL statement says. Whether that is what the
+book says is the second question, and the harder one. The item sections record, for each
+item, which of these checks it had:
+\begin{description}
+\item[built in CI] the theorem is in a theory that builds at origin/main, and the check
+  above reports it clean;
+\item[statement review by model] the project's review step compared the HOL statement
+  with the issue's statement after the proof was written. Most reviews were done by a
+  small model (deepseek-v4.1-flash); the record gives the model and the number of runs.
+  A PASS is a weak signal, not a proof of fidelity;
+\item[compared by the document author] the author of this document (a Claude model, in
+  the session that wrote it) compared the HOL statement with the book page and with the
+  issue, and wrote the notes. The line says what was compared;
+\item[seen by Robert] Robert Soeldner, who runs the project, decided or approved a
+  question about this item; only where a row of DECISIONS.md names the item and its
+  ``by'' column says that Robert decided or approved. Rows that say ``Robert may reverse'',
+  ``for Robert'', ``under Robert's rule'' or ``needs Robert's approval'' do not count.
+\end{description}
+
+\chapter{Coverage}\label{ch:coverage}
+@SEC:coverage@
+
+\chapter{Reading guide}\label{ch:reading}
+
+\section{HOL notation}
+HOL4 is higher-order logic with polymorphic types. The statements are printed by HOL in
+its Unicode syntax:
+\begin{description}
+\item[$\vdash\ t$] $t$ is a theorem. A theorem in this document has no hypotheses: every
+  assumption is written as an implication inside $t$.
+\item[$\forall x.\ $, $\exists x.\ $, $\exists!x.\ $, $\lambda x.\ $] quantifiers and
+  function abstraction. $\land$, $\lor$, $\Rightarrow$, $\Leftrightarrow$, $\lnot$ are the
+  connectives; $\Rightarrow$ and $\Leftrightarrow$ bind weaker than $\land$ and $\lor$.
+\item[\texttt{f x y}] application of \texttt{f} to \texttt{x} and \texttt{y}; functions
+  are curried. \texttt{(x,y)} is a pair; \texttt{FST}, \texttt{SND} its projections.
+\item[\texttt{'a}, \texttt{'v}, \texttt{'e}] type variables. A theorem holds for every
+  instance of its type variables. \texttt{𝕌(:'a)} is the set of all values of type
+  \texttt{'a}; \texttt{INFINITE 𝕌(:'a)} says that type is infinite.
+\item[\texttt{x ∈ s}, \texttt{∅}, \texttt{∪}, \texttt{∩}, \texttt{⊆}, \texttt{IMAGE f s}]
+  sets are predicates on a type (\texttt{'a set}). \texttt{INJ f A B},
+  \texttt{SURJ f A B}, \texttt{BIJ f A B}: \texttt{f} maps \texttt{A} into \texttt{B} and
+  is injective, surjective, bijective on \texttt{A}. \texttt{DISJOINT A B}: no common
+  element.
+\item[\texttt{r.f}] field \texttt{f} of a record \texttt{r}; \texttt{r with f := v} is
+  \texttt{r} with that field changed; \texttt{<| f := v; g := w |>} is a record value.
+\item[\texttt{ARB}] a fixed but unspecified value of each type. It is used for the values
+  of a function outside the set where it matters (see difference 2 below).
+\item[\texttt{@x. P x}] some \texttt{x} with \texttt{P x} (Hilbert choice), if one exists.
+\item[\texttt{INL}, \texttt{INR}] the injections into a sum type \texttt{'a + 'b}.
+\item[\texttt{SOME x}, \texttt{NONE}] the option type.
+\end{description}
+A definition is printed as the theorem that defines the constant, usually an equation
+\texttt{⊢ ∀x. c x ⇔ …} or \texttt{⊢ ∀x. c x = …}. An inductive definition is printed as
+its rules. Constants of the project are set in typewriter; the reader can look each up in
+Appendix~\ref{ch:helpers} or at its item.
+
+\section{Names}
+A book item \texttt{2.17} is stated by the theorem \texttt{fagt\_2\_17}; a definition
+\texttt{2.4} by \texttt{fagt\_2\_4\_def}; a claim inside an example, \texttt{2.12-c1}, by
+\texttt{fagt\_2\_12\_c1}. Some definitions carry a readable name (\texttt{is\_gmor} for
+Def 2.4); then the line before the definition in the source names the book item, and the
+generator uses that line. Theorems whose name contains \texttt{aux} are lemmas of the
+project, not book items; they appear in this document only where a note cites them, for
+example as the refutation of a printed statement.
+
+\section{How the book's notions are encoded}
+The project fixes its encodings in \texttt{docs/ENCODING.md}, per chapter, before the
+chapter's items are proved. The essentials:
+\begin{itemize}
+\item \textbf{Categories} (Def 2.10, A.1) are records with a set of objects \texttt{obj},
+  hom-sets \texttt{hom A B}, identities \texttt{id A} and a composition
+  \texttt{comp A B C g f} indexed by three objects ($g \circ f$). Hom-sets need not be
+  disjoint, so a morphism alone does not know its domain; every statement names the
+  objects (\texttt{f ∈ C.hom A B} for $f : A \to B$). \texttt{is\_category C} states the
+  book's axioms.
+\item \textbf{Mono, epi, iso, pushouts, pullbacks} are predicates with the objects as
+  arguments, as in the book. \texttt{is\_pushout C (A,B,Cc,D) (f,g) (f',g')} is the square
+  $f : A \to B$, $g : A \to C$, $f' : C \to D$, $g' : B \to D$ with the universal property;
+  existence is never built in.
+\item \textbf{Graphs} are records \texttt{<| V; E; s; t |>}; \texttt{wf\_graph G} says
+  that \texttt{s} and \texttt{t} map \texttt{E} into \texttt{V}. A graph morphism is a
+  pair of functions \texttt{<| fV; fE |>}. ``For all graphs'' ranges over records with
+  \texttt{wf\_graph}.
+\item \textbf{Typed graphs} are pairs \texttt{(G, type)} with \texttt{type} a graph
+  morphism into the type graph \texttt{TG}, which is a parameter of the category
+  \texttt{GraphsTG TG}.
+\item \textbf{Later chapters} (morphism classes $\mathcal{M}$, adhesive HLR categories,
+  signatures and algebras, attributed graphs, AGSIG) follow the same pattern; their
+  encodings are described at the first item that defines them.
+\end{itemize}
+
+\section{The allowed differences from the book}
+ENCODING.md lists the only differences from the book that a HOL statement may have
+without a recorded decision; anything else is an extra hypothesis, which needs a row in
+DECISIONS.md (Chapter~\ref{ch:decisions}). In short:
+\begin{enumerate}
+\item \textbf{Size.} ``For all categories'' becomes ``for all categories whose objects
+  and morphisms have HOL types \texttt{'o}, \texttt{'m}''; ``the category of all sets''
+  becomes ``the sets of one HOL type''. HOL has no proper classes.
+\item \textbf{Carriers and extensional functions.} Sets are \texttt{'a set} with explicit
+  carriers; functions are total HOL functions, and morphisms are fixed to \texttt{ARB}
+  outside their domain carrier, so that equality of morphisms is HOL equality.
+\item \textbf{Finiteness} only where the book states it.
+\item \textbf{Choice} through HOL's \texttt{@} where the book chooses.
+\item \textbf{Fresh elements.} The book builds new nodes, edges or elements (copies,
+  disjoint unions, products) without comment. In HOL the element types are fixed, so a
+  statement that needs such a construction may assume \texttt{INFINITE 𝕌} on those types,
+  or a weaker size condition such as two distinct elements, on the part that needs it.
+  ENCODING.md names further cases: an injection of operation symbols into the carrier
+  type for pushouts of algebras; \texttt{INFINITE} on the graph element types of
+  attributed graphs and on the sort type for some pullbacks; and on all node and edge
+  types for statements that quantify over all pushouts of Graphs. NEEDS-INFINITE.md lists
+  the items.
+\item \textbf{Graph representatives.} Records that differ only off \texttt{E} stand for the
+  same book graph; an isomorphism of categories involving Graphs may be stated on the
+  extensional representatives, with the equivalence for the full category.
+\item \textbf{Finitely many productions} in nondeletion layers, for Lem 12.25 and
+  Thm 12.26 only.
+\item \textbf{A reading of ``in addition''} in Claim 12.16-c2 (ii).
+\item \textbf{Existence of general pullbacks} in Thm 4.15, the non-weak cases of parts 2
+  to 4.
+\item \textbf{Tagged categories.} A morphism of Graphs is a pair of functions and lies in
+  many hom-sets, so ``all injective morphisms'' is not a class of monomorphisms in the
+  sense of Def 4.9. Statements that a category with its injective morphisms is (weak)
+  adhesive HLR are made for \texttt{tag\_cat C}, whose morphisms carry their domain and
+  codomain.
+\item \textbf{Book errors.} Where a printed statement is false, the issue carries the
+  strongest true statement closest to the book's wording, and the HOL is reviewed against
+  that. Chapter~\ref{ch:misprints} lists every case.
+\item \textbf{Normalised attributed type graphs.} Thm 11.3 and the items stated through it
+  assume that the sorts and the four kinds of graph elements of the type graph are
+  pairwise disjoint and of one HOL type. That any type graph can be renamed to such a one
+  is not formalised; these statements are about normalised type graphs only.
+\end{enumerate}
+The full text of ENCODING.md is in the repository; the items cite the difference they use
+by its number.
+
+\chapter{Design decisions}\label{ch:decisions}
+@SEC:decisions@
+
+\chapter{Book errors and misprints}\label{ch:misprints}
+@SEC:misprints@
+
+\chapter{Problems and open items}\label{ch:problems}
+This chapter collects the places found where a HOL statement is weaker than the book,
+carries a hypothesis the book does not state, is restricted, or was not compared. The
+hypotheses of section~\ref{sec:hyps} are found by script for a fixed list of patterns,
+and by reading for the rest; a hypothesis of another form that the author did not notice
+is not listed. Each is also stated at its item.
+
+\paragraph{The most important gap: the Embedding Theorem.} Thm 6.14 says that for a
+consistent $k_0$ there is an extension diagram over the transformation $t$ and $k_0$. The
+HOL (\texttt{fagt\_6\_14}, and the same in Thm 3.28, Thm 10.10 and item 5 of Thm 11.14)
+concludes only an extension diagram over the same list of productions (\texttt{MAP FST
+ts}), whose upper row need not be $t$. The faithful notion \texttt{is\_extension\_over}
+occurs only as a hypothesis (Thm 6.16, 10.11, item 6 of 11.14); no theorem concludes that
+it exists for a consistent $k_0$. So the book's main statement of Chapter 6, and its
+instances, are proved only in this weaker form. Whether the construction in the proof
+gives the stronger form is not proved. Section~\ref{sec:findings} lists the items.
+
+\paragraph{The other findings, by kind.} Section~\ref{sec:findings} lists every finding at
+its item. They fall into these groups:
+\begin{itemize}
+\item \emph{Weaker than the book.} A conclusion is missing (4.7-c1: ``Posets is not
+  adhesive''); a typed claim is proved only untyped (3.46-c1, 3.48-c2); a claim is proved
+  for a given double pushout, not as the existence of the transformation (13.20); a class
+  or algebra is fixed where the book leaves it free (12.2-c1, 5.30-c1).
+\item \emph{A construction the book states is not part of the theorem.} Only existence
+  is stated (A.24, 11.17), only defining predicates are given (9.17-u1), or only the
+  construction is defined and nothing is proved about it (A.28-u1).
+\item \emph{Hypotheses with no record.} \texttt{INFINITE} hypotheses under allowed
+  difference 5 that no DECISIONS.md or NEEDS-INFINITE.md row names (3.13, 4.2, 7.1-c1,
+  10.3-c1, 10.3-c2, 11.9, 11.13, 12.26, and others); \texttt{FINITE P} in 12.19; the
+  hypotheses of Thm 11.11 carried into 10.11, 11.14 and 11.16.
+\item \emph{Type restrictions.} Type graphs at the element types of their graphs (3.24,
+  3.26, 3.28, 3.29, 4.6, 4.16); coproducts of tagged copies at a sum type, not of the
+  objects themselves (A.28-c1, A.28-c2); index sets of constraints are \texttt{num}
+  (3.39).
+\item \emph{Wrong concrete data.} The strings of the running example are coded in a
+  different letter order from the algebra they are read in (8.5-c3 and the items that
+  use it); a drawing read differently from the book's (9.22-c3); examples stated over
+  another type graph (3.8-c1 and others) or in another category (8.13-c1, 8.17-c1).
+\item \emph{Records.} Misprints that are noted in an issue but have no MISPRINTS.md row
+  (Section~\ref{ch:misprints} lists them), and statements that rest on DECISIONS.md rows
+  that Robert has not approved (13.24).
+\end{itemize}
+
+\section{Open and not formalised items}\label{sec:open}
+@SEC:needs_human@
+Of these, two have no HOL statement. 5.8-u3 (the transformation of algebraic
+specifications stack/queue) was marked informal by Robert on 2026-12-22, because the
+specifications are given only in another book ([EM85]); it is closed as not planned.
+8.9-u1 (the compact notation for typed attributed graphs) is a drawing convention; Robert
+approved on 2026-12-25 to close it without a constant (DECISIONS.md, row of 2026-12-24).
+The other issues above carry the label \texttt{needs-human} from an earlier stage of the
+project, were later proved and closed; the label was not removed.
+
+\section{Hypotheses that the book does not state}\label{sec:hyps}
+@SEC:hypotheses@
+
+\paragraph{The sort hypothesis \texttt{zc s = s}.} Def 8.7 and 8.8 give the type graph's
+data part as a final algebra with a one-point carrier \texttt{\{zc s\}} at each sort
+\texttt{s}, for an injective representative map \texttt{zc}. Thm 11.3 and the items
+stated through it assume \texttt{∀s. s ∈ DSIG.sorts ⇒ zc s = s}, because there the data
+carriers are the sorts themselves. DECISIONS.md (row of 2026-12-23, Robert) records that
+for Lem 9.5-c1, 10.14, 10.15-c1, 11.11, 11.15 and 11.17 only the project's proofs need
+it, not the book, and that these are ``to be generalised to any injective \texttt{zc}''.
+That has not been done: these theorems are, as merged, about type graphs whose
+representatives are the sorts. It is an open generalisation. The hypothesis is not
+covered by allowed difference 12 (ENCODING.md says so at the end of that difference); the
+same holds for the other items that carry it (10.10, 10.11, 10.18, 10.19-c1, 11.14, 11.16
+and the chapter 9 items stated through Thm 11.11), which the row does not name. The row also argues that nothing is weaker than the
+encoding before \texttt{zc} was introduced; that is true, but compared with the book these
+statements do carry an extra hypothesis.
+
+\paragraph{\texttt{INFINITE} hypotheses.} Allowed difference 5. They are needed where the
+book's construction makes fresh elements; for several items a HOL counterexample shows the
+statement false without them (named at the items). NEEDS-INFINITE.md still lists Facts
+2.17 and 2.23 as ``suspected, unchecked''; both theorems carry the hypotheses (2.23 as an
+injective pairing), so the list is out of date, not the theorems.
+
+\paragraph{All pullbacks in the non-weak cases of Thm 4.15.} Allowed difference 9.
+Parts 2 to 4 of Thm 4.15 assume in the non-weak (adhesive HLR) case that the underlying
+categories have all pullbacks: the coslice case of part 2, the functor category of
+part 3, and A and B in the comma category of part 4. The book does not state this; its
+proof assumes that pullbacks are computed as in the underlying categories, which needs
+them to exist (DECISIONS.md, rows of 2026-12-23, Fable under Robert's rule). The weak
+cases carry no such hypothesis. In Facts A.37 and A.43 the hypotheses ``D has pushouts'',
+``A and B have pullbacks'' etc.\ are the book's own. Thm 4.16 to 4.20 were checked by
+script and carry no hypothesis of this kind.
+
+\paragraph{An injection of the operation symbols into the carrier type.} Fact A.19-c2
+(pushouts in $\mathbf{Alg}(\Sigma)$), Lem 11.14, 11.15 and Thm 9.18 assume an injective map
+\texttt{io} from the operation symbols of the signature into the element type of the
+algebras. The construction (a quotient of a term algebra) needs room for the terms in
+one HOL type (allowed difference 5). The book does not state it.
+
+\paragraph{Normalised type graphs.} Allowed difference 12. The \texttt{DISJOINT}
+hypotheses restrict Thm 11.3 and its users to type graphs whose sorts and graph elements
+are pairwise disjoint and of one type. That every type graph can be renamed to one is not
+formalised.
+
+\paragraph{Well-structuredness in Lem 11.15 and 11.17: a question for Robert.}
+Lem 11.15 and 11.17 carry the book's hypothesis \texttt{is\_well\_structured GSIG DSIG}, but
+their proofs do not use it (DECISIONS.md, rows of 2026-12-23, Fable, ``Robert may
+reverse''). For 11.15 the row notes that, with Thm 11.11 as merged, $\mathcal{M}$-compatible
+coproducts exist without well-structuredness, so the book's closing remark (that they are
+not compatible without it) does not hold in this encoding; the row leaves this ``for
+Robert to judge'' and does not enter it in MISPRINTS.md. No later record shows that
+Robert judged it. The hypothesis is harmless for the statements as proved (they are only
+more special than needed), but either the encoding of \texttt{AGSIG-Alg} differs from
+the book's in a way that matters here, or the book's remark is wrong; this is open.
+
+\section{Findings of the document author}\label{sec:findings}
+Places where the author, comparing the HOL with the book, found a difference that is not
+covered by an allowed difference or a DECISIONS.md row, or that the record does not
+state plainly. Each was mailed to the project's supervisor session.
+@SEC:findings@
+
+\section{Book entries without an item}
+Appendix~\ref{ch:noitem} lists the @SEC:noissue_count@ transcribed entries that have no issue of their
+own, with the reason for each.
+
+\chapter{Timeline}\label{ch:timeline}
+The proving ran on one machine, with agent sessions that took items from the issue list
+in the order of \texttt{docs/ORDER.md} (book order, dependencies first), wrote the HOL,
+built it, and opened a pull request; a separate statement review compared each HOL
+statement with its issue. For the first days the only workers were
+deepseek-v4.1-flash, through the provider Baudwell; Claude models joined later
+(claude-sonnet-5-5, then claude-opus-5-5 and claude-fable-5-2). Supervisor sessions
+decided splits and encodings; Robert decided the questions recorded as his in
+DECISIONS.md. Other work, such as transcribing the book, was done on a second machine (a
+laptop); it is not in the attempts log.
+@SEC:timeline@
+
+\section{Tokens and cost}\label{sec:cost}
+@SEC:cost@

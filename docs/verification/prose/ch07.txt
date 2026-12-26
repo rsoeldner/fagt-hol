@@ -1,0 +1,259 @@
+## 7.1-c1
+@compared: transcription, issue statement and page image (book p. 152)
+@finding: assumes `INFINITE` node and edge types (allowed difference 5). No DECISIONS.md or NEEDS-INFINITE.md row records it for this item, for 7.1-c5 (our split of 7.1-c1) or for Claim 7.12-c1 (p. 157), which carry the same hypothesis.
+All five properties (\hol{c71_props}) for \hol{tag_cat} Graphs and \hol{tag_cat}
+(GraphsTG TG) with $\mathcal{M} = \mathcal{M}'$ = \hol{tag_mono} (the monomorphisms,
+which are the injective morphisms under `INFINITE`, Fact 2.15). Property 2 is stated in
+the strong form, an epi–$\mathcal{M}'$ factorisation unique up to isomorphism
+(\hol{has_em_factorization}). The tagged categories are needed because the plain
+injective class is not an $\mathcal{M}$-class (allowed difference 10). The size
+hypothesis is needed for coproducts and for epi = surjective. Matches otherwise.
+
+## 7.1-c2
+@compared: transcription, issue statement and page image (book p. 152)
+For every (weak) adhesive HLR category: $\mathcal{M}$ closed under composition and
+decomposition, closed under pushouts and pullbacks (along $\mathcal{M}$), and the
+$\mathcal{M}$–$\mathcal{M}$ PO–PB decomposition (\hol{has_M_Mprime_po_pb_decomp}).
+Matches.
+
+## 7.1-c3
+@compared: transcription, issue statement and page image (book p. 152)
+With $\mathcal{M}'$ the class of all morphisms (`λf. T`): weak epi–$\mathcal{M}'$
+factorisation, composition and decomposition, closure along $\mathcal{M}$. Matches.
+
+## 7.1-c4
+@compared: transcription, issue statement and page image (book p. 152)
+The book says only "in general not fulfilled"; the HOL gives one witness: a tagged
+category of sets over `num set` (\hol{sC}, injective morphisms \hol{sM}), adhesive HLR,
+in which the $\mathcal{M}$–$\mathcal{M}'$ PO–PB decomposition fails for $\mathcal{M}'$ =
+all morphisms. This is the counterexample of the issue NOTES. Matches.
+
+## 7.1-c5
+@compared: transcription, issue statement and page image (book p. 152)
+Binary coproducts in Graphs and in GraphsTG TG (every TG), under `INFINITE` node and edge
+types (the disjoint union is built in one type). Part of our split of 7.1-c1; the
+finding there applies.
+
+## 7.1-c6
+@compared: transcription, issue statement and page image (book p. 152)
+In Graphs and GraphsTG TG every morphism factors as $m \circ e$ with $e$ surjective and
+epi, $m$ injective (\hol{g_si_fact}, \hol{tg_si_fact}), unique up to an isomorphism
+commuting with both. No size hypothesis. Part of our split of 7.1-c1. Matches.
+
+## 7.2
+@compared: transcription and page images (book pp. 152-153)
+\hol{con_sat}: $PC(a)$ for an arbitrary $a : P \to C$, with $p$ and $q$ in
+$\mathcal{M}'$, and constructors `con_true`, `con_neg`, `con_conj`, `con_disj`. The
+conjunction and disjunction range over a whole index type, not a subset $I$; a subset is
+expressed by filling the other indices with true (conjunction) or $\neg$true
+(disjunction). Satisfaction also asks $G \in \mathbf{C}$. Matches.
+
+## 7.2-u1
+@compared: transcription and page image (book p. 153)
+\hol{con_pc} C O C' is $PC(a)$ with $a$ some morphism $O \to C'$ (chosen); for an
+initial $O$ it is the unique one. The remarks "$PC(O) \equiv$ true" and "ensures a
+subobject" are not stated; as the issue NOTES say, they need the initial morphisms in
+$\mathcal{M}'$, which 7.3-c2 and 7.5 assume. Matches the definition.
+
+## 7.3-c1
+@compared: transcription, issue statement and page image (book p. 153)
+Closure under decomposition (\hol{mprime_comp_decomp_closed}) gives $a \in
+\mathcal{M}'$ from $q \circ a = p$ with $p, q \in \mathcal{M}'$. Matches.
+
+## 7.3-c2
+@compared: transcription, issue statement and page image (book p. 153)
+With an initial object $O$, decomposition closure and all initial morphisms in
+$\mathcal{M}'$: for $a \notin \mathcal{M}'$, $G \models PC(a)$ iff $G \not\models PC(P)$.
+Matches the issue statement.
+
+## 7.4
+@compared: transcription and page image (book p. 153)
+\hol{nc_sat}: for every $p \in \mathcal{M}'$ there is no $q \in \mathcal{M}'$ with
+$q \circ a = p$. Matches.
+
+## 7.5
+@compared: transcription, issue statement and page images (book pp. 153-154)
+Under an initial object with all initial morphisms in $\mathcal{M}'$ and closure under
+composition and decomposition: $NC(a)$ is equivalent to $\neg PC(C)$ if $a \in
+\mathcal{M}'$ and to true otherwise, for every object $G$. No adhesive HLR hypothesis is
+needed. Matches.
+
+## 7.6
+@compared: transcription, issue statement and page image (book p. 154)
+\hol{acon_sat}: the atomic condition $P(x, \vee_{i\in I} x_i)$ holds for $m$ if every
+$p \in \mathcal{M}'$ with $p \circ x = m$ factors as $q \circ x_i$ for some $i \in I$ and
+$q \in \mathcal{M}'$; the Boolean cases as in the book, over an index set. The page
+prints $\mathcal{M}''$; the MISPRINTS.md row and the issue correct it to $\mathcal{M}'$,
+which the HOL uses. Matches.
+
+## 7.7-c1
+@compared: transcription, issue statement and page image (book p. 155)
+The atomic condition with empty index set holds iff \hol{nac_sat}. No hypothesis on
+$\mathcal{M}'$. Matches.
+
+## 7.8
+@compared: transcription and page image (book p. 155)
+\hol{nac_sat} ($NAC(x)$) and \hol{nacon_sat} ($N(x, \wedge_{i\in I} x_i)$) as in the
+book: no $p \in \mathcal{M}'$ with $p \circ x = m$, resp. for every such $p$ no $i$ and
+$q_i \in \mathcal{M}'$ with $q_i \circ x_i = p$. Matches.
+
+## 7.9
+@compared: transcription and page images (book pp. 155-156)
+Under closure of $\mathcal{M}'$ under composition and decomposition: $NAC(x) \equiv
+P(x, e)$, and $N(x, \wedge_{i \in I} x_i)$ is equivalent to the conjunction over
+$I' = \{i \in I \mid x_i \in \mathcal{M}'\}$ of $P(x_i \circ x, e)$, which is
+$NAC(x_i \circ x)$ by the first part. The book names only decomposition; the HOL takes
+property 3 as a whole, as the issue NOTES do. Matches.
+
+## 7.10
+@compared: transcription and page image (book p. 156)
+\hol{satisfies_appcond_prod}: a direct transformation (the whole DPO diagram, which
+fixes the comatch $n$) with $m \models A_L$ and $n \models A_R$. Matches.
+
+## 7.11
+@compared: transcription and page images (book pp. 156-157)
+\hol{acc_of_con}: for $PC(a)$ the conjunction over all triples $(S, s, p)$ with
+$p \in \mathcal{M}'$ and $(s, p)$ jointly epimorphic (\hol{acc_gluings}), with the
+pushout (1) of $p$ and $a$ chosen (\hol{acc_po}); for each triple the atomic condition
+over all epis $u$ out of $T$ with $u \circ t$, $u \circ q \in \mathcal{M}'$
+(\hol{acc_quotients}). The conjunction and disjunction range over all such triples, not
+over isomorphism classes; this changes no satisfaction. The Boolean cases follow the
+book, with the index set of the constraint's conjunction or disjunction. Matches.
+
+## 7.12-c1
+@compared: transcription, issue statement and page image (book p. 157)
+In Graphs and GraphsTG TG, $(s, p)$ jointly epimorphic iff jointly surjective on nodes
+and edges, under `INFINITE` node and edge types (with smaller types jointly epi is
+weaker). The finding at 7.1-c1 applies. Matches otherwise.
+
+## 7.12-c2
+@compared: transcription, issue statement and page image (book p. 157)
+In a (weak) adhesive HLR category the pushout of $a$ and $p$ exists if $a \in
+\mathcal{M}$, and also if $p \in \mathcal{M}$ (the case $\mathcal{M}' = \mathcal{M}$,
+$p \in \mathcal{M}'$). The existence of these pushouts is the conclusion; there is no
+hypothesis that the category has all pushouts. Matches.
+
+## 7.13
+@compared: transcription, issue statement and page images (book pp. 157-159)
+For every constraint built from $PC(a)$ with $a \in \mathcal{M}$ (\hol{con_in_M}) and
+every $R$: \hol{acc_of_con} is a condition over $R$ (\hol{acon_over}), and
+$n \models \mathrm{Acc}(c) \iff H \models c$ for all $n : R \to H$. Hypotheses: (weak)
+adhesive HLR, binary coproducts, weak epi–$\mathcal{M}'$ factorisation, closure of
+$\mathcal{M}'$ under composition and decomposition. Closure of $\mathcal{M}'$ along
+$\mathcal{M}$ (property 4, listed in the issue NOTES) is not needed. Matches.
+
+## 7.14-c1
+@compared: transcription, issue statement and page image (book p. 159)
+In Graphs over `num`: the five gluings \hol{e714_S} with \hol{e714_s}, \hol{e714_p}
+are jointly surjective with $p$ injective, every such pair is isomorphic to one of them,
+and no two are isomorphic; the $T_j$ are the pushouts. Then $\mathrm{Acc}(c)$, computed
+in \hol{tag_cat} Graphs, is equivalent to \hol{e714_acc}: four atomic conditions with one
+index and the fifth with $T_5$ and $T_{52} = C$ (the two loops identified). The book's
+"$\mathrm{Acc}(c) = \dots$" is read as equivalence, since Def 7.11 ranges over all
+triples. Checked against the drawing on p. 159: $S_1, \dots, S_5$, $T_j$, $T_{52}$
+agree. Matches.
+
+## 7.14-c2
+@compared: transcription, issue statement and page image (book p. 159)
+For every graph $H$ and $n : R \to H$: $n \models \mathrm{Acc}(PC(a))$ iff
+$H \models PC(a)$ iff every node of $H$ carries a loop. Matches.
+
+## 7.15-c1
+@compared: transcription, issue statement and page images (book pp. 159-160)
+In PTNets over `num`: $R$ (\hol{c715_R}), $C$ (\hol{c715_C}, a place with an outgoing
+transition and empty post-set), $c = \neg PC(\varnothing \to C)$ with the empty net
+\hol{c715_E}. The theorem enumerates the surjective quotients $S_1 = R$, $S_2$
+(\hol{c715_S2}) up to isomorphism, the pushouts $T_j$ and the quotients
+\hol{c715_U} ($w = 0$ keeps $q$ apart, $w = 1, 2$ identify it with a place), shows
+$\mathrm{Acc}(c)$ equivalent to \hol{c715_acc}, and that $n \models \mathrm{Acc}(c)$
+iff there is no injective $C \to H$ (no sink place). Checked against the drawing on
+p. 160: $T_{11}, T_{12}, T_{13}, T_{21}, T_{22}$ agree. Matches.
+
+## 7.16
+@compared: transcription, issue statement and page images (book pp. 160-161)
+\hol{lp_acon}: true if $(r, x)$ has no pushout complement; otherwise a chosen complement
+$Z$, pushout $Y$ with $y$, and the atomic condition over $I' = \{i \in I \mid (r^*,
+x_i)$ has a pushout complement$\}$ with the chosen $D_i$, $y_i$. The Boolean cases
+commute. The page says "$I$ constructed"; the MISPRINTS.md row and the issue read $I'$,
+as the HOL does. Choices replace "up to isomorphism"; 7.17 shows the result is
+independent of them for satisfaction. Matches.
+
+## 7.17
+@compared: transcription, issue statement and page images (book pp. 161-162)
+Under (weak) adhesive HLR, closure of $\mathcal{M}'$ along $\mathcal{M}$ and the
+$\mathcal{M}$–$\mathcal{M}'$ PO–PB decomposition (properties 4 and 5; property 3 is not
+needed): $\mathrm{L}_p(\mathrm{acc})$ is over $L$ and $m \models
+\mathrm{L}_p(\mathrm{acc}) \iff n \models \mathrm{acc}$ for every direct transformation
+with comatch $n$. Assembled from 7.17-c1 to c5. Matches.
+
+## 7.17-c1
+@compared: issue statement (our split of 7.17)
+If $(r, x)$ has no pushout complement, $\mathrm{L}_p(\mathrm{acc})$ = true, and both
+$m \models$ true and $n \models \mathrm{acc}$ hold. Needs only the PO–PB decomposition.
+Matches.
+
+## 7.17-c2
+@compared: issue statement (our split of 7.17)
+For $I = \emptyset$ with a pushout complement: $\mathrm{L}_p(\mathrm{acc})$ is again an
+atomic condition with empty index set, $NAC(y)$, and the equivalence holds. Matches.
+
+## 7.17-c3
+@compared: issue statement (our split of 7.17)
+Forward direction for $I \neq \emptyset$ with a pushout complement. Matches.
+
+## 7.17-c4
+@compared: issue statement (our split of 7.17)
+Backward direction under the same assumptions. Matches.
+
+## 7.17-c5
+@compared: issue statement (our split of 7.17)
+\hol{lp_acon} commutes with true, $\neg$, $\wedge$, $\vee$, and the equivalence holds for
+every condition over $R$ (induction over the condition, using c1 to c4). Matches.
+
+## 7.18-c1
+@compared: transcription, issue statement and page images (book pp. 162-163)
+In Graphs over `num` with the injective morphisms (\hol{gr322_M}): graphs \hol{g718}
+on nodes 1, 2 with edges from 1 to 2; $L$ one edge $e$, $K = R$ none, $X$ one edge $f$,
+$Y$ both (with $e \neq f$). $\mathrm{L}_p(NAC(x))$ is equivalent to $NAC(y)$ with
+$I' = \emptyset$. Checked against the drawing on p. 163. Matches.
+
+## 7.19-c1
+@compared: transcription, issue statement and page image (book p. 163)
+In PTNets over `num`: $L$ (\hol{c719_L}, two transitions from place 1 to place 2), $K$,
+$R$ of 7.15-c1, $X = S_2$, $C = T_{22}$. $\mathrm{L}_p(\neg P(x, x_1))$ is equivalent to
+$\neg P(y, y_1)$ with \hol{c719_Y} (one place, two loop transitions) and \hol{c719_D}
+(plus a sink transition); $y$ identifies the places, (2) is a pushout over
+\hol{c719_Z}. And every match satisfying the gluing condition is injective on
+transitions. Checked against the drawing on p. 163. Matches.
+
+## 7.20-c1
+@compared: transcription, issue statement and page images (book pp. 163-164)
+Thm 7.17 restricted to $m, n \in \mathcal{M}'$, with the same construction and
+hypotheses. Matches the issue statement.
+
+## 7.21-u1
+@compared: transcription and page image (book p. 164)
+\hol{ext_direct_trans} with $A = (A_L, A_R)$ is a direct transformation satisfying $A$
+(Def 7.10). A plain production is the case (true, true); this is not stated as a
+separate theorem. Matches.
+
+## 7.21-c1
+@compared: transcription, issue statement and page image (book p. 164)
+$\mathrm{L}_{p^{-1}}$ is \hol{lp_acon} with $L, R$ and $l, r$ exchanged; it is a
+condition over $R$ with $n \models \mathrm{L}_{p^{-1}}(\mathrm{acc}) \iff m \models
+\mathrm{acc}$. Hypotheses as in 7.17. Matches.
+
+## 7.22
+@compared: transcription and page image (book p. 164)
+\hol{c_guaranteeing}, \hol{c_preserving} quantify over all direct transformations via
+$(p, A)$ (\hol{ext_direct_trans}). Matches.
+
+## 7.23
+@compared: transcription, issue statement and page images (book pp. 164-165)
+Under properties 1–5 and (weak) adhesive HLR, for a production and a constraint built
+from $PC(a)$ with $a \in \mathcal{M}$: $A(c)$ = \hol{guar_acon} =
+$\mathrm{L}_p(\mathrm{Acc}_R(c))$ and $A'(c)$ = \hol{pres_acon} =
+$\neg\mathrm{Acc}_L(c) \vee A(c)$ are conditions over $L$, and $(p, (A(c),
+\mathrm{true}))$ is $c$-guaranteeing, $(p, (A'(c), \mathrm{true}))$ is $c$-preserving.
+The book omits the hypothesis $a \in \mathcal{M}$; the MISPRINTS.md row and the issue
+add it, as the HOL does. Matches the issue statement.

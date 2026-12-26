@@ -1,0 +1,492 @@
+## 4.1
+@compared: transcription, issue statement and page image (book p. 78)
+The pushout (1) and, for every cube over it in $\mathbf{C}$ whose six faces commute and
+whose two back faces are pullbacks: top a pushout iff both front faces are pullbacks. The
+cube's faces are listed one by one (the bottom's commutativity is repeated; it follows
+from the pushout). Names and face orientation agree with diagram (2). Matches the book.
+
+## 4.2
+@compared: transcription and page image (book p. 78)
+@finding: assumes `INFINITE univ(:'a)` (allowed difference 5). No DECISIONS.md or NEEDS-INFINITE.md row is about 4.2; the row on Thm 4.6 (DECISIONS.md line 82) mentions only in passing that Fact 4.2 carries it.
+Assumes `INFINITE univ(:'a)` (allowed difference 5; the Sets pushout of Fact 2.17 is built
+in one type). No DECISIONS.md or NEEDS-INFINITE.md row is about this item; the row on
+Thm 4.6 mentions in passing that Fact 4.2 carries the hypothesis. Only the case $m$ mono is stated. The book's "(or, symmetrically, $f$)" is not a
+separate theorem here, but the Sets part of Thm 4.6 covers it: Def 4.5 item 3 takes
+either leg mono.
+
+## 4.3-c1
+@compared: transcription, issue statement and page image (book p. 83)
+The cube as in Def 4.1, with the bottom a pushout along an injective $m$, the back faces
+pullbacks and the top a pushout. Conclusions: $m'$ is mono, the top and the bottom are
+pullbacks, and the back faces are pullbacks (restating hypotheses, as the book's "all
+faces except the front faces"). Assumes two distinct elements in the element type
+(allowed difference 5). As the issue notes, the book's last sentence is about a proof
+method and is left out.
+
+## 4.3-c2
+@compared: transcription, issue statement and page images (book pp. 83-84)
+(i) the top is a pullback; (ii) under the two open conditions, it is a pushout. "$m'$ and
+$g'$ jointly surjective" is a misprint for $g'$ and $n'$ (recorded in the issue: $m'$ and
+$g'$ have different codomains). "$g'$ injective up to $m'$" is read as: two distinct
+elements with the same $g'$-image lie in $m'(A')$. Assumes two distinct elements (allowed
+difference 5). The book only sketches this alternative; the HOL keeps the open
+conditions as hypotheses, as the issue says. Split into 4.3-c3 and 4.3-c4.
+
+## 4.3-c3
+@compared: transcription, issue statement and page images (book pp. 83-84)
+Part (i) of 4.3-c2: the top is a pullback. Same hypotheses, including two distinct
+elements in the element type.
+
+## 4.3-c4
+@compared: transcription, issue statement and page images (book pp. 83-84)
+Part (ii) of 4.3-c2, with the same reading of the two conditions. No size hypothesis.
+Split further into 4.3-c5 and 4.3-c6.
+
+## 4.3-c5
+@compared: issue statement and page images (book pp. 83-84)
+$m'$ and $n'$ are injective (`INJ`) in the cube of 4.3-c2. Assumes two distinct
+elements. This is the supervisor's helper; the book states it in the proof of Fact 4.2.
+
+## 4.3-c6
+@compared: issue statement and page images (book pp. 83-84)
+A commutative square in Sets with $m'$ and $n'$ injective, $g'$ and $n'$ jointly
+surjective, the condition on $g'$ and $m'$, and the square a pullback: then it is a
+pushout. The issue statement assumes $n'$ injective; the supervisor's first wording did
+not. DECISIONS.md (2026-12-22) records the change: without it the claim is false ($A' = B' = \emptyset$, $C' = \{1,2\}$, $D' = \{0\}$). 4.3-c5 supplies it, so
+4.3-c4 is unaffected.
+
+## 4.4-c1
+@compared: transcription, issue statement and page image (book p. 84)
+Any pushout in Sets, no injectivity and no size hypothesis: for every commutative cube
+over it with back and front faces pullbacks, the top is a pushout. Matches the issue's
+reading of "one direction of the VK property".
+
+## 4.4-c2
+@compared: transcription, issue statement and page image (book p. 84)
+The right-hand cube of p. 84 over `num`: $\{*\}$ is $\{0\}$; $A' = \{0,1,2,3\}$ codes
+$\{0,1\}^2$ as $x \mapsto (x \bmod 2, x \operatorname{div} 2)$, with $m'$ and $f'$ the two
+projections and $a$ their sum mod 2. Proved: both pushouts, all six faces commute, the
+back faces are pullbacks, the front faces are not, and the bottom is not a VK square.
+Checked against the drawing.
+
+## 4.5
+@compared: transcription, issue statement and page image (book p. 84)
+Item 1: pushouts exist for spans with $m$ or $f$ mono. Item 2: all pullbacks exist
+("has pullbacks"). Item 3: every pushout with $m$ or $f$ mono is a VK square. Matches.
+
+## 4.6
+@compared: transcription and page image (book p. 85)
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`), so type graphs over other types are not covered. No DECISIONS.md row records this for these items (the row on Thm 4.6, DECISIONS.md line 82, does not mention it; the row at line 97 on 3.24 does not either).
+Three parts: Sets under `INFINITE univ(:'a)`; Graphs and $\mathbf{Graphs_{TG}}$ (for
+\hol{wf_graph} $TG$) under `INFINITE univ` on the node and edge types (allowed difference
+5; DECISIONS.md 2026-12-24). As in Thm 3.20, $TG$ has the graphs' node and edge types.
+Proved here directly; the book points ahead to Fact 4.16.
+
+## 4.7-c1
+@compared: transcription, issue statement and page image (book p. 85)
+@finding: missing conclusion. The issue statement ends with "Hence Posets is not adhesive"; the theorem does not say it, and no theorem at origin/main does. Nor does it state that the faces of the cube commute. That Posets is not adhesive would follow from the cube by Def 4.5 item 3, but that step is not proved in HOL.
+Posets of subsets of the chain $0<1<2<3$ in `num` (\hol{n47_sub}), maps the
+inclusions (\hol{n47_inc}). Proved: the two bottom maps are mono, the bottom is a
+pushout, the four lateral faces are pullbacks, the top is not a pushout. Checked against
+the cube on p. 85. Three things are not stated: that the faces commute (inclusions); that
+Posets is not adhesive (the issue's last sentence; it would follow from Def 4.5 item 3,
+but neither that nor the commuting faces is proved in HOL); and the correct pushout (1). The sentence about Top is dropped on purpose (Robert, DECISIONS.md
+2026-12-21).
+
+## 4.8-u1
+@compared: transcription, issue statement and page image (book p. 85)
+\hol{regular_mono}: the equalizer of some parallel pair. \hol{is_quasiadhesive_category}:
+Def 4.5 with regular monos in items 1 and 3, item 2 unchanged (all pullbacks exist).
+Matches the issue's reading of the remark.
+
+## 4.8-c1
+@compared: transcription, issue statement and page image (book p. 85)
+@finding: the theorem is general in $\mathbf{C}$; M is given hom-set by hom-set as the monos (the hom-set form recorded in DECISIONS.md line 38). By allowed difference 10 no such class exists for the plain Sets or Graphs over an infinite type, so only its instances there are vacuous. It has content for tagged categories. No .sml file uses \hol{fagt_4_8_c1} outside its own statement.
+(a) and (b) are the two disjuncts of the hypothesis and (c) is the four parts of Thm 4.26
+written out for $(\mathbf{C},\mathcal{M})$ (DECISIONS.md 2026-12-23). "$\mathcal{M}$ is
+the class of all (regular) monos" is the hypothesis `f IN M <=> mono C A B f` (resp.
+\hol{regular_mono}) on every hom-set. By allowed difference 10 no such set exists for the
+plain Sets or Graphs over an infinite type, so there the statement is vacuous. It has
+content for categories whose morphisms carry their hom-set (\hol{tag_cat}). Nothing in
+the library uses the theorem. The book
+cites [LS05]; the proof is ours.
+
+## 4.9
+@compared: transcription, issue statement and page image (book p. 86)
+Item 1: M-morphisms are mono; closure under isomorphisms is read as $j \circ f \circ i$
+for isos $i$, $j$ (the issue's reading); composition and decomposition. Item 2: pushouts
+of spans with a leg in M and pullbacks of cospans with a leg in M exist, and the opposite
+side of an M-leg is in M, with "closed" read as in Remark 4.10. Item 3: pushouts with $m$
+or $f$ in M are VK squares. Matches.
+
+## 4.10-u1
+@compared: transcription, issue statement and page images (book pp. 86-87)
+Three definitions: \hol{po_along_M} (a pushout with $m$ or $f$ in M);
+\hol{pushouts_closed_under} ($m \in \mathcal{M} \Rightarrow n \in \mathcal{M}$ for every
+pushout); \hol{pullbacks_closed_under} ($n \in \mathcal{M} \Rightarrow m \in \mathcal{M}$
+for every pullback). Both quantify over all squares, so the symmetric case comes from
+swapping the square. Matches.
+
+## 4.10-c1
+@compared: transcription, issue statement and page image (book p. 87)
+With M a class of monos closed under pullbacks, $g \circ f \in \mathcal{M}$ and
+$g \in \mathcal{M}$ give $f \in \mathcal{M}$. Matches the issue, including the extra
+hypothesis that M-morphisms are mono, which the book's argument uses.
+
+## 4.11-c1
+@compared: transcription, issue statement and page image (book p. 87)
+@finding: as 4.8-c1, the theorem is general in $\mathbf{C}$, and only its instances at the plain Sets and Graphs over an infinite type are vacuous. The library applies it only to tagged categories (Thm 3.20, Facts 4.17--4.19, Claim 5.15-c1), and in the proof of 4.8-c1, for a general $\mathbf{C}$.
+Adhesive and M given hom-set by hom-set as the monos imply adhesive HLR. The remark on
+4.8-c1 applies: for the plain Sets and Graphs the statement is vacuous. The library uses
+it only for tagged categories (Thm 3.20, Facts 4.17-4.19, Claim 5.15-c1), and the proof
+of 4.8-c1 uses it for a general $\mathbf{C}$. Split, with
+helpers 4.11-c6 and 4.11-c7.
+
+## 4.11-c2
+@compared: transcription, issue statement and page image (book p. 87)
+Same statement as Fact 4.17: \hol{tag_cat} HyperGraphs with \hol{hgraphs_M}, under
+`INFINITE univ` on the node and edge types (allowed differences 5 and 10).
+
+## 4.11-c3
+@compared: transcription, issue statement and page image (book p. 87)
+Same statement as Fact 4.19: \hol{tag_cat} Sig with \hol{sig_M}, under `INFINITE univ`
+on the sort and operation types.
+
+## 4.11-c4
+@compared: transcription, issue statement and page image (book p. 87)
+Corrected statement, as for Fact 4.20 (book error, recorded in the issue): weak adhesive
+HLR under `INFINITE univ` on the place and transition types, and not adhesive HLR when
+the place type has four distinct elements.
+
+## 4.11-c5
+@compared: transcription, issue statement and page image (book p. 87)
+$\mathbf{AGraphs_{ATG}}$ with \hol{atg_M}, under `INFINITE univ` on the four graph
+element types and on the sort type `'s`, which holds the data elements (allowed
+difference 5, which names this item). Put together from 4.11-c8, c9 and c10.
+
+## 4.11-c6
+@compared: issue statement and page image (book p. 87)
+Helper: in an adhesive category the side of a pushout opposite a mono is mono. The
+statement is ours (Lack and Sobociński); needed for Def 4.9 item 2.
+
+## 4.11-c7
+@compared: issue statement and page image (book p. 87)
+Helper: Def 4.5 item 3 as a theorem (pushouts with $m$ or $f$ mono are VK squares).
+Trivial by definition.
+
+## 4.11-c8
+@compared: issue statement and page image (book p. 87)
+Def 4.9 item 1 for \hol{atg_M}: mono, isos, composition, decomposition. Assumes
+`INJ zc SIG.sorts`, which is part of \hol{is_attr_type_graph} (Def 8.7); without it there
+are no typed attributed graphs.
+
+## 4.11-c9
+@compared: issue statement and page image (book p. 87)
+Def 4.9 item 2 for \hol{atg_M}, four parts. The two pushout parts assume `INFINITE univ`
+on the four graph element types, as Fact 8.12 does; the two pullback parts assume nothing
+(DECISIONS.md 2026-12-23). All four assume `INJ zc SIG.sorts`, as 4.11-c8.
+
+## 4.11-c10
+@compared: issue statement and page image (book p. 87)
+Def 4.9 item 3: pushouts along \hol{agraphs_atg_M}, which equals \hol{atg_M}
+(\hol{fagt_8_16_aux_10}), are VK squares. Assumes `INFINITE univ` on the four graph
+element types and on `'s`. DECISIONS.md (2026-12-24) gives a paper counterexample for
+`'s = bool`. The book gives no argument; the proof is ours.
+
+## 4.12-c1
+@compared: transcription, issue statement and page image (book p. 87)
+Neither $(\mathbf{PTNets}, \mathcal{M})$ nor $(\mathbf{Spec}, \mathcal{M})$ is adhesive
+HLR, both tagged (allowed difference 10), with M the injective morphisms (= the monos, as
+the issue says). The PTNets part is at the types of Example 4.23 (\hol{pl423},
+\hol{tr423}); Fact 4.21 states it for every place type with four elements. The Spec part
+holds at all types.
+
+## 4.13
+@compared: transcription, issue statement and page images (book pp. 87-88)
+Items 1 and 2 as in Def 4.9. Item 3: every pushout with $m \in \mathcal{M}$ is a weak VK
+square (\hol{is_weak_vk_square}): the VK equivalence for cubes with
+$m \in \mathcal{M}$ and ($f \in \mathcal{M}$, or $b, c, d \in \mathcal{M}$). Matches the
+book's "i.e." clause.
+
+## 4.14-c1
+@compared: transcription, issue statement and page image (book p. 88)
+Same statement as the positive half of Fact 4.21: \hol{tag_cat} PTNets with
+\hol{ptnets_M}, `INFINITE univ` on the place and transition types.
+
+## 4.14-c2
+@compared: transcription, issue statement and page image (book p. 88)
+Same statement as the positive half of Fact 4.24: \hol{tag_cat} Spec with
+\hol{spec_strictM}, `INFINITE univ` on the sort and operation types.
+
+## 4.14-c3
+@compared: transcription, issue statement and page image (book p. 88)
+Same statement as Fact 4.25: for all $SP$, $A$, \hol{tag_cat} (AHLNets SP A) with
+\hol{ahlnets_M}, `INFINITE univ` on the place and transition types.
+
+## 4.15
+@compared: transcription, issue statement and page images (book pp. 88-89)
+The conjunction of 4.15(1)-(4), each with an adhesive and a weak case. The book's
+$\mathcal{M} \cap \mathbf{C}\backslash X$ is the set of slice and coslice morphisms whose
+underlying morphism is in M; the $\mathcal{M}$-functor transformations are
+\hol{m_fun_trans}. Allowed difference 9: the non-weak coslice and functor cases assume
+$\mathbf{C}$ has all pullbacks; the non-weak comma case assumes $\mathbf{A}$ and
+$\mathbf{B}$ have all pullbacks. In part 4 the class is $\mathcal{M}_1 \times
+\mathcal{M}_2$, not cut down to the comma morphisms. Defs 4.9 and 4.13 only test
+morphisms, so this changes nothing (DECISIONS.md 2026-12-23). The weak case asks $G$ to
+preserve pullbacks with one leg in $\mathcal{M}_2$, the book's "along".
+
+## 4.16
+@compared: transcription and page images (book pp. 89-90)
+@finding: the typed part takes the type graph at the element types of the graphs (`TG : ('e,'v) graph`), so type graphs over other types are not covered. No DECISIONS.md row records this for these items (the row on Thm 4.6, DECISIONS.md line 82, does not mention it; the row at line 97 on 3.24 does not either).
+Graphs is adhesive, and for well-formed graphs mono = \hol{gmor_inj}.
+$\mathbf{Graphs_{TG}}$ (\hol{wf_graph} $TG$) is adhesive, and mono = typed and injective.
+Both under `INFINITE univ` on the node and edge types; $TG$ has the graphs' types, as in
+Thm 4.6.
+
+## 4.17
+@compared: transcription and page image (book p. 90)
+\hol{tag_cat} HyperGraphs with \hol{hgraphs_M}, the tagged injective hypergraph
+morphisms (allowed difference 10, DECISIONS.md 2026-12-24), under `INFINITE univ` on the
+node and edge types.
+
+## 4.17-u1
+@compared: transcription, issue statement and page image (book p. 90)
+\hol{wf_hgraph}: $s(e)$, $t(e)$ are lists of nodes. \hol{is_hmor}: node and edge maps
+into $G'$ with $\mathrm{map}\, f_V \circ s = s' \circ f_E$, and the same for $t$, extended
+by `ARB` outside the domain (ENCODING). \hol{inj_hmor}: both maps injective. Matches.
+
+## 4.17-u2
+@compared: transcription, issue statement and page image (book p. 90)
+\hol{TripleGraphs} is the functor category from $\mathcal{S}_3$ to Graphs. $\mathcal{S}_3$
+has objects 0, 1, 2 and non-identity arrows $1 \to 0$, $1 \to 2$, so object 1 is $G_0$.
+Matches the issue. Fact 4.18 is stated for the tagged Graphs, not for this constant.
+
+## 4.18
+@compared: transcription and page images (book pp. 90-91)
+@finding: stated for functor categories into tagged categories (allowed difference 10), not for the constant \hol{TripleGraphs} of 4.17-u2.
+The functor categories from $\mathcal{S}_3$ into \hol{tag_cat} Graphs, \hol{tag_cat}
+$\mathbf{Graphs_{TG}}$ and \hol{tag_cat} HyperGraphs, each with the componentwise
+injective transformations (\hol{m_fun_trans}). Tagged by allowed difference 10, so they
+are not literally the \hol{TripleGraphs} of 4.17-u2. Under `INFINITE univ` on the node
+and edge types.
+
+## 4.19
+@compared: transcription and page image (book p. 91)
+\hol{tag_cat} Sig with \hol{sig_M}, the tagged injective signature morphisms, under
+`INFINITE univ` on the sort and operation types (DECISIONS.md 2026-12-24).
+
+## 4.19-u1
+@compared: transcription, issue statement and page image (book p. 91)
+A signature is given as Def B.1 gives it: an operation set for each arity $(w, s)$;
+\hol{wf_sig} makes these sets disjoint, so each operation has one $dom$ and one $cod$.
+\hol{is_sig_mor}: an operation of arity $(w, s)$ goes to an operation of arity
+$(f_S^*(w), f_S(s))$, which is the two compatibility equations; `ARB` off the sorts
+and operations. \hol{inj_sig_mor}: both maps injective. Matches.
+
+## 4.20
+@compared: transcription, issue statement and page image (book p. 91)
+Corrected statement (book error, recorded in the issue with a counterexample): weak
+adhesive HLR under `INFINITE univ` on the place and transition types, and not adhesive
+HLR when the place type has four distinct elements. The proof is ours (DECISIONS.md
+2026-12-24).
+
+## 4.20-u1
+@compared: transcription, issue statement and page image (book p. 91)
+\hol{wf_enet}: $pre(t)$, $post(t)$ are sets of places. \hol{is_enmor}: images under
+$f_P$ give $pre'$ and $post'$ (direct image, full power set). \hol{inj_enmor}: both maps
+injective. Matches.
+
+## 4.21
+@compared: transcription and page image (book p. 92)
+Weak adhesive HLR under `INFINITE univ` on the place and transition types; not adhesive
+HLR when the place type has four distinct elements, with no hypothesis on the transition
+type (DECISIONS.md 2026-12-24). Tagged category. Matches.
+
+## 4.21-u1
+@compared: transcription, issue statement and page image (book p. 92)
+\hol{wf_ptnet}: $pre(t)$, $post(t)$ are finite multisets over the places
+(\hol{fcm_multiset}). \hol{is_ptmor}: $pre' \circ f_T = f_P^{\oplus} \circ pre$ with
+$f_P^{\oplus}$ = \hol{ms_push}, and the same for $post$. \hol{PTNets} and
+\hol{inj_ptmor} as in the book. Matches.
+
+## 4.22-c1
+@compared: transcription, issue statement and page images (book pp. 92-93)
+In the comma category \hol{fagt_A_41} ($A$ with an initial object $I_A$, $F(I_A)$ initial
+in $\mathbf{C}$), the B-components of a pullback form a pullback in $\mathbf{B}$. This is
+the issue's projection functor preserving pullbacks. "$F$ preserves initial objects" is
+read as "$F(I_A)$ is initial". Matches.
+
+## 4.22-c2
+@compared: transcription, issue statement and page image (book p. 93)
+(i) For all place and transition types, the places of a pullback in PTNets form a
+pullback in Sets. (ii) At the types of Example 4.23, not every pullback gives a pullback
+on transitions. "Have pullbacks in the $P$-component" is read as "are pullbacks there",
+as the issue says.
+
+## 4.23-c1
+@compared: transcription, issue statement and page image (book p. 93)
+The nets $A$, $B$, $C$, $D$ and $p_1$, $p_2$, $g_1$, $g_2$ are given over the datatypes
+\hol{pl423} and \hol{tr423}, with $post = 0$. Checked against the drawing (1). Proved:
+the square is a pullback in PTNets, none of the four morphisms is injective, and the
+transition square is not a pullback in Sets. Matches.
+
+## 4.23-c2
+@compared: transcription, issue statement and page image (book p. 94)
+The cube on p. 94: top $X, A, Y, B$, bottom $Z, C, U, D$, with $X$, $Y$, $Z$, $U$ the
+nets without transitions. Checked against the drawing. Proved: the bottom is a pushout
+along the injective $m$, all four lateral faces are pullbacks, the top is not a pushout,
+the bottom is not a VK square, and \hol{tag_cat} PTNets with \hol{ptnets_M} is not
+adhesive HLR. Matches.
+
+## 4.24
+@compared: transcription, issue statement and page images (book pp. 94-95)
+Positive part: \hol{tag_cat} Spec with \hol{spec_strictM} is weak adhesive HLR, under
+`INFINITE univ` on the sort and operation types. Negative part: with
+\hol{spec_injM} (all injective morphisms) it is not weak adhesive HLR, at all types.
+DECISIONS.md 2026-12-24.
+
+## 4.24-u1
+@compared: transcription, issue statement and page image (book p. 94)
+\hol{is_spec}: a well-formed signature and a set of equations $(X, L, R)$ over it.
+\hol{is_spec_mor}: a signature morphism with $f^{\#}(E) \subseteq E'$
+(\hol{eqn_tr}). \hol{strict_spec_mor}: also injective and $f^{\#-1}(E') \subseteq E$
+(\hol{spec_pre}). The variables are translated along $f_S$, as the issue says.
+DECISIONS.md 2026-12-24. Matches.
+
+## 4.25
+@compared: transcription, issue statement and page image (book p. 95)
+For all $SP$ and $A$: \hol{tag_cat} (AHLNets SP A) with \hol{ahlnets_M} is weak adhesive
+HLR, under `INFINITE univ` on the place and transition types (DECISIONS.md 2026-12-24).
+The proof is ours.
+
+## 4.25-u1
+@compared: transcription, issue statement and page images (book pp. 95-96)
+\hol{wf_ahlnet}: $SP = (SIG, E, X)$ is a specification, the variables are sorted
+(disjoint, empty off the sorts), places are typed by sorts, $pre$ and $post$ are finite
+multisets of (term, place) pairs of matching sort, $cond(t)$ is a finite set of equations
+over $X$, and $A$ is an $SP$-algebra. \hol{is_ahlmor} leaves $SP$ and $A$ unchanged and
+preserves $type$, $cond$, $pre$ and $post$ via $(id \otimes f_P)^{\oplus}$
+(\hol{tp_map}), as in the diagram on p. 96. \hol{inj_ahlmor} and \hol{AHLNets} as in the
+book. Matches.
+
+## 4.26
+@compared: transcription, issue statement and page images (book pp. 96-97)
+Stated for weak adhesive HLR categories, which covers both cases: every adhesive HLR
+category is weak (\hol{fagt_5_12_aux_adh_weak}). Parts 1-3 as the book. Part 4 is
+stronger than the book: it gives an iso $i : C \to C'$ with $i \circ l = l'$ and
+$u' \circ i = u$, where the book only says $C$ is unique up to isomorphism. Split into
+4.26-c1 to c23 (docs/splits/4.26.md).
+
+## 4.26-c1
+@compared: issue statement and page images (book pp. 96-97)
+Helper: swapping the two paths of a square preserves pushouts and pullbacks.
+
+## 4.26-c2
+@compared: issue statement and page images (book pp. 96-97)
+Helper: the identity square of $f$ is a pushout and a pullback (the first part of
+Fact 4.27).
+
+## 4.26-c3
+@compared: issue statement and page images (book pp. 96-97)
+Helper: in a pushout, the side opposite an isomorphism is an isomorphism.
+
+## 4.26-c4
+@compared: issue statement and page images (book pp. 96-97)
+Helper: the unique induced morphism into a pullback.
+
+## 4.26-c5
+@compared: issue statement and page images (book pp. 96-97)
+Helper: Def 4.13 item 3 restated for a weak adhesive HLR category.
+
+## 4.26-c6
+@compared: issue statement and page images (book pp. 96-97)
+@finding: stated for (non-weak) adhesive HLR categories although the split works in the weak case; some conjuncts are $x = x$. Nothing uses it, as with 4.26-c8, c9 and c19.
+Helper for cube (4) of part 1. Stated for (non-weak) adhesive HLR categories, although
+the split works in the weak case, and some conjuncts are trivial ($x = x$).
+\hol{fagt_4_26} and the other helpers do not use it (part 1 is 4.26-c7), so this does not
+affect Thm 4.26.
+
+## 4.26-c7
+@compared: issue statement and page images (book pp. 96-97)
+Part 1: in a weak adhesive HLR category, a pushout along $k \in \mathcal{M}$ is a
+pullback. Matches.
+
+## 4.26-c8
+@compared: issue statement and page images (book pp. 96-97)
+Helper: M is closed under pullback ($w \in \mathcal{M} \Rightarrow r \in \mathcal{M}$).
+Stated for non-weak adhesive HLR and not used by \hol{fagt_4_26}; 4.26-c10 proves
+$r \in \mathcal{M}$ in the weak case.
+
+## 4.26-c9
+@compared: issue statement and page images (book pp. 96-97)
+Helper: M is closed under composition. Stated for non-weak adhesive HLR; not used.
+
+## 4.26-c10
+@compared: issue statement and page images (book pp. 96-97)
+Cube (5) of part 2: $r \in \mathcal{M}$, the pasted rectangle commutes, and three faces
+are pullbacks (the back left face and two pasted faces). Matches the issue's
+description.
+
+## 4.26-c11
+@compared: issue statement and page images (book pp. 96-97)
+Part 2, case $l \in \mathcal{M}$: (1) is a pushout. Matches.
+
+## 4.26-c12
+@compared: issue statement and page images (book pp. 96-97)
+Part 2, case $k \in \mathcal{M}$: (1) is a pushout. Matches.
+
+## 4.26-c13
+@compared: issue statement and page images (book pp. 96-97)
+Part 2: (1) and (2) are pushouts and pullbacks. Matches the book.
+
+## 4.26-c14
+@compared: issue statement and page images (book pp. 96-97)
+In cube (3) under part 3's hypotheses, both front faces are pullbacks.
+
+## 4.26-c15
+@compared: issue statement and page images (book pp. 96-97)
+The turned cube (6): the faces other than its top are pullbacks, $n', n, m \in
+\mathcal{M}$, and its bottom (the front right face of (3)) is a weak VK square. Matches
+the issue.
+
+## 4.26-c16
+@compared: issue statement and page images (book pp. 96-97)
+Part 3, forward: the back left face is a pushout.
+
+## 4.26-c17
+@compared: issue statement and page images (book pp. 96-97)
+Part 3, forward: the back right face is a pushout. The split marked this as a possible
+book gap; it is proved, so there is none.
+
+## 4.26-c18
+@compared: issue statement and page images (book pp. 96-97)
+Part 3, backward: if the back faces are pushouts, the bottom is a pullback.
+
+## 4.26-c19
+@compared: issue statement and page images (book pp. 96-97)
+Helper: in the pullback of two M-morphisms both projections are in M, and the induced
+$h$ exists uniquely. Stated for non-weak adhesive HLR and not used: 4.26-c20 to c23 take
+the pullback as a hypothesis.
+
+## 4.26-c20
+@compared: issue statement and page images (book pp. 96-97)
+Cube (10) of part 4: it commutes, its back left, front left and front right faces are
+pullbacks, and so its back right face is a pullback. Matches the issue.
+
+## 4.26-c21
+@compared: issue statement and page images (book pp. 96-97)
+With $k$, $u'$, $y \in \mathcal{M}$, the top of cube (10) is a pushout and $x$ is an
+isomorphism.
+
+## 4.26-c22
+@compared: issue statement and page images (book pp. 96-97)
+Both $x$ and $y$ are isomorphisms. No M-hypotheses on $u'$ and $y$: they are derived.
+
+## 4.26-c23
+@compared: issue statement and page images (book pp. 96-97)
+Part 4: an iso $i : C \to C'$ compatible with $l, l'$ and $u, u'$. As in Thm 4.26.
+
+## 4.27
+@compared: transcription, issue statement and page image (book p. 97)
+For every $f$: (PO) is a pushout and a pullback. For every mono $m$: (PB) is a pullback.
+Only `is_category C` is assumed. Matches.

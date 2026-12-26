@@ -1,0 +1,328 @@
+## 12.1
+@compared: transcription and page image (book p. 238)
+\hol{agraph_con_sat} is \hol{con_sat} (Def 7.2) in \hol{AGraphs_ATG}, relative to the
+parameter class $\mathcal{M}'$ (`Mp`). The constraint syntax, with conjunction and
+disjunction over an arbitrary index type, and its satisfaction come from Def 7.2. Both $p$
+and $q$ must lie in $\mathcal{M}'$. Matches.
+
+## 12.1-u1
+@compared: transcription and page images (book pp. 237-238)
+\hol{agraph_gen_assum}: (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}) is an adhesive HLR
+category, and `Mp` is closed under composition and decomposition
+(\hol{mprime_comp_decomp_closed}). The book's "i.e. $\mathcal{M}' = \mathcal{M}$" slip
+(MISPRINTS.md, \#399) is context only and does not enter the definition. Matches.
+
+## 12.2-c1
+@compared: transcription, issue statement and page images (book pp. 238-239)
+@finding: the theorem fixes $\mathcal{M}' = \mathcal{M}'_2$ (\hol{agM2}) and data part $T_{DSIG}$ for $P_1$, $P_2$. The book does not fix $\mathcal{M}'$, and the issue notes say the iff also holds for the class of all morphisms, but fails in general for $\mathcal{M}'_1$ and $\mathcal{M}$; so the book's unqualified wording is itself a gap, not only ours. The case of all morphisms is not proved, and no DECISIONS.md row records the choice of $\mathcal{M}'_2$ alone.
+Both iffs of the issue, for \hol{agM2}. $P_i$ is one node over a copy `T0` of $T_{DSIG}$, and
+$C_i$ adds the attribute edges into a copy of $T_{DSIG}(X_i)$ (given by sortwise bijective
+homomorphisms, as DECISIONS 2026-12-24 on 12.2-c2 does it). $G \models \mathrm{PC}(a_1)$ iff
+every `Method` node is the source of an `mname` edge and of a `noOfPars` edge. The same holds
+for `Class` and `cname`. The other hypotheses only restate the picture (`wf_sig`, an
+attributed type graph, $str \neq nat$, $e_1 \neq e_2$, the graphs are objects).
+
+## 12.2-c2
+@compared: transcription, issue statement and page image (book p. 239)
+For \hol{agM0} ($\mathcal{M}'_1$): (i) if the evaluation $T_{DSIG} \to D$ is not injective
+on some sort, $G \models \mathrm{PC}(a)$. (ii) If it is injective, then
+$G \models \mathrm{PC}(a)$ iff there is an injective homomorphism $h : T_{DSIG}(X) \to D$ and
+a `Method` node with two distinct `mname` edges to $h(m) \neq h(p)$. This is the issue's iff,
+sharper than the book's "if" (DECISIONS 2026-12-24). The hypothesis `INJ zc SIG.sorts` is the
+injectivity of Def 8.7 (DECISIONS 2026-12-23 on `zc`). Matches.
+
+## 12.2-c3
+@compared: transcription, issue statement and page image (book p. 239)
+For \hol{agM2}: $G \models \mathrm{PC}(a)$ iff some `Method` node is the source of two distinct
+`mname` edges. Their targets may coincide. $X$ is exactly $\{m, p\}$ at sort $str$, which is
+the inhabitedness caveat of the issue notes. Matches.
+
+## 12.2-c4
+@compared: transcription, issue statement and page image (book p. 239)
+For the class of all morphisms (the universal set at the morphism type): $G \models
+\mathrm{PC}(a)$ iff there are a homomorphism $h : T_{DSIG}(X) \to D$ and a `Method` node with
+an `mname` edge whose target is $h(m) = h(p)$. The existence of $h$ carries the caveat on the
+other variables of $X$. One extra hypothesis says that variables occur only at sorts of the
+signature. Matches.
+
+## 12.2-c5
+@compared: transcription, issue statement and page image (book p. 239)
+For $\mathcal{M}' = \mathcal{M}$ (\hol{atg_M}): (i) if the evaluation $T_{DSIG} \to D$ is not
+bijective on some sort, $G \models \mathrm{PC}(a)$. (ii) If it is bijective,
+$G \not\models \mathrm{PC}(a)$. This is the issue's reading of "isomorphic to the term
+algebra". $X$ is non-empty because $m \in X\,str$. Matches.
+
+## 12.3-u1
+@compared: transcription and page image (book p. 239)
+\hol{agraph_neg_sat}: $G$, $P$, $C$ are objects, $a$ is a morphism, and no $p : P \to G$ in
+`Mp` has a $q : C \to G$ in `Mp` with $q \circ a = p$. Matches.
+
+## 12.3-c1
+@compared: transcription, issue statement and page image (book p. 240)
+For `Mp` = \hol{agM2} or the class of all morphisms (\hol{c123_all}), with `O0` any initial
+object: if $a \in$ `Mp`, NC($a$) holds at $G$ iff $\neg\mathrm{PC}(O0 \to C)$ does, and
+otherwise iff $true$ does. The equivalence is stated per object $G$, which is the book's
+$\equiv$. DECISIONS 2026-12-24: no hypothesis beyond the book. Matches.
+
+## 12.4
+@compared: transcription and page image (book p. 240)
+\hol{agraph_acon_sat} is \hol{acon_sat} (Def 7.6) in \hol{AGraphs_ATG}, with $q_i \in
+\mathcal{M}'$. The page prints $\mathcal{M}''$ (MISPRINTS.md, \#476). The second definition,
+\hol{agraph_ac_trans_sat}, says that a direct transformation (\hol{is_direct_trans}) satisfies
+$(A_L, A_R)$ when $m \models A_L$ and $n \models A_R$. Matches.
+
+## 12.5
+@compared: transcription and page image (book p. 241)
+\hol{agraph_nac_sat} is \hol{nac_sat} (Def 7.8 as encoded) in \hol{AGraphs_ATG}: there is no
+$p : X \to G$ in `Mp` with $p \circ x = m$. Matches.
+
+## 12.6-c1
+@compared: transcription, issue statement and page image (book p. 241)
+For `Mp` = \hol{agM2} or all morphisms: $x_1$ (\hol{c126_incl}) is a morphism and lies in
+\hol{agraphs_atg_M}, and $m \models \mathrm{NAC}(x_1)$ iff $G$ has no `Class` node with a
+`cname` edge to $m(ptype)$. The data part is a copy of $T_{DSIG}(X)$. DECISIONS 2026-12-24
+covers the encoding and the hypothesis `INJ zc SIG.sorts`. Matches.
+
+## 12.6-c2
+@compared: transcription, issue statement and page image (book p. 241)
+For `Mp` = \hol{agM2} or all morphisms: $m \not\models \mathrm{NAC}(x_2)$ iff
+$m(k) = return^{D}$ and $m(1)$ has a `param` edge to a `Parameter` node with a `kind` edge to
+$return^{D}$. This is the issue's precise form of the book's informal sentence. $x_2$ is
+given by an endomorphism $h$ of the data copy $TX$ that sends $k$ to $return$ and fixes the
+other variables. The book draws $x_2$ the same way. The distinctness hypotheses on the types
+only restate the picture. Matches.
+
+## 12.7-u1
+@compared: transcription and page image (book p. 242)
+\hol{agraph_nacon_sat} is \hol{nacon_sat} (Def 7.8) in \hol{AGraphs_ATG}, with the index set
+`I` as an explicit argument. Matches.
+
+## 12.7-u2
+@compared: transcription and page images (book pp. 242-243)
+@finding: the misprint of issue \#959 ("Theorem 12.8" printed twice, meant Theorem 12.9) has no MISPRINTS.md row.
+\hol{agraph_sec122_assum}: `Mp` is $\mathcal{M}'_1$ (injective morphisms) or $\mathcal{M}'_2$
+(injective on graph nodes and the three edge kinds), written out. In addition it requires
+\hol{agraph_gen_assum}, binary coproducts, a weak epi-$\mathcal{M}'$ factorization, closure
+of `Mp` under composition and decomposition and under pushouts and pullbacks along
+$\mathcal{M}$, and the $\mathcal{M}$-$\mathcal{M}'$ PO-PB decomposition property, and $p$ is
+in a typed attributed GTS. The book says these properties hold for $\mathcal{M}'_1$ and
+$\mathcal{M}'_2$ and gives pointers (11.3, 11.15, 11.16, 9.22). Here they are conjuncts, so
+users carry them as hypotheses. As an assumption block this matches.
+
+## 12.7-c1
+@compared: transcription, issue statement and page image (book p. 242)
+Both equivalences, under `is_category` and closure of `Mp` under composition and
+decomposition. NAC($x$) is satisfied iff $\mathrm{P}(x, e)$ is, with $e$ over the empty index
+set. N($x$, $\wedge x_i$) is satisfied iff the conjunction of NAC($x_i \circ x$) over
+$\{i \in I \mid x_i \in$ `Mp`$\}$ is. Each NAC is written as an atom with empty index set.
+Matches.
+
+## 12.8
+@compared: transcription, issue statement and page images (book pp. 243-244)
+@finding: the misprint of issue \#960 ("For $I = \varnothing$, Acc(PC(a)) = $\wedge_S$ NAC" holds only per conjunct) has no MISPRINTS.md row.
+\hol{agraph_acc} is defined by recursion on the constraint. Acc(PC($a$)) is a conjunction
+over the set \hol{agraph_gluings} of all triples $\langle S, s, p\rangle$ with $p \in$ `Mp`
+and $(s, p)$ jointly surjective on graph nodes and all edge kinds (\hol{agraph_jsurj}). Each
+conjunct is the atom $\mathrm{P}(s, \vee t_i \circ t)$ over \hol{acc_quotients}: the
+epimorphisms $t_i$ out of the chosen pushout object \hol{acc_po_T} with $t_i \circ t$,
+$t_i \circ q \in$ `Mp`. Index sets are tagged with `INL`/`INR`. All triples at the HOL type
+are taken, not representatives of isomorphism classes. The joint surjectivity says nothing
+about the data parts. This is the book's remark on p. 244 that each graph stands for all
+data gluings. $\neg$, $\wedge$, $\vee$ and $true$ are translated componentwise. Thm 12.9
+shows that the construction is correct. Matches.
+
+## 12.9
+@compared: transcription, issue statement and page image (book p. 244)
+Under \hol{agraph_sec122_assum}, for every constraint built from atoms with $a \in
+\mathcal{M}$ (\hol{con_in_M}) and every $n : R \to H$: $n \models$ Acc($c$) iff
+$H \models c$. Acc($c$) depends on $R$. That is explicit here and implicit in the book.
+`Mp` is $\mathcal{M}'_1$ or $\mathcal{M}'_2$, as in the book's assumptions for this section.
+The book's remark that the result also holds for all morphisms is not formalised. Matches.
+
+## 12.10-c1
+@compared: transcription, issue statement and page image (book p. 244)
+For `Mp` = \hol{agM0} or \hol{agM2}, over MethodModeling (9.6-u1): every gluing of $R$ and $P$
+has one of the two graph shapes (\hol{c1210_shape}: $s$ injective on graph items, edges
+exactly the image of $s$, and the `Method` node of $P$ either identified with node 4 or
+added). Both shapes occur: $S_1$ with $p(1) = s(4)$ and $S_2$ with $p(1) \neq s(4)$. This is
+"exactly two up to isomorphism" on the graph part. Matches.
+
+## 12.10-c2
+@compared: transcription, issue statement and page image (book p. 245)
+Acc($\neg$PC($a$)) is equivalent (\hol{acon_equiv}), for \hol{agM0} and \hol{agM2}, to
+$\neg(acc_1 \wedge acc_2)$. Here $acc_j$ (\hol{c1210_accj}) is the sub-conjunction over the
+gluings where node 1 is resp. is not identified, because each drawn $S_j$ stands for all
+data gluings (DECISIONS 2026-12-25). A concrete pushout $T_1$ is carried to \hol{acc_po_T}
+by an isomorphism. $T_{11}, \ldots, T_{15}$ and a sixth quotient are members of
+\hol{acc_quotients} for \hol{agM2}, and the theorem gives their identifications on graph
+items. The book's count "five" is wrong for $\mathcal{M}'_2$ (MISPRINTS.md, \#963).
+Completeness of the list is not claimed, and $acc_2$ is not analysed (nor is it in the
+book). Matches the corrected issue statement.
+
+## 12.10-c3
+@compared: transcription, issue statement and page image (book p. 245)
+For $i = 2, 3$: $t_{1i} \circ t$ sends the variable $k$ and the value $return$ to the same
+data element, while $k \neq return$. So it is not in \hol{agM0}, and $T_{1i}$ is not in the
+quotient set for \hol{agM0} but is in the one for \hol{agM2}. This is stated over the
+concrete pushout $T_1$ of 12.10-c2. The book's looser remark about equal data parts is not
+stated, as the issue asks. Matches.
+
+## 12.11
+@compared: transcription and page images (book pp. 245-247)
+\hol{agraph_lp_acon} is \hol{lp_acon} (Def 7.16) in \hol{AGraphs_ATG} with
+\hol{agraphs_atg_M}. That construction makes the choices of pushout complements and
+pushouts. Matches.
+
+## 12.12
+@compared: transcription, issue statement and page image (book p. 247)
+Under \hol{agraph_sec122_assum} for the production: if acc is over $R$, then
+$\mathrm{L}_p$(acc) is over $L$, and for every direct transformation (\hol{attr_dpo_step})
+with match $m$ and comatch $n$, $m \models \mathrm{L}_p$(acc) iff $n \models$ acc.
+Matches.
+
+## 12.13-c1
+@compared: transcription, issue statement and page image (book p. 247)
+For every $s : R \to G$ that is bijective on graph items (so in particular $S_1$): a
+pushout complement $Z$ of $(r, s)$ exists, with the graph part of $K$ and the data part of
+$G$. The pushout $Y$ of $L \leftarrow K \to Z$ has the graph part of $L$ and the same data
+part. Matches.
+
+## 12.13-c2
+@compared: transcription, issue statement and page image (book p. 247)
+The first complement exists (\hol{lp_pc_ex}). For every pushout complement $Z$: for
+$i = 4, 5$ no complement of $(r^*, t_{1i} \circ t)$ exists, and the theorem names the extra
+`kind` edge at the image of node 6. For $i = 1, 2, 3$ a complement exists. The objects and
+morphisms built from $T_{12}$ and $T_{13}$ are isomorphic over $Z$ and $Y$. Matches.
+
+## 12.14-u1
+@compared: transcription and page image (book p. 250)
+\hol{agraph_nondel_assum}: (\hol{AGraphs_ATG}, \hol{agraphs_atg_M}) adhesive HLR,
+\hol{agraphs_atg_M} $\subseteq$ `Mp`, and `Mp` closed under composition and under pushouts
+along $\mathcal{M}$ (\hol{po_closed_along_M}). The restriction of matches to $\mathcal{M}'$
+in nondeletion layers is not part of this block. It is in the step relation of 12.25. The
+closing sentence about other kinds of systems is commentary. Matches.
+
+## 12.14-c1
+@compared: transcription, issue statement and page image (book p. 249)
+Under \hol{agraph_sec122_assum} and \hol{con_in_M}: $A$ = \hol{guar_acon} and $A'$ =
+\hol{pres_acon} (Thm 7.23) are left conditions over $L$, $(p, A)$ is
+\hol{c_guaranteeing} and $(p, A')$ is \hol{c_preserving} for $c$. The right conditions are
+$true$. Matches.
+
+## 12.15
+@compared: transcription and page images (book pp. 250-251)
+\hol{is_layered_grammar}: a typed attributed grammar, $pl(p) \le k_0$, the NACs are
+morphisms out of $L$, finitary (\hol{f1215_finitary}), and each production satisfies the
+deletion or nondeletion conditions of its layer (\hol{f1215_del_conds},
+\hol{f1215_nondel_conds}, checked against the table on p. 251). DECISIONS 2026-12-23 covers
+the readings. "Derivable in layer $k$" goes through the layers in order, each as long as
+possible. `pl`, `NACp`, `cl`, `dl` are functions and "deletion layer" is a predicate `del`.
+Assumption 12.14-u1 is not a conjunct. Deletion condition 2 keeps the bound $k_0$. Matches.
+
+## 12.16-u1
+@compared: transcription and page image (book p. 251)
+\hol{fagt_12_16_u1} is the triple (\hol{f1215_deletes}, \hol{f1215_creates},
+\hol{f1215_item_in}), defined in 12.15. An item is deleted (created) when it lies outside the
+image of $l$ (of $r$) and has a type in TYPE. Data nodes never count. Matches.
+
+## 12.16-c1
+@compared: transcription, issue statement and page image (book p. 251)
+In a layered grammar with a deletion layer $k$, no type is created by one production of
+$P_k$ and deleted by another. No hypothesis beyond the book. Matches.
+
+## 12.16-c2
+@compared: transcription, issue statement and page image (book p. 251)
+(i) For finitely many variables over all sorts (`FINITE` $\{(s,x)\}$) and $A_s$ finite where
+$X_s \neq \varnothing$: there are finitely many homomorphisms $T_{DSIG}(X) \to A$, and they
+correspond to assignments. The book's weaker alternative "or at least all $A_s$ finite" is
+false for infinite $X_s$ and is not stated (DECISIONS 2026-12-24). (ii) If $G_0$ and all
+production graphs are finite and each production's variable set satisfies (i) with
+$A$ = the data of $G_0$, the grammar is finitary. Part (ii) assumes `INFINITE` on `'vg`,
+`'eg`, `'ena`, `'eea` (NEEDS-INFINITE.md, allowed difference 5). `FINITE P` is not needed.
+Matches, within allowed difference 5.
+
+## 12.17-c1
+@compared: transcription, issue statement and page image (book p. 252)
+Stated on concrete objects (DECISIONS 2026-12-24): NAT with sort 0, the type graph with one
+node type and one attribute, data part a numeric copy of $T_{NAT}(\{x\})$ with the copy
+property proved. The conjuncts are the three facts of the issue, with details. GG is a grammar, $cl(v) = 0$,
+$cl(a) = 1$, and nondeletion conditions 1-4 hold for every `Mp` containing $\mathcal{M}$.
+The NAC-satisfying matches $L \to G_0$ are infinite, so GG is not finitary. Every step
+$G_k \Rightarrow G_{k+1}$ exists with $m_k(x) = k$, and the sequence is an infinite layered
+sequence (\hol{f1221_inf_seq}). The type graph uses `(λs. s)` for the representative map.
+Matches.
+
+## 12.18
+@compared: transcription and page image (book p. 253)
+\hol{layer_assign} gives the pair $(cl, dl)$ by the boxed formulas, with `MAX_SET` and
+`MIN_SET` over the images under `pl`. The book leaves $cl(t)$ undefined for $t \notin T_0$
+that no production creates. Here `MAX_SET {} = 0` gives $cl(t) = 1$. This choice is recorded
+only in a script comment (no DECISIONS row). It fills a gap of the book and changes no
+defined value. Matches.
+
+## 12.19
+@compared: transcription, issue statement and page image (book p. 253)
+@finding: two differences, with no DECISIONS.md row for 12.19. (a) The theorem assumes `FINITE P`. The book does not, and ENCODING.md difference 7 allows that hypothesis only for 12.25 and 12.26, so it is not an allowed difference here. The proof uses it for `MAX_SET` and `MIN_SET`. (b) The conclusion concludes deletion condition 2 with bound $k_0 + 1$, not the $k_0$ of Def 12.15. This is the issue's own correction (as printed the lemma is false, by the issue's paper argument: Def 12.18 gives $dl(t) = k_0 + 1$ for a type nobody deletes), recorded only in a script comment and the issue notes.
+Per production: under general conditions 1 and 2 and the reduced conditions of its layer,
+the deletion conditions (with bound $k_0+1$) or the nondeletion conditions of Def 12.15 hold
+for the assignment of 12.18. Hypotheses: a typed attributed grammar and `FINITE P`.
+
+## 12.20-c1
+@compared: transcription, issue statement and page image (book p. 253)
+For a layered grammar, a nondeletion layer $k \le k_0$, a graph derivable in layer $k$ and
+$p \in P_k$, the set of matches with $m \models NAC_p$ is finite. This unfolds Def 12.15,
+item 3. The remark leaves out "$m \models NAC_p$". The issue keeps it. Matches.
+
+## 12.21
+@compared: transcription and page image (book p. 253)
+\hol{layered_terminates}: there is no infinite layered sequence (\hol{f1221_inf_seq}).
+The sequence starts at $G_0$, the layer indices are non-decreasing and at most $k_0$, every
+step uses a production of its layer at an NAC-satisfying match, and a layer is left only
+when no step of it (and of the skipped layers) applies. Matches.
+
+## 12.22
+@compared: transcription and page image (book p. 254)
+A layered grammar with only deletion layers terminates. The theorem assumes `INFINITE` on
+`'vg`, `'eg`, `'ena`, `'eea` (allowed difference 5, NEEDS-INFINITE.md). Robert approved it
+on 2026-12-23 (DECISIONS), with a paper counterexample for a one-element node type.
+Matches, within allowed difference 5.
+
+## 12.23
+@compared: transcription and page images (book pp. 254-255)
+\hol{agraph_tracking}: $r \in \mathcal{M}$, $m \in$ `Mp`, (1) a pushout, and $d \in
+\mathcal{M}$, $m^* \in$ `Mp`. The book derives the last two from the assumptions. Here they
+are conjuncts, which narrows nothing under 12.14-u1. \hol{agraph_tracking_seq} composes the
+tracking morphisms of a sequence, with the identity for length 0. \hol{agraph_essential_match}:
+$d_1 \in \mathcal{M}$, $m_0$ and $m_1$ in `Mp`, and $d_1 \circ m_0 = m_1$. Matches.
+
+## 12.23-c1
+@compared: transcription, issue statement and page image (book p. 255)
+For $d_1 \in$ \hol{agraphs_atg_M}, two $m_0$, $m_0'$ with $d_1 \circ m_0 = m_1 = d_1 \circ
+m_0'$ are equal. Hypothesis `is_attr_type_graph` (DECISIONS 2026-12-23 on `zc`). Matches.
+
+## 12.24
+@compared: transcription, issue statement and page image (book p. 255)
+The core of the lemma as the issue states it. If $p$ was applied at $g \circ m_0$ with
+tracking morphism $d$ (\hol{agraph_tracking}), and $g$, $h_1 \in \mathcal{M}$, then the
+later match $h_1 \circ d \circ g \circ m_0$ does not satisfy NAC($n$) for the NAC $n$ of
+nondeletion condition 2 ($n' \in$ `Mp`, $n' \circ n = r$). So $p$ cannot be applied a
+second time with the same essential match. Hypotheses \hol{agraph_nondel_assum} and
+`is_attr_type_graph`. The book's "$m_0 \models NAC$" and its $n \in \mathcal{M}'$ are not
+used. The arrow label $m_1$ for $m_0$ is MISPRINTS.md \#495. Matches.
+
+## 12.25
+@compared: transcription, issue statement and page image (book p. 256)
+Under \hol{agraph_nondel_assum}, `FINITE P` and only nondeletion layers, the grammar
+terminates. Matches are restricted to `Mp` through the local notions `f1225_*`. They are
+12.15 and 12.21 with one extra conjunct in the step, and for `MM = UNIV` they are the
+merged notions (DECISIONS 2026-12-24). `FINITE P` is allowed difference 7, with a paper
+counterexample without it. No `INFINITE` hypothesis. The misprints are MISPRINTS.md \#496.
+Matches, within allowed difference 7.
+
+## 12.26
+@compared: transcription, issue statement and page images (book pp. 256-257)
+@finding: the theorem assumes `INFINITE` on `'vg`, `'eg`, `'ena`, `'eea` (allowed difference 5). It inherits them from 12.22, but there is no DECISIONS.md or NEEDS-INFINITE.md row for 12.26, and no DECISIONS row of its own. The DECISIONS row of Thm 3.37 mentions 12.26 only in passing.
+A layered grammar whose steps use matches in `Mp` (`f1225_*`, as in 12.25) terminates, under
+\hol{agraph_nondel_assum}. The other hypotheses are `FINITE` on the productions of the
+nondeletion layers (allowed difference 7) and `INFINITE` on the four graph element types.
+Matches, within allowed differences 5 and 7.
