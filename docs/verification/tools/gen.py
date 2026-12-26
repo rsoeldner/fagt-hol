@@ -553,10 +553,15 @@ class Doc:
                 s += "; no merged PR closes it"
             out.append(r"\field{Tracking}" + s + ".")
         # book statement
-        if not (r.get("statement_latex") or "").strip():
-            self.errs.append(f"{where}: no book statement")
         out.append(r"\field{Statement in the book}")
-        out.append(book_statement(r))
+        if (r.get("statement_latex") or "").strip():
+            out.append(book_statement(r))
+        else:
+            # an example transcribed only through its parts (Ex B.3): point to them
+            subs = sorted(k for k in d.items if k.startswith(iid + "-"))
+            if not subs:
+                self.errs.append(f"{where}: no book statement")
+            out.append("The statement is transcribed in its parts: " + ", ".join(esc(k) for k in subs) + ".")
         if x:
             st = issue_statement(x)
             if st is None:
