@@ -81,3 +81,16 @@ faithfully; `statement_public` carries the correction unless the last column say
 | #48 | 3.17-c3 | p. 49: S =>(setFlag) G_1 =>(setTurn1) G_5 | G_2 as the target of setTurn1 (Ex 3.6) |
 | #229 | 3.48-c2 | p. 69: N(x, ∧_{i∈I} x_i) ≡ ∧_{i∈I} P(x_i ∘ x, e) for all i ∈ I | only the i with x_i injective, as Fact 7.9 prints it (I'). The printed form is false; paper argument, not formalised: L empty, X two nodes, one C_1 with one node, x_1 : X → C_1, G one node. N holds (no injective X → G), P(x_1 ∘ x, e) fails (C_1 → G is injective) |
 | #327 | 3.35-c2 | p. 62: all critical pairs of MutualExclusion are strictly confluent, so the system is locally confluent | false on all graphs typed over TG: refuted by `fagt_3_35_c2_aux_nlc` (local confluence) and `fagt_3_35_c2_aux_ncp` (critical pairs). `fagt_3_35_c2` proves confluence and local confluence on the graphs derivable from S |
+| #198 | 6.21-c1 | p. 141: "We then have the following five critical pairs (up to isomorphism)" | the list is incomplete; `fagt_6_21_c1` proves only that the five are critical pairs. Checked on paper, not formalised: del1of2edges twice on three parallel edges a, b, c, with matches onto (a,b) and (b,c), is a further critical pair |
+| #922 | 13.20 | p. 276: type_{D(,X}x′) | type_{D,X}(x′) |
+| #925 | 13.22 | p. 278: item 2, parenthesis never closed; proof: t_{L,V_G}(x_2) | closed after "Lemma 13.20, item 1"; t_{K,V_G}(x_2) |
+| #929 | 13.24 | pp. 280-281, proof: "Definition 13.18" for NAC-bar; type_G ∘ m; o : N → G | Definition 13.17; type_{G_1} ∘ m; o : N → G_1 |
+| #932 | A.28-u1 | eval_A, eval_B on all terms of Σ(A+B); t = [x^A], t = [x^B] | eval_A only on terms over Σ and OP_A, eval_B over Σ and OP_B (statement_public keeps the printed wording); t = x^A, t = x^B |
+| #937 | 9.22-u1 | p. 196: AG_1, AG_2 in the coproduct paragraph | AG^1, AG^2 |
+| #938 | 9.22-u3 | p. 198, item 4: (e_1,e_2) ∈ E′_2, m ∈ M′_2 | E′_3, M′_3 |
+| #939 | 9.23 | p. 200: m_{V_D} = (x_d) = d; x ∈ X_i. p. 201: "by tem 1"; e_1, e_2 | m_{V_D}(x_d) = d; X^i; "by item 1"; e^1, e^2 |
+| #941 | 11.16 | p. 235: "commmutative"; proof: a square with one bijective side is a pushout | "commutative"; the opposite side must be bijective too, which holds there; statement unaffected |
+| #945 | 11.14 | wrong lemma cited for the completeness of critical pairs | Lemma 10.14 |
+| #949 | 9.26 | p. 203, triangle: p_1 *_D p_2 | p_1 *_E p_2 |
+| #959 | 12.7-u2 | p. 243: "Theorem 12.8" twice | Theorem 12.9 |
+| #960 | 12.8 | the identity for I = ∅ is printed for the whole conjunction, but I depends on S | it holds for each S with I = ∅ (statement_public keeps the printed wording) |
