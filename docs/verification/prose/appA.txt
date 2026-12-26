@@ -237,10 +237,10 @@ is needed, as the pairings are arguments. Matches.
 ## A.24
 @compared: transcription, issue statement and page images (book pp. 337-338)
 \hol{PTNets} has pullbacks: for every cospan $f$, $g$ some $(A, f', g')$ is a pullback.
-Assumes `INFINITE univ` on the place and transition types (DECISIONS.md 2026-12-25,
-allowed difference 5). The statement does not fix the book's construction; the proof
-codes transitions as tuples, not as classes of lists (same row). The misprints have a
-MISPRINTS.md row (\#353). Matches.
+Assumes `INFINITE univ` on the place and transition types (allowed difference 5). The
+existence claim matches; the construction is not part of the theorem. The misprints of
+the construction have a MISPRINTS.md row (\#353).
+@finding: the issue statement (\#353) includes the book's construction ($P_A$ the pullback in Sets, $T_A$ the classes of lists, $pre_A$, $post_A$, $f'$, $g'$); \hol{fagt_A_24} states only existence. The proof codes transitions as tuples $(t_B, t_C, pre, post)$ (\hol{a24_Q}). The DECISIONS.md row of 2026-12-25 (A.24 agent, "Robert may reverse", not an approval) records this coding and says the transition set is the book's up to bijection, but no theorem in catA\_24 proves that bijection or states the book's construction.
 
 ## A.25
 @compared: transcription and page image (book p. 340)
