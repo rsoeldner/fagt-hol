@@ -416,3 +416,97 @@ $\alpha_a$ (MISPRINTS.md, \#271). Matches.
 ## A.37-c2
 @compared: transcription, issue statement and page images (book pp. 345-346)
 The dual for pullbacks, if D has all pullbacks, with \hol{pw_pb_functor}. Matches.
+
+## A.38
+@compared: transcription and page images (book pp. 346-347)
+$A^*$ = \hol{star_set} (the lists over $A$), $f^*$ = \hol{star_map} (`MAP f`, `ARB` off
+$A^*$). A pullback in Sets goes to a pullback. The book does not define $\square^*$; the
+list reading is the issue's. Matches.
+
+## A.39
+@compared: transcription, issue statement and page images (book pp. 347-348)
+Corrected statement: the book's lemma is false (the mediating map is not unique;
+MISPRINTS.md, \#340). The theorem: if one of the two maps into $D$ is injective, the
+image of the pullback under \hol{pow_set}, \hol{pow_map} (direct image) is a pullback.
+Matches the correction.
+
+## A.40
+@compared: transcription, issue statement and page images (book pp. 348-349)
+For a pullback with $f_2$ and $g_1$ injective (`INJ`), its image under
+\hol{fagt_A_40_u1} is a pullback. Matches.
+
+## A.40-u1
+@compared: transcription, issue statement and page image (book p. 348)
+$A^\oplus$: the finitely supported functions into `num` that are zero off $A$
+(\hol{fcm_multiset}), i.e. the normal forms with $\lambda_i > 0$ (MISPRINTS.md, \#272).
+$f^\oplus(w)(b)$ sums $w(a)$ over the $a$ in $A$ with $f(a) = b$; `ARB` off $A^\oplus$.
+Matches.
+
+## A.41
+@compared: transcription and page image (book p. 350)
+Objects: triples $(a, b, op)$ with $op_i \in Mor_C(F(a), G(b))$ for $i \in \mathcal{I}$
+and `ARB` off $\mathcal{I}$ (allowed difference 2). Morphisms: pairs $(f_A, f_B)$ with
+$G(f_B) \circ op_i = op'_i \circ F(f_A)$ for all $i \in \mathcal{I}$. Componentwise
+identities and composition. Matches.
+
+## A.42-c1
+@compared: transcription and page image (book p. 350)
+The book's "=" is read as an isomorphism of categories (Def A.44): objects of
+$\mathbf{ComCat}(F,G;\varnothing)$ are triples, not pairs. Hypotheses: categories and
+functors. Matches.
+
+## A.43
+@compared: transcription, issue statement and page image (book p. 350)
+Item 1; items 2 and 3 are split off (A.43-c1, A.43-c2; DECISIONS.md 2026-12-21).
+Componentwise monos, epis and isos are monos, epis and isos in the comma category: the
+book's "if". Matches.
+
+## A.43-c1
+@compared: transcription, issue statement and page image (book p. 350)
+If A and B have all pushouts and F maps pushouts to pushouts, every span in
+$\mathbf{ComCat}(F,G;\mathcal{I})$ has a pushout whose components are pushouts in A and
+in B: the book's "constructed componentwise". Matches.
+
+## A.43-c2
+@compared: transcription, issue statement and page image (book p. 350)
+The dual for pullbacks: if A and B have all pullbacks and G maps pullbacks to pullbacks,
+every cospan has a pullback whose components are pullbacks in A and in B. Matches.
+
+## A.44
+@compared: transcription and page image (book p. 351)
+\hol{fun_comp} and \hol{id_functor} are `ARB` off the objects and hom-sets (allowed
+difference 2), so $G \circ F = ID_C$ is an equality of functors on C. Matches.
+
+## A.46
+@compared: transcription, issue statement and page image (book p. 351)
+Stated as ENCODING.md difference 6 allows (DECISIONS.md 2026-12-23): an isomorphism of
+categories between \hol{GraphsExt} (graphs with $s$, $t$ `ARB` off $E$) and
+\hol{functor_cat} \hol{sch_cat} Sets, with the three statements that difference 6
+requires: the same hom-sets, identities and composition as Graphs; every graph
+isomorphic, by identities, to \hol{gnorm} G; and the equivalence (Def A.47) for all of
+Graphs. The schema is read with $e, e' : E \to V$ (MISPRINTS.md, \#277). Node and edge
+types are one type `'a`, the element type of Sets. Matches.
+
+## A.47
+@compared: transcription and page image (book p. 351)
+Functors $F$, $G$, natural transformations $\alpha : G \circ F \Rightarrow ID_C$ and
+$\beta : F \circ G \Rightarrow ID_D$, componentwise isomorphisms. Matches.
+
+## A.48-c2
+@compared: transcription and page images (book pp. 351-352)
+If $G \circ F = ID_C$ and $F \circ G = ID_D$, $F$ is a bijection on objects and on each
+hom-set. Matches.
+
+## A.48-c3
+@compared: transcription, issue statement and page images (book pp. 351-352)
+For an equivalence: $A \cong B$ in C iff $F(A) \cong F(B)$ in D; every object of D is
+isomorphic to some $F(A)$; $F$ is a bijection on each hom-set. That is a bijection of the
+isomorphism classes of objects, with "isomorphism classes of morphisms" read as
+"$F$ is fully faithful" (the issue's reading). The cardinality remark is A.48-c4.
+Matches.
+
+## A.48-c4
+@compared: transcription, issue statement and page image (book p. 352)
+\hol{catN}: the sets `count n`; \hol{FinSets}: the finite sets of numbers; both with all
+functions, `ARB` off the domain. Equivalent and not isomorphic. FinSets is read as the
+finite sets of one HOL type, here `num`, as Sets is (ENCODING.md). Matches.
